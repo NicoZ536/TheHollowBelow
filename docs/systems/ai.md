@@ -63,16 +63,25 @@ Max. 4 aktive Gegner, ≤ 2 Wahrnehmungs-Updates/Frame (älteste zuerst), `Threa
 2,5 s), `NearestEnemyChanged` (≤ 4 Hz, 1-m-Buckets, Sichtlinie). Druck: In BuildUp schickt er untätige, ferne Kreaturen
 (> 28 m, 50 s) zu einem vagen Punkt 8–18 m um den Spieler (nie exakt, nie Teleport); in Relief zieht er nahe Kreaturen ab.
 
-### 2.5 Story-Reaktionen
+### 2.5 Gegner-Spawns aus Welt-Markern (G-12)
+`EnemySpawnService` (Runtime) reagiert auf `ZoneStateChanged`: bei `Active` liest er die Marker der Zone über
+`Contracts.World.IEnemySpawnMarkers` (Patrouillenrouten ebenso), der Domain-`EnemySpawnPlanner` wählt aus – höchstens 4 aktive
+Gegner inklusive direkt platzierter, jeder Marker einmal pro geladener Zone, nicht näher als 12 m am Spieler und nicht in
+seinem Blickfeld (kein Auftauchen vor den Augen), erst je eine Art, dann nach Nähe – und die Instanzen entstehen aus
+`EnemyPrefabCatalogAsset` (Archetyp → Prefab, am `AIContentLoader`). Konfiguration (ID, Route) vor `Awake` über einen
+inaktiven Staging-Parent. Bei `Unloading`/`Unloaded` werden die Gegner der Zone entfernt. Gegnerpositionen werden nicht
+gespeichert; nach dem Laden entstehen sie neu an ihren Markern.
+
+### 2.6 Story-Reaktionen
 `EnemyStoryReactionsAsset`: Story-ID (Trigger/Beat/Flag) → Gegner (oder alle) → Enable/Disable/Retreat/StartChase/
 EndChase/Investigate(Position).
 
-### 2.6 Spannungsmodell (ADR-029, einziger Taktgeber)
+### 2.7 Spannungsmodell (ADR-029, einziger Taktgeber)
 `PacingModel`: Calm (60–150 s) → BuildUp (45–120 s) → Peak (≥ 8 s, endet 6 s nach Bedrohungsende, max. 45 s) → Relief
 (40–90 s, geschützt) → Calm. Echte Jagd erzwingt Peak. Publiziert `TensionPhaseChanged` (Intensität Calm 0,1 / BuildUp 0,35 /
 Peak 1 / Relief 0,5). story-audio plant Phantom-/Mehrdeutigkeits-Audio innerhalb dieses Budgets.
 
-### 2.7 Welt-Horrorereignisse (visuell; Audio-Phantome gehören story-audio)
+### 2.8 Welt-Horrorereignisse (visuell; Audio-Phantome gehören story-audio)
 `HorrorEventDirector` mit `HorrorEventCatalogAsset`: keine zufälligen Ereignisse in Calm/Relief, in Sicherheitsräumen
 (`SafeRoomVolume`), während Suche/Jagd oder Cutscenes; in BuildUp kleine Ereignisse im Abstand 30–60 s (wahrscheinlicher je
 weiter der Aufbau), ein großes Ereignis liefert den Peak, höchstens ein großes pro 10 min (GDD §2.3), Abwechslung über
@@ -105,7 +114,8 @@ Malus für kürzlich genutzte Arten, Einmal-Ereignisse gespeichert. Gescriptete 
 | Komponente | Felder | Hinweise |
 |---|---|---|
 | `EnemyController` (+ `NavMeshAgent`, Collider Layer Enemy) | `_enemyId` (`EnemyIds`), `_archetype`, `_route`, `_home`, `_animator`, `_cuePrefix` | Animator-Parameter (optional): `Speed`, `State`, `Agitation`, `AttackPhase`, Trigger `Attack`, `Gesture_<id>` (listen, freeze, unfreeze, look_around, check_hiding, drag_out, bash, open_door, check_door, detect, rest, disabled, recover) |
-| `PatrolRouteComponent` | Kinder = Wegpunkte, `_randomOrder` | |
+| `PatrolRouteComponent` | Kinder = Wegpunkte, `_randomOrder` | für direkt platzierte Gegner; Marker-Spawns nutzen Routen aus `IEnemySpawnMarkers` |
+| `EnemyPrefabCatalogAsset` | Einträge Archetyp-ID → Prefab mit `EnemyController` | am `AIContentLoader` zuweisen |
 | `AILightSource` (auf Light) | `_lightLevel` | für Lampen, deren Zustand sich ändert |
 | `HorrorAnchor` | `_kind`, `_tag`, `_actor` (deaktiviertes Kind mit Animator-Trigger `Play`), `_revealPoint`, Distanzen | |
 | `EnvironmentVariant` | `_variantA`, `_variantB`, `_tag` | |
@@ -126,7 +136,8 @@ Domain-Szenarien auf kinematischer Simulation (`AISimulation.cs`): Patrouille oh
 Dunkelheit/Hocken, Sichtkegel, Geräusch-Untersuchung, Wand-Dämpfung, Sicht verlieren → Suche → Aufgabe, Spurverfolgung,
 bezeugtes Versteck → Herausziehen, ungesehenes Versteck sicher, Tür-Gedächtnis, Barrikade brechen, Story-Verfolgung,
 Disabled, eigene Geräusche ignorieren; Listener (blind, Lauschen, kein Angriff auf Stille, Jagd endet), Watcher (Statue,
-Annäherung, Angriff von hinten, Licht-Rückzug, Kopplung), Hunter (Pirschen variiert); Director (Time-Slicing, Limit,
+Annäherung, Angriff von hinten, Licht-Rückzug, Kopplung), Hunter (Pirschen variiert); Spawn-Planer (Budget, Zone,
+Abstand/Sicht, Vielfalt, Entladen) und Marker-Umwandlung mit `FakeEnemySpawnMarkers` (Contract-Harness); Director (Time-Slicing, Limit,
 Threat-Verzögerung, vager Hinweis, Rückzug in Relief), Story-Reaktionen, Pacing-Zyklus, Horror-Abstände/Phasen/Flags/Zonen/
 Einmal-Ereignisse.
 

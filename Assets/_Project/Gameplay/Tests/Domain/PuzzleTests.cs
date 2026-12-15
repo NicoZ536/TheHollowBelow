@@ -162,12 +162,12 @@ namespace HollowBelow.Gameplay.Tests
         {
             var outcome = new PuzzleOutcome();
             outcome.KnowledgeIds.Add("info.tape_code");
-            var puzzle = new AudioAnalysisPuzzle("puzzle.tape_03", "vo.tape_03", 0, AudioFilterBand.BandPass, true, outcome);
+            var puzzle = new AudioAnalysisPuzzle("puzzle.tape_03", "vo.tape_03", 0, AnalysisFilterBand.BandPass, true, outcome);
             _registry.Register(puzzle);
             float start = puzzle.Clarity01;
             puzzle.SetReversed(true);
             float reversed = puzzle.Clarity01;
-            puzzle.SetBand(AudioFilterBand.BandPass);
+            puzzle.SetBand(AnalysisFilterBand.BandPass);
             float band = puzzle.Clarity01;
             Assert.That(reversed, Is.GreaterThan(start));
             Assert.That(band, Is.GreaterThan(reversed));

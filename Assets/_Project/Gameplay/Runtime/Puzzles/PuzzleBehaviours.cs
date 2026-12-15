@@ -438,32 +438,6 @@ namespace HollowBelow.Gameplay.Engine
         }
     }
 
-    /// <summary>Clarity of a recording under analysis (story-audio crossfades the hidden voice with it).</summary>
-    public readonly struct AudioAnalysisChanged
-    {
-        public AudioAnalysisChanged(string puzzleId, string recordingId, float playbackSpeed, AudioFilterBand band, bool reversed, float clarity01)
-        {
-            PuzzleId = puzzleId;
-            RecordingId = recordingId;
-            PlaybackSpeed = playbackSpeed;
-            Band = band;
-            Reversed = reversed;
-            Clarity01 = clarity01;
-        }
-
-        public string PuzzleId { get; }
-
-        public string RecordingId { get; }
-
-        public float PlaybackSpeed { get; }
-
-        public AudioFilterBand Band { get; }
-
-        public bool Reversed { get; }
-
-        public float Clarity01 { get; }
-    }
-
     /// <summary>
     /// Tape analysis station. Actions: 0 = next speed, 1 = next filter band, 2 = toggle reverse, 3 = mark ("found it").
     /// </summary>
@@ -476,7 +450,7 @@ namespace HollowBelow.Gameplay.Engine
 
         [SerializeField, Tooltip("vo.* recording")] private string _recordingId = "vo.unnamed";
         [SerializeField] private int _targetSpeedIndex = 1;
-        [SerializeField] private AudioFilterBand _targetBand = AudioFilterBand.BandPass;
+        [SerializeField] private AnalysisFilterBand _targetBand = AnalysisFilterBand.BandPass;
         [SerializeField] private bool _targetReversed = true;
 
         private AudioAnalysisPuzzle Station => (AudioAnalysisPuzzle)Puzzle;
@@ -514,7 +488,7 @@ namespace HollowBelow.Gameplay.Engine
                     Station.SetSpeedIndex((Station.SpeedIndex + 1) % AudioAnalysisPuzzle.SpeedSteps.Length);
                     break;
                 case ActionBand:
-                    Station.SetBand((AudioFilterBand)(((int)Station.Band + 1) % 5));
+                    Station.SetBand((AnalysisFilterBand)(((int)Station.Band + 1) % 5));
                     break;
                 case ActionReverse:
                     Station.SetReversed(!Station.Reversed);
@@ -533,7 +507,8 @@ namespace HollowBelow.Gameplay.Engine
         {
             if (Core.Engine.Game.IsReady && Puzzle != null)
             {
-                Core.Engine.Game.Events.Publish(new AudioAnalysisChanged(PuzzleId, Station.RecordingId, Station.PlaybackSpeed, Station.Band, Station.Reversed, Station.Clarity01));
+                Core.Engine.Game.Events.Publish(new HollowBelow.Contracts.Puzzles.AudioAnalysisChanged(PuzzleId, Station.RecordingId, Station.PlaybackSpeed,
+                    (HollowBelow.Contracts.Puzzles.AudioFilterBand)(int)Station.Band, Station.Reversed, Station.Clarity01));
             }
         }
     }

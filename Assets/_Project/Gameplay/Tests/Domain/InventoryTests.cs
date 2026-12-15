@@ -134,3 +134,46 @@ namespace HollowBelow.Gameplay.Tests
         }
     }
 }
+
+namespace HollowBelow.Gameplay.Tests
+{
+    public sealed class ContentPresentationTests
+    {
+        private sealed class RecordingPresenter : Items.IContentPresenter
+        {
+            public string Last;
+            public bool Recording;
+            public string Source;
+
+            public void Present(string contentId, bool isRecording, string sourceItemId)
+            {
+                Last = contentId;
+                Recording = isRecording;
+                Source = sourceItemId;
+            }
+        }
+
+        [NUnit.Framework.Test]
+        public void ReadingADocumentItemPresentsItsContentWithoutConsumingIt()
+        {
+            var catalog = new Items.ItemCatalog();
+            catalog.Register(new Items.ItemDefinition("item.memo_hale", Items.ItemCategory.Document, useAction: Items.ItemUseAction.ReadDocument, linkedContentId: "doc.memo_hale"));
+            catalog.Register(new Items.ItemDefinition("item.tape_07", Items.ItemCategory.Quest, useAction: Items.ItemUseAction.PlayRecording, linkedContentId: "vo.tape_07"));
+            var inv = new Items.Inventory(catalog, null);
+            inv.TryAdd("item.memo_hale");
+            inv.TryAdd("item.tape_07");
+            var presenter = new RecordingPresenter();
+            var use = new Items.ItemUseService(inv, catalog, null, () => null, () => null, null, presenter);
+            NUnit.Framework.Assert.That(use.TryUse("item.memo_hale"), NUnit.Framework.Is.EqualTo(Items.ItemUseResult.Used));
+            NUnit.Framework.Assert.That(presenter.Last, NUnit.Framework.Is.EqualTo("doc.memo_hale"));
+            NUnit.Framework.Assert.That(presenter.Recording, NUnit.Framework.Is.False);
+            NUnit.Framework.Assert.That(presenter.Source, NUnit.Framework.Is.EqualTo("item.memo_hale"));
+            use.TryUse("item.tape_07");
+            NUnit.Framework.Assert.That(presenter.Recording, NUnit.Framework.Is.True);
+            NUnit.Framework.Assert.That(inv.HasItem("item.memo_hale"), NUnit.Framework.Is.True);
+
+            var noPresenter = new Items.ItemUseService(inv, catalog, null, () => null, () => null);
+            NUnit.Framework.Assert.That(noPresenter.TryUse("item.memo_hale"), NUnit.Framework.Is.EqualTo(Items.ItemUseResult.Unavailable));
+        }
+    }
+}
