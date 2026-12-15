@@ -25,6 +25,12 @@ OUT="$(cd "$HERE" && dotnet build -nologo 2>&1 || true)"
 ERRORS="$(echo "$OUT" | grep -E ' error ' | sed 's|^.*/Assets/|Assets/|; s| \[.*||' | sort -u || true)"
 echo "$ERRORS" | grep -E "$EXPECTED" | sed 's|^|expected (Unity 6 API): |' || true
 UNEXPECTED="$(echo "$ERRORS" | grep -vE "$EXPECTED" | grep -E ' error ' || true)"
-if [ -n "$UNEXPECTED" ]; then echo "$UNEXPECTED"; echo "QA UNITY COMPILE CHECK FAILED"; exit 1; fi
+if [ -n "$UNEXPECTED" ]; then
+  echo "$UNEXPECTED" | head -20
+  echo "--- MSBuild reference diagnostics:"
+  echo "$OUT" | grep -E "warning MSB|MSB3245|MSB3243|Could not resolve" | sort -u | head -20 || true
+  dotnet --version
+  echo "QA UNITY COMPILE CHECK FAILED"; exit 1
+fi
 if ! echo "$OUT" | grep -qE ' error |Build succeeded'; then echo "$OUT" | tail -20; echo "QA UNITY COMPILE CHECK: build did not run"; exit 1; fi
 echo "QA UNITY COMPILE CHECK OK (UnityEngine 2021.3 refs; only expected Unity-6-API gaps; UnityEditor code not covered)"

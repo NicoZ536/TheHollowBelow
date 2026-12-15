@@ -3,9 +3,9 @@
   "large_file_mb": 5,
   "forbidden_references": [
     {
-      "from": "HollowBelow\\.Core(\\..*)?",
+      "from": "HollowBelow\\.Core(\\.Engine)?",
       "to": "HollowBelow\\.(?!Core(\\.|$)).*",
-      "reason": "Core is the bottom layer and must not depend on feature or test assemblies"
+      "reason": "Core runtime (Core, Core.Engine) is the bottom layer; Core.Editor tooling may use Contracts (check_repo.py asmdefs)"
     },
     {
       "from": "HollowBelow\\.Contracts(\\..*)?",
