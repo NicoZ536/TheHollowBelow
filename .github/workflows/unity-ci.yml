@@ -1,0 +1,206 @@
+# THE HOLLOW BELOW - Unity tests and player builds (Owner: qa-integration, Session 6)
+#
+# Requires repository secrets (Settings > Secrets and variables > Actions):
+#   UNITY_EMAIL, UNITY_PASSWORD and either UNITY_LICENSE (contents of a Personal .ulf)
+#   or UNITY_SERIAL (Plus/Pro). See docs/qa/BUILD_AND_CI.md.
+# Without them every Unity job is SKIPPED (grey), never green: no test or build result is claimed.
+#
+# Platforms:
+#   StandaloneWindows64  - built on ubuntu (Mono backend)
+#   StandaloneOSX        - built on ubuntu (Mono backend), architecture ARM64 (Apple Silicon) set by
+#                          HollowBelow.QA.Editor.CiBuild and verified on the produced binary.
+#   IL2CPP release builds need native hosts (macOS for macOS, Windows for Windows); not part of this workflow.
+name: unity-ci
+
+on:
+  push:
+    branches: [main, "agent/**", "claude/**"]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/unity-ci.yml"
+  pull_request:
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/unity-ci.yml"
+  workflow_dispatch:
+    inputs:
+      qa_build:
+        description: "Development build with THB_QA (perf recorder + soak runner)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: unity-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      licensed: ${{ steps.check.outputs.licensed }}
+      project: ${{ steps.check.outputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: ProjectSettings
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          licensed=false
+          if { [ -n "$UNITY_LICENSE" ] || [ -n "$UNITY_SERIAL" ]; } && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then licensed=true; fi
+          project=false
+          [ -f ProjectSettings/ProjectVersion.txt ] && project=true
+          if [ "$licensed" != true ] || [ "$project" != true ]; then
+            echo "::warning title=Unity CI not executed::Unity compile, tests and builds were NOT run (licence secrets configured: $licensed, Unity project present: $project). A green run of this workflow says nothing about the Unity project."
+          fi
+          echo "licensed=$licensed" >> "$GITHUB_OUTPUT"
+          echo "project=$project" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Unity CI preflight"
+            echo "- Unity project present: **$project**"
+            echo "- Unity licence secrets configured: **$licensed**"
+            if [ "$licensed" != true ] || [ "$project" != true ]; then
+              echo
+              echo "> Unity tests and builds are **NOT RUN** in this workflow run. No build or test status can be claimed."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    needs: preflight
+    if: needs.preflight.outputs.licensed == 'true' && needs.preflight.outputs.project == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        testMode: [editmode, playmode]
+    steps:
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: false
+          haskell: true
+          large-packages: false
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: LFS file list
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+      - name: Restore LFS cache
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+      - name: Git LFS pull
+        run: git lfs pull
+      - name: Library cache
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-test-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-test-
+      - uses: game-ci/unity-test-runner@v4
+        id: tests
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: ${{ matrix.testMode }}
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity ${{ matrix.testMode }} tests
+          artifactsPath: test-results-${{ matrix.testMode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-test-results-${{ matrix.testMode }}
+          path: ${{ steps.tests.outputs.artifactsPath }}
+          retention-days: 14
+
+  build:
+    needs: [preflight, tests]
+    if: needs.preflight.outputs.licensed == 'true' && needs.preflight.outputs.project == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - targetPlatform: StandaloneOSX
+            artifact: TheHollowBelow-macOS-arm64
+          - targetPlatform: StandaloneWindows64
+            artifact: TheHollowBelow-Windows-x64
+    steps:
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: false
+          haskell: true
+          large-packages: false
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: LFS file list
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+      - name: Restore LFS cache
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+      - name: Git LFS pull
+        run: git lfs pull
+      - name: Library cache
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-${{ matrix.targetPlatform }}-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: TheHollowBelow
+          buildMethod: HollowBelow.QA.Editor.CiBuild.Build
+          customParameters: ${{ (github.event_name != 'workflow_dispatch' || inputs.qa_build) && '-thbQaBuild' || '' }}
+      - name: Verify build output
+        run: |
+          set -euo pipefail
+          ls -la build/${{ matrix.targetPlatform }}
+          if [ "${{ matrix.targetPlatform }}" = "StandaloneOSX" ]; then
+            bin=$(find build/StandaloneOSX -path '*.app/Contents/MacOS/*' -type f | head -n1)
+            test -n "$bin" || { echo "::error::no macOS executable found"; exit 1; }
+            file "$bin"
+            file "$bin" | grep -q 'arm64' || { echo "::error::macOS player is not built for Apple Silicon (arm64)"; exit 1; }
+          else
+            exe=$(find build/StandaloneWindows64 -maxdepth 1 -name '*.exe' | head -n1)
+            test -n "$exe" || { echo "::error::no Windows executable found"; exit 1; }
+            file "$exe"
+            file "$exe" | grep -q 'x86-64' || { echo "::error::Windows player is not x64"; exit 1; }
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: build/${{ matrix.targetPlatform }}
+          retention-days: 7

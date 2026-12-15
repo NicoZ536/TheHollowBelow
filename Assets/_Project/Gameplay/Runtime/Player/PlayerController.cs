@@ -46,7 +46,7 @@ namespace HollowBelow.Gameplay.Engine
         [SerializeField] private FlashlightController _flashlightView;
 
         [Tooltip("Layers the player stands on and collides with for ceiling checks (WorldStatic, WorldDynamic).")]
-        [SerializeField] private LayerMask _environmentMask = (1 << 11) | (1 << 12);
+        [SerializeField] private LayerMask _environmentMask = (1 << HollowBelow.Contracts.Ids.GameLayers.WorldStatic) | (1 << HollowBelow.Contracts.Ids.GameLayers.WorldDynamic);
 
         [Tooltip("Seconds between breathing noise events while exhausted.")]
         [SerializeField] private float _breathNoiseInterval = 1f;

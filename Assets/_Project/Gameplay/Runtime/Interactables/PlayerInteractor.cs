@@ -24,7 +24,7 @@ namespace HollowBelow.Gameplay.Engine
         [SerializeField] private float _maxDistance = 2f;
         [SerializeField] private float _castRadius = 0.12f;
         [SerializeField] private LayerMask _interactableMask = 1 << InteractableBehaviour.InteractableLayer;
-        [SerializeField] private LayerMask _occluderMask = (1 << 11) | (1 << 12);
+        [SerializeField] private LayerMask _occluderMask = (1 << HollowBelow.Contracts.Ids.GameLayers.WorldStatic) | (1 << HollowBelow.Contracts.Ids.GameLayers.WorldDynamic);
 
         private readonly RaycastHit[] _hits = new RaycastHit[MaxHits];
         private readonly List<InteractionCandidate> _candidates = new List<InteractionCandidate>(MaxHits);

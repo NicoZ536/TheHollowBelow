@@ -2,10 +2,8 @@ using System;
 using HollowBelow.Contracts.Interaction;
 using HollowBelow.Contracts.Inventory;
 using HollowBelow.Contracts.Localization;
-using HollowBelow.Contracts.Settings;
 using HollowBelow.Core.Engine;
 using HollowBelow.Core.Events;
-using HollowBelow.Core.Settings;
 using HollowBelow.Gameplay.Hud;
 using HollowBelow.Gameplay.Interaction;
 using HollowBelow.Gameplay.Progression;
@@ -17,8 +15,10 @@ namespace HollowBelow.Gameplay.Engine
     /// <summary>
     /// Minimal, diegetic-leaning HUD (GDD §8, G-08) in UI Toolkit: a center dot that brightens on interactables, a short
     /// prompt line with key hint and hold progress, the rescue watch (vitals on demand, key V), brief item feedback and a
-    /// save indicator. Visual style is intentionally neutral until the UI theme (R-08) lands: elements carry USS classes
-    /// (hb-hud-*) the theme can style. Respects a11y.ui_scale and a11y.high_contrast_prompts. Logic: domain HudModel.
+    /// save indicator. Styling comes exclusively from the shared UI theme (R-08, docs/systems/ui.md): components use the
+    /// stable classes hb-prompt, hb-prompt__key, hb-meter(__fill), hb-panel, hb-text-*. UI scale, high contrast, colour
+    /// blindness and reduced motion are applied by the theme service via a ThemedDocument next to the UIDocument.
+    /// Layout positions are the only inline styles. Logic: domain HudModel.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     [DisallowMultipleComponent]
@@ -28,15 +28,14 @@ namespace HollowBelow.Gameplay.Engine
         private UIDocument _document;
         private IInteractionFocusQuery _focus;
         private ILocalizationService _localization;
-        private ISettingsService _settings;
         private PlayerRegistry _players;
         private CouplingService _coupling;
         private IDisposable[] _subscriptions = Array.Empty<IDisposable>();
-        private float _uiScale = 1f;
-        private bool _highContrast;
 
         private VisualElement _root;
         private VisualElement _dot;
+        private VisualElement _promptBox;
+        private Label _promptKey;
         private Label _promptLabel;
         private Label _promptReason;
         private VisualElement _holdTrack;
@@ -46,6 +45,7 @@ namespace HollowBelow.Gameplay.Engine
         private Label _watchCondition;
         private Label _watchInjuries;
         private VisualElement _staminaFill;
+        private VisualElement _couplingFill;
         private VisualElement _toastColumn;
         private readonly Label[] _toastLabels = new Label[HudModel.MaxToasts];
         private Label _saved;
@@ -69,7 +69,6 @@ namespace HollowBelow.Gameplay.Engine
             {
                 Game.Services.TryResolve(out _focus);
                 Game.Services.TryResolve(out _localization);
-                Game.Services.TryResolve(out _settings);
                 Game.Services.TryResolve(out _players);
                 Game.Services.TryResolve(out _coupling);
                 IEventBus bus = Game.Events;
@@ -83,8 +82,7 @@ namespace HollowBelow.Gameplay.Engine
                         {
                             _model.NotifySaved();
                         }
-                    }),
-                    bus.Subscribe<SettingChanged>(_ => ApplySettings())
+                    })
                 };
             }
         }
@@ -92,7 +90,6 @@ namespace HollowBelow.Gameplay.Engine
         private void OnEnable()
         {
             Build();
-            ApplySettings();
         }
 
         private void OnDestroy()
@@ -146,7 +143,7 @@ namespace HollowBelow.Gameplay.Engine
                 _dot.style.marginLeft = _dot.style.marginTop = Px(-size * 0.5f);
             }
             bool showPrompt = prompt.Visible;
-            Show(_promptLabel, showPrompt);
+            Show(_promptBox, showPrompt);
             Show(_promptReason, showPrompt && prompt.IsBlocked);
             Show(_holdTrack, showPrompt && prompt.IsHold);
             if (showPrompt)
@@ -156,7 +153,9 @@ namespace HollowBelow.Gameplay.Engine
                     _lastPromptKey = prompt.LabelKey;
                     _lastGamepad = gamepad;
                     string key = player != null && player.Input != null ? player.Input.BindingLabel("Interact", gamepad) : string.Empty;
-                    _promptLabel.text = string.IsNullOrEmpty(key) ? Text(prompt.LabelKey) : "[" + key + "]  " + Text(prompt.LabelKey);
+                    _promptKey.text = key;
+                    Show(_promptKey, !string.IsNullOrEmpty(key));
+                    _promptLabel.text = Text(prompt.LabelKey);
                 }
 
                 if (prompt.BlockedReasonKey != _lastReasonKey)
@@ -165,7 +164,7 @@ namespace HollowBelow.Gameplay.Engine
                     _promptReason.text = Text(prompt.BlockedReasonKey);
                 }
 
-                _promptLabel.style.opacity = prompt.Alpha * (prompt.IsBlocked ? 0.6f : 1f);
+                _promptBox.style.opacity = prompt.Alpha * (prompt.IsBlocked ? 0.6f : 1f);
                 _promptReason.style.opacity = prompt.Alpha;
                 _holdFill.style.width = Length.Percent(prompt.Hold01 * 100f);
             }
@@ -185,6 +184,9 @@ namespace HollowBelow.Gameplay.Engine
                 {
                     _lastCondition = watch.ConditionKey;
                     _watchCondition.text = Text(watch.ConditionKey);
+                    _watchCondition.EnableInClassList("hb-text-safe", watch.ConditionKey == HudModel.ConditionStable);
+                    _watchCondition.EnableInClassList("hb-text-warning", watch.ConditionKey == HudModel.ConditionInjured);
+                    _watchCondition.EnableInClassList("hb-text-danger", watch.ConditionKey == HudModel.ConditionCritical);
                 }
 
                 if (watch.Injuries != _lastInjuries)
@@ -194,6 +196,7 @@ namespace HollowBelow.Gameplay.Engine
                 }
 
                 _staminaFill.style.width = Length.Percent(watch.Stamina01 * 100f);
+                _couplingFill.style.width = Length.Percent(watch.Coupling01 * 100f);
             }
 
             for (int i = 0; i < _toastLabels.Length; i++)
@@ -211,7 +214,7 @@ namespace HollowBelow.Gameplay.Engine
                         string arg = string.IsNullOrEmpty(t.Argument) ? string.Empty : Text(t.Argument.StartsWith("item.", StringComparison.Ordinal) ? t.Argument + ".name" : t.Argument);
                         string text = string.IsNullOrEmpty(arg) ? Text(t.TextKey) : Text(t.TextKey) + " " + arg;
                         _toastLabels[i].text = t.Count > 1 ? text + " ×" + t.Count : text;
-                        _toastLabels[i].EnableInClassList("hb-hud-toast--warning", t.IsWarning);
+                        _toastLabels[i].EnableInClassList("hb-text-warning", t.IsWarning);
                     }
 
                     _toastLabels[i].style.opacity = t.Alpha;
@@ -284,49 +287,6 @@ namespace HollowBelow.Gameplay.Engine
             return text.TrimEnd();
         }
 
-        private void ApplySettings()
-        {
-            if (_settings != null)
-            {
-                _uiScale = Mathf.Clamp(_settings.GetFloat(SettingKeys.UiScale, 1f), 0.8f, 1.5f);
-                _highContrast = _settings.GetBool(SettingKeys.HighContrastPrompts, false);
-            }
-
-            if (_root == null)
-            {
-                return;
-            }
-
-            _root.EnableInClassList("hb-hud--high-contrast", _highContrast);
-            _promptLabel.style.fontSize = 18f * _uiScale;
-            _promptReason.style.fontSize = 14f * _uiScale;
-            _watchBpm.style.fontSize = 22f * _uiScale;
-            _watchCondition.style.fontSize = 14f * _uiScale;
-            _watchInjuries.style.fontSize = 13f * _uiScale;
-            _saved.style.fontSize = 13f * _uiScale;
-            foreach (Label toast in _toastLabels)
-            {
-                toast.style.fontSize = 15f * _uiScale;
-            }
-
-            Color text = _highContrast ? Color.white : new Color(0.86f, 0.86f, 0.84f);
-            Color plate = _highContrast ? new Color(0f, 0f, 0f, 0.85f) : new Color(0f, 0f, 0f, 0f);
-            foreach (Label l in new[] { _promptLabel, _promptReason, _saved })
-            {
-                l.style.color = text;
-                l.style.backgroundColor = plate;
-                l.style.unityFontStyleAndWeight = _highContrast ? FontStyle.Bold : FontStyle.Normal;
-            }
-
-            foreach (Label toast in _toastLabels)
-            {
-                toast.style.color = text;
-                toast.style.backgroundColor = plate;
-            }
-
-            _dot.style.backgroundColor = _highContrast ? Color.white : new Color(0.9f, 0.9f, 0.88f);
-        }
-
         private void Build()
         {
             _root = _document != null ? _document.rootVisualElement : null;
@@ -336,95 +296,104 @@ namespace HollowBelow.Gameplay.Engine
             }
 
             _root.Clear();
-            _root.AddToClassList("hb-hud");
             _root.pickingMode = PickingMode.Ignore;
 
+            // Center dot: deliberately tiny and neutral (theme meter fill colour).
             _dot = new VisualElement { name = "interaction-dot", pickingMode = PickingMode.Ignore };
-            _dot.AddToClassList("hb-hud-dot");
+            _dot.AddToClassList("hb-meter__fill");
             Absolute(_dot, 50f, 50f);
             _dot.style.width = _dot.style.height = Px(4f);
             _dot.style.marginLeft = _dot.style.marginTop = Px(-2f);
             SetRadius(_dot, 4f);
             _root.Add(_dot);
 
-            var promptBox = new VisualElement { name = "prompt", pickingMode = PickingMode.Ignore };
-            promptBox.AddToClassList("hb-hud-prompt");
-            Absolute(promptBox, 30f, 53f);
-            promptBox.style.width = Length.Percent(40f);
-            promptBox.style.alignItems = Align.Center;
-            _promptLabel = NewLabel("hb-hud-prompt__label");
-            _promptReason = NewLabel("hb-hud-prompt__reason");
-            _holdTrack = new VisualElement { pickingMode = PickingMode.Ignore };
-            _holdTrack.AddToClassList("hb-hud-prompt__hold");
-            _holdTrack.style.width = Px(120f);
-            _holdTrack.style.height = Px(3f);
-            _holdTrack.style.marginTop = Px(4f);
-            _holdTrack.style.backgroundColor = new Color(1f, 1f, 1f, 0.2f);
-            _holdFill = new VisualElement { pickingMode = PickingMode.Ignore };
-            _holdFill.style.height = Length.Percent(100f);
-            _holdFill.style.backgroundColor = new Color(0.92f, 0.9f, 0.85f, 0.9f);
-            _holdTrack.Add(_holdFill);
-            promptBox.Add(_promptLabel);
-            promptBox.Add(_promptReason);
-            promptBox.Add(_holdTrack);
-            _root.Add(promptBox);
+            var promptArea = new VisualElement { name = "prompt-area", pickingMode = PickingMode.Ignore };
+            Absolute(promptArea, 30f, 53f);
+            promptArea.style.width = Length.Percent(40f);
+            promptArea.style.alignItems = Align.Center;
+            _promptBox = new VisualElement { name = "prompt", pickingMode = PickingMode.Ignore };
+            _promptBox.AddToClassList("hb-prompt");
+            _promptBox.style.flexDirection = FlexDirection.Row;
+            _promptBox.style.alignItems = Align.Center;
+            _promptKey = NewLabel("hb-prompt__key");
+            _promptLabel = NewLabel("hb-text-body");
+            _promptBox.Add(_promptKey);
+            _promptBox.Add(_promptLabel);
+            _promptReason = NewLabel("hb-text-caption");
+            _promptReason.AddToClassList("hb-text-warning");
+            _holdTrack = Meter(out _holdFill, null);
+            _holdTrack.style.width = Px(160f);
+            _holdTrack.style.marginTop = Px(6f);
+            promptArea.Add(_promptBox);
+            promptArea.Add(_promptReason);
+            promptArea.Add(_holdTrack);
+            _root.Add(promptArea);
 
             _watch = new VisualElement { name = "rescue-watch", pickingMode = PickingMode.Ignore };
-            _watch.AddToClassList("hb-hud-watch");
-            Absolute(_watch, 3f, 74f);
-            _watch.style.width = Px(170f);
-            _watch.style.paddingLeft = _watch.style.paddingRight = _watch.style.paddingTop = _watch.style.paddingBottom = Px(10f);
-            _watch.style.backgroundColor = new Color(0.04f, 0.05f, 0.05f, 0.78f);
-            SetRadius(_watch, 10f);
-            _watchBpm = NewLabel("hb-hud-watch__bpm");
-            _watchCondition = NewLabel("hb-hud-watch__condition");
-            _watchInjuries = NewLabel("hb-hud-watch__injuries");
-            var staminaTrack = new VisualElement { pickingMode = PickingMode.Ignore };
-            staminaTrack.AddToClassList("hb-hud-watch__stamina");
-            staminaTrack.style.height = Px(3f);
-            staminaTrack.style.marginTop = Px(6f);
-            staminaTrack.style.backgroundColor = new Color(1f, 1f, 1f, 0.15f);
-            _staminaFill = new VisualElement { pickingMode = PickingMode.Ignore };
-            _staminaFill.style.height = Length.Percent(100f);
-            _staminaFill.style.backgroundColor = new Color(0.55f, 0.8f, 0.7f, 0.9f);
-            staminaTrack.Add(_staminaFill);
-            foreach (Label l in new[] { _watchBpm, _watchCondition, _watchInjuries })
-            {
-                l.style.color = new Color(0.62f, 0.9f, 0.78f);
-                _watch.Add(l);
-            }
-
-            _watch.Add(staminaTrack);
+            _watch.AddToClassList("hb-panel");
+            _watch.AddToClassList("hb-panel--elevated");
+            Absolute(_watch, 3f, 70f);
+            _watch.style.width = Px(230f);
+            _watchBpm = NewLabel("hb-text-title");
+            _watchCondition = NewLabel("hb-text-body");
+            _watchInjuries = NewLabel("hb-text-caption");
+            _watchInjuries.AddToClassList("hb-text-danger");
+            _watch.Add(_watchBpm);
+            _watch.Add(_watchCondition);
+            _watch.Add(_watchInjuries);
+            VisualElement stamina = Meter(out _staminaFill, "hb-meter--safe");
+            stamina.style.marginTop = Px(8f);
+            VisualElement coupling = Meter(out _couplingFill, "hb-meter--warning");
+            coupling.style.marginTop = Px(4f);
+            _watch.Add(stamina);
+            _watch.Add(coupling);
             _root.Add(_watch);
 
             _toastColumn = new VisualElement { name = "toasts", pickingMode = PickingMode.Ignore };
-            _toastColumn.AddToClassList("hb-hud-toasts");
             Absolute(_toastColumn, 30f, 80f);
             _toastColumn.style.width = Length.Percent(40f);
             _toastColumn.style.alignItems = Align.Center;
             for (int i = 0; i < _toastLabels.Length; i++)
             {
-                _toastLabels[i] = NewLabel("hb-hud-toast");
+                _toastLabels[i] = NewLabel("hb-text-body");
+                _toastLabels[i].style.marginTop = Px(4f);
                 _toastColumn.Add(_toastLabels[i]);
             }
 
             _root.Add(_toastColumn);
 
-            _saved = NewLabel("hb-hud-saved");
+            _saved = NewLabel("hb-text-caption");
             Absolute(_saved, 88f, 4f);
             _root.Add(_saved);
             _saved.text = Text(HudModel.ToastSaved);
 
             _lastPromptKey = null;
             _lastReasonKey = null;
+            _lastBpm = -1;
+            _lastCondition = null;
+            _lastInjuries = (InjuryKinds)(-1);
+        }
+
+        private static VisualElement Meter(out VisualElement fill, string variant)
+        {
+            var track = new VisualElement { pickingMode = PickingMode.Ignore };
+            track.AddToClassList("hb-meter");
+            if (variant != null)
+            {
+                track.AddToClassList(variant);
+            }
+
+            fill = new VisualElement { pickingMode = PickingMode.Ignore };
+            fill.AddToClassList("hb-meter__fill");
+            fill.style.width = Length.Percent(0f);
+            track.Add(fill);
+            return track;
         }
 
         private static Label NewLabel(string cssClass)
         {
             var label = new Label { pickingMode = PickingMode.Ignore };
             label.AddToClassList(cssClass);
-            label.style.unityTextAlign = TextAnchor.MiddleCenter;
-            label.style.paddingLeft = label.style.paddingRight = Px(6f);
             return label;
         }
 

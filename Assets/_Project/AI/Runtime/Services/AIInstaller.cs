@@ -31,7 +31,7 @@ namespace HollowBelow.AI.Engine
         public void Install(IServiceRegistry registry, InstallContext context)
         {
             var clock = new AIClock();
-            var perception = new UnityPerceptionWorld((1 << 11) | (1 << 12));
+            var perception = new UnityPerceptionWorld((1 << HollowBelow.Contracts.Ids.GameLayers.WorldStatic) | (1 << HollowBelow.Contracts.Ids.GameLayers.WorldDynamic));
             var trail = new PlayerTrail();
             var random = new DeterministicRandom(Environment.TickCount);
             var director = new AIDirector(clock, context.EventBus, random);

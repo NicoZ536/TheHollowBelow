@@ -131,22 +131,37 @@ namespace HollowBelow.Gameplay.Tests
         }
 
         [Test]
-        public void ReloadLatestPicksNewestSaveAndKeepsDeathCount()
+        public void DeathCountSurvivesTheFlowReloadingACheckpoint()
         {
-            _checkpoints.RequestAutosave("early", true);
+            _checkpoints.OnCheckpointReached("checkpoint.z2_before_chase", true);
             _checkpoints.Tick(1f);
-            _now = _now.AddMinutes(5);
-            _checkpoints.OnStoryBeat("beat.act1_elevator");
-            _checkpoints.Tick(1f);
-            _now = _now.AddMinutes(5);
-            Assert.That(_checkpoints.ManualSave(3, "savepoint.a", null), Is.EqualTo(ManualSaveResult.Saved));
-            Assert.That(_checkpoints.FindLatestSlot(), Is.EqualTo("slot_3"));
+            Assert.That(_progress.Deaths, Is.Zero);
 
             _bus.Publish(new PlayerKilled(DamageKind.Bite, 1));
+            Assert.That(_progress.Deaths, Is.EqualTo(1));
+
+            // The lead session flow loads the newest slot (SaveService publishes LoadCompleted).
+            Assert.That(_saves.Load(CheckpointService.CheckpointSlot).Success, Is.True);
+            Assert.That(_progress.Deaths, Is.EqualTo(1), "death +1 kept although the save had 0");
+
             _bus.Publish(new PlayerKilled(DamageKind.Bite, 1));
-            Assert.That(_checkpoints.ReloadLatest(), Is.True);
+            _saves.Load(CheckpointService.CheckpointSlot);
             Assert.That(_progress.Deaths, Is.EqualTo(2));
-            Assert.That(_progress.HasReachedBeat("beat.act1_elevator"), Is.True);
+            Assert.That(_checkpoints.HasPendingAutosave, Is.False);
+        }
+
+        [Test]
+        public void DeathCarryIsAppliedOnlyOnceAndOnlyAfterADeath()
+        {
+            _checkpoints.OnCheckpointReached("checkpoint.a", true);
+            _checkpoints.Tick(1f);
+            _bus.Publish(new PlayerKilled(DamageKind.Bite, 1));
+            Assert.That(_saves.Load(CheckpointService.CheckpointSlot).Success, Is.True);
+            Assert.That(_progress.Deaths, Is.EqualTo(1));
+
+            // A later load without a new death (e.g. from the main menu) restores the saved value.
+            Assert.That(_saves.Load(CheckpointService.CheckpointSlot).Success, Is.True);
+            Assert.That(_progress.Deaths, Is.Zero);
         }
 
         [Test]
@@ -169,7 +184,7 @@ namespace HollowBelow.Gameplay.Tests
             _checkpoints.RequestAutosave("x", true);
             _checkpoints.Tick(1f);
             _difficulty.SetLevel(DifficultyLevel.Story);
-            Assert.That(_checkpoints.ReloadLatest(), Is.True);
+            Assert.That(_saves.Load(CheckpointService.AutosaveSlot).Success, Is.True);
             Assert.That(_difficulty.Current.Level, Is.EqualTo(DifficultyLevel.Hard));
         }
     }
