@@ -48,16 +48,16 @@ namespace HollowBelow.Gameplay.Player.Vitals
     /// <summary>
     /// Player health, injuries (bleeding, fracture, concussion, burn) and psychological stress.
     /// Pure C#: the engine forwards damage from hazards/enemies and ticks it once per frame.
-    /// Implements <see cref="IDamageTarget"/> so enemies and world hazards damage the player through the contract.
+    /// Implements <see cref="IDamageTarget"/>; the Runtime exposes it as Contracts IDamageable and forwards
+    /// Contracts StressImpulse events to <see cref="AddStress"/>.
     /// </summary>
-    public sealed class PlayerVitals : IDamageTarget, ISaveable, IDisposable
+    public sealed class PlayerVitals : IDamageTarget, ISaveable
     {
         public const string SaveSectionKey = "player.vitals";
 
         private readonly VitalsConfig _config;
         private readonly IEventBus _eventBus;
         private readonly IDifficultyService _difficulty;
-        private readonly IDisposable _stressSubscription;
 
         private float _bleedSeverity;
         private float _bleedTimer;
@@ -79,10 +79,6 @@ namespace HollowBelow.Gameplay.Player.Vitals
             _eventBus = eventBus;
             _difficulty = difficulty;
             Health = _config.MaxHealth;
-            if (eventBus != null)
-            {
-                _stressSubscription = eventBus.Subscribe<StressRaised>(e => AddStress(e.Amount01));
-            }
         }
 
         public float Health { get; private set; }
@@ -401,7 +397,6 @@ namespace HollowBelow.Gameplay.Player.Vitals
             PublishVitals(force: true);
         }
 
-        public void Dispose() => _stressSubscription?.Dispose();
 
         private void ApplyInjuries(DamageKind type, float amount)
         {

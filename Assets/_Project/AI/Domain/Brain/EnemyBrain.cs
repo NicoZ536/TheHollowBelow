@@ -574,7 +574,7 @@ namespace HollowBelow.AI.Brain
                 if (result.NoiseRadius > 0f)
                 {
                     // Enemy noises are not player noises: other creatures may react, the player hears them.
-                    Environment.EventBus?.Publish(new NoiseSignal(door.Position, result.NoiseRadius, NoiseKind.Door, SourceId, false));
+                    Environment.EventBus?.Publish(new NoiseEmitted(new NoiseSignal(door.Position, result.NoiseRadius, NoiseKind.Door, SourceId, false)));
                 }
 
                 break;

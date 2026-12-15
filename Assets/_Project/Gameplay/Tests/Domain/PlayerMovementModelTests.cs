@@ -186,3 +186,20 @@ namespace HollowBelow.Gameplay.Tests
         }
     }
 }
+
+namespace HollowBelow.Gameplay.Tests
+{
+    public sealed class SurfaceAcousticsTests
+    {
+        [NUnit.Framework.Test]
+        public void MapsPhysicsMaterialsToSurfacesNoiseAndCues()
+        {
+            NUnit.Framework.Assert.That(HollowBelow.Gameplay.Player.SurfaceAcoustics.SurfaceFromMaterialName("PM_Metal_Grate"), NUnit.Framework.Is.EqualTo("surface.metal_grate"));
+            NUnit.Framework.Assert.That(HollowBelow.Gameplay.Player.SurfaceAcoustics.SurfaceFromMaterialName("PM_Carpet (Instance)"), NUnit.Framework.Is.EqualTo("surface.carpet"));
+            NUnit.Framework.Assert.That(HollowBelow.Gameplay.Player.SurfaceAcoustics.SurfaceFromMaterialName("Rubber"), NUnit.Framework.Is.EqualTo("surface.concrete"));
+            NUnit.Framework.Assert.That(HollowBelow.Gameplay.Player.SurfaceAcoustics.NoiseMultiplier("surface.carpet"), NUnit.Framework.Is.LessThan(1f));
+            NUnit.Framework.Assert.That(HollowBelow.Gameplay.Player.SurfaceAcoustics.NoiseMultiplier("surface.glass_debris"), NUnit.Framework.Is.GreaterThan(1.5f));
+            NUnit.Framework.Assert.That(HollowBelow.Gameplay.Player.SurfaceAcoustics.FootstepCue("surface.metal_grate"), NUnit.Framework.Is.EqualTo("sfx.footstep.metal_grate"));
+        }
+    }
+}

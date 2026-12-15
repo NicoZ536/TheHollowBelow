@@ -106,9 +106,8 @@ namespace HollowBelow.Gameplay.Tests
         [Test]
         public void StressImpulsesRaiseStressWhichDecays()
         {
-            var bus = new EventBus();
-            var vitals = new PlayerVitals(null, bus, null);
-            bus.Publish(new StressRaised(0.6f, "test"));
+            var vitals = new PlayerVitals(null, new EventBus(), null);
+            vitals.AddStress(0.6f);
             Assert.That(vitals.Stress01, Is.EqualTo(0.6f).Within(1e-4f));
             for (int i = 0; i < 100; i++)
             {
