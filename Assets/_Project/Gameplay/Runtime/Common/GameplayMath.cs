@@ -101,3 +101,28 @@ namespace HollowBelow.Gameplay
         }
     }
 }
+
+namespace HollowBelow.Gameplay
+{
+    /// <summary>Process-independent string hashing (string.GetHashCode is randomized per process on .NET).</summary>
+    public static class StableHash
+    {
+        public static int Fnv1a(string value)
+        {
+            unchecked
+            {
+                uint hash = 2166136261;
+                if (value != null)
+                {
+                    foreach (char c in value)
+                    {
+                        hash ^= c;
+                        hash *= 16777619;
+                    }
+                }
+
+                return (int)hash;
+            }
+        }
+    }
+}
