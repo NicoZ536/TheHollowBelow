@@ -192,6 +192,27 @@ class VerdictTests(unittest.TestCase):
         self.assertIn("last_window_fps", " ".join(res.reasons))
 
 
+class ThermalTests(unittest.TestCase):
+    def test_nominal_thermal_log_keeps_pass(self):
+        res = run(synth(11 * 60, fps=45), tier=10)
+        pa.apply_thermal(res, pa.parse_thermal_log("unix_s,source,state\n1,powermetrics,Nominal\n11,powermetrics,Nominal\n"))
+        self.assertEqual(res.verdict, "PASS")
+        self.assertEqual(res.metrics["thermal_non_nominal_pct"], 0.0)
+
+    def test_throttling_is_reported_as_warning(self):
+        res = run(synth(11 * 60, fps=45), tier=10)
+        log = "unix_s,source,state\n100,powermetrics,Nominal\n400,powermetrics,Moderate\n410,powermetrics,Heavy\n"
+        pa.apply_thermal(res, pa.parse_thermal_log(log))
+        self.assertEqual(res.verdict, "PASS_WITH_WARNINGS")
+        self.assertEqual(res.metrics["thermal_first_non_nominal_after_s"], 300.0)
+
+    def test_pmset_text_is_normalised(self):
+        rows = pa.parse_thermal_log("unix_s,source,state\n1,pmset,Note: No thermal warning level has been recorded "
+                                    "Note: No performance warning level has been recorded\n2,pmset,CPU_Speed_Limit = 70\n")
+        self.assertEqual(rows[0][1], "pmset-nominal")
+        self.assertTrue(rows[1][1].startswith("pmset-warning"))
+
+
 class CliTests(unittest.TestCase):
     def test_cli_exit_codes_and_outputs(self):
         with tempfile.TemporaryDirectory() as d:

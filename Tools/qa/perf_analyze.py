@@ -412,6 +412,44 @@ def analyze(log: PerfLog, thresholds: Optional[Dict[str, float]] = None,
     return res
 
 
+# ----------------------------------------------------------------------- thermal
+NOMINAL_STATES = {"nominal", "pmset-nominal"}
+
+
+def parse_thermal_log(text: str) -> List[Tuple[float, str]]:
+    """Reads Tools/qa/macos_thermal_log.sh output: unix_s,source,state."""
+    rows: List[Tuple[float, str]] = []
+    for row in csv.DictReader(io.StringIO(text)):
+        try:
+            t = float(row["unix_s"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        state = (row.get("state") or "").strip()
+        if (row.get("source") or "") == "pmset":
+            # pmset reports "No ... warning level has been recorded" when nothing is limited
+            low = state.lower()
+            state = "pmset-nominal" if ("no thermal warning" in low and "no performance warning" in low) or not low \
+                else "pmset-warning: " + state
+        rows.append((t, state))
+    return rows
+
+
+def apply_thermal(res: Result, samples: List[Tuple[float, str]]) -> None:
+    if not samples:
+        res.metrics["thermal_samples"] = 0
+        return
+    hot = [(t, s) for t, s in samples if s.lower() not in NOMINAL_STATES]
+    res.metrics["thermal_samples"] = len(samples)
+    res.metrics["thermal_non_nominal_pct"] = round(100.0 * len(hot) / len(samples), 1)
+    res.metrics["thermal_states_seen"] = sorted({s for _, s in samples})
+    if hot:
+        res.metrics["thermal_first_non_nominal_after_s"] = round(hot[0][0] - samples[0][0], 1)
+        res.checks.append(Check("thermal_state", SOFT, False, f"{len(hot)}/{len(samples)} samples non-nominal",
+                                "all nominal", "device throttled; compare FPS trend with these timestamps"))
+        if res.verdict == "PASS":
+            res.verdict = "PASS_WITH_WARNINGS"
+
+
 # ------------------------------------------------------------------------ output
 def to_markdown(res: Result, source: str = "") -> str:
     out = [f"# Performance run: {res.meta.get('scenario', source or 'unknown')}", ""]
@@ -471,6 +509,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--tier", type=int, choices=(10, 20, 30), default=None,
                     help="long-run tier in minutes; shorter runs become INCOMPLETE")
     ap.add_argument("--thresholds", type=Path, default=None)
+    ap.add_argument("--thermal", type=Path, default=None, help="CSV from Tools/qa/macos_thermal_log.sh")
     ap.add_argument("--json", type=Path, default=None)
     ap.add_argument("--markdown", type=Path, default=None)
     args = ap.parse_args(argv)
@@ -482,6 +521,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                           if not k.startswith("_")}
         log = parse_log(args.log.read_text(encoding="utf-8"))
         res = analyze(log, thresholds, args.tier)
+        if args.thermal:
+            apply_thermal(res, parse_thermal_log(args.thermal.read_text(encoding="utf-8")))
     except Exception as exc:  # noqa: BLE001
         print(f"perf_analyze: tool failure: {exc!r}", file=sys.stderr)
         return 2
