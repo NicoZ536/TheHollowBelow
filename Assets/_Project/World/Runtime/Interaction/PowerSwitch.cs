@@ -1,5 +1,6 @@
 using System;
 using HollowBelow.Contracts.Audio;
+using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.Interaction;
 using HollowBelow.Contracts.Perception;
 using HollowBelow.Contracts.Story;
@@ -43,6 +44,12 @@ namespace HollowBelow.World.Interaction
         private float _noiseRadius = 25f;
 
         public string InteractableId => _interactableId;
+
+        private void Awake()
+        {
+            // The interaction system finds IInteractable implementers by physics query on the Interactable layer.
+            gameObject.layer = GameLayers.Interactable;
+        }
 
         public bool TryGetPrompt(in InteractionRequest request, out InteractionPrompt prompt)
         {

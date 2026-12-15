@@ -54,7 +54,7 @@ namespace HollowBelow.World.Tests
         /// <summary>
         /// Wraps rooms/connections JSON fragments into a minimal schema-1 document. Zone "zone.t" and grid "grid.t" (unpowered) exist.
         /// </summary>
-        public static FacilityLayout Build(string rooms, string connections, string start = "room.a", string goal = "room.c", string spawns = null)
+        public static FacilityLayout Build(string rooms, string connections, string start = "room.a", string goal = "room.c", string spawns = null, string routes = null)
         {
             string json =
                 "{ \"schema\": 1, \"startRoom\": \"" + start + "\", \"goalRoom\": \"" + goal + "\"," +
@@ -62,7 +62,8 @@ namespace HollowBelow.World.Tests
                 " \"powerGrids\": [ { \"id\": \"grid.t\", \"initiallyPowered\": false } ]," +
                 " \"rooms\": [" + rooms + "]," +
                 " \"connections\": [" + connections + "]," +
-                " \"spawns\": [" + (spawns ?? "{ \"id\": \"spawn.start\", \"room\": \"" + start + "\", \"kind\": \"player\" }") + "]" +
+                " \"spawns\": [" + (spawns ?? "{ \"id\": \"spawn.start\", \"room\": \"" + start + "\", \"kind\": \"player\" }") + "]," +
+                " \"routes\": [" + (routes ?? string.Empty) + "]" +
                 "}";
             return FacilityLayoutReader.Parse(json);
         }

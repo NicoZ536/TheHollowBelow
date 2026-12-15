@@ -15,7 +15,7 @@ namespace HollowBelow.Audio
 {
     /// <summary>
     /// Zone ambience, room tone, hum, choir layer, incidental details, room acoustics and tension (docs/systems/audio.md §4.3, §7).
-    /// Inputs: ZoneStateChanged (zone default bed amb.&lt;zone&gt;.bed), AudioZoneChanged (audiozone.* → Content/audio_zones.tsv),
+    /// Inputs: ZoneStateChanged (zone rows of Content/audio_zones.tsv), AudioZoneChanged (audiozone.* rows: preset, bed, room tone, room layer),
     /// IHumField (hum presence, quiet rooms), CouplingChanged (choir layer, dampening), ThreatLevelChanged, NearestEnemyChanged,
     /// TensionPhaseChanged (pacing authority gameplay-ai, ADR-029). Ticks at 10 Hz.
     /// </summary>
@@ -51,11 +51,12 @@ namespace HollowBelow.Audio
         private float _reverbBlend = 1f;
         private string _zoneBed = string.Empty, _zoneTone = string.Empty;
         private AudioZoneSettings _audioZone;
-        private AudioHandle _bed, _roomTone, _hum, _choir, _drone, _body;
-        private string _bedPlaying = string.Empty, _tonePlaying = string.Empty;
+        private AudioHandle _bed, _roomTone, _layer, _hum, _choir, _drone, _body;
+        private string _bedPlaying = string.Empty, _tonePlaying = string.Empty, _layerPlaying = string.Empty;
         private PacingPhase _phase = PacingPhase.Calm;
         private float _phaseIntensity;
         private float _scriptedTension;
+        private float _humIntensity = 0.5f;
         private float _silenceTimer;
 
         public AmbienceDirector(IServiceRegistry services, IEventBus events, AudioCueService cues)
@@ -100,6 +101,7 @@ namespace HollowBelow.Audio
             _subscriptions.Add(_events.Subscribe<NearestEnemyChanged>(OnNearestEnemy));
             _subscriptions.Add(_events.Subscribe<CouplingChanged>(OnCoupling));
             _subscriptions.Add(_events.Subscribe<TensionPhaseChanged>(OnPhase));
+            _subscriptions.Add(_events.Subscribe<HumIntensityChanged>(OnHumIntensity));
             _subscriptions.Add(_events.Subscribe<AmbientSilenceRequested>(OnSilence));
             _subscriptions.Add(_events.Subscribe<ScriptedTensionRequested>(OnScriptedTension));
             if (_services.TryResolve(out ITickScheduler scheduler)) _tick = scheduler.Register(this, TickPhase.LateUpdate, 110, TickInterval);
@@ -139,7 +141,9 @@ namespace HollowBelow.Audio
             string tone = _audioZone != null && _audioZone.RoomTone.Length > 0 ? _audioZone.RoomTone : _zoneTone;
             EnsureLayer(ref _bed, ref _bedPlaying, bed, weights.Base);
             EnsureLayer(ref _roomTone, ref _tonePlaying, tone, Mathf.Max(weights.Base, 0.35f));
-            EnsureFixedLayer(ref _hum, "amb.hum.array_40hz", weights.Hum);
+            EnsureLayer(ref _layer, ref _layerPlaying, _audioZone != null ? _audioZone.Layer : string.Empty, Mathf.Max(weights.Base, InQuietRoom ? 1f : 0f));
+            EnsureFixedLayer(ref _hum, "amb.hum.array_40hz", weights.Hum * HumVoicing.Level(_humIntensity));
+            if (_hum.IsValid) _cues.SetVoiceShape(_hum, HumVoicing.PitchRatio(_humIntensity, Coupling), 22000f, 10f);
             EnsureFixedLayer(ref _choir, "amb.hum.choir_layer", weights.Choir);
             EnsureFixedLayer(ref _drone, "amb.tension.drone_low", weights.TensionLayer);
             EnsureFixedLayer(ref _body, "amb.quiet_room.body", InQuietRoom ? weights.Body : 0f);
@@ -194,9 +198,18 @@ namespace HollowBelow.Audio
         private void OnZoneState(ZoneStateChanged evt)
         {
             if (evt.State != ZoneState.Active) return;
+            // Zone defaults come from the zone rows of audio_zones.tsv (bed ids defined by world-environment, ADR-030).
+            if (_zones.TryGetValue(evt.ZoneId, out var zone))
+            {
+                _zoneBed = zone.Bed;
+                _zoneTone = zone.RoomTone;
+                return;
+            }
             _zoneBed = CueFor(_bedByZone, evt.ZoneId, ".bed");
             _zoneTone = CueFor(_toneByZone, evt.ZoneId, ".room_tone");
         }
+
+        private void OnHumIntensity(HumIntensityChanged evt) => _humIntensity = Mathf.Clamp01(evt.Intensity01);
 
         private void OnThreat(ThreatLevelChanged evt) => Threat = (ThreatTier)(int)evt.Current;
 

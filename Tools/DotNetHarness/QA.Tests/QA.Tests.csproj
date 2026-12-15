@@ -1,0 +1,44 @@
+<!-- THE HOLLOW BELOW - QA harness (Owner: qa-integration, Session 6). Discovered by Tools/ci/run_harnesses.py.
+     Runs (1) the QA domain tests from Assets/_Project/QA/Tests/Domain and (2) black-box acceptance tests
+     against other sessions' engine-free code. Each system is detected by its folder; a THB_HAS_* define switches on
+     the matching tests in Acceptance/, so the project also builds on branches without that system.
+       dotnet test Tools/DotNetHarness/QA.Tests -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>HollowBelow.QA.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HollowBelow.Pure.csproj" />
+    <!-- QA domain tests (also run by Unity as EditMode tests) and the shared contract fakes. -->
+    <Compile Include="../../../Assets/_Project/QA/Tests/Domain/**/*.cs" Link="QA/Tests/Domain/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../../Assets/_Project/Contracts/Testing/**/*.cs" Link="Contracts/Testing/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Test-only simulation of gameplay-ai (included by path, not copied), used by the QA AI fault-case tests. -->
+    <ThbAiSimulation Include="../../../Assets/_Project/AI/Tests/Domain/AISimulation.cs" />
+    <Compile Include="@(ThbAiSimulation)" Link="AI/Tests/Domain/AISimulation.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Rendering engine-free code (HollowBelow.Rendering.Domain) is part of HollowBelow.Pure; detected for the define only. -->
+    <ThbRenderingDomain Include="../../../Assets/_Project/Rendering/Domain/**/*.cs" />
+  </ItemGroup>
+  <Target Name="ThbDetectSystems" BeforeTargets="CoreCompile">
+    <PropertyGroup Condition="'@(ThbRenderingDomain)' != ''">
+      <DefineConstants>$(DefineConstants);THB_HAS_RENDERING_CORE</DefineConstants>
+    </PropertyGroup>
+    <PropertyGroup Condition="'@(ThbAiSimulation)' != ''">
+      <DefineConstants>$(DefineConstants);THB_HAS_AI_SIM</DefineConstants>
+    </PropertyGroup>
+    <Message Importance="high" Text="QA harness: AI simulation NOT present - EnemyAiFaultTests are not compiled" Condition="'@(ThbAiSimulation)' == ''" />
+    <Message Importance="high" Text="QA harness: rendering core detected" Condition="'@(ThbRenderingDomain)' != ''" />
+    <Message Importance="high" Text="QA harness: rendering core NOT present - its acceptance tests are not compiled" Condition="'@(ThbRenderingDomain)' == ''" />
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+</Project>

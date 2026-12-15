@@ -17,7 +17,7 @@ Weiterführend (im eigenen Bereich, von Unity ignoriert):
 | `HollowBelow.World.Domain` | `World/Domain/` | Engine-frei: Parser, Validator, Progressions-Solver, Zonen-Graph, Streaming-Planer, Treppenplaner, Greybox-Geometrie, Flackermuster |
 | `HollowBelow.World` | `World/Runtime/` | Unity-Schicht: Services (Streaming, Strom, Hum-Feld, Spawns, Layout-Abfrage, Trigger-Gedächtnis, Flicker-Treiber) und Komponenten |
 | `HollowBelow.World.Editor` | `World/Editor/` | Greybox-Generator, Layout-Validierung, Szenen-Audit, Build-Settings-Helfer |
-| Tests | `World/Tests/Domain` (Unity + .NET-Harness), `World/Tests/EditMode` (Unity) | 53 Domain- und 16 Service-Tests |
+| Tests | `World/Tests/Domain` (Unity + .NET-Harness), `World/Tests/EditMode` (Unity) | 62 Domain- und 20 Service-Tests |
 | Harness | `World/Tests/DotNetHarness~/WorldDomainTests.csproj` | `dotnet test` außerhalb Unity, von `Tools/ci/run_harnesses.py` gefunden |
 
 **Abweichung von ARCHITECTURE §10.11 – entschieden in ADR-030 (akzeptiert):** Statt je Zone einer `ZoneDefinition`-ScriptableObject-Instanz liegen die Zonendaten (ID, Szene, Nachbarn implizit über Verbindungen, Ambience-ID, Speicherbudget) in `FacilityLayout.json`. Grund: Cloud-Sessions können keine `.asset`-Instanzen zuverlässig erzeugen, die JSON-Datei ist diff- und reviewbar und wird vollständig automatisch validiert.
@@ -71,7 +71,9 @@ Koordinaten: Schachtachse im Ursprung, Ebenen −540 / −560 / −575 / −600 
   "powerGrids": [{ "id": "grid.lab_main", "initiallyPowered": false }],
   "lightingProfiles": [{ "id": "lighting.quiet_room", "powered": { "color": "#F2EEE6", "intensity": 0.9, "flicker": "none" },
                 "unpowered": { "color": "#F2EEE6", "intensity": 0.6, "flicker": "none" }, "fog": 0.0, "behavior": "quiet_room" }],
-  "spawns":  [{ "id": "spawn.z3_watcher_observation", "room": "room.z3_observation", "kind": "enemy", "archetype": "watcher" }],
+  "spawns":  [{ "id": "spawn.z3_watcher_2", "room": "room.z3_subject_corridor", "kind": "enemy", "archetype": "enemy.watcher",
+                "position": [80, -560, 32], "yaw": 270, "route": "route.z3_subject_wing" }],
+  "routes":  [{ "id": "route.z3_subject_wing", "zone": "zone.z3_clinical", "loop": false, "points": [[51, -560, 34], [60, -560, 32], [78, -560, 32], [102, -560, 32]] }],
   "triggers":[{ "id": "trigger.l2_quiet_room_2", "room": "room.z3_quiet_room_2", "kind": "story" }] }
 ```
 
@@ -102,6 +104,7 @@ IDs/Kategorien/Duplikate · Referenzen · Rechtecke/Höhen · 3D-Überschneidung
 | `TriggeredLightReaction` | `StoryTriggerActivated` | Licht-Schockmomente (Blackout, Surge, Chase) auf eine Lichtgruppe, danach Rückkehr zum echten Stromzustand. |
 | `PowerSwitch` | `IInteractable` | Schalter/Maschinen (Owner world laut Contract): Schalten mit Flag-Bedingungen, `NoiseEvent` (Maschine, 25 m), Sound über `IAudioCueService`. |
 | `WorldLayoutQuery` | `IWorldLayoutQuery` (ADR-030) | Schlösser je Verbindungs-ID (Items, Flags, Netze) und Raum/Zone an einer Position, allokationsfrei. |
+| `EnemySpawnMarkerService`, `PatrolRouteMarker` | `IEnemySpawnMarkers` | Gegnermarker und Routen, §5c. |
 | `RoomMarker` | – | Kennzeichnet Raumwurzeln in Szenen (ID, Lichtprofil, Nebeldichte, Greybox-Status) für Tools und rendering. |
 
 Installer: `WorldInstaller` (`ServiceInstallOrder.World`), lädt das Layout aus `Resources/World/FacilityLayout`.
@@ -200,6 +203,30 @@ Raumwerte: `room.z1_shaft_hall` 0.05, `room.z2_lift_landing` 0.25, `room.z4_arra
 | `spawn.bench_bm08_p03` | `room.z2_corridor_a` | -10, -540, 20 | 270° |
 | `spawn.bench_bm08_p04` | `room.z2_corridor_a` | -28, -540, 20 | 270° |
 
+## 5c. Gegner-Spawnmarker und Patrouillenrouten (`IEnemySpawnMarkers`, W-11)
+
+`EnemySpawnMarkerService` liest Gegner-Spawns (`kind: enemy`, Archetyp aus `EnemyIds`, exakte Position + Yaw, optionale Route) und Routen (`routes`) aus dem Layout und stellt sie je Zone allokationsfrei bereit (`GetMarkers`, `GetPatrolRoute`; Schleifen-Routen enden wieder am Startpunkt). gameplay-ai spawnt bei `ZoneStateChanged` und entscheidet über Aktivierung und Budget (≤ 4 aktiv).
+
+Validierung: Archetyp ∈ `EnemyIds`, Position im Raum, Route existiert und liegt in derselben Zone, jeder Wegpunkt liegt in einem Raum der Zone, aufeinanderfolgende Wegpunkte liegen im selben Raum oder in Räumen mit Tür/Öffnung dazwischen (keine Wege durch Wände). ID-Schema `spawn.<zone>_<archetyp>_<n>`, Routen `route.<zone>_<name>`.
+
+| Marker | Archetyp | Raum | Position (x, y, z) | Yaw | Route |
+|---|---|---|---|---|---|
+| `spawn.z2_listener_1` | `enemy.listener` | `room.z2_canteen` | -24, -540, 8 | 90° | `route.z2_canteen_round` |
+| `spawn.z2_listener_2` | `enemy.listener` | `room.z2_corridor_a` | -20, -540, 20 | 90° | `route.z2_corridor_a_sweep` |
+| `spawn.z3_watcher_1` | `enemy.watcher` | `room.z3_observation` | 90, -560, 27 | 0° | – (stationär/jagend) |
+| `spawn.z3_watcher_2` | `enemy.watcher` | `room.z3_subject_corridor` | 80, -560, 32 | 270° | `route.z3_subject_wing` |
+| `spawn.z6_hunter_1` | `enemy.hunter` | `room.z6_gallery_north` | 180, -600, 11 | 90° | `route.z6_gallery_loop` |
+| `spawn.z6_hunter_2` | `enemy.hunter` | `room.z6_conveyor_hall` | 215, -600, 0 | 270° | – (stationär/jagend) |
+
+| Route | Zone | Art | Wegpunkte (x, z; y = Boden) |
+|---|---|---|---|
+| `route.z2_canteen_round` | `zone.z2_level1` | Schleife | (-28, 4) → (-16, 4) → (-16, 16) → (-28, 16) |
+| `route.z2_corridor_a_sweep` | `zone.z2_level1` | hin und zurück | (-28, 20) → (-10, 20) → (0, 20) → (14, 20) → (28, 20) |
+| `route.z3_subject_wing` | `zone.z3_clinical` | hin und zurück | (51, 34) → (60, 32) → (78, 32) → (102, 32) |
+| `route.z6_gallery_loop` | `zone.z6_galleries` | Schleife | (162, 11) → (198, 11) → (206, 4) → (190, -4) → (185, 11) |
+
+Platzierung nach LEVEL_NARRATIVE_BEATS: Listener (Teo) in Kantine und Flur A (CH02), Watcher (Ines) im Observationsraum und auf dem Probandenflur (CH03), Hunter (Tell) auf Nordstrecke und in der Förderhalle (CH06). Im Greybox-Generator werden Routen als `PatrolRouteMarker` (Gizmo) gezeichnet; auf den Karten als rote gestrichelte Linien.
+
 ## 6. Schnittstellen zu anderen Sessions (Vereinbarungsvorschläge)
 
 Kanal laut AGENT_PROTOCOL: GitHub-Issues. Die folgenden Punkte gehen als Issues an die Owner; bis zur Bestätigung gelten sie als Vorschlag.
@@ -218,12 +245,12 @@ Kanal laut AGENT_PROTOCOL: GitHub-Issues. Die folgenden Punkte gehen als Issues 
 - Gameplay-Trigger: `CheckpointReached` (Checkpoint-Volumen) und `AudioZoneChanged` (Raumortung) siehe §5b.
 
 ### 6.3 Gegner-Spawns (gameplay-ai)
-- Marker `spawn.*` mit `kind: enemy` und `archetype` (listener, watcher, hunter) in den Räumen laut Manifest; gameplay-ai entscheidet über Aktivierung, Routen, Anzahl (≤ 4 aktiv).
-- world liefert NavMesh (NavMeshSurface je Zonenszene, Bake per human-required-Issue) und `enemy_patrol`-Tags als Hinweis auf Patrouillenräume.
+- `IEnemySpawnMarkers` (§5c): Marker und Patrouillenrouten; gameplay-ai entscheidet über Aktivierung und Anzahl (≤ 4 aktiv).
+- world liefert NavMesh: `NavMeshSurface` (sammelt Physik-Collider der Zone) an jeder Greybox-Zonenwurzel, gebacken beim Generieren bzw. per *Bake NavMesh In Open Scenes*; `enemy_patrol`-Tags markieren Patrouillenräume.
 
 ### 6.4 Audio-Zonen und Ambience (story-audio)
 - **Ambience spielt ausschließlich story-audio (ADR-030).** world liefert nur Daten: Zonen-Ambience (§2, Feld `ambience` der Zone) und Raum-Ambience für markante Räume (Feld `ambience` des Raums, unten). story-audio liest sie aus dieser Doku bzw. reagiert auf `ZoneStateChanged`, `PlayerRoomChanged`, `AudioZoneChanged`.
-- Raumakustik: `AudioReverbZone` je Raum mit Preset aus dem Raumtyp (Generator, `ReverbFor`); story-audio kann Presets/Mixer-Snapshots je `audiozone.*` überschreiben.
+- Raumakustik gehört story-audio: der `AmbienceDirector` blendet bei `AudioZoneChanged` auf das kalibrierte Preset je `audiozone.*`. Der Greybox-Generator setzt **keine** `AudioReverbZone`s mehr (#116); nur mit dem Editor-Schalter *Preview Reverb In Greybox* entstehen `EditorOnly`-markierte Vorschau-Zonen, die nicht in Builds gelangen.
 - Audio-Zonen-IDs: §5b. Hum: `IHumField` (§5a).
 
 | Raum | Raum-Ambience (zusätzlich zur Zonen-Ambience) |
@@ -282,6 +309,7 @@ Assets/_Project/
 - Licht: gebacken/gemischt (ADR durch rendering), Echtzeit nur Taschenlampe + ≤ 2 Schattenlichter; Light-Probe-Gruppen je Raum, Reflection Probes in Räumen mit nassen Böden/Glas.
 - Occlusion Culling: Wände/Decken `OccluderStatic`, Props `OccludeeStatic`, Bake je Zonenszene; Türen als Portale (Occlusion Portal an Schleusen und Schutztoren).
 - Mesh-Combining nur für statische, nicht interaktive Kleinteil-Cluster derselben Materialien (z. B. Regalinhalte, Rohrbündel); GPU-Instancing für wiederholte Props (Stühle, Betten, Server-Racks, Lichterketten-Birnen).
+- Layer (W-12, `Contracts.Ids.GameLayers`, keine Layer-Strings im World-Code): Greybox-/Kit-Geometrie `WorldStatic`, Trigger-/Checkpoint-Volumen `Trigger` (setzen sich in `Awake` selbst), Schalter/Maschinen `Interactable`.
 - Collider: Box/Kapsel oder `UCX_`-Low-Poly; nie Render-Mesh als MeshCollider für Props; Wände/Böden: Box-Collider je Modul.
 
 ### 7.3 Modulares Kit (Raster laut ASSET_PIPELINE §4)
@@ -293,12 +321,12 @@ LODGroup ab 2.000 Dreiecken, 50 % je Stufe, Cull ≤ 2 % (Kleinteile 4 %); Texel
 ### 7.5 Greybox-Workflow (W-03)
 1. Layout in `FacilityLayout.json` ändern.
 2. Edit-Mode-Tests / `dotnet test "Assets/_Project/World/Tests/DotNetHarness~/WorldDomainTests.csproj"` → keine Fehler.
-3. Unity: *Hollow Below → World → Validate Facility Layout*, dann *Generate Blockout Scenes* (idempotent, überschreibt nur `GB_*`-Szenen), *Add World Scenes To Build Settings*.
-4. Licht/NavMesh/Occlusion backen (human-required-Issue).
+3. Unity: *Hollow Below → World → Validate Facility Layout*, *Create Surface Physics Materials*, dann *Generate Blockout Scenes* (idempotent, überschreibt nur `GB_*`-Szenen, backt das NavMesh je Zone), *Add World Scenes To Build Settings*.
+4. Licht und Occlusion backen (human-required #75); NavMesh nach Layoutänderungen mit *Bake NavMesh In Open Scenes* erneuern.
 5. Karten neu erzeugen: `python3 "Assets/_Project/World/Tools~/render_layout_map.py"`.
 6. Art-Szene `{prefix}` ersetzt die Greybox schrittweise; *Audit Open Scenes Against Layout* vor jedem PR.
 
-Der Generator erzeugt: Böden/Decken/Wände mit Türöffnungen, begehbare Zwischenpodest-Treppen, farbcodierte Türrahmen (grün offen, rot verschlossen, orange Einweg) mit `DoorSocket`, Schacht-/Aufzugsmarker, `SpawnPoint`s, `StoryTriggerVolume`s, `AudioReverbZone`s, Lichter aus den Lichtprofilen (`PoweredLightGroup`, `FaultyLight`). Alles trägt `GB_` und ist **keine** fertige Grafik.
+Der Generator erzeugt (idempotent: Szenen werden am selben Pfad überschrieben, GUIDs bleiben; Materialien und `PM_` werden wiederverwendet): `NavMeshSurface` mit gebackenem NavMesh (`NavMesh_GB_Z*.asset` neben der Szene), `PatrolRouteMarker` je Route, `HideSocket`s in Räumen mit Tag `hiding` (Einbauort für die Versteck-Prefabs von gameplay-ai), Böden/Decken/Wände mit Türöffnungen, begehbare Zwischenpodest-Treppen, farbcodierte Türrahmen (grün offen, rot verschlossen, orange Einweg) mit `DoorSocket`, Schacht-/Aufzugsmarker, `SpawnPoint`s, `StoryTriggerVolume`s, optional `EditorOnly`-Hallvorschau (Standard aus, #116), Lichter aus den Lichtprofilen (`PoweredLightGroup`, `FaultyLight`). Alles trägt `GB_` und ist **keine** fertige Grafik.
 
 ## 8. Asset-Liste je Zone (W-07)
 

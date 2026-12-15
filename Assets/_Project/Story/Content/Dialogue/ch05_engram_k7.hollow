@@ -301,6 +301,7 @@ SFX sfx.player.radio_squelch
 @channel log
 @priority normal
 @repeat true
+@first_effect counter.orlik_tapes+=1
 
 SFX sfx.orlik.tape_in
 DISPATCHER sub.orlik_f1_001 (phone line, calm): Emergency services, what's the address?
@@ -314,6 +315,7 @@ SFX sfx.orlik.tape_out
 @channel log
 @priority normal
 @repeat true
+@first_effect counter.orlik_tapes+=1
 
 SFX sfx.orlik.tape_in
 MARTA sub.orlik_f2_001 (rising, breath short): There's smoke, it's — it's in the bedroom. I think it's the blanket.
@@ -325,6 +327,7 @@ SFX sfx.orlik.tape_out
 @channel log
 @priority normal
 @repeat true
+@first_effect counter.orlik_tapes+=1
 
 SFX sfx.orlik.tape_in
 DISPATCHER sub.orlik_f3_001 (phone line): Can you leave the flat?
@@ -338,6 +341,7 @@ SFX sfx.orlik.tape_out
 @channel log
 @priority normal
 @repeat true
+@first_effect counter.orlik_tapes+=1
 
 SFX sfx.orlik.tape_in
 DISPATCHER sub.orlik_f4_001 (phone line, firm and kind): Don't open it. Go to a window. Is anyone else with you?
@@ -351,6 +355,7 @@ SFX sfx.orlik.tape_out
 @channel log
 @priority normal
 @repeat true
+@first_effect counter.orlik_tapes+=1
 
 SFX sfx.orlik.tape_in
 MARTA sub.orlik_f5_001 (clear, plain, almost apologetic): Only the television.
@@ -364,6 +369,7 @@ SFX sfx.orlik.tape_out
 @channel log
 @priority normal
 @repeat true
+@first_effect counter.orlik_tapes+=1
 
 SFX sfx.orlik.tape_in
 TV_HOST sub.orlik_f6_001 (background, TV speaker, cheerful): Not that one? Well, the audience seems to think—
@@ -378,6 +384,7 @@ SFX sfx.orlik.tape_out
 @channel log
 @priority normal
 @repeat true
+@first_effect counter.orlik_tapes+=1
 
 SFX sfx.orlik.tape_in_warbled
 DISPATCHER sub.orlik_f7_001 (phone line, steady): The fire service is two minutes away, Marta. Stay on the line with me.

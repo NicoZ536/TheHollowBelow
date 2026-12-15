@@ -20,6 +20,15 @@ namespace HollowBelow.Story.EditorTools
         public const string FallbackThemePath = StoryContentSetBuilder.ResourcesFolder + "/PF_StoryOverlay_Theme.tss";
         private const string DefaultRuntimeThemeName = "UnityDefaultRuntimeTheme";
 
+        /// <summary>Shared project theme (R-08, docs/systems/ui.md, owner rendering-performance).</summary>
+        public const string SharedThemePath = "Assets/_Project/UI/Theme/HollowBelowTheme.tss";
+
+        /// <summary>
+        /// Component that registers a UIDocument with the theme service (accessibility classes, UI scale). Added by type name:
+        /// docs/systems/ui.md §2 makes it a public Inspector component, so Story needs no assembly reference to HollowBelow.UI.
+        /// </summary>
+        public const string ThemedDocumentTypeName = "HollowBelow.UI.ThemedDocument, HollowBelow.UI";
+
         /// <summary>Sorting order of the story panel: above the HUD, below menus (UI owner decides the others).</summary>
         public const float PanelSortingOrder = 50f;
 
@@ -41,7 +50,12 @@ namespace HollowBelow.Story.EditorTools
                 AssetDatabase.CreateAsset(panelSettings, PanelSettingsPath);
             }
 
-            if (panelSettings.themeStyleSheet == null)
+            ThemeStyleSheet shared = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(SharedThemePath);
+            if (shared != null)
+            {
+                panelSettings.themeStyleSheet = shared;
+            }
+            else if (panelSettings.themeStyleSheet == null)
             {
                 ThemeStyleSheet theme = FindOrCreateTheme();
                 if (theme != null)
@@ -70,6 +84,19 @@ namespace HollowBelow.Story.EditorTools
                 var document = root.AddComponent<UIDocument>();
                 document.panelSettings = panelSettings;
                 var overlay = root.AddComponent<StoryOverlay>();
+                root.AddComponent<TerminalView>();
+                root.AddComponent<AudioAnalysisView>();
+                root.AddComponent<EquipmentView>();
+                Type themedDocument = Type.GetType(ThemedDocumentTypeName);
+                if (themedDocument != null)
+                {
+                    root.AddComponent(themedDocument);
+                }
+                else
+                {
+                    Debug.LogWarning("[Story] " + ThemedDocumentTypeName + " not found: the overlay keeps its built-in colours " +
+                        "(no high-contrast/colour-blind variants, no a11y.ui_scale).");
+                }
                 var serialized = new SerializedObject(overlay);
                 SerializedProperty documentProperty = serialized.FindProperty("_document");
                 if (documentProperty != null)

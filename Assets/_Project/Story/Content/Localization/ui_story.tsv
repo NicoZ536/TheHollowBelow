@@ -12,3 +12,26 @@ ui.story.interact_listen	Listen	Anhören
 ui.story.interact_pick_tape	Take recording	Aufnahme nehmen
 ui.story.log_playing	Playing recording	Aufnahme läuft
 ui.story.missing_text	[missing text]	[Text fehlt]
+ui.story.interact_terminal	Use terminal	Terminal benutzen
+ui.story.terminal_hint	Hint: the password is written down somewhere nearby.	Hinweis: Das Passwort steht irgendwo in der Nähe.
+ui.story.terminal_login_failed	ACCESS DENIED	ZUGRIFF VERWEIGERT
+ui.story.terminal_blocked	Not possible. Requirement not met.	Nicht möglich. Voraussetzung fehlt.
+ui.story.terminal_done	Already done.	Bereits erledigt.
+ui.story.terminal_executed	Done.	Ausgeführt.
+ui.story.terminal_back	< back	< zurück
+ui.story.terminal_close	Log off	Abmelden
+ui.story.analysis_speed	Speed	Tempo
+ui.story.analysis_forward	forward	vorwärts
+ui.story.analysis_reverse	reversed	rückwärts
+ui.story.analysis_filter	Filter	Filter
+ui.story.analysis_none	off	aus
+ui.story.analysis_lowpass	low-pass	Tiefpass
+ui.story.analysis_bandpass	voice band	Sprachband
+ui.story.analysis_highpass	high-pass	Hochpass
+ui.story.analysis_notch	hum notch	Brummfilter
+ui.story.recorder_rec	● REC	● AUFN
+ui.story.recorder_play	▶ PLAY	▶ WIEDERG.
+ui.story.recorder_stop	■ STOP	■ STOPP
+ui.story.radio_channel	Radio ch	Funk Kanal
+ui.story.radio_off	Radio off	Funk aus
+ui.story.skip	Enter: skip line	Enter: Zeile überspringen

@@ -332,6 +332,64 @@ namespace HollowBelow.World.Tests
         }
     }
 
+    public sealed class EnemySpawnMarkerServiceTests
+    {
+        [Test]
+        public void GetMarkers_ReturnsZoneMarkersWithContractArchetypes()
+        {
+            IEnemySpawnMarkers service = new HollowBelow.World.Enemies.EnemySpawnMarkerService(LayoutTestUtility.LoadShippedLayout());
+            var results = new List<EnemySpawnMarker>(8);
+
+            int count = service.GetMarkers(ZoneIds.Level1, results);
+
+            Assert.That(count, Is.EqualTo(results.Count));
+            Assert.That(count, Is.GreaterThanOrEqualTo(2));
+            Assert.That(results.All(m => m.ArchetypeId == EnemyIds.Listener && m.ZoneId == ZoneIds.Level1), Is.True);
+            Assert.That(service.GetMarkers(ZoneIds.Studio, results), Is.Zero);
+            Assert.That(service.GetMarkers("zone.unknown", results), Is.Zero);
+        }
+
+        [Test]
+        public void LayoutArchetypes_MatchEnemyIds()
+        {
+            Assert.That(HollowBelow.World.Domain.LayoutValidator.EnemyArchetypes, Is.EquivalentTo(EnemyIds.All));
+        }
+
+        [Test]
+        public void GetPatrolRoute_ClosesLoopRoutes()
+        {
+            IEnemySpawnMarkers service = new HollowBelow.World.Enemies.EnemySpawnMarkerService(LayoutTestUtility.LoadShippedLayout());
+            var points = new List<UnityEngine.Vector3>(16);
+
+            int loop = service.GetPatrolRoute("route.z2_canteen_round", points);
+            Assert.That(loop, Is.EqualTo(5), "4 waypoints + return to start");
+            Assert.That(points[4].x, Is.EqualTo(points[0].x));
+            Assert.That(points[4].z, Is.EqualTo(points[0].z));
+
+            points.Clear();
+            Assert.That(service.GetPatrolRoute("route.z2_corridor_a_sweep", points), Is.EqualTo(5), "back-and-forth routes are not closed");
+            Assert.That(service.GetPatrolRoute("route.unknown", points), Is.Zero);
+        }
+
+        [Test]
+        public void EveryRoutedMarker_HasARoute()
+        {
+            IEnemySpawnMarkers service = new HollowBelow.World.Enemies.EnemySpawnMarkerService(LayoutTestUtility.LoadShippedLayout());
+            var markers = new List<EnemySpawnMarker>();
+            foreach (string zone in ZoneIds.All)
+            {
+                service.GetMarkers(zone, markers);
+            }
+
+            var points = new List<UnityEngine.Vector3>();
+            foreach (EnemySpawnMarker marker in markers.Where(m => m.PatrolRouteId.Length > 0))
+            {
+                points.Clear();
+                Assert.That(service.GetPatrolRoute(marker.PatrolRouteId, points), Is.GreaterThanOrEqualTo(2), marker.MarkerId);
+            }
+        }
+    }
+
     public sealed class TriggerMemoryTests
     {
         [Test]

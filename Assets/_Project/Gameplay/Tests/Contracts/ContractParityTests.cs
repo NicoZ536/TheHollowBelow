@@ -59,6 +59,12 @@ namespace HollowBelow.Gameplay.ContractTests
         }
 
         [Test]
+        public void PuzzleMirrorsMatch()
+        {
+            AssertSameEnum<Puzzles.AnalysisFilterBand, HollowBelow.Contracts.Puzzles.AudioFilterBand>();
+        }
+
+        [Test]
         public void SaveSlotsAndSettingKeysMatch()
         {
             Assert.That(CheckpointService.AutosaveSlot, Is.EqualTo(SaveSlots.Autosave));

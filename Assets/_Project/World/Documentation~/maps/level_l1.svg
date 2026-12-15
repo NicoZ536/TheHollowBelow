@@ -78,8 +78,12 @@
 <text x="128.0" y="159.0" fill="#ff6b6b" font-size="11" text-anchor="middle">★<title>trigger.l1_canteen_listener (scare)</title></text>
 <text x="128.0" y="159.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l1_canteen_exit (story)</title></text>
 <text x="278.0" y="231.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l1_security_locker (story)</title></text>
+<path d="M52.0,234.0 L124.0,234.0 L124.0,162.0 L52.0,162.0 L52.0,234.0" fill="none" stroke="#ff5a3c" stroke-width="1.6" stroke-dasharray="4,3"><title>route.z2_canteen_round</title></path>
+<path d="M52.0,138.0 L160.0,138.0 L220.0,138.0 L304.0,138.0 L388.0,138.0" fill="none" stroke="#ff5a3c" stroke-width="1.6" stroke-dasharray="4,3"><title>route.z2_corridor_a_sweep</title></path>
+<circle cx="76.0" cy="210.0" r="4.5" fill="#ff5a3c" stroke="#16181a" stroke-width="1"><title>spawn.z2_listener_1 (enemy.listener)</title></circle>
+<circle cx="100.0" cy="138.0" r="4.5" fill="#ff5a3c" stroke="#16181a" stroke-width="1"><title>spawn.z2_listener_2 (enemy.listener)</title></circle>
 <rect x="40" y="360.0" width="14" height="12" fill="#8c7f62"/>
 <text x="60" y="370.0" fill="#d8d4ca" font-size="11">zone.z2_level1 – Ebene −1 (−540 m): Schleuse, Empfang, Verwaltung, Quartiere, Kantine</text>
-<text x="40" y="396.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>
+<text x="40" y="396.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock · ● rot = Gegnermarker, gestrichelt = Patrouille</text>
 <text x="40" y="410.0" fill="#8d8a82" font-size="10">grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>
 </svg>

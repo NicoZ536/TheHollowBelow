@@ -31,7 +31,7 @@ namespace HollowBelow.AI.Engine
         public void Install(IServiceRegistry registry, InstallContext context)
         {
             var clock = new AIClock();
-            var perception = new UnityPerceptionWorld((1 << 11) | (1 << 12));
+            var perception = new UnityPerceptionWorld((1 << HollowBelow.Contracts.Ids.GameLayers.WorldStatic) | (1 << HollowBelow.Contracts.Ids.GameLayers.WorldDynamic));
             var trail = new PlayerTrail();
             var random = new DeterministicRandom(Environment.TickCount);
             var director = new AIDirector(clock, context.EventBus, random);
@@ -93,6 +93,8 @@ namespace HollowBelow.AI.Engine
 
         public HorrorEventDirector Horror => _horror;
 
+        public EnemySpawnService Spawns { get; private set; }
+
         /// <summary>Set by SafeRoomVolume triggers: no random horror events inside safe rooms.</summary>
         public bool PlayerInSafeRoom { get; set; }
 
@@ -136,6 +138,8 @@ namespace HollowBelow.AI.Engine
             _horror.RegisterExecutor(new ChaseExecutor(_director));
             _services.Register(_horror);
             _saves?.Register(_horror);
+            Spawns = new EnemySpawnService(_services, _bus, new AIDirectorHandle(_director, _signature, _perception));
+            _services.Register(Spawns);
 
             _subscriptions.Add(_bus.Subscribe<NoiseEvent>(OnNoise));
             _subscriptions.Add(_bus.Subscribe<StoryTriggerActivated>(e => OnStory(e.TriggerId)));
@@ -194,8 +198,13 @@ namespace HollowBelow.AI.Engine
         }
 
         /// <summary>Adds authored content (called by <see cref="AIContentLoader"/>).</summary>
-        public void AddContent(HorrorEventCatalogAsset horror, EnemyStoryReactionsAsset reactions)
+        public void AddContent(HorrorEventCatalogAsset horror, EnemyStoryReactionsAsset reactions, EnemyPrefabCatalogAsset prefabs)
         {
+            if (prefabs != null && Spawns != null)
+            {
+                Spawns.Prefabs = prefabs;
+            }
+
             if (horror != null)
             {
                 foreach (HorrorEventDefinition def in horror.Events)
@@ -216,6 +225,7 @@ namespace HollowBelow.AI.Engine
         public void Dispose()
         {
             _tick?.Dispose();
+            Spawns?.Dispose();
             foreach (IDisposable s in _subscriptions)
             {
                 s.Dispose();
@@ -312,12 +322,13 @@ namespace HollowBelow.AI.Engine
     {
         [SerializeField] private HorrorEventCatalogAsset _horrorEvents;
         [SerializeField] private EnemyStoryReactionsAsset _storyReactions;
+        [SerializeField, Tooltip("Prefabs per archetype for spawns from world markers")] private EnemyPrefabCatalogAsset _enemyPrefabs;
 
         private void Start()
         {
             if (Core.Engine.Game.IsReady && Core.Engine.Game.Services.TryResolve(out AISystem system))
             {
-                system.AddContent(_horrorEvents, _storyReactions);
+                system.AddContent(_horrorEvents, _storyReactions, _enemyPrefabs);
             }
         }
     }

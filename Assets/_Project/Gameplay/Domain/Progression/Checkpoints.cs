@@ -173,7 +173,8 @@ namespace HollowBelow.Gameplay.Progression
     /// The only writer of game saves (ADR-022). Slots mirror Contracts.Flow.SaveSlots: "autosave" (story beats,
     /// chapters, AutosaveRequested), "checkpoint" (checkpoint volumes, before chases) and "slot_1".."slot_5" (manual saves
     /// at save points; Hard consumes a tape reel). Saving only happens when no enemy is searching/hunting and the player is
-    /// free; requests are queued until it is safe. Core storage keeps a backup variant of every slot.
+    /// free; requests are queued until it is safe. Core storage keeps a backup variant of every slot. Loading is done
+    /// exclusively by the lead session flow; this service only reacts to LoadCompleted.
     /// </summary>
     public sealed class CheckpointService : IDisposable
     {
@@ -195,6 +196,7 @@ namespace HollowBelow.Gameplay.Progression
         private double _lastAutosaveTime = double.NegativeInfinity;
         private double _time;
         private bool _pendingCheckpoint;
+        private int _deathsToCarry;
 
         public CheckpointService(ISaveService saves, IEventBus eventBus, IDifficultyService difficulty, ProgressionState progress, ISaveSafetyQuery safety)
         {
@@ -209,6 +211,7 @@ namespace HollowBelow.Gameplay.Progression
                 // by the Runtime to RequestAutosave/OnStoryBeat/OnChapterChanged/OnCheckpointReached.
                 _subscriptions.Add(eventBus.Subscribe<ThreatTierChanged>(e => _threat = e.Current));
                 _subscriptions.Add(eventBus.Subscribe<PlayerKilled>(_ => OnPlayerDied()));
+                _subscriptions.Add(eventBus.Subscribe<LoadCompleted>(OnLoadCompleted));
             }
         }
 
@@ -315,52 +318,6 @@ namespace HollowBelow.Gameplay.Progression
             return oldest;
         }
 
-        /// <summary>Newest slot by save time among autosaves and manual saves (null if none).</summary>
-        public string FindLatestSlot()
-        {
-            string best = null;
-            string bestTime = null;
-            foreach (string slot in _saves.GetSlotIds())
-            {
-                if (!IsGameSlot(slot) || !_saves.TryGetSlotInfo(slot, out SaveSlotInfo info))
-                {
-                    continue;
-                }
-
-                // ISO-8601 "o" format sorts chronologically as a string.
-                if (bestTime == null || string.CompareOrdinal(info.SavedAtUtc, bestTime) > 0)
-                {
-                    best = slot;
-                    bestTime = info.SavedAtUtc;
-                }
-            }
-
-            return best;
-        }
-
-        /// <summary>Loads the newest save. Returns false when there is none or it failed (caller starts a new game).</summary>
-        public bool ReloadLatest()
-        {
-            string slot = FindLatestSlot();
-            if (slot == null)
-            {
-                return false;
-            }
-
-            int deaths = _progress.Deaths;
-            SaveOperationResult result = _saves.Load(slot);
-            if (result.Success)
-            {
-                _progress.CarryOverDeaths(deaths);
-                _pending = false;
-                _pendingForced = false;
-                _threat = ThreatTier.None;
-                _lastAutosaveTime = _time;
-            }
-
-            return result.Success;
-        }
-
         public void Dispose()
         {
             foreach (IDisposable s in _subscriptions)
@@ -428,9 +385,34 @@ namespace HollowBelow.Gameplay.Progression
             }
         }
 
+        /// <summary>
+        /// The session flow (lead) is the only loader (ADR-022, G-13). Loading a save restores the saved death count, so a
+        /// death recorded before that load is carried over. Also clears pending saves and the threat state of the old world.
+        /// </summary>
+        private void OnLoadCompleted(LoadCompleted load)
+        {
+            if (!load.Success)
+            {
+                return;
+            }
+
+            if (_deathsToCarry > 0)
+            {
+                _progress.CarryOverDeaths(_deathsToCarry);
+                _deathsToCarry = 0;
+            }
+
+            _pending = false;
+            _pendingForced = false;
+            _pendingCheckpoint = false;
+            _threat = ThreatTier.None;
+            _lastAutosaveTime = _time;
+        }
+
         private void OnPlayerDied()
         {
             _progress.RecordDeath();
+            _deathsToCarry = _progress.Deaths;
             _pending = false; // never autosave a dead player
             _pendingForced = false;
             _pendingCheckpoint = false;

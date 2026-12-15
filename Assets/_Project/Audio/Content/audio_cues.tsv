@@ -1,38 +1,40 @@
 # Audio cue manifest (story-audio). Source of truth for cue ids, the asset list and procurement status.
 # status: missing | placeholder | final | not_required. Files: A_<Group>_<Name>_<nn>.wav (ASSET_PIPELINE §3), WAV 48 kHz/24 bit.
 cue_id	group	spatial	loop	variants	min_m	max_m	volume_db	priority	purpose	source	status
-amb.z0_studio.bed	Ambience	2D	yes	1	0	0	-24	64	Treated studio at night: fridge hum, rain on skylight	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z0_studio.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z1_headframe.bed	Ambience	2D	yes	1	0	0	-24	64	Shaft hall and headframe: wind through steel, ticking in the cold	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z1_headframe.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z1_forest.bed	Ambience	2D	yes	1	0	0	-24	64	Snowy spruce forest at night: wind in crowns, distant creek, snow load	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z1_forest.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z1_lift.bed	Ambience	2D	yes	1	0	0	-24	64	Hoist cage in the shaft: rope, air pressure	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z1_lift.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z2_level1.bed	Ambience	2D	yes	1	0	0	-24	64	Staff level: dead ventilation, fluorescent buzz, fridge	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z2_level1.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z2_canteen.bed	Ambience	2D	yes	1	0	0	-24	64	Canteen and kitchen: tiles, cold room compressor	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z2_canteen.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z3_clinical.bed	Ambience	2D	yes	1	0	0	-24	64	Clinic: air handling, distant unpowered monitors	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z3_clinical.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z3_quiet_room.bed	Ambience	2D	yes	1	0	0	-24	64	Shielded MEG chamber: near-anechoic, almost nothing	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z3_quiet_room.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z4_signal_lab.bed	Ambience	2D	yes	1	0	0	-24	64	Signal lab: server fans, electrical hum, relay clicks	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z4_signal_lab.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z4_archive.bed	Ambience	2D	yes	1	0	0	-24	64	Research archive: dry, paper-dampened, rolling-shelf creaks	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z4_archive.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z5_memory_flat.bed	Ambience	2D	yes	1	0	0	-24	64	Memory flat 2017: TV through walls, radiator, street	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z5_memory_flat.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z5_memory_lab.bed	Ambience	2D	yes	1	0	0	-24	64	Memory lab 2020: clean room air, glass, observation room	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z5_memory_lab.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z5_memory_chapel.bed	Ambience	2D	yes	1	0	0	-24	64	Chapel memory: stone room tone, candle wind, organ pipes resting	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z5_memory_chapel.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z6_maintenance.bed	Ambience	2D	yes	1	0	0	-24	64	Maintenance tunnels and power: dripping, cable hum, pumps, diesel room	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z6_maintenance.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z6_galleries.bed	Ambience	2D	yes	1	0	0	-24	64	Salt galleries: deep air movement, settling rock, far water	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z6_galleries.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.z7_choir.bed	Ambience	2D	yes	1	0	0	-24	64	Resonance chamber: impossible long decay, low wind	record/CC0 (stereo, 60–120 s loop)	missing
-amb.z7_choir.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z0_studio.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone Studio at night: quiet, never fully silent	record	missing
+amb.z1_headframe.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone Headframe yard and shaft hall: quiet, never fully silent	record	missing
+amb.z2_level1.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone Staff level: quiet, never fully silent	record	missing
+amb.z3_clinical.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone Clinical wing: quiet, never fully silent	record	missing
+amb.z4_signal_lab.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone Signal lab: quiet, never fully silent	record	missing
+amb.z5_memory_flat.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone Memory spaces: quiet, never fully silent	record	missing
+amb.z6_galleries.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone Galleries and maintenance: quiet, never fully silent	record	missing
+amb.z7_choir.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone Resonance chamber: quiet, never fully silent	record	missing
+amb.z0_studio_night	Ambience	2D	yes	1	0	0	-24	64	Zone bed CH00: studio at night, rain on skylight, fridge	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_sleet_wind	Ambience	2D	yes	1	0	0	-24	64	Zone bed CH01: sleet, wind in spruce crowns, headframe steel	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z2_room_tone	Ambience	2D	yes	1	0	0	-24	64	Zone bed CH02: dead ventilation, fluorescent buzz	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z3_clinic_hum	Ambience	2D	yes	1	0	0	-24	64	Zone bed CH03: clinic air handling, unpowered monitors	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z4_server_hum	Ambience	2D	yes	1	0	0	-24	64	Zone bed CH04: server fans, electrical hum, relays	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z5_memory	Ambience	2D	yes	1	0	0	-24	64	Zone bed CH05: memory (soft, smeared, low end)	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_galleries	Ambience	2D	yes	1	0	0	-24	64	Zone bed CH06: deep air movement in salt, far water	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z7_choir	Ambience	2D	yes	1	0	0	-24	64	Zone bed CH07: resonance chamber wind, impossible decay	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z0_booth_silence	Ambience	2D	yes	1	0	0	-26	64	Room layer: recording booth near-silence	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_shaft_wind	Ambience	2D	yes	1	0	0	-26	64	Room layer: wind through the shaft hall	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_chains_creak	Ambience	2D	yes	1	0	0	-26	64	Room layer: lamp-room chains creaking	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z2_washroom_drip	Ambience	2D	yes	1	0	0	-26	64	Room layer: washroom drip	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z2_canteen_fridge	Ambience	2D	yes	1	0	0	-26	64	Room layer: canteen fridge	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z2_kitchen_drip	Ambience	2D	yes	1	0	0	-26	64	Room layer: kitchen tap drip	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z3_monitor_hiss	Ambience	2D	yes	1	0	0	-26	64	Room layer: observation monitors hiss	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z3_quiet_room_silence	Ambience	2D	yes	1	0	0	-26	64	Room layer: Quiet Room near-anechoic silence	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z3_freezer_alarm	Ambience	2D	yes	1	0	0	-26	64	Room layer: cold storage freezer alarm, distant	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z4_drive_whir	Ambience	2D	yes	1	0	0	-26	64	Room layer: corpus archive drive whir	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z4_array_hum_near	Ambience	2D	yes	1	0	0	-26	64	Room layer: array control, the hum up close	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z4_server_fans	Ambience	2D	yes	1	0	0	-26	64	Room layer: server hall fans	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_transformer_main_fan	Ambience	2D	yes	1	0	0	-26	64	Room layer: substation transformer fan	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_arc_crackle	Ambience	2D	yes	1	0	0	-26	64	Room layer: array breaker arc crackle	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_conveyor_hall	Ambience	2D	yes	1	0	0	-26	64	Room layer: conveyor hall creaks	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_brine_drip	Ambience	2D	yes	1	0	0	-26	64	Room layer: brine pool drips	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_pump_running	Ambience	2D	yes	1	0	0	-26	64	Room layer: pump station running	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z7_choir_circle	Ambience	2D	yes	1	0	0	-26	64	Room layer: the circle of the eleven humming	record/CC0 (stereo, 60–120 s loop)	missing
 amb.hum.array_40hz	Ambience	3D	yes	1	8	120	-20	40	The Hum: 40 Hz entrainment tone with slow beating, pitch drift by state	synth (own)	missing
 amb.hum.choir_layer	Ambience	2D	yes	1	0	0	-30	60	Unintelligible voices inside the hum (high coupling)	VO group record	missing
 amb.quiet_room.body	Ambience	2D	yes	1	0	0	-30	30	Quiet Room: own heartbeat, blood flow, swallowing	record	missing
@@ -328,3 +330,9 @@ sfx.vox.relay_playback_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.ho
 sfx.vox.relay_playback_stop	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): vox relay playback stop	record/design	missing
 sfx.weatherlock.hydraulic_release	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): weatherlock hydraulic release	record/design	missing
 sfx.weatherlock.hydraulic_stall	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): weatherlock hydraulic stall	record/design	missing
+sfx.recorder.tape_noise	SFX/World	2D	yes	1	0	0	-20	60	Tape analysis: tape hiss / noise bed (loop)	record	missing
+sfx.recorder.mains_hum	SFX/World	2D	yes	1	0	0	-24	60	Tape analysis: 50 Hz mains hum on old recordings (loop, removed by notch)	synth	missing
+sfx.recorder.playback_device	SFX/Player	3D-near	no	2	0.3	8	-16	70	Field recorder speaker colouring for playback (impulse/click)	record	missing
+sfx.radio.interference_hunter	SFX/Player	2D	no	6	0	0	-18	50	Radio: Hunter's channel-2 transmissions bleeding into Ada's radio	design	missing
+sfx.radio.channel_switch	SFX/Player	2D	no	2	0	0	-22	80	Radio channel switch click	record	missing
+sfx.radio.power	SFX/Player	2D	no	2	0	0	-22	80	Radio on/off	record	missing

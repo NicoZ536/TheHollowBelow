@@ -58,6 +58,7 @@ namespace HollowBelow.World.Domain
             ValidateConnections(layout, issues);
             ValidateProgression(layout, issues);
             ValidateDesignRules(layout, issues);
+            ValidateEnemies(layout, issues);
             return issues;
         }
 
@@ -143,6 +144,11 @@ namespace HollowBelow.World.Domain
             foreach (LightingProfileDefinition profile in layout.LightingProfiles)
             {
                 Check(profile.Id, "lighting");
+            }
+
+            foreach (PatrolRouteDefinition route in layout.Routes)
+            {
+                Check(route.Id, "route");
             }
 
             foreach (CheckpointDefinition checkpoint in layout.Checkpoints)
@@ -586,6 +592,96 @@ namespace HollowBelow.World.Domain
 
         private static bool IsGridInitiallyPowered(FacilityLayout layout, string gridId) =>
             gridId.Length == 0 || (layout.TryGetPowerGrid(gridId, out PowerGridDefinition grid) && grid.InitiallyPowered);
+
+        /// <summary>Enemy archetypes known to the layout (mirror of Contracts.Ids.EnemyIds; EditMode test keeps them in sync).</summary>
+        public static readonly string[] EnemyArchetypes = { "enemy.listener", "enemy.watcher", "enemy.hunter" };
+
+        private static void ValidateEnemies(FacilityLayout layout, List<LayoutIssue> issues)
+        {
+            foreach (PatrolRouteDefinition route in layout.Routes)
+            {
+                if (!layout.TryGetZone(route.ZoneId, out _))
+                {
+                    Error(issues, "route.zone", route.Id, "unknown zone " + route.ZoneId);
+                    continue;
+                }
+
+                if (route.Points.Count < 2)
+                {
+                    Error(issues, "route.points", route.Id, "a patrol route needs at least 2 points");
+                    continue;
+                }
+
+                var rooms = new RoomDefinition[route.Points.Count];
+                for (int i = 0; i < route.Points.Count; i++)
+                {
+                    WorldPoint p = route.Points[i];
+                    if (!layout.TryFindRoomAt(p.X, p.Y + 0.1f, p.Z, out rooms[i]))
+                    {
+                        Error(issues, "route.point_outside", route.Id, "point " + i + " lies outside every room");
+                    }
+                    else if (!string.Equals(rooms[i].ZoneId, route.ZoneId, StringComparison.Ordinal))
+                    {
+                        Error(issues, "route.point_zone", route.Id, "point " + i + " lies in " + rooms[i].ZoneId + ", not in the route's zone");
+                    }
+                }
+
+                int segments = route.Loop ? route.Points.Count : route.Points.Count - 1;
+                for (int i = 0; i < segments; i++)
+                {
+                    RoomDefinition a = rooms[i];
+                    RoomDefinition b = rooms[(i + 1) % route.Points.Count];
+                    if (a != null && b != null && !ReferenceEquals(a, b) && !AreWalkConnected(layout, a, b))
+                    {
+                        Error(issues, "route.segment", route.Id, "segment " + i + " jumps from " + a.Id + " to " + b.Id + " without a door between them");
+                    }
+                }
+            }
+
+            foreach (SpawnDefinition spawn in layout.Spawns)
+            {
+                if (spawn.Kind != SpawnKind.Enemy)
+                {
+                    continue;
+                }
+
+                if (Array.IndexOf(EnemyArchetypes, spawn.Archetype) < 0)
+                {
+                    Error(issues, "enemy.archetype", spawn.Id, "archetype '" + spawn.Archetype + "' is not an EnemyIds value");
+                }
+
+                if (!spawn.HasPosition)
+                {
+                    Error(issues, "enemy.position", spawn.Id, "enemy markers need an exact position");
+                }
+
+                if (spawn.RouteId.Length > 0)
+                {
+                    if (!layout.TryGetRoute(spawn.RouteId, out PatrolRouteDefinition route))
+                    {
+                        Error(issues, "enemy.route", spawn.Id, "unknown patrol route " + spawn.RouteId);
+                    }
+                    else if (layout.TryGetRoom(spawn.RoomId, out RoomDefinition room) && !string.Equals(room.ZoneId, route.ZoneId, StringComparison.Ordinal))
+                    {
+                        Error(issues, "enemy.route", spawn.Id, "route " + route.Id + " belongs to another zone");
+                    }
+                }
+            }
+        }
+
+        /// <summary>True if a door/opening (not a shaft or scene transition) connects the two rooms.</summary>
+        private static bool AreWalkConnected(FacilityLayout layout, RoomDefinition a, RoomDefinition b)
+        {
+            foreach (ConnectionDefinition connection in layout.GetConnections(a.Id))
+            {
+                if (connection.IsWallOpening && string.Equals(connection.Other(a.Id), b.Id, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         private static bool HasSafeRoom(FacilityLayout layout, string zoneId)
         {

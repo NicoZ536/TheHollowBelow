@@ -1,4 +1,5 @@
 using HollowBelow.Contracts.Flow;
+using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.Player;
 using HollowBelow.Core.Engine;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace HollowBelow.World.Triggers
 
         private void Awake()
         {
+            gameObject.layer = GameLayers.Trigger;
             GetComponent<Collider>().isTrigger = true;
         }
 

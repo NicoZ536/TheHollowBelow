@@ -6,6 +6,8 @@
         "HollowBelow.Contracts",
         "HollowBelow.Gameplay.Domain",
         "HollowBelow.AI.Domain",
+        "HollowBelow.AI",
+        "HollowBelow.Contracts.Testing",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -15,7 +15,7 @@ namespace HollowBelow.Gameplay.Engine
     /// </summary>
     public abstract class InteractableBehaviour : MonoBehaviour, IInteractable
     {
-        public const int InteractableLayer = 10;
+        public const int InteractableLayer = HollowBelow.Contracts.Ids.GameLayers.Interactable;
 
         [SerializeField, Tooltip("Stable id (category per type, e.g. door.z2_ward_a). Required for saved state.")]
         private string _id = string.Empty;
