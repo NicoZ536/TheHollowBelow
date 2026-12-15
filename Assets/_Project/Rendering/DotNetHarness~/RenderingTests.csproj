@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Session harness of rendering-performance (AGENT_PROTOCOL §8, ADR-026): builds HollowBelow.Core + Rendering/Domain
-    exactly like Unity (netstandard-compatible C# 9, warnings as errors) and runs the NUnit tests in Rendering/Tests/Domain.
+    Session harness of rendering-performance (AGENT_PROTOCOL §8, ADR-026): runs the NUnit tests in Rendering/Tests/Domain
+    against the lead's Pure assembly (Core, Contracts, all <Area>/Domain; netstandard2.1 / C# 9 like Unity 6) plus the
+    contract test fakes (Contracts/Testing, e.g. FakeCouplingState).
     Unity ignores this folder (trailing "~"). Run: dotnet test "Assets/_Project/Rendering/DotNetHarness~/RenderingTests.csproj"
   -->
   <PropertyGroup>
@@ -15,13 +16,15 @@
     <NoWarn>CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Core/Runtime/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="../Domain/**/*.cs" Link="Domain/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../Tests/Domain/**/*.cs" Link="Tests/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Contracts/Testing/**/*.cs" Link="ContractFakes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../Tools/DotNetHarness/HollowBelow.Pure.csproj" />
   </ItemGroup>
 </Project>

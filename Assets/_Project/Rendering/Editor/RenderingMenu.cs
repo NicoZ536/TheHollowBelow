@@ -34,6 +34,19 @@ namespace HollowBelow.Rendering.Editor
             BenchmarkRunner.Run(options, r => Debug.Log("[HollowBelow.Calibration] Report: " + r.reportDirectory));
         }
 
+        [MenuItem("Hollow Below/Rendering/R-02 Render Path Evaluation (Play Mode)", priority = 30)]
+        static void RunRenderPathEvaluation()
+        {
+            if (!Application.isPlaying)
+            {
+                EditorUtility.DisplayDialog("Hollow Below – R-02",
+                    "Enter Play Mode first. Editor numbers only prove that the evaluation runs; the ADR needs a release build on " +
+                    "the MacBook Neo (docs/perf-reports/rendering-r02-plan.md).", "OK");
+                return;
+            }
+            RenderPathEvaluationRunner.Run();
+        }
+
         [MenuItem("Hollow Below/Rendering/Toggle Performance Overlay", priority = 40)]
         static void ToggleOverlay()
         {

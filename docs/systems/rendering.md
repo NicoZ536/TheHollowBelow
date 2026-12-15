@@ -56,7 +56,7 @@ Partikel/Decals; Kameras erhalten AA/SSAO-Renderer beim nächsten Rendern (`Came
 | `IPerformanceMonitor` | genutzt (GPU/CPU-Zeiten für die adaptive Qualität) |
 | `ISettingsService` + `SettingKeys` (Contracts 0.5.0) | gelesen: `gfx.quality_tier`, `gfx.auto_quality`, `gfx.render_scale`, `gfx.upscaler`, `gfx.frame_rate_cap`, `gfx.vsync`, `gfx.brightness`, `gfx.film_grain`, `gfx.motion_blur`, `gfx.custom_enabled` + `gfx.shadow_quality`/`ssao`/`volumetrics`/`contact_shadows`/`texture_quality`/`particles`, `a11y.reduce_motion`; geschrieben (Kalibrierung): `gfx.quality_tier`, `gfx.auto_quality`, `gfx.calibration_fingerprint`; reagiert auf `SettingChanged` |
 | `GameStateChanged` | Adaptive Messung nur in `Playing`/`Cutscene`; Laden/Menüs/Pause leeren die Fenster |
-| `PerceptionDistortionRequested`, `CouplingChanged` | R-05, noch nicht umgesetzt |
+| `PerceptionDistortionRequested`, `CouplingChanged`, `PlayerVitalsChanged` | **empfangen** (`PerceptionEffectsService`, R-05, siehe §5 „Wahrnehmungseffekte“); `ICouplingState` optional für den Startwert; liest `a11y.distortion_intensity`, `a11y.reduce_flashing`, `a11y.reduce_motion` |
 
 **Tier ↔ Profil:** Die Contracts kennen 4 Tiers. Intern gibt es 6 Profile: **MacBook Neo Optimized** ist das, worauf
 Tier Medium auf MacBook-Neo-Hardware aufgelöst wird (PERFORMANCE_REQUIREMENTS §4 „Medium (Neo)“); auf anderer Hardware
@@ -189,6 +189,115 @@ Schmutz (Kavitäten, Verdeckung, Oberseiten), Rost (nur Metall, ab Kanten/Kavit�
 aufsteigende Feuchte (Band über der Wasserlinie), Nässe (poröse Abdunklung, Smoothness), Pfützen (glatte Normalen, Wasser-F0).
 Global gesteuert über `WeatheringController`, pro Material über `_Weathering`, `_DirtAmount`, `_RustAmount`, `_StreakAmount`, `_Porosity`.
 
+### Lichtrichtlinien und LightProfile-Prefabs (R-07)
+
+Quelle aller Werte: `Rendering/Domain/Lighting/LightFixtures.cs` (`LightFixtureCatalog`, `LightingRules`, `FlashlightSpec`),
+getestet in `LightingTests`. Prefabs erzeugt **Hollow Below ▸ Rendering ▸ Generate LightProfile Prefabs** nach
+`Rendering/Prefabs/LightProfiles/LP_<Art>.prefab` (idempotent, GUIDs bleiben). Aufbau: Wurzel = Montagepunkt → Kind „Light“ mit
+`Light` + `ManagedLight` (Taschenlampe: `HeroLight`) + ggf. `VolumetricLight`/`VolumetricBeam`. Decken- und Tischleuchten zeigen
+nach unten, alle anderen entlang +Z der Wurzel. world-environment platziert **nur** diese Prefabs; Farbe, Intensität, Strom an/aus
+und Flackern bleiben World-Daten (`PoweredLightGroup`, `FaultyLight`). Die Intensität eines World-Profils ist ein **relativer Faktor** auf die
+Prefab-Intensität (1 = Prefab-Wert), z. B. `LP_CeilingFluorescent` 6, `LP_HighBay` 18, `LP_Practical` 3, `LP_Floodlight` 40.
+
+| Prefab | Form | Reichweite / Winkel | Schatten | Prio | Volumetrik | Verwendung |
+|---|---|---|---|---|---|---|
+| `LP_CeilingFluorescent` | Spot ↓ | 6 m / 130° | wenn Budget frei | 1 | 0,4 | Leuchtstoffröhren (Flure, Labor, Klinik, UV) |
+| `LP_CeilingPanel` | Spot ↓ | 7 m / 150° | nie | 0,8 | 0,3 | Flächige Deckenpaneele, Beobachtungszellen |
+| `LP_HighBay` | Spot ↓ | 14 m / 100° | wenn Budget frei | 1,5 | 1,0 + Kegel | Hallenstrahler (Natrium/Industrie) |
+| `LP_Practical` | Punkt | 4 m | nie | 0,7 | 0,5 | Glühbirnen, Kerzen, Laternen, Lichterketten, Nachtlichter |
+| `LP_DeskLamp` | Spot ↓ | 3 m / 85° | wenn Budget frei | 1,2 | 0,2 | Schreibtisch-/Bankerlampen |
+| `LP_EmergencyLight` | Punkt | 3,5 m | nie | 0,6 | 0,4 | Notlicht, Fluchtwegzeichen, Status-LEDs |
+| `LP_ScreenGlow` | Spot | 3 m / 120° | nie | 0,5 | 0,2 | Monitore, Fernseher, Großbildschirme |
+| `LP_Floodlight` | Spot | 25 m / 50° | wenn Budget frei | 3 | 1,2 + Kegel | Sicherheits-/Flutlicht, Tor-Natriumlampe |
+| `LP_WindowLight` | Spot | 10 m / 60° | wenn Budget frei | 2 | 1,0 + Kegel | Mond-/Straßenlicht durch Fenster (außen vor der Öffnung) |
+| `LP_ExamLamp` | Spot ↓ | 4 m / 40° | wenn Budget frei | 2,5 | 0,6 + Kegel | Untersuchungs-/Arbeitslampe |
+| `LP_FireGlow` | Punkt | 8 m | nie | 1,5 | 1,0 | Feuerschein (Erinnerungen) |
+| `LP_ElectricArc` | Punkt | 9 m | nie | 2 | 0,8 | Lichtbögen |
+| `LP_Strobe` | Spot | 8 m / 120° | nie | 1,5 | 0,8 | Blitz-/Rundumleuchte |
+| `LP_Flashlight` | Spot | 18 m / 55° | immer (Hero) | 5 | 1,0 | **nur** Taschenlampe des Spielers |
+
+**Regeln je Tier** (Schatten-Slots = `maxShadowedAdditionalLights`; die Taschenlampe belegt immer den ersten Slot):
+
+| Profil | Schattenslots | Schattige Spots neben der Taschenlampe | Punktlicht-Schatten | Tile Taschenlampe / andere |
+|---|---|---|---|---|
+| Low | 1 | 0 | nein | 512 / 256 px |
+| MacBook Neo Optimized, Medium | 2 | 1 | nein | 1024 / 512 px |
+| High | 3 | 2 | nein | 2048 / 1024 px |
+| Ultra | 5 | 4 | ja (1 Punktlicht = 3 Slots) | 2048 / 1024 px |
+
+- Ein Punktlicht-Schatten rendert 6 Würfelseiten und kostet daher 3 Slots → platzierte Punktlichter sind **immer schattenlos**
+  (sonst gäbe es Schatten nur auf Ultra). Schatten nur mit Spots.
+- Pro Raum höchstens **2** schattenfähige Leuchten (ARCHITECTURE §10.8) und höchstens **16** gleichzeitig sichtbare Echtzeitlichter
+  (PERFORMANCE_REQUIREMENTS §6) – prüfbar mit `LightingRules.ValidateRoom`. Weitere Leuchten: `LP_CeilingPanel`/`LP_Practical`
+  oder gebacken.
+- Lichter **ohne** Raumwirkung (einzelne LEDs, entfernte Birnen einer Lichterkette) sind nur Emission, kein Light.
+- Welches Licht den Schatten bekommt, entscheidet das Budget (alle 0,2 s) nach Priorität × Intensität × Nähe × Sichtbarkeit.
+- `a11y.reduce_flashing`: Flackern/Blitzen setzt world um (`FaultyLight`), Prefabs bringen kein eigenes Flackern mit.
+
+**Externe Schreibzugriffe:** Andere Sessions referenzieren die Rendering-Assembly nicht. `ManagedLight` übernimmt deshalb Werte,
+die world/gameplay direkt in `Light.enabled`/`Light.intensity` schreiben, bei jedem Budget-Durchlauf als Gameplay-Zustand
+(Strom aus bleibt aus; die Budget-Abblendung wird darauf multipliziert). Die Slot-Vergabe nutzt die Gameplay-Intensität, damit
+Flackern die Schatten nicht hin- und herspringen lässt.
+
+**Taschenlampe (für gameplay-ai, Prefab `LP_Flashlight`):** Spot 55° (innen 45 % = 24,75°), 18 m, 5600 K, Intensität 30 (URP-Einheiten, quadratische Abnahme),
+weiche Schatten immer an (Tile = `heroShadowResolution` des Profils, Soft-Qualität je Profil), Near Plane 0,08 m, Contact Shadows
+und Volumetrik-Priorität über `HeroLight`. Montage relativ zur Kamera: 0,18 m rechts, 0,12 m unten, 0,25 m vor
+(`FlashlightSpec`) – vermeidet frontales Flachlicht. Akku: nicht unter 15 % Intensität dimmen, dann ausschalten; höchstens
+3 Umschaltungen pro Sekunde (Photosensitivität). Ein-/Ausschalten, Akku und Zielen besitzt gameplay-ai.
+
+**Zuordnung der World-Lichtprofile** (`LightingProfileMap`, Test prüft Vollständigkeit gegen `FacilityLayout.json`): z. B.
+`fluorescent_*`, `uv_germicidal`, `motion_sensor`, `resonance_pulse` → `LP_CeilingFluorescent`; `sodium_industrial` → `LP_HighBay`
+(+ `LP_EmergencyLight` ohne Strom); `security_flood`, `exterior_*flood*`, `exterior_sodium_gate` → `LP_Floodlight`;
+`dirty_window_moon`, `dirty_skylight`, `streetlight_window` → `LP_WindowLight`; `monitor_glow`, `tv_static_glow`, `array_waveform` →
+`LP_ScreenGlow`; `dark`, `exterior_sleet_night`, `sourceless` → **kein Licht** (Proben, Nebel-Volume, Taschenlampe).
+
+### Nebel je Raum – `HollowBelowFog` (Volume-Override)
+
+Lokale URP-Volumes (Box Collider + Blend Distance) mit der Komponente **Hollow Below/Fog** steuern den volumetrischen Nebel:
+`density` (Extinktion 1/m) = `fog` des Lichtprofils bzw. `RoomMarker.FogDensity`, optional Höhe, Falloff, Anisotropie,
+Albedo, Ambient. Nicht überschriebene Werte kommen aus dem Renderer-Feature. **Dichte 0 überspringt die Nebel-Passes**
+(Quiet Rooms kosten nichts). Damit Übergänge sauber blenden, sollte jede Zonenszene ein globales Volume mit der Basisdichte haben.
+
+### Wahrnehmungseffekte (R-05)
+
+`PerceptionEffectsService` (Runtime) empfängt `PerceptionDistortionRequested` und `CouplingChanged`; die Logik liegt engine-frei in
+`PerceptionEffectMixer` (Domain, getestet in `PerceptionTests`). Eine Anfrage ersetzt die vorige derselben Art; Dauer 0 = bis eine
+Anfrage mit Intensität 0 kommt. Hüllkurven (Ein-/Ausblendzeiten je Art) verhindern harte Sprünge. Sichtbar nur in `Playing`/`Cutscene`;
+`Paused` blendet aus und friert Timer ein, `MainMenu`/`Loading`/`GameOver` löschen alle Anfragen.
+
+| `DistortionKind` | Umsetzung | Weg |
+|---|---|---|
+| `TunnelVision` | fast schwarze, weiche Vignette (0,55), Herzschlag-Puls ≤ 1,5 Hz | Volume (Prio 1100) |
+| `ResonanceShift` | Chromatic Aberration 0,65 + atmende Lens Distortion (−0,28, 0,35 Hz) | Volume (Prio 1101) |
+| `Concussion` | Disc-Blur (5/9/13 Taps je Effektqualität) + versetztes Doppelbild, langsam schwankend | Fullscreen-Pass |
+| `Flashback` | Sättigung −65, Kontrast −12, warmer Filter, weiche Vignette | Volume (Prio 1102) |
+| `RealityGlitch` | horizontale Bandverschiebung, RGB-Split, Flackern (nur abdunkelnd, max. −8 %) | Fullscreen-Pass |
+
+**Kopplung** (`CouplingThresholds`): < 0,5 keine Bildeffekte · 0,5–0,75 Resonanz steigt (smoothstep) auf 0,45 · ab 0,75 Resonanz
+0,45→0,8, Tunnelblick bis 0,3 und kurze Glitch-Impulse (0,18 s, alle 6–14 s, deterministischer Zufall). Stärke je Kanal =
+max(Anfrage, Kopplung). Die Story-Untergrenze (`StoryFloor01`) wirkt über den publizierten Kopplungswert.
+
+**Vitalwerte** (`PlayerVitalsChanged`, gameplay-ai): Stress ab 0,6 steigert den Tunnelblick bis 0,45, Gesundheit unter 0,35 bis 0,6
+(bei 0,05 voll). Werte werden bei Hauptmenü/Laden/GameOver zurückgesetzt.
+
+**Barrierefreiheit (getestet):**
+- `a11y.distortion_intensity` skaliert alle Effekte linear; 0 schaltet alles ab.
+- `a11y.reduce_motion`: keine Lens Distortion, keine Bandverschiebung, kein schwankendes Doppelbild (statisch, halbiert), kein Vignetten-Puls.
+  Farbsplit und Unschärfe bleiben (keine Bewegung).
+- `a11y.reduce_flashing`: kein Flackern, keine Kopplungs-Impulse, kein Vignetten-Puls, Glitch-Muster wechselt höchstens 2×/s
+  (WCAG 2.3.1: < 3 Blitze/s). Auch ohne die Option bleibt der Vignetten-Puls ≤ 1,5 Hz und das Flackern rein abdunkelnd.
+
+**GPU-Kosten (Analyse, nicht gemessen):** Ohne aktiven Effekt 0 – die Volumes sind deaktiviert, der Fullscreen-Pass wird nicht
+eingereiht. Vignette/CA/Lens Distortion laufen im URP-Uber-Post-Shader mit (CA: +2 Samples/Pixel, Lens Distortion: nur UV-Mathematik).
+Der Fullscreen-Pass (nur Concussion/RealityGlitch) kostet eine zusätzliche Kopie der Kamerafarbe in Renderauflösung und im
+schlechtesten Fall (Concussion + Glitch gleichzeitig, Qualität Medium) 9 Blur- + 2 Split- + 1 Doppelbild-Sample je Pixel
+(Low 5+3, High 13+3). Beim MacBook-Neo-Profil wird in Renderauflösung (nicht 2408×1506) gerechnet. Die Zeit in ms muss auf
+Zielhardware gemessen werden (#89/H-03); der Effekt ist zeitlich begrenzt und fällt nicht in die Dauerlast.
+
+**Voraussetzung Build:** Die Volume-Profile entstehen zur Laufzeit. URP darf die Post-Processing-Varianten (`_CHROMATIC_ABERRATION`,
+`_DISTORTION`) deshalb nicht als „unbenutzt“ strippen – „Strip Unused Post Processing Variants“ in den URP Global Settings muss aus
+bleiben (Prüfpunkt in #89).
+
 ## 6. Visuelles Profil (für alle Sessions verbindlich)
 
 Default-Volume `HB_VisualProfile` (vom Generator): ACES; Post Exposure +0,35, Kontrast +10, Sättigung −14, leicht kühler
@@ -215,13 +324,15 @@ Andere Sessions dürfen diese Komponenten auf ihren Prefabs/in ihren Szenen verw
 | Komponente | Verwendung | Vertrag |
 |---|---|---|
 | `HeroLight` | Taschenlampe (gameplay-ai) | Immer im Budget, erster Schatten-Slot, Contact Shadows, Volumetrik-Priorität |
-| `ManagedLight` | Jede Echtzeit-Lampe (Bestandteil der LightProfile-Prefabs, R-07) | Gameplay/World schreiben **nie** `Light.enabled/intensity` direkt, sondern `GameplayEnabled`/`GameplayIntensity`; `priority` 0–5 |
+| `ManagedLight` | Jede Echtzeit-Lampe (Bestandteil der LightProfile-Prefabs) | Direkte Schreibzugriffe auf `Light.enabled/intensity` werden als Gameplay-Zustand übernommen (§5 Lichtrichtlinien); `priority` 0–5 |
 | `VolumetricLight` | Lichter, die im Nebel streuen | `intensityMultiplier`, `rangeFraction`, `occlusionMask` |
 | `VolumetricBeam` | Sichtbarer Lichtkegel (Spot) | – |
 | `ParticleQualityScaler` | Jedes Ambient-/VFX-Partikelsystem | `minimumScale`/`maximumScale` |
 | `DecalQualityScaler` | Jeder Decal Projector | – |
 | `WeatheringController` | Eine pro Zonen-Szene (world-environment) | Nässe, Wasserlinie, Feuchteband, Pfützen, Multiplikatoren |
 | Shader `HollowBelow/WeatheredLit` | Standard-Umgebungsmaterial | Mask-Map-Workflow; per Code erzeugte Materialien: `WeatheredLitMaterial.UpdateKeywords` |
+| `LP_*`-Prefabs (`Rendering/Prefabs/LightProfiles/`) | **Einzige** erlaubte Lichter für world-environment; `LP_Flashlight` für gameplay-ai | §5 Lichtrichtlinien |
+| Volume-Komponente `HollowBelowFog` | Lokaler Nebel je Raum (world-environment) | `density` = Raum-Nebelwert, 0 = kein Nebel |
 | `CalibrationScene` (`BenchmarkScene.Build`) | QA darf sie bis zu echten Zonen nutzen (ADR-028) | – |
 
 Lichter **ohne** `ManagedLight`/`HeroLight` werden vom Budget nicht verwaltet (keine Szenensuche) – deshalb gehört
@@ -231,9 +342,13 @@ Lichter **ohne** `ManagedLight`/`HeroLight` werden vom Budget nicht verwaltet (k
 
 `Hollow Below ▸ Rendering ▸ Generate Pipeline Assets` (idempotent) erzeugt unter `Rendering/Data/`:
 `Generated/HB_URP_<Profil>.asset` (5 Templates mit Tier-Schattenauflösungen), 4 Renderer `HB_Renderer_AO{High,Medium,Low,Off}`
-(Forward+, Depth Priming aus, SSAO-Variante, Decals, Contact Shadows, Volumetric Fog), `HB_VisualProfile.asset`,
+(Forward+, Depth Priming aus, SSAO-Variante, Decals, Contact Shadows, Volumetric Fog, Perception), `HB_VisualProfile.asset`,
 Shared Materials, `HB_WeatheringNoise.asset`, `Resources/HollowBelowRenderingConfig.asset`; setzt GraphicsSettings-Default
 und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead) werden nicht angefasst.
+`Hollow Below ▸ Rendering ▸ Generate LightProfile Prefabs` erzeugt die 14 `LP_*`-Prefabs aus `LightFixtureCatalog`.
+Zusätzlich legt der Pipeline-Wizard zwei Evaluations-Renderer an (Index 4 `HB_Renderer_EvalForwardPlus`, 5
+`HB_Renderer_EvalDeferredPlus`, Features wie SSAO Medium), die nur die R-02-Messung wählt (`QualityService.SetRendererOverride`).
+R-02-Messplan, Korridorszene und Entscheidungsregeln: `docs/perf-reports/rendering-r02-plan.md`.
 
 ## 9. Performance
 
@@ -246,10 +361,10 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 
 | Prüfung | Ergebnis (Stand dieses Branches) |
 |---|---|
-| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj`) | 84/84 grün |
+| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj` gegen lead-Assembly `HollowBelow.Pure` + `Contracts/Testing`) | 140/140 grün |
 | `Tools/DotNetHarness` (lead) kompiliert `Rendering/Domain` (netstandard2.1, Warnings = Errors) | grün |
 | `DotNetHarness~/UnityCompileCheck` – Runtime/Calibration/Performance + echte Core/Contracts gegen UnityEngine-Referenzen + URP-17.3-Signatur-Stubs | grün bis auf 6 erwartete Unity-6-API-Lücken der 2021er-Referenzen |
-| `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 31/31 Pass/Varianten ok |
+| `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 34/34 Pass/Varianten ok |
 | Unity-Editor-Kompilierung, EditMode/PlayMode in Unity | **nicht ausgeführt** (kein Editor in der Cloud; H-01/H-03) |
 
 ## 11. Bekannte Einschränkungen
@@ -257,7 +372,12 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 - Keine Messwerte – weder in Unity noch auf dem MacBook Neo.
 - Helligkeit (`gfx.brightness`) ersetzt bei ≠ 1 die Post Exposure der Level-Volumes (Volume-Overrides addieren nicht).
 - Volumetrik: Zusatzlichter ohne Schattenabtastung (Sichtlinien-Fade statt Schattenkarte).
+- Editor-Code (Wizard, Prefab-Generator) ist nicht im Offline-Compile-Check (keine UnityEditor-Referenzen); `LP_*`-Prefabs
+  existieren erst nach dem Generatorlauf im Editor (#89).
 - Contact Shadows nur in WeatheredLit-Materialien (nicht in URP/Lit).
+- Wahrnehmungseffekte: Aussehen, Ausblendverhalten und Fullscreen-Pass (u. a. mit MSAA-Zielen) in Unity ungeprüft; Werte sind
+  Startwerte für die Abstimmung mit story-audio. Mehrere Volume-Effekte auf derselben Eigenschaft (z. B. Vignette von Tunnelblick
+  und Flashback) werden von URP nach Priorität gewichtet überblendet, nicht addiert.
 - Frame Timing Stats setzt jetzt der `ProjectSettingsGuard` (lead, #88); ohne sie arbeitet die adaptive Qualität mit Frame-Zeiten (Fallback).
 - Forward+ (ADR-003) ist nicht gegen Deferred+ gemessen (R-02, braucht Hardware).
 - Windows: ADR-031 – macOS/Metal/MacBook Neo bleibt Referenz, Windows x64/D3D12 ist Zweitplattform ab M2 (L-11, #99). Der Rendering-Code ist API-neutral; Windows-Build-Ziel und Guard folgen vom Lead.

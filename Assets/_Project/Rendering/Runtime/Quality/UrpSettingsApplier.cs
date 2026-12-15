@@ -42,6 +42,9 @@ namespace HollowBelow.Rendering
         /// <summary>True when a URP asset could be installed. Without URP the applier only touches QualitySettings.</summary>
         public bool HasPipeline => m_RuntimeAsset != null;
 
+        public bool HasRenderer(int index) =>
+            m_RuntimeAsset != null && index >= 0 && index < m_RuntimeAsset.rendererDataList.Length && m_RuntimeAsset.rendererDataList[index] != null;
+
         /// <summary>
         /// Installs a private runtime copy of <paramref name="template"/> as the active pipeline (no-op if it is already
         /// the installed template). Switching templates happens on profile changes only – URP rebuilds the pipeline then.
@@ -90,6 +93,9 @@ namespace HollowBelow.Rendering
             }
             m_InstalledTemplate = null;
         }
+
+        /// <summary>Renderer index forced on every base camera (R-02 evaluation only); -1 = choose by quality.</summary>
+        public int RendererOverride { get; set; } = -1;
 
         public void Apply(GraphicsSettingsData s)
         {
@@ -207,7 +213,7 @@ namespace HollowBelow.Rendering
 
             if (m_Config != null && m_RuntimeAsset != null)
             {
-                int index = m_Config.RendererIndexFor(s.ambientOcclusion);
+                int index = RendererOverride >= 0 ? RendererOverride : m_Config.RendererIndexFor(s.ambientOcclusion);
                 if (index >= 0 && index < m_RuntimeAsset.rendererDataList.Length && m_RuntimeAsset.rendererDataList[index] != null)
                     data.SetRenderer(index);
             }

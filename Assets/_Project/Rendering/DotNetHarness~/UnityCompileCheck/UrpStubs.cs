@@ -13,21 +13,28 @@ namespace UnityEngine.Rendering
     public abstract class ContextItem { public abstract void Reset(); }
     public class ContextContainer { public T Get<T>() where T : ContextItem, new() => null; }
     public class ProfilingSampler { public ProfilingSampler(string name) { } }
-    public static class CoreUtils { public static Material CreateEngineMaterial(Shader s) => null; public static void Destroy(UnityEngine.Object o) { } }
+    public static class CoreUtils { public static Material CreateEngineMaterial(Shader s) => null; public static void Destroy(UnityEngine.Object o) { } public static void SetKeyword(Material material, string keyword, bool state) { } }
     public class RasterCommandBuffer { public void DrawProcedural(Matrix4x4 matrix, Material material, int shaderPass, MeshTopology topology, int vertexCount, int instanceCount, MaterialPropertyBlock properties) { } }
     public static class Blitter { public static void BlitTexture(RasterCommandBuffer cmd, RTHandle source, Vector4 scaleBias, Material material, int pass) { } }
     public class VolumeComponent : ScriptableObject { public bool active = true; }
     public abstract class VolumeParameter { public bool overrideState; }
     public class VolumeParameter<T> : VolumeParameter { public T value; public virtual void Override(T x) { } }
     public class BoolParameter : VolumeParameter<bool> { }
-    public class FloatParameter : VolumeParameter<float> { }
+    public class FloatParameter : VolumeParameter<float> { public FloatParameter() { } public FloatParameter(float value, bool overrideState = false) { } }
     public class MinFloatParameter : VolumeParameter<float> { }
-    public class ClampedFloatParameter : VolumeParameter<float> { }
+    public class ClampedFloatParameter : VolumeParameter<float> { public ClampedFloatParameter() { } public ClampedFloatParameter(float value, float min, float max, bool overrideState = false) { } }
     public class ClampedIntParameter : VolumeParameter<int> { }
-    public class ColorParameter : VolumeParameter<Color> { }
+    public class ColorParameter : VolumeParameter<Color> { public ColorParameter() { } public ColorParameter(Color value, bool overrideState = false) { } public ColorParameter(Color value, bool hdr, bool showAlpha, bool showEyeDropper, bool overrideState = false) { } }
     public class Vector4Parameter : VolumeParameter<Vector4> { }
     public sealed class VolumeProfile : ScriptableObject { public T Add<T>(bool overrides = false) where T : VolumeComponent => null; public bool TryGet<T>(out T c) where T : VolumeComponent { c = null; return false; } }
     public class Volume : MonoBehaviour { public bool isGlobal; public float priority; public float weight; public VolumeProfile sharedProfile; }
+    public enum DepthBits { None = 0, Depth8 = 8, Depth16 = 16, Depth24 = 24, Depth32 = 32 }
+    public class VolumeComponentMenu : Attribute { public VolumeComponentMenu(string menu) { } }
+    // Engine attribute (UnityEngine.CoreModule since 2023.3), absent from the 2021 reference assemblies.
+    [AttributeUsage(AttributeTargets.Class)] public class SupportedOnRenderPipelineAttribute : Attribute { public SupportedOnRenderPipelineAttribute(params Type[] renderPipeline) { } }
+    public sealed class VolumeStack { public T GetComponent<T>() where T : VolumeComponent => null; }
+    public sealed class VolumeManager { public static VolumeManager instance => null; public VolumeStack stack { get; set; } }
+    public class Vector2Parameter : VolumeParameter<Vector2> { }
 }
 
 namespace UnityEngine.Rendering.RenderGraphModule
@@ -44,11 +51,29 @@ namespace UnityEngine.Rendering.RenderGraphModule
         void SetRenderAttachment(TextureHandle tex, int index, AccessFlags flags = AccessFlags.Write);
         void SetRenderFunc<PassData>(BaseRenderFunc<PassData, RasterGraphContext> renderFunc) where PassData : class, new();
     }
+    public interface IBaseRenderGraphBuilder : IDisposable { }
+    public struct TextureDesc { public int width; public int height; public string name; public bool clearBuffer; public DepthBits depthBufferBits { get; set; } }
     public class RenderGraph
     {
+        public TextureDesc GetTextureDesc(in TextureHandle texture) => default;
+        public TextureHandle CreateTexture(in TextureDesc desc) => default;
         public IRasterRenderGraphBuilder AddRasterRenderPass<PassData>(string passName, out PassData passData, ProfilingSampler sampler,
             [System.Runtime.CompilerServices.CallerFilePath] string file = "", [System.Runtime.CompilerServices.CallerLineNumber] int line = 0) where PassData : class, new()
         { passData = null; return null; }
+    }
+}
+
+namespace UnityEngine.Rendering.RenderGraphModule.Util
+{
+    public static partial class RenderGraphUtils
+    {
+        public struct BlitMaterialParameters
+        {
+            public BlitMaterialParameters(TextureHandle source, TextureHandle destination, Material material, int shaderPass) { }
+        }
+        public static IBaseRenderGraphBuilder AddBlitPass(this RenderGraph graph, BlitMaterialParameters blitParameters,
+            string passName = "Blit Pass Utility w. Material", bool returnBuilder = false,
+            [System.Runtime.CompilerServices.CallerFilePath] string file = "", [System.Runtime.CompilerServices.CallerLineNumber] int line = 0) => null;
     }
 }
 
@@ -111,12 +136,13 @@ namespace UnityEngine.Rendering.Universal
         public RenderPassEvent renderPassEvent { get; set; }
         protected internal ProfilingSampler profilingSampler { get; set; }
         public void ConfigureInput(ScriptableRenderPassInput passInput) { }
+        public bool requiresIntermediateTexture { get; set; }
         public virtual void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData) { }
     }
     public abstract class ScriptableRenderer { public void EnqueuePass(ScriptableRenderPass pass) { } }
     public struct CameraData { public CameraType cameraType; }
     public struct RenderingData { public CameraData cameraData; }
-    public class UniversalResourceData : ContextItem { public TextureHandle cameraDepthTexture => default; public TextureHandle activeColorTexture => default; public override void Reset() { } }
+    public class UniversalResourceData : ContextItem { public TextureHandle cameraDepthTexture => default; public TextureHandle activeColorTexture => default; public TextureHandle cameraColor { get; set; } public bool isActiveTargetBackBuffer => false; public override void Reset() { } }
     public class UniversalCameraData : ContextItem { public Camera camera; public RenderTextureDescriptor cameraTargetDescriptor; public override void Reset() { } }
     public sealed class UniversalRenderer : ScriptableRenderer
     {
@@ -151,5 +177,8 @@ namespace UnityEngine.Rendering.Universal
     public sealed class MotionBlur : VolumeComponent { public MotionBlurModeParameter mode; public MotionBlurQualityParameter quality; public ClampedFloatParameter intensity; }
     public sealed class FilmGrainLookupParameter : VolumeParameter<FilmGrainLookup> { }
     public sealed class FilmGrain : VolumeComponent { public FilmGrainLookupParameter type; public ClampedFloatParameter intensity; public ClampedFloatParameter response; }
+    public sealed class Vignette : VolumeComponent { public ColorParameter color; public Vector2Parameter center; public ClampedFloatParameter intensity, smoothness; public BoolParameter rounded; }
+    public sealed class ChromaticAberration : VolumeComponent { public ClampedFloatParameter intensity; }
+    public sealed class LensDistortion : VolumeComponent { public ClampedFloatParameter intensity, xMultiplier, yMultiplier, scale; public Vector2Parameter center; }
     public sealed class ColorAdjustments : VolumeComponent { public FloatParameter postExposure; public ClampedFloatParameter contrast; public ColorParameter colorFilter; public ClampedFloatParameter hueShift; public ClampedFloatParameter saturation; }
 }

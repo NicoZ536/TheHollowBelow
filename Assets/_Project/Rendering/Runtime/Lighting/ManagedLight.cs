@@ -8,9 +8,10 @@ namespace HollowBelow.Rendering
     /// Realtime light under the rendering light budget (PERFORMANCE_REQUIREMENTS §4/§6: limited realtime and
     /// shadow-casting lights). Part of every LightProfile prefab; registers itself, so no scene search is needed.
     ///
-    /// Contract for gameplay/world code (flicker, power outages): do NOT write <c>Light.enabled</c> /
-    /// <c>Light.intensity</c> directly – use <see cref="GameplayEnabled"/> and <see cref="GameplayIntensity"/>. The final
-    /// intensity is <c>GameplayIntensity × budget fade</c>, so both systems act without fighting.
+    /// Gameplay/world code (flicker, power outages) may keep writing <c>Light.enabled</c> / <c>Light.intensity</c> directly
+    /// (other sessions cannot reference this assembly): each budget pass detects values it did not write itself and adopts
+    /// them as <see cref="GameplayEnabled"/> / <see cref="GameplayIntensity"/>. The applied intensity is
+    /// <c>GameplayIntensity × budget fade</c>, so both systems act without fighting.
     /// </summary>
     [RequireComponent(typeof(Light))]
     [DisallowMultipleComponent]
@@ -37,6 +38,8 @@ namespace HollowBelow.Rendering
         bool m_GameplayEnabled = true;
         float m_BudgetFade = 1f;
         bool m_BudgetWantsOn = true;
+        bool m_WrittenEnabled;
+        float m_WrittenIntensity = float.NaN;
 
         public Light Light => m_Light;
         internal UniversalAdditionalLightData AdditionalData => m_AdditionalData;
@@ -73,6 +76,36 @@ namespace HollowBelow.Rendering
             if (m_Light != null) m_Light.shadows = m_AuthoredShadows;
         }
 
+        /// <summary>
+        /// Adopts values another system wrote to the Light since our last write (world FaultyLight/PoweredLightGroup).
+        /// Called by the light budget before it evaluates this light.
+        /// </summary>
+        internal void SyncExternalWrites()
+        {
+            if (m_Light == null) return;
+            if (float.IsNaN(m_WrittenIntensity))
+            {
+                // Nothing written yet: whatever the light shows now is the gameplay state.
+                m_GameplayEnabled = m_Light.enabled;
+                m_GameplayIntensity = Mathf.Max(0f, m_Light.intensity);
+                m_WrittenEnabled = m_Light.enabled;
+                m_WrittenIntensity = m_Light.intensity;
+                return;
+            }
+            if (m_Light.enabled != m_WrittenEnabled)
+            {
+                m_GameplayEnabled = m_Light.enabled;
+                m_WrittenEnabled = m_Light.enabled;
+            }
+            float current = m_Light.intensity;
+            if (Mathf.Abs(current - m_WrittenIntensity) > 1e-4f)
+            {
+                // External writers set the full (unfaded) intensity.
+                m_GameplayIntensity = Mathf.Max(0f, current);
+                m_WrittenIntensity = current;
+            }
+        }
+
         internal void SetBudget(bool on, float deltaTime)
         {
             m_BudgetWantsOn = on || !allowCulling;
@@ -94,6 +127,8 @@ namespace HollowBelow.Rendering
             bool visible = m_GameplayEnabled && m_BudgetFade > 0.001f;
             if (m_Light.enabled != visible) m_Light.enabled = visible;
             m_Light.intensity = m_GameplayIntensity * m_BudgetFade;
+            m_WrittenEnabled = m_Light.enabled;
+            m_WrittenIntensity = m_Light.intensity;
         }
     }
 
