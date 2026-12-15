@@ -66,4 +66,28 @@ namespace HollowBelow.Contracts.Perception
 
         public ThreatLevel Current { get; }
     }
+
+    /// <summary>
+    /// Nearest active enemy to the player, published by the AI director (gameplay-ai) at most 4 Hz and only when the
+    /// enemy changes or the distance crosses a 1 m bucket. Consumers: story-audio (Hunter radio interference on the
+    /// player's radio, music proximity), rendering (proximity effects). Enemy ids: <c>Contracts.Ids.EnemyIds</c>.
+    /// </summary>
+    public readonly struct NearestEnemyChanged
+    {
+        public NearestEnemyChanged(bool hasEnemy, string enemyId, float distanceMeters, bool hasLineOfSight)
+        {
+            HasEnemy = hasEnemy;
+            EnemyId = enemyId ?? string.Empty;
+            DistanceMeters = distanceMeters < 0f ? 0f : distanceMeters;
+            HasLineOfSight = hasLineOfSight;
+        }
+
+        public bool HasEnemy { get; }
+
+        public string EnemyId { get; }
+
+        public float DistanceMeters { get; }
+
+        public bool HasLineOfSight { get; }
+    }
 }

@@ -21,15 +21,19 @@ MacBook Neo (A18 Pro, 5-Core GPU, 8 GB) mit ≥ 30 FPS. Mehrere Claude-Code-Sess
   für Massenobjekte (→ `ITickScheduler`), keine LINQ/Lambdas mit Captures/`GetComponent` in Per-Frame-Code.
 - **Jede neue Datei/jeder neue Ordner unter `Assets/` braucht eine `.meta`** – erzeugen mit
   `python3 Tools/meta/unity_meta.py generate`. Bestehende `.meta`/GUIDs niemals ändern.
+- **Eine Projektwurzel:** nur `Assets/_Project/<Bereich>/` (kein `Assets/HollowBelow/`, kein `Docs/`, kein `Content/`).
+- **Interface-Gate:** Braucht eine Aufgabe eine Schnittstelle, die nicht in `Contracts` steht, wird sie nicht begonnen →
+  `interface-change`-Issue. Vorher ARCHITECTURE §5.6 prüfen, wer welches Querschnittsthema besitzt (keine Doppelungen).
+- **Story-Kanon:** `docs/narrative/STORY_BIBLE.md` (story-audio, ADR-020); kanonische IDs in `Contracts/Runtime/Ids/CanonIds.cs`.
 - Keine neuen Packages, keine Netzwerkzugriffe, keine Telemetrie ohne ADR.
 - Nie fremde Änderungen überschreiben, kein Force-Push auf fremde Branches, Konflikte als Issue melden.
 
 ## Vor jedem Push
 ```bash
 python3 Tools/meta/unity_meta.py generate && python3 Tools/meta/unity_meta.py check
-python3 Tools/ci/check_repo.py asmdefs
+python3 Tools/ci/check_repo.py asmdefs && python3 Tools/ci/check_repo.py layout
 python3 Tools/ci/check_repo.py ownership agent/<rolle> origin/main
-dotnet test Tools/DotNetHarness/Tests/HollowBelow.Pure.Tests.csproj   # .NET 8 SDK: apt-get install -y dotnet-sdk-8.0
+python3 Tools/ci/run_harnesses.py   # alle .NET-Harnesses; .NET 8 SDK: apt-get install -y dotnet-sdk-8.0
 ```
 
 ## Wichtige Orte

@@ -1,6 +1,6 @@
 # Agent-Protokoll – Zusammenarbeit der Sessions
 
-> Owner: `lead-architecture`. Verbindlich für jede Session vor jeder Arbeit. Version 1.0 (2026-12-15).
+> Owner: `lead-architecture`. Verbindlich für jede Session vor jeder Arbeit. Version 1.1 (2026-12-15, Koordinationszyklus 2).
 
 ## 1. Sessions und Rollen
 
@@ -75,6 +75,9 @@ Issue. Wenn die Antwort eine Schnittstelle betrifft, eröffnet der Lead daraus e
 | `docs/systems/<eigenes System>.md`, `docs/status/<rolle>.md` | jeweilige Session |
 
 Zusätzliche Regeln:
+- **Eine Projektwurzel (ADR-026, CI `check_repo.py layout`):** Code und Assets nur unter `Assets/_Project/<Bereich>/`; keine
+  Ordner wie `Assets/HollowBelow/`, `Docs/`, `Content/`. Erzählinhalte (Dialogskripte, Dokumente) gehören nach
+  `Assets/_Project/Story/Content/`, Doku nach `docs/`. Groß-/Kleinschreibungs-Varianten bestehender Pfade sind verboten.
 - **Szenen, Prefabs, zentrale Konfigurationsdateien** haben immer genau einen Owner. Nur der Owner öffnet/speichert sie.
   Andere Sessions liefern Prefabs/Komponenten, die der Owner einbaut (Issue mit genauer Anleitung).
 - Testszenen einer Session liegen in deren Bereich (`<Area>/Tests/Scenes/` bzw. `QA/TestScenes/`).
@@ -92,6 +95,11 @@ Zusätzliche Regeln:
 4. **Bis zur Umsetzung** arbeitet die anfragende Session mit einem lokalen Adapter in ihrem eigenen Bereich weiter und
    markiert ihn mit `// TODO(interface-change #<n>)` – nicht als „fertig“ deklarieren.
 5. Breaking Changes nur mit Übergangsphase (alte Signatur `[Obsolete]` für einen Meilenstein).
+6. **Interface-Gate (ADR-027):** Hängt eine Aufgabe von einer Schnittstelle ab, die noch nicht in `Contracts` steht, wird sie
+   **nicht begonnen** – auch nicht mit einem eigenen Ersatz-Interface. Stattdessen: Issue `interface-change`, Aufgabe auf
+   `blocked` setzen, an einer anderen Aufgabe weiterarbeiten. Der Lead liefert den Vertrag, danach geht es los.
+7. **Keine Doppel-Implementierungen:** Vor dem Bau eines Systems ARCHITECTURE §5.6 (Querschnitts-Zuständigkeiten) prüfen.
+   Gibt es einen Owner, wird dessen Contract genutzt.
 
 ## 6. Konflikte
 
@@ -117,9 +125,15 @@ python3 Tools/meta/unity_meta.py generate        # .meta für neue Dateien/Ordne
 python3 Tools/meta/unity_meta.py check           # keine fehlenden/verwaisten Metas, eindeutige GUIDs
 python3 Tools/ci/check_repo.py asmdefs           # Assembly-Abhängigkeitsregeln
 python3 Tools/ci/check_repo.py ownership agent/<rolle> origin/main
-dotnet test Tools/DotNetHarness/Tests/HollowBelow.Pure.Tests.csproj   # engine-freier Code + Tests
+python3 Tools/ci/run_harnesses.py                # alle .NET-Harness-Projekte (wie CI)
 ```
 .NET SDK installieren (falls nötig): `apt-get install -y dotnet-sdk-8.0`.
+
+**Harness je Session:** Der Lead-Harness (`Tools/DotNetHarness`) baut `Core`, `Contracts` und alle `<Area>/Domain`-Assemblies
+und testet Core/Contracts. Jede Session betreibt für ihre engine-freien Tests ein eigenes Testprojekt
+(`*Tests.csproj`) entweder in `Assets/_Project/<Area>/DotNetHarness~/` (Unity ignoriert `~`-Ordner) oder in
+`Tools/<Name>Tests/`. `Tools/ci/run_harnesses.py` findet und startet alle; die CI ist nur grün, wenn alle grün sind.
+Testcode unter `Assets/` braucht zusätzlich eine Test-asmdef (sonst landet er in Assembly-CSharp ohne NUnit).
 
 Unity-abhängiger Code wird durch `unity-ci.yml` geprüft, sobald die Secrets `UNITY_LICENSE`, `UNITY_EMAIL`,
 `UNITY_PASSWORD` gesetzt sind (Human-Task H-03). Bis dahin: im PR als „nicht im Editor kompiliert“ kennzeichnen und

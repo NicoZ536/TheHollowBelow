@@ -31,13 +31,13 @@ Format: `<Präfix>_<Bereich>_<Name>[_<Variante>][_<Suffix>]`, PascalCase-Teile, 
 | Präfix | Typ | Beispiel |
 |--------|-----|----------|
 | `SM_` | Static Mesh | `SM_Med_HospitalBed_A` |
-| `SK_` | Skinned Mesh | `SK_Enemy_Hollowed` |
+| `SK_` | Skinned Mesh | `SK_Enemy_Hunter` |
 | `M_` | Material | `M_Env_Tile_Dirty` |
 | `MI_` | Materialvariante | `MI_Env_Tile_Dirty_Blood` |
 | `T_` | Textur (+ Suffix) | `T_Env_Tile_Dirty_BaseColor` |
 | `PF_` | Prefab | `PF_Door_Metal_Security` |
 | `A_` | Audioclip | `A_Sfx_Door_Metal_Open_01` |
-| `AN_` / `AC_` | Animation / Animator Controller | `AN_Hollowed_Walk`, `AC_Hollowed` |
+| `AN_` / `AC_` | Animation / Animator Controller | `AN_Hunter_Walk`, `AC_Hunter` |
 | `VFX_` | Partikel/VFX | `VFX_Steam_Leak` |
 | `PM_` | Physik-Material (Surface) | `PM_Metal_Grate` |
 | `SO_` | ScriptableObject-Instanz | `SO_Item_KeycardMedical` |
@@ -97,7 +97,8 @@ Import-Presets (Unity Presets) pflegt rendering-performance (Grafik) bzw. story-
 
 - Binärdateien über Git LFS (`.gitattributes`). Vor dem ersten Commit von Binärdaten: `git lfs install`.
 - Quelldateien (`.blend`, `.psd`, Rohaufnahmen) nur, wenn sie zur Weiterbearbeitung im Team nötig sind.
-- LFS-Kontingent wird vom Menschen überwacht (H-05). Cloud-Sessions committen keine großen Binärdateien.
+- LFS-Kontingent wird vom Menschen überwacht (H-02). **Cloud-Sessions können den LFS-Host nicht erreichen** und committen
+  daher keine Binärdateien (auch keine Build-Ausgaben/DLLs); Binär-Assets kommen ausschließlich vom Menschen.
 
 ## 9. Lizenz- und Asset-Register
 

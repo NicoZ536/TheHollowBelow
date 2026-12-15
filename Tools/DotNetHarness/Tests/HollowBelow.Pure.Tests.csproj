@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Runs the engine-free NUnit tests (<Area>/Tests/Domain) that Unity also runs as EditMode tests. -->
+  <!-- Runs the lead-owned engine-free NUnit tests (Core, Contracts) that Unity also runs as EditMode tests.
+       Sessions run their own domain tests with their own harness project (see AGENT_PROTOCOL §8); CI runs all of them. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>9.0</LangVersion>
@@ -10,7 +11,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../Assets/_Project/*/Tests/Domain/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/Core/Tests/Domain/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/Contracts/Tests/Domain/**/*.cs" />
     <Compile Include="../../../Assets/_Project/Contracts/Testing/**/*.cs" />
   </ItemGroup>
   <ItemGroup>
