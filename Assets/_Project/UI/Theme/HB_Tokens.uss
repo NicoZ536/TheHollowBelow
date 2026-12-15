@@ -1,0 +1,78 @@
+/* THE HOLLOW BELOW – UI theme tokens. GENERATED from HollowBelow.UI.Domain.UiPalette/UiThemeStylesheet –
+   do not edit by hand; run "Hollow Below/UI/Generate Theme Assets" (docs/systems/ui.md). */
+
+:root {
+    --hb-color-bg: rgba(11, 13, 16, 0.88);
+    --hb-color-bg-elevated: rgba(23, 27, 33, 0.94);
+    --hb-color-border: #3A3F46;
+    --hb-color-text: #E8E4DC;
+    --hb-color-text-secondary: #ADA89E;
+    --hb-color-text-disabled: #7A766E;
+    --hb-color-accent: #C9A86A;
+    --hb-color-accent-text: #14110B;
+    --hb-color-danger: #D2564A;
+    --hb-color-warning: #D89B3C;
+    --hb-color-safe: #7FB08C;
+    --hb-color-info: #86A9C8;
+    --hb-color-prompt-bg: rgba(11, 13, 16, 0.78);
+    --hb-color-prompt-text: #E8E4DC;
+    --hb-color-subtitle-bg: rgba(0, 0, 0, 0.6);
+    --hb-font-caption: 18px;
+    --hb-font-body: 22px;
+    --hb-font-prompt: 22px;
+    --hb-font-subtitle: 28px;
+    --hb-font-title: 34px;
+    --hb-font-display: 52px;
+    --hb-space-1: 4px;
+    --hb-space-2: 8px;
+    --hb-space-3: 12px;
+    --hb-space-4: 16px;
+    --hb-space-5: 24px;
+    --hb-space-6: 32px;
+    --hb-space-7: 48px;
+    --hb-radius: 3px;
+    --hb-border-width: 1px;
+    --hb-focus-width: 2px;
+    --hb-transition: 0.15s;
+}
+
+.hb-high-contrast {
+    --hb-color-bg: rgba(0, 0, 0, 0.95);
+    --hb-color-bg-elevated: rgba(10, 10, 10, 0.98);
+    --hb-color-border: #FFFFFF;
+    --hb-color-text: #FFFFFF;
+    --hb-color-text-secondary: #E6E6E6;
+    --hb-color-text-disabled: #A6A6A6;
+    --hb-color-accent: #FFD54A;
+    --hb-color-accent-text: #000000;
+    --hb-color-prompt-bg: rgba(0, 0, 0, 0.98);
+    --hb-color-prompt-text: #FFFFFF;
+    --hb-color-subtitle-bg: rgba(0, 0, 0, 0.9);
+    --hb-border-width: 2px;
+    --hb-focus-width: 3px;
+}
+
+.hb-cvd-protan {
+    --hb-color-danger: #E36C1F;
+    --hb-color-warning: #F0D65A;
+    --hb-color-safe: #3E9BE0;
+    --hb-color-info: #B8B8F0;
+}
+
+.hb-cvd-deutan {
+    --hb-color-danger: #E36C1F;
+    --hb-color-warning: #F0D65A;
+    --hb-color-safe: #3E9BE0;
+    --hb-color-info: #B8B8F0;
+}
+
+.hb-cvd-tritan {
+    --hb-color-danger: #E0484B;
+    --hb-color-warning: #E89AC7;
+    --hb-color-safe: #3FB6A8;
+    --hb-color-info: #C8C8C8;
+}
+
+.hb-reduce-motion {
+    --hb-transition: 0s;
+}

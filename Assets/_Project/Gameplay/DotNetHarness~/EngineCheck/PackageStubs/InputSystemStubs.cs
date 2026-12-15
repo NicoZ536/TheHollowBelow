@@ -113,3 +113,34 @@ namespace Unity.AI.Navigation
         public void BuildNavMesh() { }
     }
 }
+
+namespace UnityEngine.UIElements
+{
+    // Compile-only stand-ins: UIDocument/PanelSettings are core UI Toolkit types in Unity 6 but not in the 2021.1 reference.
+    public enum PanelScaleMode
+    {
+        ConstantPixelSize = 0,
+        ConstantPhysicalSize = 1,
+        ScaleWithScreenSize = 2
+    }
+
+    public class ThemeStyleSheet : StyleSheet
+    {
+    }
+
+    public class PanelSettings : ScriptableObject
+    {
+        public ThemeStyleSheet themeStyleSheet { get; set; }
+        public PanelScaleMode scaleMode { get; set; }
+        public Vector2Int referenceResolution { get; set; }
+        public float match { get; set; }
+        public float sortingOrder { get; set; }
+    }
+
+    public class UIDocument : MonoBehaviour
+    {
+        public PanelSettings panelSettings { get; set; }
+        public VisualElement rootVisualElement => null;
+        public float sortingOrder { get; set; }
+    }
+}

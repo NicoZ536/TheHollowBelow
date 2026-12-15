@@ -1,7 +1,9 @@
 {
     "name": "HollowBelow.Core.Editor",
     "rootNamespace": "HollowBelow.Core.EditorTools",
-    "references": [],
+    "references": [
+        "HollowBelow.Contracts"
+    ],
     "includePlatforms": [
         "Editor"
     ],

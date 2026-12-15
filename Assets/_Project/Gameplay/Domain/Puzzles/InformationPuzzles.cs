@@ -142,7 +142,8 @@ namespace HollowBelow.Gameplay.Puzzles
         }
     }
 
-    public enum AudioFilterBand
+    /// <summary>Engine-free mirror of Contracts.Puzzles.AudioFilterBand (values checked by ContractParityTests).</summary>
+    public enum AnalysisFilterBand
     {
         None = 0,
         LowPass = 1,
@@ -159,7 +160,7 @@ namespace HollowBelow.Gameplay.Puzzles
     {
         public static readonly float[] SpeedSteps = { 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f };
 
-        public AudioAnalysisPuzzle(string id, string recordingId, int targetSpeedIndex, AudioFilterBand targetBand, bool targetReversed, PuzzleOutcome outcome)
+        public AudioAnalysisPuzzle(string id, string recordingId, int targetSpeedIndex, AnalysisFilterBand targetBand, bool targetReversed, PuzzleOutcome outcome)
             : base(id, outcome)
         {
             RecordingId = recordingId ?? string.Empty;
@@ -173,7 +174,7 @@ namespace HollowBelow.Gameplay.Puzzles
 
         public int TargetSpeedIndex { get; }
 
-        public AudioFilterBand TargetBand { get; }
+        public AnalysisFilterBand TargetBand { get; }
 
         public bool TargetReversed { get; }
 
@@ -181,7 +182,7 @@ namespace HollowBelow.Gameplay.Puzzles
 
         public float PlaybackSpeed => SpeedSteps[SpeedIndex];
 
-        public AudioFilterBand Band { get; private set; }
+        public AnalysisFilterBand Band { get; private set; }
 
         public bool Reversed { get; private set; }
 
@@ -191,7 +192,7 @@ namespace HollowBelow.Gameplay.Puzzles
             get
             {
                 float speed = 1f - MathX.Abs(SpeedIndex - TargetSpeedIndex) / (float)(SpeedSteps.Length - 1);
-                float band = Band == TargetBand ? 1f : (Band == AudioFilterBand.None ? 0.3f : 0f);
+                float band = Band == TargetBand ? 1f : (Band == AnalysisFilterBand.None ? 0.3f : 0f);
                 float direction = Reversed == TargetReversed ? 1f : 0f;
                 return MathX.Clamp01(speed * 0.4f + band * 0.35f + direction * 0.25f) * (Reversed == TargetReversed ? 1f : 0.5f);
             }
@@ -201,7 +202,7 @@ namespace HollowBelow.Gameplay.Puzzles
 
         public void SetSpeedIndex(int index) => SpeedIndex = MathX.Clamp(index, 0, SpeedSteps.Length - 1);
 
-        public void SetBand(AudioFilterBand band) => Band = band;
+        public void SetBand(AnalysisFilterBand band) => Band = band;
 
         public void SetReversed(bool reversed) => Reversed = reversed;
 
@@ -233,7 +234,7 @@ namespace HollowBelow.Gameplay.Puzzles
         {
             SetSpeedIndex(reader.GetInt("speed", SpeedIndex));
             int band = reader.GetInt("band", 0);
-            Band = Enum.IsDefined(typeof(AudioFilterBand), band) ? (AudioFilterBand)band : AudioFilterBand.None;
+            Band = Enum.IsDefined(typeof(AnalysisFilterBand), band) ? (AnalysisFilterBand)band : AnalysisFilterBand.None;
             Reversed = reader.GetBool("reversed", false);
         }
     }

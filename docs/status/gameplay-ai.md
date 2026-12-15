@@ -3,7 +3,7 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- PR `agent/gameplay-ai` → `main` (Gameplay + KI, Contracts 0.4.0 integriert). Nächste Schritte: HUD (G-08), Messungen auf dem MacBook Neo.
+- #112 gemergt (G-12, G-08); PR #115 (G-13, HUD auf UI-Theme R-08). Danach: Unity-Sichtung und Messungen auf dem MacBook Neo (human-required).
 
 ## Erledigt
 - G-01 Input: Actions-Asset (Player/UI/Debug, Tastatur+Maus/Gamepad, generiert), `PlayerInputReader`, Rebinding + Persistenz, Input-Lock.
@@ -17,9 +17,15 @@
 - G-11 Contract-Anbindung 0.2.0–0.4.0 (SaveSlots, Flow.CheckpointReached, ChapterChanged, IPuzzleQuery/PuzzleSolved, TensionPhaseChanged, EnemyStateChanged inkl. Listen, IWorldLayoutQuery).
 - Rätselsystem (Sicherungskasten, Stromverteilung, Keypad, Tonbandanalyse, Reparatur, Kartenleser), Checkpoints/Speichern (ADR-022), Schwierigkeitsgrade, Spannungsmodell + Welt-Horrorereignisse.
 - #53/#58: Branch angeglichen, Test-asmdefs, `.meta` vollständig.
+- PR #93 gemergt (G-01..G-07, G-09..G-11).
+- G-12: `ContentViewRequested`/`AudioAnalysisChanged` als Contracts (keine lokalen Duplikate), Spawns über `IEnemySpawnMarkers` (getestet mit `FakeEnemySpawnMarkers`).
+- G-13: Lade-Logik entfernt (Session-Flow lädt), Todeszähler wird nach Tod + LoadCompleted übernommen; Layer über `GameLayers`.
+- G-14: `SandboxWorldServices` (Ersatz-Stromnetz für Testszenen) nur in Editor- und Development-Builds.
+- G-08: HUD (Prompt mit Halte-Fortschritt, Rettungsuhr mit Vitalwerten, Item-Feedback, Speicheranzeige), gestylt mit dem UI-Theme R-08 (a11y über ThemedDocument).
 
 ## Blocker / benötigt von anderen
-- story-audio: Contract für „Dokument/Aufnahme anzeigen" (heute Domain-Event `ContentViewRequested`) und für die Tonband-Analyse-Klarheit (`AudioAnalysisChanged`) – Issue folgt.
+- story-audio: Lokalisierungs-Keys `hud.watch.*`, `hud.toast.*`, `ui.interact.*`; Cues laut `docs/systems/gameplay.md` §3 / `ai.md` §4.
+- world-environment: `IEnemySpawnMarkers` (W-11, #98).
 - world-environment: `IHumField`, `IWorldLayoutQuery`, `IPowerGridService` registrieren; Physik-Materialien `PM_<Surface>`; Lichtproben backen.
 - lead: INTEGRATION_LOG-Eintrag (Datei gehört lead) – Text unten.
 

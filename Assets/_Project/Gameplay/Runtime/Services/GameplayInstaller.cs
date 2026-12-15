@@ -81,7 +81,7 @@ namespace HollowBelow.Gameplay.Engine
             registry.Register(coupling);
             registry.Register<ICouplingState>(coupling);
             registry.Register(new ItemUseService(inventory, catalog, bus, () => players.Current != null ? players.Current.Vitals : null,
-                () => players.Current != null ? players.Current.Flashlight : null, () => coupling.Model));
+                () => players.Current != null ? players.Current.Flashlight : null, () => coupling.Model, new ContentPresenter(bus)));
             var openableAnimator = new OpenableAnimator();
             registry.Register(openableAnimator);
             var focus = new InteractionFocusService();

@@ -1,3 +1,5 @@
+// Greybox/test-scene helper only: compiled into the editor and development builds, never into release builds (G-14).
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections.Generic;
 using HollowBelow.Contracts.World;
 using HollowBelow.Core.Engine;
@@ -9,7 +11,7 @@ namespace HollowBelow.Gameplay.Engine
     /// <summary>
     /// Greybox test scenes only (GB_GameplaySandbox): registers a minimal in-memory power grid when world-environment's
     /// IPowerGridService is not present, so fuse boxes and electric doors can be tried in isolation. In real scenes the
-    /// world service is registered first and this component does nothing. Not part of the shipped game flow.
+    /// world service is registered first and this component does nothing. Not part of the shipped game: excluded from release builds by UNITY_EDITOR || DEVELOPMENT_BUILD.
     /// </summary>
     [DefaultExecutionOrder(-400)]
     public sealed class SandboxWorldServices : MonoBehaviour
@@ -71,3 +73,4 @@ namespace HollowBelow.Gameplay.Engine
         }
     }
 }
+#endif

@@ -490,7 +490,14 @@ namespace HollowBelow.World.Domain
         }
 
         public SpawnDefinition(string id, string roomId, SpawnKind kind, string archetype, bool hasPosition, float x, float y, float z, float yawDegrees)
+            : this(id, roomId, kind, archetype, hasPosition, x, y, z, yawDegrees, string.Empty)
         {
+        }
+
+        public SpawnDefinition(
+            string id, string roomId, SpawnKind kind, string archetype, bool hasPosition, float x, float y, float z, float yawDegrees, string routeId)
+        {
+            RouteId = routeId ?? string.Empty;
             Id = id;
             RoomId = roomId;
             Kind = kind;
@@ -513,6 +520,9 @@ namespace HollowBelow.World.Domain
 
         /// <summary>Facing around Y in degrees: 0 = north (+Z), 90 = east (+X).</summary>
         public float YawDegrees { get; }
+
+        /// <summary>Optional patrol route ("route.*") for enemy markers; empty for stationary/hunting spawns.</summary>
+        public string RouteId { get; }
 
         public string Id { get; }
 
@@ -545,6 +555,29 @@ namespace HollowBelow.World.Domain
         public string RoomId { get; }
 
         public TriggerKind Kind { get; }
+    }
+
+    /// <summary>
+    /// Enemy patrol route ("route.&lt;zone&gt;_&lt;name&gt;"): waypoints on the floor in walking order. Loop routes return from the last
+    /// to the first point; others are walked back and forth. Consumed by gameplay-ai through Contracts.World.IEnemySpawnMarkers.
+    /// </summary>
+    public sealed class PatrolRouteDefinition
+    {
+        public PatrolRouteDefinition(string id, string zoneId, bool loop, IReadOnlyList<WorldPoint> points)
+        {
+            Id = id;
+            ZoneId = zoneId;
+            Loop = loop;
+            Points = points ?? Array.Empty<WorldPoint>();
+        }
+
+        public string Id { get; }
+
+        public string ZoneId { get; }
+
+        public bool Loop { get; }
+
+        public IReadOnlyList<WorldPoint> Points { get; }
     }
 
     /// <summary>Checkpoint volume ("checkpoint.*") placed by world; publishes Contracts.Flow.CheckpointReached.</summary>

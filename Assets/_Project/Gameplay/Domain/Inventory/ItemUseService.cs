@@ -18,21 +18,13 @@ namespace HollowBelow.Gameplay.Items
         Unavailable = 4
     }
 
-    /// <summary>Asks the UI/story layer to show a document or play a recording.</summary>
-    public readonly struct ContentViewRequested
+    /// <summary>
+    /// Port: shows a document or plays a recording. The Runtime implementation publishes
+    /// Contracts.Story.ContentViewRequested (story-audio presents it).
+    /// </summary>
+    public interface IContentPresenter
     {
-        public ContentViewRequested(string itemId, string contentId, ItemUseAction action)
-        {
-            ItemId = itemId ?? string.Empty;
-            ContentId = contentId ?? string.Empty;
-            Action = action;
-        }
-
-        public string ItemId { get; }
-
-        public string ContentId { get; }
-
-        public ItemUseAction Action { get; }
+        void Present(string contentId, bool isRecording, string sourceItemId);
     }
 
     /// <summary>Asks the engine to open the 3D inspection view for an inventory item.</summary>
@@ -55,11 +47,13 @@ namespace HollowBelow.Gameplay.Items
         private readonly Func<PlayerVitals> _vitals;
         private readonly Func<FlashlightModel> _flashlight;
         private readonly Func<CouplingModel> _coupling;
+        private readonly IContentPresenter _content;
 
         /// <param name="vitals">Late-bound: the player may not exist yet when the service is created.</param>
         public ItemUseService(Inventory inventory, IItemCatalog catalog, IEventBus eventBus, Func<PlayerVitals> vitals, Func<FlashlightModel> flashlight,
-            Func<CouplingModel> coupling = null)
+            Func<CouplingModel> coupling = null, IContentPresenter content = null)
         {
+            _content = content;
             _coupling = coupling ?? (() => null);
             _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
@@ -117,7 +111,12 @@ namespace HollowBelow.Gameplay.Items
 
                 case ItemUseAction.ReadDocument:
                 case ItemUseAction.PlayRecording:
-                    _eventBus?.Publish(new ContentViewRequested(itemId, def.LinkedContentId, def.UseAction));
+                    if (_content == null)
+                    {
+                        return ItemUseResult.Unavailable;
+                    }
+
+                    _content.Present(def.LinkedContentId, def.UseAction == ItemUseAction.PlayRecording, itemId);
                     applied = true;
                     break;
                 case ItemUseAction.ToggleWorn:

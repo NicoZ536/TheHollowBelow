@@ -38,6 +38,7 @@ namespace HollowBelow.Gameplay.Engine
         public ButtonState EquipSecondary;
         public ButtonState EquipToggle;
         public bool CycleDevicePressed;
+        public ButtonState Watch;
     }
 
     /// <summary>
@@ -75,6 +76,7 @@ namespace HollowBelow.Gameplay.Engine
         private InputAction _equipSecondary;
         private InputAction _equipToggle;
         private InputAction _cycleDevice;
+        private InputAction _watch;
         private IPlayerInputLock _inputLock;
         private ISettingsService _settings;
         private IDisposable _settingSubscription;
@@ -111,6 +113,7 @@ namespace HollowBelow.Gameplay.Engine
             _equipSecondary = player.FindAction("EquipSecondary", true);
             _equipToggle = player.FindAction("EquipToggle", true);
             _cycleDevice = player.FindAction("CycleDevice", true);
+            _watch = player.FindAction("Watch", true);
 
             if (Game.IsReady)
             {
@@ -183,6 +186,7 @@ namespace HollowBelow.Gameplay.Engine
             frame.EquipSecondary = Read(_equipSecondary);
             frame.EquipToggle = Read(_equipToggle);
             frame.CycleDevicePressed = _cycleDevice.WasPressedThisFrame();
+            frame.Watch = Read(_watch);
             return frame;
         }
 
@@ -194,6 +198,28 @@ namespace HollowBelow.Gameplay.Engine
         };
 
         /// <summary>Interactive rebinding for the options menu; the result is persisted in the settings.</summary>
+        /// <summary>Display string of the first binding of an action for the current device type (HUD key hints).</summary>
+        public string BindingLabel(string actionName, bool gamepad)
+        {
+            InputAction action = _actions != null ? _actions.FindAction(actionName) : null;
+            if (action == null)
+            {
+                return string.Empty;
+            }
+
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                InputBinding binding = action.bindings[i];
+                bool isGamepad = binding.groups != null && binding.groups.Contains("Gamepad");
+                if (!binding.isComposite && isGamepad == gamepad)
+                {
+                    return action.GetBindingDisplayString(i);
+                }
+            }
+
+            return string.Empty;
+        }
+
         public bool StartRebind(string actionName, int bindingIndex, Action<bool> completed)
         {
             InputAction action = _actions != null ? _actions.FindAction(actionName) : null;

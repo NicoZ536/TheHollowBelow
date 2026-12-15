@@ -63,6 +63,6 @@
 <text x="60" y="322.0" fill="#d8d4ca" font-size="11">zone.z3_clinical – Ebene −2 (−560 m): Klinischer Flügel, Probandenzimmer, Quiet Rooms, Probenlabor, Akten</text>
 <rect x="40" y="330.0" width="14" height="12" fill="#9a7155"/>
 <text x="60" y="340.0" fill="#d8d4ca" font-size="11">zone.z4_signal_lab – Ebene −3 (−575 m): Signal Lab, Korpus-Archiv, Sperrbereich INSCRIPTION</text>
-<text x="40" y="366.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>
+<text x="40" y="366.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock · ● rot = Gegnermarker, gestrichelt = Patrouille</text>
 <text x="40" y="380.0" fill="#8d8a82" font-size="10">grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>
 </svg>
