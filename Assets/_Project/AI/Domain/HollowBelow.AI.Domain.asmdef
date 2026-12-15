@@ -1,0 +1,17 @@
+{
+    "name": "HollowBelow.AI.Domain",
+    "rootNamespace": "HollowBelow.AI",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Gameplay.Domain"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

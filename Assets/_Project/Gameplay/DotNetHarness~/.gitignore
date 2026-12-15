@@ -1,0 +1,6 @@
+bin/
+obj/
+.unityref/
+TestResults/
+*.user
+TestResult.xml

@@ -1,0 +1,26 @@
+{
+    "name": "HollowBelow.Gameplay.Editor",
+    "rootNamespace": "HollowBelow.Gameplay.EditorTools",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Core.Engine",
+        "HollowBelow.Contracts",
+        "HollowBelow.Gameplay.Domain",
+        "HollowBelow.Gameplay",
+        "HollowBelow.AI.Domain",
+        "HollowBelow.AI",
+        "Unity.InputSystem",
+        "Unity.AI.Navigation"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
