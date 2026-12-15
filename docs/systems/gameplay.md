@@ -1,6 +1,6 @@
 # Gameplay-Systeme (`gameplay-ai`)
 
-> Owner: `gameplay-ai` · Code: `Assets/_Project/Gameplay/` · Stand: Contracts 0.4.0 · Tests: `Gameplay/Tests/Domain`, `Gameplay/Tests/Contracts`
+> Owner: `gameplay-ai` · Code: `Assets/_Project/Gameplay/` · Stand: Contracts 0.5.0 · Tests: `Gameplay/Tests/Domain`, `Gameplay/Tests/Contracts`
 
 ## 1. Zweck
 Spielerbewegung, Kamera, Taschenlampe, Gesundheit/Verletzungen/Stress, Kopplung, Interaktion, Inventar/Items/Ausrüstung,
@@ -39,7 +39,8 @@ Mathematik: `Vec2`/`Vec3`/`MathX` (Unity-Semantik, engine-frei).
 
 Publiziert: `NoiseEvent`, `InteractionPerformed`, `InventoryChanged`, `PlayerVitalsChanged`, `PlayerDied`, `StressImpulse`,
 `CameraImpulseRequested`, `HearingImpairmentRequested`, `CouplingChanged`, `PuzzleSolved`, `StoryTriggerActivated`
-(Rätsel-Outcomes), `EquipmentUsed`, `PlayerSpawned`. Konsumiert: `AutosaveRequested`, `StoryBeatReached`, `ChapterChanged`,
+(Rätsel-Outcomes), `EquipmentUsed`, `PlayerSpawned`, `Story.ContentViewRequested` (Dokument/Aufnahme öffnen; Domain-Port
+`IContentPresenter`), `Puzzles.AudioAnalysisChanged` (Tonbandstation). Konsumiert: `AutosaveRequested`, `StoryBeatReached`, `ChapterChanged`,
 `Flow.CheckpointReached`, `StressImpulse`, `SettingChanged`, `CameraImpulseRequested`, `LoadCompleted`.
 
 ### 2.3 Spieler (`Runtime/Player`)
@@ -81,8 +82,8 @@ respektieren `ctrl.hold_to_press`. HUD liest `IInteractionFocusQuery` (Prompt + 
   belegen keinen Slot.
 - `ItemDefinitionAsset` (`Hollow Below/Gameplay/Item Definition`) und `ItemDatabaseAsset` (Validierung eindeutiger IDs);
   `GameplayContentLoader` (auf dem Player-Rig) registriert sie; Basis-Items in `BaseItems`.
-- Benutzen: Medizin (nur wenn wirksam, sonst nicht verbraucht), Batterie, Dokument/Aufnahme öffnen (`ContentViewRequested`,
-  Domain-Event), Untersuchen (`ItemInspector`, Layer FirstPersonView), Quiet Cap, Gerät wählen.
+- Benutzen: Medizin (nur wenn wirksam, sonst nicht verbraucht), Batterie, Dokument/Aufnahme öffnen
+  (`Contracts.Story.ContentViewRequested`, story-audio zeigt/spielt), Untersuchen (`ItemInspector`, Layer FirstPersonView), Quiet Cap, Gerät wählen.
 - Geräte (ADR-024): `item.field_recorder`, `item.radio` → `EquipmentController` publiziert `EquipmentUsed`
   (R = Primary, T = Secondary, Q = Toggle, G = Gerät wechseln; Gamepad: Steuerkreuz rechts/links/unten, LB).
 
@@ -92,7 +93,7 @@ respektieren `ctrl.hold_to_press`. HUD liest `IInteractionFocusQuery` (Prompt + 
 | Sicherungskasten | `FuseBoxPuzzle` | `FuseBoxBehaviour` | 0 alte Sicherung ziehen, 1 einsetzen, 2 Hauptschalter (unvollständig → Funken, Lärm 10 m) |
 | Stromverteilung | `PowerRoutingPuzzle` | `PowerPanelBehaviour` | 0 Kreis schalten, 1 Generator starten (Überlast → Lärm 18 m, Abkühlung) |
 | Zahlenschloss | `CodeLockPuzzle` | `KeypadBehaviour` | 0 Ziffer, 1 Löschen, 2 Bestätigen; Codefragmente = Wissens-IDs; Sperre auf Schwer |
-| Tonbandanalyse | `AudioAnalysisPuzzle` | `AudioStationBehaviour` | 0 Tempo, 1 Filter, 2 rückwärts, 3 markieren; `AudioAnalysisChanged` (Klarheit) |
+| Tonbandanalyse | `AudioAnalysisPuzzle` | `AudioStationBehaviour` | 0 Tempo, 1 Filter, 2 rückwärts, 3 markieren; `Contracts.Puzzles.AudioAnalysisChanged` (Klarheit) |
 | Mechanische Reparatur | `MechanicalRepairPuzzle` | `RepairBehaviour` | 0 aktuellen Schritt ausführen (Halten, Werkzeug/Teil) |
 | Zugangskontrolle | `AccessControlPuzzle` | `CardReaderBehaviour` | 0 Karte (Stufe ≥ gefordert, Strom), 1 Kurzschließen (Drahtschneider + Kupferdraht, Lärm) |
 
@@ -120,6 +121,19 @@ Gespeicherte Sektionen: `player`, `player.vitals`, `player.flashlight`, `player.
 | Keypad-Sperre | – | – | 20 s nach 3 Fehlern |
 
 Startwert aus `game.difficulty`; der Spielstand speichert seinen Schwierigkeitsgrad.
+
+### 2.11 HUD (G-08, GDD §8)
+UI Toolkit, minimal: Interaktionspunkt in der Bildmitte (heller bei Fokus), eine kurze Prompt-Zeile mit Tastenhinweis
+(`PlayerInputReader.BindingLabel`, Gerätewechsel) und Halte-Fortschritt, Blockiergrund darunter; **Rettungsuhr** auf
+Taste V / Gamepad rechter Stick (Druck zeigt 5 s, erneuter Druck blendet aus, Halten zeigt dauerhaft; neue Verletzung zeigt
+sie 3 s automatisch): Puls (62 bpm Ruhe + Stress/Verletzung/Anstrengung, geglättet), Zustand (stabil/verletzt/kritisch),
+Verletzungen, Ausdauer; kurzes Item-Feedback (max. 3 Einträge, gleiche Items zusammengefasst, 2,8 s) und dezente
+Speicheranzeige. Kein HUD in Cutscenes/Tod/Untersuchen. Logik: Domain `HudModel` (getestet); Ansicht `GameplayHud`
+(UIDocument auf dem Player-Rig, `GB_HudPanelSettings`). Accessibility: `a11y.ui_scale` (Schriftgrößen),
+`a11y.high_contrast_prompts` (weiß/fett auf Schwarz). Styling-Hooks: USS-Klassen `hb-hud`, `hb-hud-dot`, `hb-hud-prompt__*`,
+`hb-hud-watch__*`, `hb-hud-toast(--warning)`, `hb-hud-saved`, `hb-hud--high-contrast` – das endgültige Aussehen kommt mit dem
+UI-Theme von rendering-performance (R-08, #63). Texte: `hud.watch.*`, `hud.toast.*` (Lokalisierung story-audio).
+Akku-Anzeige als Leuchtring an der Taschenlampe (GDD) ist ein Art-Asset und noch offen.
 
 ## 3. Öffentliche Assets (für world-environment / story-audio)
 Alle Collider interaktiver Objekte auf Layer **Interactable (10)**, Geometrie auf **WorldStatic (11)**. Stable IDs Pflicht,
@@ -164,9 +178,7 @@ UI-Map bleibt aktiv; Maus 0,075°/Count, Stick 160°/s mit quadratischer Kurve; 
 - Unity EditMode/PlayMode: **noch nicht in Unity ausgeführt** (keine Unity-Lizenz in der Cloud, OPEN-04).
 
 ## 7. Bekannte Einschränkungen
-- HUD (G-08) noch nicht umgesetzt; `IInteractionFocusQuery`, `GameSaved`, `ContentViewRequested`, `AudioAnalysisChanged`
-  stehen dafür bereit. `ContentViewRequested`/`AudioAnalysisChanged` sind Domain-Events – für story-audio wird ein Contract
-  benötigt (Issue).
+- HUD-Optik ist neutral bis zum UI-Theme (R-08); Lokalisierungs-Keys `hud.*` müssen in den Tabellen von story-audio ergänzt werden.
 - Animationen/Arme der Spielfigur fehlen (Art-Pipeline); Kamera und Taschenlampe sind prozedural.
 - `IWorldLayoutQuery`: pro Verbindung wird nur die erste Item- und Netz-Anforderung unterstützt (Warnung im Log).
 - Die Graybox-Testszene wird per Menü erzeugt (nicht eingecheckt), Testtüren am Außenrand führen ins Leere.
