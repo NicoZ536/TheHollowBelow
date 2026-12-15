@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="466" viewBox="0 0 1040 466" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#16181a"/>
+<text x="40" y="28" fill="#e8e4da" font-size="18">THE HOLLOW BELOW – Ebene −5 (−620 m): Resonance Chamber</text>
+<text x="40" y="48" fill="#8d8a82" font-size="11">Raster 10 m · Norden oben · GREYBOX-PLAN, generiert aus FacilityLayout.json (World/Tools~/render_layout_map.py)</text>
+<line x1="40.0" y1="90.0" x2="40.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="80.0" y1="90.0" x2="80.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="120.0" y1="90.0" x2="120.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="160.0" y1="90.0" x2="160.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="200.0" y1="90.0" x2="200.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="240.0" y1="90.0" x2="240.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="280.0" y1="90.0" x2="280.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="320.0" y1="90.0" x2="320.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="330.0" x2="320.0" y2="330.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="290.0" x2="320.0" y2="290.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="250.0" x2="320.0" y2="250.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="210.0" x2="320.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="170.0" x2="320.0" y2="170.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="130.0" x2="320.0" y2="130.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="90.0" x2="320.0" y2="90.0" stroke="#24272a" stroke-width="1"/>
+<rect x="40.0" y="162.0" width="24.0" height="128.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z6_descent_ramp – Abstiegsrampe −600/−620 (y=-620, h=23, lighting.string_lights_mine)</title></rect>
+<text x="52.0" y="229.0" fill="#f5f2ea" font-size="7" text-anchor="middle" transform="rotate(-90 52.0 226.0)">descent_ramp</text>
+<text x="64.0" y="229.0" fill="#e0d27a" font-size="7" text-anchor="middle" transform="rotate(-90 52.0 226.0)">Treppe ab -620 m</text>
+<rect x="64.0" y="162.0" width="40.0" height="48.0" fill="#8c6b3a" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z7_ramp_bottom – Rampenfuß (y=-620, h=5, lighting.resonance_pulse)</title></rect>
+<text x="84.0" y="189.0" fill="#f5f2ea" font-size="9" text-anchor="middle">ramp_bottom</text>
+<rect x="104.0" y="90.0" width="136.0" height="240.0" fill="#8c6b3a" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z7_resonance_chamber – Resonance Chamber (Salzkaverne) (y=-620, h=30, lighting.resonance_pulse)</title></rect>
+<text x="172.0" y="213.0" fill="#f5f2ea" font-size="9" text-anchor="middle">resonance_chamber</text>
+<rect x="240.0" y="170.0" width="80.0" height="80.0" fill="#8c6b3a" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z7_center – Zentrum: Kreis der Elf, Saal (y=-620, h=25, lighting.sourceless)</title></rect>
+<text x="280.0" y="213.0" fill="#f5f2ea" font-size="9" text-anchor="middle">center</text>
+<rect x="240.0" y="130.0" width="40.0" height="40.0" fill="#8c6b3a" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z7_vox_relay – VOX-Relaisstation (y=-620, h=3.5, lighting.monitor_glow)</title></rect>
+<rect x="243.0" y="133.0" width="34.0" height="34.0" fill="none" stroke="#7fe0a0" stroke-width="1.5"/>
+<text x="260.0" y="153.0" fill="#f5f2ea" font-size="9" text-anchor="middle">vox_relay</text>
+<line x1="40.0" y1="245.6" x2="40.0" y2="238.4" stroke="#e0483a" stroke-width="5"><title>door.z6_descent_ramp</title></line>
+<line x1="64.0" y1="189.6" x2="64.0" y2="182.4" stroke="#f0a03a" stroke-width="5"><title>path.z7_ramp_bottom</title></line>
+<line x1="104.0" y1="189.6" x2="104.0" y2="182.4" stroke="#5fd27a" stroke-width="5"><title>path.z7_chamber</title></line>
+<line x1="240.0" y1="213.6" x2="240.0" y2="206.4" stroke="#5fd27a" stroke-width="5"><title>path.z7_center</title></line>
+<line x1="240.0" y1="153.6" x2="240.0" y2="146.4" stroke="#5fd27a" stroke-width="5"><title>door.z7_vox_relay</title></line>
+<text x="96.0" y="171.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l5_approach (story)</title></text>
+<text x="312.0" y="179.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l5_center (story)</title></text>
+<rect x="40" y="348.0" width="14" height="12" fill="#6e5a8c"/>
+<text x="60" y="358.0" fill="#d8d4ca" font-size="11">zone.z6_galleries – Ebene −4 (−600 m): Stollen, Salzkavernen, Versorgung, Förderhalle</text>
+<rect x="40" y="366.0" width="14" height="12" fill="#8c6b3a"/>
+<text x="60" y="376.0" fill="#d8d4ca" font-size="11">zone.z7_choir – Ebene −5 (−620 m): Resonance Chamber</text>
+<text x="40" y="402.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>
+<text x="40" y="416.0" fill="#8d8a82" font-size="10">grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>
+</svg>

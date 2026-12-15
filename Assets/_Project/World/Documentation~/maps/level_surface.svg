@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="608" viewBox="0 0 1040 608" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#16181a"/>
+<text x="40" y="28" fill="#e8e4da" font-size="18">THE HOLLOW BELOW – Oberfläche – Wald, Fördergerüst, Schachthalle (Zone z1_headframe)</text>
+<text x="40" y="48" fill="#8d8a82" font-size="11">Raster 10 m · Norden oben · GREYBOX-PLAN, generiert aus FacilityLayout.json (World/Tools~/render_layout_map.py)</text>
+<line x1="40.0" y1="90.0" x2="40.0" y2="490.0" stroke="#24272a" stroke-width="1"/>
+<line x1="65.0" y1="90.0" x2="65.0" y2="490.0" stroke="#24272a" stroke-width="1"/>
+<line x1="90.0" y1="90.0" x2="90.0" y2="490.0" stroke="#24272a" stroke-width="1"/>
+<line x1="115.0" y1="90.0" x2="115.0" y2="490.0" stroke="#24272a" stroke-width="1"/>
+<line x1="140.0" y1="90.0" x2="140.0" y2="490.0" stroke="#24272a" stroke-width="1"/>
+<line x1="165.0" y1="90.0" x2="165.0" y2="490.0" stroke="#24272a" stroke-width="1"/>
+<line x1="190.0" y1="90.0" x2="190.0" y2="490.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="490.0" x2="190.0" y2="490.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="465.0" x2="190.0" y2="465.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="440.0" x2="190.0" y2="440.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="415.0" x2="190.0" y2="415.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="390.0" x2="190.0" y2="390.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="365.0" x2="190.0" y2="365.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="340.0" x2="190.0" y2="340.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="315.0" x2="190.0" y2="315.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="290.0" x2="190.0" y2="290.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="265.0" x2="190.0" y2="265.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="240.0" x2="190.0" y2="240.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="215.0" x2="190.0" y2="215.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="190.0" x2="190.0" y2="190.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="165.0" x2="190.0" y2="165.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="140.0" x2="190.0" y2="140.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="115.0" x2="190.0" y2="115.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="90.0" x2="190.0" y2="90.0" stroke="#24272a" stroke-width="1"/>
+<rect x="65.0" y="340.0" width="100.0" height="150.0" fill="#8a3b3b" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z1_forest_road – Forstweg, Auto, Funk mit Jens (y=0, h=30, lighting.exterior_sleet_night)</title></rect>
+<text x="115.0" y="418.0" fill="#f5f2ea" font-size="9" text-anchor="middle">forest_road</text>
+<rect x="65.0" y="290.0" width="100.0" height="50.0" fill="#8a3b3b" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z1_fence – Zaun, aufgeschnitten (y=0, h=30, lighting.exterior_sodium_gate)</title></rect>
+<text x="115.0" y="318.0" fill="#f5f2ea" font-size="9" text-anchor="middle">fence</text>
+<rect x="165.0" y="310.0" width="20.0" height="20.0" fill="#8a3b3b" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z1_guard_hut – Wachhäuschen mit Logbuch (y=0, h=3, lighting.dirty_window_moon)</title></rect>
+<rect x="168.0" y="313.0" width="14.0" height="14.0" fill="none" stroke="#7fe0a0" stroke-width="1.5"/>
+<text x="175.0" y="323.0" fill="#f5f2ea" font-size="7" text-anchor="middle">guard_hut</text>
+<rect x="40.0" y="140.0" width="150.0" height="150.0" fill="#8a3b3b" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z1_yard – Zechenplatz unter dem Fördergerüst (y=0, h=30, lighting.exterior_floodlight_headframe)</title></rect>
+<text x="115.0" y="218.0" fill="#f5f2ea" font-size="9" text-anchor="middle">yard</text>
+<rect x="90.0" y="90.0" width="50.0" height="50.0" fill="#8a3b3b" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z1_shaft_hall – Schachthalle mit Förderkorb und Bedienpult (y=0, h=12, lighting.fluorescent_faulty)</title></rect>
+<text x="115.0" y="118.0" fill="#f5f2ea" font-size="9" text-anchor="middle">shaft_hall</text>
+<rect x="140.0" y="110.0" width="30.0" height="30.0" fill="#8a3b3b" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z1_lamp_room – Lampenstube und Kaue (y=0, h=4, lighting.dirty_skylight)</title></rect>
+<text x="155.0" y="128.0" fill="#f5f2ea" font-size="7" text-anchor="middle">lamp_room</text>
+<line x1="112.8" y1="340.0" x2="117.2" y2="340.0" stroke="#5fd27a" stroke-width="5"><title>path.z1_road_fence</title></line>
+<line x1="165.0" y1="322.2" x2="165.0" y2="317.8" stroke="#5fd27a" stroke-width="5"><title>door.z1_guard_hut</title></line>
+<line x1="112.8" y1="290.0" x2="117.2" y2="290.0" stroke="#5fd27a" stroke-width="5"><title>breach.z1_cut_fence</title></line>
+<line x1="112.8" y1="140.0" x2="117.2" y2="140.0" stroke="#5fd27a" stroke-width="5"><title>door.z1_shaft_hall</title></line>
+<line x1="152.8" y1="140.0" x2="157.2" y2="140.0" stroke="#5fd27a" stroke-width="5"><title>door.z1_lamp_room_yard</title></line>
+<line x1="140.0" y1="127.2" x2="140.0" y2="122.8" stroke="#5fd27a" stroke-width="5"><title>door.z1_lamp_room_hall</title></line>
+<circle cx="115.0" cy="110.0" r="6" fill="none" stroke="#e0483a" stroke-width="2.5"><title>lift.z1_cage (elevator)</title></circle>
+<text x="157.0" y="349.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.surface_arrival (story)</title></text>
+<text x="157.0" y="299.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.surface_fence (story)</title></text>
+<text x="132.0" y="99.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.lift_panel (story)</title></text>
+<text x="132.0" y="99.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.lift_descent_start (story)</title></text>
+<rect x="40" y="508.0" width="14" height="12" fill="#8a3b3b"/>
+<text x="60" y="518.0" fill="#d8d4ca" font-size="11">zone.z1_headframe – Wald, Fördergerüst, Schachthalle, Förderkorb</text>
+<text x="40" y="544.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>
+<text x="40" y="558.0" fill="#8d8a82" font-size="10">grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>
+</svg>
