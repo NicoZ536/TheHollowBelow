@@ -90,4 +90,81 @@ namespace HollowBelow.Contracts.Perception
 
         public bool HasLineOfSight { get; }
     }
+
+    /// <summary>Observable enemy behaviour (mirrors gameplay-ai's brain states; values are stable).</summary>
+    public enum EnemyBehaviourState
+    {
+        Idle = 0,
+        Patrol = 1,
+        Investigate = 2,
+        Search = 3,
+        Stalk = 4,
+        Chase = 5,
+        Attack = 6,
+        Retreat = 7,
+        Disabled = 8,
+
+        /// <summary>Standing still and listening (Listener holds its breath: no breathing/vocals).</summary>
+        Listen = 9
+    }
+
+    /// <summary>
+    /// Published by gameplay-ai whenever an enemy changes behaviour state (and once on spawn with Previous = Current).
+    /// story-audio drives creature breathing/vocalisation layers from it (ADR-029); locomotion sounds (footsteps, impacts)
+    /// are played by gameplay-ai via IAudioCueService. <see cref="Follow"/> is the enemy's audio anchor transform.
+    /// </summary>
+    public readonly struct EnemyStateChanged
+    {
+        public EnemyStateChanged(int instanceId, string archetypeId, EnemyBehaviourState previous, EnemyBehaviourState current, Transform follow)
+        {
+            InstanceId = instanceId;
+            ArchetypeId = archetypeId ?? string.Empty;
+            Previous = previous;
+            Current = current;
+            Follow = follow;
+        }
+
+        /// <summary>Stable for the lifetime of the enemy instance (Unity instance id).</summary>
+        public int InstanceId { get; }
+
+        /// <summary><c>Contracts.Ids.EnemyIds</c> value, e.g. "enemy.listener".</summary>
+        public string ArchetypeId { get; }
+
+        public EnemyBehaviourState Previous { get; }
+
+        public EnemyBehaviourState Current { get; }
+
+        public Transform Follow { get; }
+    }
+
+    /// <summary>Pacing phase of the horror loop (GDD §2.2).</summary>
+    public enum TensionPhase
+    {
+        Calm = 0,
+        BuildUp = 1,
+        Peak = 2,
+        Relief = 3
+    }
+
+    /// <summary>
+    /// Authoritative pacing state, published by gameplay-ai's tension model on phase change (ADR-029).
+    /// story-audio's HorrorDirector schedules phantom/ambiguous audio events inside the budget of the current phase;
+    /// music follows phase + threat level. No other session runs its own pacing model.
+    /// </summary>
+    public readonly struct TensionPhaseChanged
+    {
+        public TensionPhaseChanged(TensionPhase previous, TensionPhase current, float intensity01)
+        {
+            Previous = previous;
+            Current = current;
+            Intensity01 = intensity01 < 0f ? 0f : (intensity01 > 1f ? 1f : intensity01);
+        }
+
+        public TensionPhase Previous { get; }
+
+        public TensionPhase Current { get; }
+
+        /// <summary>Continuous tension within the phase, 0..1.</summary>
+        public float Intensity01 { get; }
+    }
 }
