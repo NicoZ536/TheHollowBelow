@@ -17,8 +17,8 @@ Cloud-CI hat keine GPU und keinen Mac: **Performance-Ergebnisse entstehen aussch
 
 | Kennzahl | Grenze | Art | Quelle |
 |---|---|---|---|
-| Durchschnitts-FPS BM-01, BM-02, BM-05 | ≥ 40 | hart | PERF_REQ §10.2 |
-| Durchschnitts-FPS BM-03, BM-04 | ≥ 33 | hart | §10.2 |
+| Durchschnitts-FPS BM-01, BM-02, BM-05, BM-08 | ≥ 40 | hart | PERF_REQ §10.2 |
+| Durchschnitts-FPS BM-03, BM-04, BM-07 | ≥ 33 | hart | §10.2 |
 | Durchschnitts-FPS Langzeittest / sonstige Szenen | ≥ 30 (Ziel 40–45) | hart / weich | §2 |
 | P99-Frame-Zeit, alle Szenarien | ≤ 33,3 ms | hart | §2, §10.2 |
 | Einzelframe in BM-06 (Streaming) | ≤ 50 ms | hart | §2, §10.2 |
@@ -37,18 +37,18 @@ Hinweis Speicher: Der Benchmark misst `PerformanceSnapshot.TotalUsedMemoryBytes`
 
 ## 3. Testszenarien
 
-Kanonisch sind die Benchmark-Szenarien aus PERFORMANCE_REQUIREMENTS §10.1. Die Szenen A–E aus dem QA-Auftrag werden darauf abgebildet; was dort fehlt, ist als Ergänzung beantragt (Issue an Lead).
+Kanonisch sind die Benchmark-Szenarien aus PERFORMANCE_REQUIREMENTS §10.1 (Zonen-IDs: `Contracts.Ids.ZoneIds`, ADR-020; Abgrenzung QA ↔ Rendering: ADR-028 – Abnahme-Benchmarks, Soak und Thermik macht QA, der Kalibrierungs-Benchmark der Grafikoptimierung gehört rendering-performance). Abbildung der Szenen A–E aus dem QA-Auftrag:
 
-| Auftrag | Benchmark | Zone (Stable ID) | Prüffokus |
+| Auftrag | Benchmark | Zone | Prüffokus |
 |---|---|---|---|
-| A Dunkler Korridor mit Taschenlampe | BM-01 (Zone 1 Korridore) – Variante „nur Taschenlampe“ beantragt | `zone.z1_entrance` | Schatten der Lampe, Volumetrik, Post-FX |
-| B Laborraum mit mehreren Lichtquellen | BM-01 / BM-02 (Krankenstation, dichte Props) | `zone.z2_medical` | Lichter pro Objekt, Draw Calls, Materialien |
-| C Verfolgung mit Gegner, Partikeln, Audio | BM-04 (Zone 6, 4 Gegner) + BM-03 (Dampf/Partikel) | `zone.z6_restricted`, `zone.z4_power` | KI, Animation, Audio, Overdraw |
-| D Großer Raum mit vielen Objekten | BM-02, BM-05 (Wald, Außenbereich) | `zone.z2_medical`, `zone.z0_surface` | Culling, Batching, Speicher |
-| E Anspruchsvolle Story-Sequenz | **fehlt in §10.1** – als BM-07 beantragt | – | Timeline, Event-Kaskaden, Shader-Erstnutzung |
-| (Streaming) | BM-06 (Zone 1 → 3) | `zone.z1_entrance` → `zone.z3_residential` | Lade-Spikes, Speicher |
+| A Dunkler Korridor mit Taschenlampe | **BM-08** (Netz aus über `IPowerGridService`) | `zone.z2_level1` | Taschenlampen-Schatten, Volumetrik, Dunkelheit |
+| B Laborraum mit mehreren Lichtquellen | BM-01 / BM-02 | `zone.z2_level1`, `zone.z3_clinical` | Lichter, Draw Calls, Materialien |
+| C Verfolgung mit Gegner, Partikeln, Audio | BM-04 (Hunter + Listener + Watcher) + BM-03 (Staub, Partikel) | `zone.z6_galleries` | KI, Animation, Audio, Overdraw |
+| D Großer Raum mit vielen Objekten | BM-02, BM-05 (Wald bei Nacht) | `zone.z3_clinical`, `zone.z1_headframe` | Culling, Batching, Speicher |
+| E Anspruchsvolle Story-Sequenz | **BM-07** (CH03 Watcher-Einführung) | – (Startpunkt der Sequenz noch nicht im Contract) | Timeline, Audio-Schichten, Event-Kaskade |
+| (Streaming) | BM-06 | `zone.z2_level1` → `zone.z4_signal_lab` | Lade-Spikes, Speicher |
 
-Kamerapfad: Spawn-Points `bench.bm0N.p00`, `bench.bm0N.p01`, … (ISpawnPointRegistry), platziert von world-environment. Fehlt der Pfad, misst der Runner eine statische Ansicht und vermerkt `camera_path=missing` – das Ergebnis ist dann nicht abnahmefähig.
+Kamerapfad: Spawn-Points `spawn.bench_bm<NN>_p<MM>` (ISpawnPointRegistry), geliefert von world-environment (W-10, #73). Fehlt der Pfad, misst der Runner eine statische Ansicht und vermerkt `camera_path=missing` – nicht abnahmefähig. BM-07 und BM-08 laufen nur mit einem `BenchmarkScenario`-Asset (Zone/Startpunkt bzw. abzuschaltende Netze); die Standardwerte brechen mit klarer Fehlermeldung ab.
 
 Ausführung (QA-Development-Build oder Release-Build, §10.1 verlangt beide):
 
@@ -63,7 +63,7 @@ Exit-Code mit `-quit`: 0 = Pass, 1 = Fail/Incomplete, 2 = Lauf nicht durchführb
 
 ### 4.1 Benchmark je Szenario (BM-01 … BM-06)
 - Ablauf laut §10.1: 10 s Aufwärmen, 60 s Messung, 3 Läufe, Median; Development- **und** Release-Build.
-- Runner: `-benchmark <id> [-tier Low|Medium|High|Ultra] [-quit]` (Implementierung `HollowBelow.QA.Benchmarking.BenchmarkRunner`, Metriken über `IPerformanceMonitor`). Urteil: `Pass` / `Fail` / `Incomplete` (zu wenige oder zu kurze Läufe, verkürzte Smoke-Zeiten mit `-benchmark-smoke`).
+- Runner: `-benchmark <id> [-tier Low|Medium|High|Ultra] [-quit]` (Implementierung `HollowBelow.QA.Benchmarking.BenchmarkRunner`, Metriken über `IPerformanceMonitor`, Statistik `Core.Diagnostics.FrameTimeStatistics`). Urteil: `Pass` / `Fail` / `Incomplete` (zu wenige oder zu kurze Läufe, verkürzte Smoke-Zeiten mit `-benchmark-smoke`).
 - Erster Lauf nach Programmstart ist „kalt“ (Shader-Kompilierung). Hänger, die nur im ersten Lauf auftreten, werden als Shader-Stall-Kandidaten gemeldet (Shader Variant Collection je Zone, §8).
 - **Ein bestandener Benchmark ist kein bestandener Langzeittest.**
 

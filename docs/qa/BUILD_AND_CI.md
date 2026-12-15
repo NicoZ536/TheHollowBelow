@@ -69,7 +69,8 @@ Lokaler Build (Unity installiert):
 python3 -m unittest discover -s Tools/qa/tests              # QA-Werkzeuge
 python3 Tools/qa/qa_integration_check.py --root .            # Repo-Integrität
 dotnet test Tools/DotNetHarness/QA.Tests                     # QA-C#-Kern + Akzeptanztests
-Tools/qa/integration_cycle.sh                                # alle agent/*-Branches zusammenführen und prüfen
+Tools/qa/integration_cycle.sh --report docs/qa/cycles/<utc>.md  # CI-Prüfungen je Branch + Kandidat aller agent/*-Branches
+Tools/qa/unity_compile_check/run.sh                          # Unity-seitiger QA-Code gegen UnityEngine-2021.3-Referenzen
 python3 Tools/meta/unity_meta.py generate                  # fehlende .meta erzeugen (gemeinsames Werkzeug, Owner Lead)
 python3 Tools/qa/perf_analyze.py run.csv --tier 30 --thermal thermal.csv
 ```

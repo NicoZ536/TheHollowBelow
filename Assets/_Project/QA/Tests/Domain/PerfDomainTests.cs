@@ -1,28 +1,30 @@
-// Tests for HollowBelow.QA.Perf (FrameStatistics, PerfLogWriter, SoakPlan, SoakSession).
+// Tests for HollowBelow.QA.Perf (PerfLogWriter, SoakPlan, SoakSession) and a QA guard on the shared
+// HollowBelow.Core.Diagnostics.FrameTimeStatistics definitions (must match Tools/qa/perf_analyze.py, ADR-028).
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using HollowBelow.Core.Diagnostics;
 using HollowBelow.QA.Perf;
 using NUnit.Framework;
 
 namespace HollowBelow.QA.Tests
 {
-    public class FrameStatisticsTests
+    public class SharedFrameStatisticsGuardTests
     {
         [Test]
         public void EmptySnapshotIsEmpty()
         {
-            Assert.That(new FrameStatistics(10).Snapshot().IsEmpty, Is.True);
+            Assert.That(new FrameTimeStatistics(10).Summarize().IsEmpty, Is.True);
         }
 
         [Test]
         public void AverageAndOnePercentLowMatchPythonDefinition()
         {
-            var s = new FrameStatistics(100);
+            var s = new FrameTimeStatistics(100);
             for (int i = 0; i < 99; i++) s.Add(10);
             s.Add(100);
-            var snap = s.Snapshot();
+            var snap = s.Summarize();
             Assert.That(snap.AverageFps, Is.EqualTo(1000.0 * 100 / 1090).Within(1e-9));
             Assert.That(snap.OnePercentLowFps, Is.EqualTo(10.0).Within(1e-9));
             Assert.That(snap.MaxMs, Is.EqualTo(100));
@@ -32,11 +34,11 @@ namespace HollowBelow.QA.Tests
         [Test]
         public void RingBufferKeepsOnlyLatestFrames()
         {
-            var s = new FrameStatistics(3);
+            var s = new FrameTimeStatistics(3);
             s.Add(100); s.Add(10); s.Add(10); s.Add(10);
             Assert.That(s.Count, Is.EqualTo(3));
-            Assert.That(s.Snapshot().MaxMs, Is.EqualTo(10));
-            Assert.That(s.Snapshot().AverageFps, Is.EqualTo(100).Within(1e-9));
+            Assert.That(s.Summarize().MaxMs, Is.EqualTo(10));
+            Assert.That(s.Summarize().AverageFps, Is.EqualTo(100).Within(1e-9));
         }
 
         [TestCase(double.NaN)]
@@ -45,7 +47,7 @@ namespace HollowBelow.QA.Tests
         [TestCase(-5.0)]
         public void InvalidSamplesAreRejectedAndCounted(double value)
         {
-            var s = new FrameStatistics(4);
+            var s = new FrameTimeStatistics(4);
             Assert.That(s.Add(value), Is.False);
             Assert.That(s.RejectedSamples, Is.EqualTo(1));
             Assert.That(s.Count, Is.EqualTo(0));
@@ -54,15 +56,15 @@ namespace HollowBelow.QA.Tests
         [Test]
         public void PercentileInterpolates()
         {
-            Assert.That(FrameStatistics.Percentile(new double[] { 10, 20, 30, 40 }, 4, 50), Is.EqualTo(25));
-            Assert.That(double.IsNaN(FrameStatistics.Percentile(Array.Empty<double>(), 0, 50)), Is.True);
+            Assert.That(FrameTimeStatistics.Percentile(new double[] { 10, 20, 30, 40 }, 4, 50), Is.EqualTo(25));
+            Assert.That(double.IsNaN(FrameTimeStatistics.Percentile(Array.Empty<double>(), 0, 50)), Is.True);
         }
 
         [Test]
         public void ConstructorValidatesArguments()
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new FrameStatistics(0));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new FrameStatistics(10, 0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new FrameTimeStatistics(0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new FrameTimeStatistics(10, 0));
         }
     }
 

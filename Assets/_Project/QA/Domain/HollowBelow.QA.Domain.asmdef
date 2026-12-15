@@ -1,7 +1,9 @@
 {
     "name": "HollowBelow.QA.Domain",
     "rootNamespace": "HollowBelow.QA",
-    "references": [],
+    "references": [
+        "HollowBelow.Core"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

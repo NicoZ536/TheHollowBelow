@@ -27,6 +27,8 @@ namespace HollowBelow.QA.Tests
         [TestCase("BM-03", 33.0)]
         [TestCase("BM-04", 33.0)]
         [TestCase("BM-06", 30.0)]
+        [TestCase("BM-07", 33.0)]
+        [TestCase("BM-08", 40.0)]
         [TestCase("custom", 30.0)]
         public void CriteriaFollowPerformanceRequirements(string id, double minFps)
         {

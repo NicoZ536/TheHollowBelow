@@ -145,14 +145,14 @@ namespace HollowBelow.QA.Tests.Acceptance
         }
 
         [Test]
-        public void QaAndBenchmarkAgreeOnOnePercentLow()
+        public void SharedCoreStatisticsAndRenderingAgreeOnOnePercentLow()
         {
             var times = new List<double>();
             for (int i = 0; i < 250; i++) times.Add(i % 50 == 0 ? 80 : 20);
             var rendering = FrameStatistics.Compute(times, 1000.0 / 30.0);
-            var qa = new HollowBelow.QA.Perf.FrameStatistics(times.Count);
-            foreach (var t in times) qa.Add(t);
-            var snap = qa.Snapshot();
+            var shared = new HollowBelow.Core.Diagnostics.FrameTimeStatistics(times.Count);
+            foreach (var t in times) shared.Add(t);
+            var snap = shared.Summarize();
             Assert.That(snap.OnePercentLowFps, Is.EqualTo(rendering.OnePercentLowFps).Within(1e-9));
             Assert.That(snap.AverageFps, Is.EqualTo(rendering.AverageFps).Within(1e-9));
             Assert.That(snap.P95Ms, Is.EqualTo(rendering.P95Ms).Within(1e-9));

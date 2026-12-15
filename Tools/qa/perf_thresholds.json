@@ -20,12 +20,39 @@
   "max_errors": 0,
   "tier_tolerance": 0.98,
   "scenarios": {
-    "_comment": "PERFORMANCE_REQUIREMENTS §10.1/§10.2: 10 s warm-up, avg >= 40 FPS in BM-01/02/05, >= 33 FPS in BM-03/04, P99 <= 33.3 ms everywhere, no frame > 50 ms in BM-06.",
-    "BM-01": {"warmup_s": 10.0, "min_avg_fps": 40.0},
-    "BM-02": {"warmup_s": 10.0, "min_avg_fps": 40.0},
-    "BM-03": {"warmup_s": 10.0, "min_avg_fps": 33.0},
-    "BM-04": {"warmup_s": 10.0, "min_avg_fps": 33.0},
-    "BM-05": {"warmup_s": 10.0, "min_avg_fps": 40.0},
-    "BM-06": {"warmup_s": 10.0, "min_avg_fps": 30.0, "max_frame_ms": 50.0}
+    "_comment": "PERFORMANCE_REQUIREMENTS §10.1/§10.2: 10 s warm-up, avg >= 40 FPS in BM-01/02/05/08, >= 33 FPS in BM-03/04/07, P99 <= 33.3 ms everywhere, no frame > 50 ms in BM-06.",
+    "BM-01": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 40.0
+    },
+    "BM-02": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 40.0
+    },
+    "BM-03": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 33.0
+    },
+    "BM-04": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 33.0
+    },
+    "BM-05": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 40.0
+    },
+    "BM-06": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 30.0,
+      "max_frame_ms": 50.0
+    },
+    "BM-07": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 33.0
+    },
+    "BM-08": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 40.0
+    }
   }
 }

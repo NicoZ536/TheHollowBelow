@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using HollowBelow.Core.Diagnostics;
 using HollowBelow.QA.Perf;
 using UnityEngine;
 using UnityEngine.Profiling;
@@ -23,12 +24,12 @@ namespace HollowBelow.QA.UnityIntegration
 
         private readonly FrameTiming[] _timings = new FrameTiming[1];
         private PerfLogWriter _writer;
-        private FrameStatistics _live;
+        private FrameTimeStatistics _live;
         private int _framesSinceFlush;
         private bool _logErrors;
 
         public string OutputPath { get; private set; }
-        public FrameStatistics Live => _live;
+        public FrameTimeStatistics Live => _live;
         public event Action<PerfSample> SampleRecorded;
 
         public static PerfRecorder StartRecording(string outputPath, IReadOnlyDictionary<string, string> extraMetadata = null,
@@ -42,7 +43,7 @@ namespace HollowBelow.QA.UnityIntegration
             DontDestroyOnLoad(go);
             var rec = go.AddComponent<PerfRecorder>();
             rec.OutputPath = outputPath;
-            rec._live = new FrameStatistics(3600);
+            rec._live = new FrameTimeStatistics(3600);
             rec._writer = new PerfLogWriter(new StreamWriter(outputPath, false, new System.Text.UTF8Encoding(false)));
             rec._writer.WriteHeader(BuildMetadata(extraMetadata));
             rec._logErrors = logErrorsAsMarkers;

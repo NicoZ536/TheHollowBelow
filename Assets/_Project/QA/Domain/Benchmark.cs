@@ -1,7 +1,7 @@
 // THE HOLLOW BELOW - QA benchmark statistics and evaluation (Owner: qa-integration, Session 6).
 // Engine-free (HollowBelow.QA.Domain). Implements docs/PERFORMANCE_REQUIREMENTS.md §10:
 //   §10.1  10 s warm-up, 60 s measurement, 3 runs, median per metric
-//   §10.2  avg >= 40 FPS (BM-01/02/05), >= 33 FPS (BM-03/04), P99 <= 33.3 ms everywhere,
+//   §10.2  avg >= 40 FPS (BM-01/02/05/08), >= 33 FPS (BM-03/04/07), P99 <= 33.3 ms everywhere,
 //          memory peak <= 3.0 GB, no frame > 50 ms in BM-06
 //   §7     average GC allocation <= 1 KB per frame
 // Thresholds must stay identical to Tools/qa/perf_thresholds.json (checked by Tools/DotNetHarness/QA.Tests).
@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using HollowBelow.Core.Diagnostics;
 
 namespace HollowBelow.QA.Perf
 {
@@ -33,7 +34,7 @@ namespace HollowBelow.QA.Perf
         public double MeasureSeconds { get; private set; } = DefaultMeasureSeconds;
         public int RequiredRuns { get; private set; } = DefaultRuns;
 
-        /// <summary>Criteria for BM-01 … BM-06 (PERFORMANCE_REQUIREMENTS §10.2); unknown ids get the generic 30 FPS rule.</summary>
+        /// <summary>Criteria for BM-01 … BM-08 (PERFORMANCE_REQUIREMENTS §10.2); unknown ids get the generic 30 FPS rule.</summary>
         public static BenchmarkCriteria ForScenario(string scenarioId)
         {
             var c = new BenchmarkCriteria { ScenarioId = scenarioId ?? string.Empty };
@@ -42,10 +43,12 @@ namespace HollowBelow.QA.Perf
                 case "BM-01":
                 case "BM-02":
                 case "BM-05":
+                case "BM-08":
                     c.MinAverageFps = 40.0;
                     break;
                 case "BM-03":
                 case "BM-04":
+                case "BM-07":
                     c.MinAverageFps = 33.0;
                     break;
                 case "BM-06":
@@ -116,9 +119,9 @@ namespace HollowBelow.QA.Perf
     /// </summary>
     public sealed class BenchmarkRunAccumulator
     {
-        private readonly FrameStatistics _frame;
-        private readonly FrameStatistics _cpu;
-        private readonly FrameStatistics _gpu;
+        private readonly FrameTimeStatistics _frame;
+        private readonly FrameTimeStatistics _cpu;
+        private readonly FrameTimeStatistics _gpu;
         private double _duration;
         private double _peakMemoryMb = double.NaN;
         private double _gcSum;
@@ -128,9 +131,9 @@ namespace HollowBelow.QA.Perf
         public BenchmarkRunAccumulator(int maxFrames)
         {
             if (maxFrames < 1) throw new ArgumentOutOfRangeException(nameof(maxFrames));
-            _frame = new FrameStatistics(maxFrames);
-            _cpu = new FrameStatistics(maxFrames);
-            _gpu = new FrameStatistics(maxFrames);
+            _frame = new FrameTimeStatistics(maxFrames);
+            _cpu = new FrameTimeStatistics(maxFrames);
+            _gpu = new FrameTimeStatistics(maxFrames);
         }
 
         public int FrameCount => _frame.Count;
@@ -168,9 +171,9 @@ namespace HollowBelow.QA.Perf
 
         public BenchmarkRunMetrics Complete()
         {
-            var f = _frame.Snapshot();
-            var c = _cpu.Snapshot();
-            var g = _gpu.Snapshot();
+            var f = _frame.Summarize();
+            var c = _cpu.Summarize();
+            var g = _gpu.Summarize();
             return new BenchmarkRunMetrics(f.FrameCount, _duration, f.AverageFps, f.OnePercentLowFps, f.P95Ms, f.P99Ms,
                 f.MaxMs, c.IsEmpty ? double.NaN : c.P95Ms, g.IsEmpty ? double.NaN : g.P95Ms, _peakMemoryMb,
                 _gcCount > 0 ? _gcSum / _gcCount : double.NaN);

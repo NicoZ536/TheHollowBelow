@@ -4,8 +4,10 @@ Owner: Session 6 (QA & Integration). Verbindlich ist `docs/AGENT_PROTOCOL.md` (L
 
 ## 1. Ablauf je Integrationszyklus
 
-1. `Tools/qa/integration_cycle.sh` baut einen Wegwerf-Kandidaten: `origin/agent/qa-integration` (enthält `main`) + alle `origin/agent/*`-Branches. Kein Branch einer anderen Session wird verändert, nichts wird gemergt oder gepusht.
-2. Pro Branch: Review (Checkliste unten), gemeinsame Prüfungen (`Tools/meta/unity_meta.py check`, `Tools/ci/check_repo.py asmdefs`, `check_repo.py ownership <branch> origin/main`), `Tools/qa/qa_integration_check.py`, alle .NET-Harnesses, QA-Akzeptanztests.
+1. `Tools/qa/integration_cycle.sh --report docs/qa/cycles/<utc>.md` (Q-07, vor jedem Lead-Merge). Wegwerf-Worktrees, kein Branch wird verändert:
+   - **Phase 1 je Branch** – wie die PR-CI (Merge `origin/main` + Branch): `unity_meta.py check`, `check_repo.py asmdefs`, `check_repo.py layout`, `check_repo.py ownership <branch> origin/main`, `run_harnesses.py`.
+   - **Phase 2 Kandidat** – `origin/main` + alle `agent/*`: Merge-Konflikte, dieselben CI-Prüfungen, dazu QA-Prüfungen (`qa_integration_check.py`, QA-Werkzeugtests, Unity-Compile-Check gegen UnityEngine-Referenzen).
+2. Pro Branch zusätzlich Review nach der Checkliste unten und QA-Akzeptanz-/Fehlerfalltests.
 3. Befunde → **GitHub-Issue an den Owner** (Label `bug` + Session-Label, z. B. `agent:rendering`; Blocker zusätzlich `blocked`), mit Commit, Reproduktion, erwarteter Korrektur. Zusammenfassung in `docs/qa/QA_REPORT.md` (IDs `INT-<Zyklus>-<Nr>` mit Issue-Nummer). `docs/INTEGRATION_LOG.md` pflegt der Lead.
 4. **Erneuter Test** nach dem Korrektur-Push; das Issue wird erst geschlossen, wenn der neue Commit geprüft ist.
 5. **Merges nach `main` macht ausschließlich der Lead** (AGENT_PROTOCOL §7). QA liefert dafür den Kandidaten-Bericht und markiert im PR-Review, was geprüft und was ungeprüft ist. QA führt keine Merges durch.

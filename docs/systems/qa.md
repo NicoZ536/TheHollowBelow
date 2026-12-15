@@ -6,7 +6,7 @@ Stand: 2026-12-15. Status je Teil: **getestet (Harness)** = läuft in `dotnet te
 
 | Assembly | Ordner | Engine | Inhalt | Status |
 |---|---|---|---|---|
-| `HollowBelow.QA.Domain` | `QA/Domain` | nein | `FrameStatistics`, `PerfLogWriter` (THB-PERF v1), `SoakPlan`/`SoakSession`, `BenchmarkCriteria`/`BenchmarkRunAccumulator`/`BenchmarkEvaluator` (§10.1/§10.2) | getestet (Harness) |
+| `HollowBelow.QA.Domain` | `QA/Domain` | nein | `PerfLogWriter` (THB-PERF v1), `SoakPlan`/`SoakSession`, `BenchmarkCriteria`/`BenchmarkRunAccumulator`/`BenchmarkEvaluator` (§10.1/§10.2) | getestet (Harness) |
 | `HollowBelow.QA.Tests.Domain` | `QA/Tests/Domain` | Editor | NUnit-Tests der Domain (laufen im gemeinsamen Harness `Tools/DotNetHarness/Tests` und als EditMode-Tests) | grün im Harness |
 | `HollowBelow.QA.Runtime` | `QA/Runtime` | ja | `BenchmarkRunner` (CLI `-benchmark`), `BenchmarkScenario` (SO), `PerfRecorder`, `SoakRunner` (CLI `-thb-soak`). Define-Constraint `UNITY_EDITOR \|\| DEVELOPMENT_BUILD \|\| THB_QA` – nicht in Release-Builds ohne `THB_QA` | ungeprüft in Unity |
 | `HollowBelow.QA.Editor` | `QA/Editor` | Editor | `CiBuild` (Batchmode-Build, macOS arm64 / Windows x64) | ungeprüft in Unity |
@@ -28,9 +28,9 @@ Außerhalb von `Assets/`: `Tools/qa/` (Python: Integrations-Check, Perf-Analyzer
 
 ## 3. Benchmark (Q-03)
 
-- Szenarien BM-01…BM-06 laut PERFORMANCE_REQUIREMENTS §10.1; Bewertung §10.2 in `BenchmarkEvaluator` (Median aus 3 Läufen, Speicher-Peak und Max-Frame als Maximum). Verdikt `Incomplete`, wenn weniger als 3 gültige Läufe oder verkürzte Zeiten – nie `Pass`.
-- Metriken ausschließlich über `IPerformanceMonitor` (rendering-performance, R-04). Fehlt der Dienst, bricht der Runner mit Exit-Code 2 ab.
-- Zonen über `ILevelStreamingService`, Kamerapfad über Spawn-Points `bench.bm0N.pNN` (`ISpawnPointRegistry`), Eingaben gesperrt über `IPlayerInputLock`, Tier über `IQualityService` (Auto-Qualität während der Messung aus).
+- Szenarien BM-01…BM-08 laut PERFORMANCE_REQUIREMENTS §10.1; Bewertung §10.2 in `BenchmarkEvaluator` (Median aus 3 Läufen, Speicher-Peak und Max-Frame als Maximum). Verdikt `Incomplete`, wenn weniger als 3 gültige Läufe oder verkürzte Zeiten – nie `Pass`.
+- Metriken ausschließlich über `IPerformanceMonitor` (rendering-performance, R-04); Statistik mit der gemeinsamen `HollowBelow.Core.Diagnostics.FrameTimeStatistics` (ADR-028). Fehlt der Dienst, bricht der Runner mit Exit-Code 2 ab.
+- Zonen über `ILevelStreamingService`, Kamerapfad über Spawn-Points `spawn.bench_bm<NN>_p<MM>` (`ISpawnPointRegistry`), Eingaben gesperrt über `IPlayerInputLock`, Tier über `IQualityService` (Auto-Qualität während der Messung aus).
 - Budget: keine Allokation während der Messung (vorallozierte Puffer, CSV/JSON erst nach dem Lauf); Ziel ≤ 0,3 ms/Frame – **nicht gemessen**, da kein Unity-Lauf.
 - Ausgabe: `<out>/<id>_<utc>.json` (THB-BENCH v1) und je Lauf eine THB-PERF-v1-CSV. Anleitung für das MacBook Neo: `docs/qa/PERFORMANCE_TEST_PLAN.md`.
 

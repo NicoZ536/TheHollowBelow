@@ -36,6 +36,8 @@ namespace HollowBelow.QA.Tests.Acceptance
         [TestCase("BM-04")]
         [TestCase("BM-05")]
         [TestCase("BM-06")]
+        [TestCase("BM-07")]
+        [TestCase("BM-08")]
         public void PythonAndCSharpBenchmarkCriteriaAgree(string id)
         {
             string json = File.ReadAllText(RepoFile("Tools", "qa", "perf_thresholds.json"));
@@ -59,9 +61,9 @@ namespace HollowBelow.QA.Tests.Acceptance
         }
 
         [Test]
-        public void QaFrameStatisticsUsesTheSharedBudgetByDefault()
+        public void SharedFrameStatisticsUsesTheContractBudgetByDefault()
         {
-            Assert.That(HollowBelow.QA.Perf.FrameStatistics.DefaultBudgetMs, Is.EqualTo(FrameBudget.HardLimitMs).Within(0.05));
+            Assert.That(HollowBelow.Core.Diagnostics.FrameTimeStatistics.DefaultBudgetMs, Is.EqualTo(FrameBudget.HardLimitMs).Within(0.05));
         }
     }
 }

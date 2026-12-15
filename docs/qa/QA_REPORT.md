@@ -4,6 +4,22 @@ Owner: Session 6 (QA & Integration). Neueste Zyklen oben. Prozess: `docs/qa/INTE
 
 ---
 
+## Integrationszyklus 4 – 2026-12-15 14:05 UTC
+
+Vollständiger Bericht (Q-07, Prüfungen wie CI): [`cycles/2026-12-15T1405Z.md`](cycles/2026-12-15T1405Z.md). **Spiel weiterhin nicht startbar**, kein Unity-Lauf.
+
+| Branch | Ergebnis (Merge mit main, wie PR-CI) | Issue |
+|---|---|---|
+| `agent/qa-integration` | alle CI-Prüfungen grün (meta, asmdefs, layout, ownership 0, Harness) | – |
+| `agent/gameplay-ai` @ 8f70b07 | verwaiste `Gameplay/Runtime/Puzzles.meta`; Rest grün, 115 Tests | #79 |
+| `agent/rendering-performance` @ 5dc25da | meta, asmdefs, layout, ownership rot (zweite Wurzel, doppelte Assembly) | #51, #57 |
+| `agent/story-audio` @ 498c2bd | `run_harnesses`: Story/Audio-Tests ohne Harness | #59 |
+| `agent/world-environment` @ ba6c73b | `run_harnesses`: World-Tests ohne Harness | #80 |
+
+Umgesetzt aus Lead-Koordination (PR #74, ADR-028): gemeinsame `Core.Diagnostics.FrameTimeStatistics` statt QA-Kopie; BM-07/BM-08 in `BenchmarkCriteria`, `perf_thresholds.json`, Runner (BM-07/08 nur mit Szenario-Asset, sonst klarer Abbruch); Zonen über `Contracts.Ids.ZoneIds`; Kamerapfade `spawn.bench_bm<NN>_p<MM>`. #56 (Lead) behoben, Ownership-Check auf dem QA-Branch jetzt 0 Verstöße.
+
+---
+
 ## Integrationszyklus 3 – 2026-12-15 14:00 UTC
 
 **Spiel weiterhin nicht startbar** (keine Szene, kein Build, kein Unity-Lauf).

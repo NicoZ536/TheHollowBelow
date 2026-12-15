@@ -1,6 +1,6 @@
 // THE HOLLOW BELOW - benchmark runner (Owner: qa-integration, Session 6). Task Q-03.
 //
-//   <player> -benchmark BM-01 [-tier Medium] [-quit] [-benchmark-out <dir>] [-benchmark-smoke]
+//   <player> -benchmark BM-01 … BM-08 [-tier Medium] [-quit] [-benchmark-out <dir>] [-benchmark-smoke]
 //
 // Flow per PERFORMANCE_REQUIREMENTS §10.1: set quality tier, activate the scenario zone(s), lock player input,
 // then 3 runs of (10 s warm-up + 60 s measurement) along the camera path. Metrics come from IPerformanceMonitor
@@ -88,6 +88,7 @@ namespace HollowBelow.QA.Benchmarking
                 {
                     yield return ActivateZone(scenario.zoneIds.Length > 0 ? scenario.zoneIds[0] : null, errors);
                     LoadPath(scenario, meta);
+                    SwitchPowerOff(scenario, meta, errors);
                 }
                 for (int run = 0; errors.Count == 0 && run < criteria.RequiredRuns; run++)
                 {
@@ -238,6 +239,20 @@ namespace HollowBelow.QA.Benchmarking
             Quaternion rot = Quaternion.Slerp(_pathRotations[seg - 1], _pathRotations[seg], t);
             if (_player != null) _player.Teleport(pos, rot);
             else if (_camera != null) _camera.transform.SetPositionAndRotation(pos, rot);
+        }
+
+        private static void SwitchPowerOff(BenchmarkScenario scenario, Dictionary<string, string> meta, List<string> errors)
+        {
+            if (scenario.id == "BM-08" && scenario.powerGridsOff.Length == 0)
+                errors.Add("BM-08 needs powerGridsOff in its BenchmarkScenario asset (flashlight-only run)");
+            if (scenario.powerGridsOff.Length == 0) return;
+            if (!Game.Services.TryResolve(out IPowerGridService grids))
+            {
+                errors.Add("IPowerGridService is not registered (world-environment)");
+                return;
+            }
+            foreach (var grid in scenario.powerGridsOff) grids.SetPowered(grid, false);
+            meta["power_grids_off"] = string.Join(",", scenario.powerGridsOff);
         }
 
         private static void ApplyTier(string tierName, Dictionary<string, string> meta, List<string> errors)

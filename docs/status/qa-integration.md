@@ -5,7 +5,8 @@
 ## Aktuell
 - #52 Angleichung an die Foundation: umgesetzt (main gemergt, Struktur `QA/Domain` + `QA/Tests/Domain`, QA_REPORT nach `docs/qa/`, Prozess an AGENT_PROTOCOL, `gen_missing_meta.py` durch `Tools/meta/unity_meta.py` ersetzt).
 - Q-03 Benchmark: Domain (Statistik + Bewertung §10.2) getestet; Runner über `IPerformanceMonitor` geschrieben, **ungeprüft in Unity**.
-- Integrationszyklen mit `Tools/qa/integration_cycle.sh`; Bericht `docs/qa/QA_REPORT.md`.
+- Q-07: `Tools/qa/integration_cycle.sh` nutzt die CI-Prüfungen (Phase 1 je Branch wie PR-CI, Phase 2 Kandidat); Berichte unter `docs/qa/cycles/`, Zusammenfassung in `docs/qa/QA_REPORT.md`.
+- ADR-028 umgesetzt: gemeinsame `FrameTimeStatistics`, BM-07/08, `ZoneIds`, Pfad-IDs `spawn.bench_bm<NN>_p<MM>`.
 
 ## Erledigt
 - QA-Werkzeuge: Integrations-Check, Perf-Analyzer (THB-PERF v1, Langzeitstufen, Thermik), Integrationszyklus, Thermik-Logger – 55 Python-Tests grün.
@@ -13,9 +14,9 @@
 - Workflows `qa-static.yml` (ohne Lizenz) und `unity-ci.yml` (Lizenz-Gate, sonst sichtbar übersprungen).
 
 ## Blocker / benötigt von anderen
-- #56 (Lead): `Assets/_Project/QA.meta` / Ownership-Check des eigenen Wurzelordners.
 - R-04 `IPerformanceMonitor` (rendering-performance) – Voraussetzung für echte Benchmark-Läufe.
-- world-environment: Zonen und Kamerapfad-Spawn-Points `bench.bm0N.pNN` für BM-01…BM-06.
+- world-environment: Zonen und Kamerapfad-Spawn-Points `spawn.bench_bm<NN>_p<MM>` (W-10, #73).
+- BM-07: Startpunkt der Story-Sequenz (story-audio), BM-08: abzuschaltende Netz-IDs (world) – bis dahin nur per Szenario-Asset.
 
 ## Benötigte Mensch-Schritte
 - Unity-Lizenz-Secrets für GitHub Actions (`docs/qa/BUILD_AND_CI.md` §2).

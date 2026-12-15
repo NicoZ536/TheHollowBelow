@@ -13,6 +13,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.World;
 using HollowBelow.Core.Engine;
 using HollowBelow.QA.Perf;
@@ -22,8 +23,8 @@ namespace HollowBelow.QA.UnityIntegration
 {
     public sealed class SoakRunner : MonoBehaviour, ISoakDriver
     {
-        /// <summary>Zones of the benchmark scenarios BM-01 … BM-05 (PERFORMANCE_REQUIREMENTS §10.1), rotated during the run.</summary>
-        public const string DefaultZones = "zone.z1_entrance,zone.z2_medical,zone.z4_power,zone.z6_restricted,zone.z0_surface";
+        /// <summary>Zones of the benchmark scenarios BM-01 … BM-06 (PERFORMANCE_REQUIREMENTS §10.1), rotated during the run.</summary>
+        public static readonly string DefaultZones = string.Join(",", ZoneIds.Level1, ZoneIds.Clinical, ZoneIds.Galleries, ZoneIds.Headframe, ZoneIds.SignalLab);
 
         private SoakSession _session;
         private PerfRecorder _recorder;
