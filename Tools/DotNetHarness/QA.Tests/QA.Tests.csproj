@@ -17,6 +17,9 @@
     <!-- QA domain tests (also run by Unity as EditMode tests) and the shared contract fakes. -->
     <Compile Include="../../../Assets/_Project/QA/Tests/Domain/**/*.cs" Link="QA/Tests/Domain/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../../Assets/_Project/Contracts/Testing/**/*.cs" Link="Contracts/Testing/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Test-only simulation of gameplay-ai (included by path, not copied), used by the QA AI fault-case tests. -->
+    <ThbAiSimulation Include="../../../Assets/_Project/AI/Tests/Domain/AISimulation.cs" />
+    <Compile Include="@(ThbAiSimulation)" Link="AI/Tests/Domain/AISimulation.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- Rendering engine-free code (HollowBelow.Rendering.Domain) is part of HollowBelow.Pure; detected for the define only. -->
@@ -26,6 +29,10 @@
     <PropertyGroup Condition="'@(ThbRenderingDomain)' != ''">
       <DefineConstants>$(DefineConstants);THB_HAS_RENDERING_CORE</DefineConstants>
     </PropertyGroup>
+    <PropertyGroup Condition="'@(ThbAiSimulation)' != ''">
+      <DefineConstants>$(DefineConstants);THB_HAS_AI_SIM</DefineConstants>
+    </PropertyGroup>
+    <Message Importance="high" Text="QA harness: AI simulation NOT present - EnemyAiFaultTests are not compiled" Condition="'@(ThbAiSimulation)' == ''" />
     <Message Importance="high" Text="QA harness: rendering core detected" Condition="'@(ThbRenderingDomain)' != ''" />
     <Message Importance="high" Text="QA harness: rendering core NOT present - its acceptance tests are not compiled" Condition="'@(ThbRenderingDomain)' == ''" />
   </Target>

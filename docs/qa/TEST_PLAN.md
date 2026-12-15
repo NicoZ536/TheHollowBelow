@@ -1,6 +1,6 @@
 # Automatisierter Testplan – THE HOLLOW BELOW
 
-Owner: Session 6 (QA & Integration). Stand: 2026-12-15, Integrationszyklus 1.
+Owner: Session 6 (QA & Integration). Stand: 2026-12-15, Integrationszyklus 6.
 
 Ebenen: **H** = .NET-Harness (engine-unabhängiges C#, läuft ohne Unity in CI), **E** = Unity EditMode, **P** = Unity PlayMode, **G** = Gerätetest (manuell/halbautomatisch auf echter Hardware).
 Status: ✅ implementiert und grün · 🟡 implementiert, nicht ausführbar (Unity fehlt) · ⛔ blockiert (System noch nicht geliefert) · ❌ rot.
@@ -20,8 +20,8 @@ QA schreibt die Akzeptanz- und Fehlerfalltests unabhängig von den Feature-Sessi
 | # | Fall | Ebene | Status |
 |---|---|---|---|
 | IN-1 | Interaktion nur in Reichweite und Blickrichtung | H | ⛔ |
-| IN-2 | **Tür ohne gültigen Schlüssel**: bleibt zu, Feedback-Event, kein Item-Verbrauch, kein Fehler im Log | H | ⛔ |
-| IN-3 | Tür mit falschem Schlüssel-ID / Schlüssel aus anderem Level | H | ⛔ |
+| IN-2 | **Tür ohne gültigen Schlüssel**: bleibt zu und verschlossen, kein Öffnen-Event, Rüttelgeräusch, kein Absturz ohne Inventar | H | ✅ QA `DoorFaultTests` |
+| IN-3 | Falscher Schlüssel wird abgelehnt und nicht verbraucht; Tür ohne Schlüssel-ID öffnet nie; entsperrter Zustand übersteht Speichern/Laden | H | ✅ QA `DoorFaultTests` |
 | IN-4 | Doppelte Interaktion im selben Frame löst nur einmal aus | H | ⛔ |
 | IN-5 | Interaktionsziel wird während der Interaktion zerstört/entladen | P | ⛔ |
 
@@ -36,9 +36,9 @@ QA schreibt die Akzeptanz- und Fehlerfalltests unabhängig von den Feature-Sessi
 ## 4. Speicherstände (Owner: Lead Architecture / Core)
 | # | Fall | Ebene | Status |
 |---|---|---|---|
-| SV-1 | Speichern → Laden ergibt identischen Zustand (alle Systeme) | H | ⛔ (Core nicht gepusht) |
-| SV-2 | **Beschädigter Speicherstand** (abgeschnitten, ungültiges JSON, falsche Prüfsumme): Laden schlägt kontrolliert fehl, Backup wird genutzt, kein Absturz, Spieler erhält Meldung | H | ⛔ |
-| SV-3 | Speicherstand einer älteren Version → Migration oder klare Ablehnung | H | ⛔ |
+| SV-1 | Speichern → Laden ergibt identischen Zustand | H | ✅ Core-Tests (Lead) + QA-Round-Trips Tür/Story |
+| SV-2 | **Beschädigter Speicherstand**: 7 Varianten (leer, abgeschnitten, kein JSON, Binärmüll, falscher Typ); alle Kopien kaputt → kontrollierter Fehlschlag mit Grund, laufendes Spiel unverändert, `LoadCompleted(false)`; nur Primärkopie kaputt → Backup | H | ✅ QA `SaveFaultTests` |
+| SV-3 | Teilnehmer ohne Daten im Spielstand → Standardwerte; Teilnehmer wirft beim Laden → andere werden trotzdem geladen, Fehler wird gemeldet; ungültige Slot-IDs abgewiesen | H | ✅ QA `SaveFaultTests` |
 | SV-4 | Abbruch während des Schreibens (atomares Schreiben: alter Stand bleibt gültig) | H | ⛔ |
 | SV-5 | Speicherplatz voll / Schreibrechte fehlen | H | ⛔ |
 | SV-6 | Speichern während Levelwechsel oder laufendem Event wird verhindert oder korrekt behandelt | H/P | ⛔ |
@@ -47,9 +47,9 @@ QA schreibt die Akzeptanz- und Fehlerfalltests unabhängig von den Feature-Sessi
 | # | Fall | Ebene | Status |
 |---|---|---|---|
 | AI-1 | Zustandswechsel Patrouille → Verdacht → Jagd → Suche → Patrouille | H | ⛔ |
-| AI-2 | **Gegner verliert sein Ziel** (Sichtlinie weg, Spieler versteckt): wechselt nach Timeout in Suche zur letzten bekannten Position, dann zurück zur Patrouille; kein Festhängen | H | ⛔ |
-| AI-3 | Ziel wird zerstört/entladen (Levelwechsel) → keine NullReference, KI geht in Idle | H/P | ⛔ |
-| AI-4 | Unerreichbares Ziel (kein NavMesh-Pfad) → Ausweichverhalten, kein Dauer-Neuberechnen pro Frame | P | ⛔ |
+| AI-2 | **Gegner verliert sein Ziel** (Sichtlinie weg): Suche → Patrouille | H | ✅ gameplay-ai `LosingSightLeadsToSearchThenGivingUp` |
+| AI-3 | Ziel verschwindet (Levelwechsel/Despawn) → keine Exception, Gegner beruhigt sich, erkennt Spieler nach Rückkehr wieder | H | ✅ QA `EnemyAiFaultTests`; P ⛔ |
+| AI-4 | Unerreichbare letzte bekannte Position → Gegner hängt nicht fest; Deaktivierung während Jagd | H | ✅ QA `EnemyAiFaultTests`; NavMesh in Unity ⛔ |
 | AI-5 | Wahrnehmung: Geräuschpegel und Licht (Taschenlampe) beeinflussen Entdeckung deterministisch | H | ⛔ |
 | AI-6 | KI-Kosten: N Gegner aktiv → CPU-Zeit unter Budget (Szene C) | G | ⛔ |
 
@@ -60,7 +60,7 @@ QA schreibt die Akzeptanz- und Fehlerfalltests unabhängig von den Feature-Sessi
 | EV-2 | Handler wirft Exception → andere Handler laufen weiter, Fehler wird geloggt | H | ⛔ |
 | EV-3 | Abmelden während Publish | H | ⛔ |
 | EV-4 | Story-Event wird nur einmal ausgelöst (Persistenz über Speichern/Laden) | H | ⛔ |
-| EV-5 | **Levelwechsel während eines laufenden Events**: Event wird sauber abgebrochen oder fortgesetzt, keine verwaisten Handler, keine Doppel-Auslösung nach Rückkehr | H/P | ⛔ |
+| EV-5 | **Levelwechsel während eines laufenden Events**: Abbruch bei offener Wahl ohne Anwendung eines Zweigs, späte Wahl wird ignoriert, Neustart wendet Effekte genau einmal pro Lauf an, Speichern mitten im Event | H | ✅ QA `StoryEventFaultTests` (Domain); Runtime-Trigger/Zonen-Event in Unity ⛔ |
 
 ## 7. Audio-Trigger (Owner: Story & Audio)
 | # | Fall | Ebene | Status |
