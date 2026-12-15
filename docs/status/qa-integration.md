@@ -3,7 +3,7 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- PR #106 nach main offen, CI grün (Zyklus 8: 8/8 Harnesses, 719 Tests).
+- PR #106 gemergt (9961047). Q-01, Q-03–Q-07 geschlossen; offen: Q-02 (#44, wartet auf Lizenz-Secrets H-03) und #84 (Bestätigung story-audio).
 - Q-01/Q-05: `GameTestHost` + `BootIntegrationTests` (PlayMode, ungeprüft in Unity). Q-04: `CiBuild` mit Profilen/Backend/Version/Report. Q-06: Checklisten in `docs/systems/qa.md` §6. BM-07 über `StoryTriggerActivated` lauffähig (#84).
 - #52 Angleichung an die Foundation: umgesetzt (main gemergt, Struktur `QA/Domain` + `QA/Tests/Domain`, QA_REPORT nach `docs/qa/`, Prozess an AGENT_PROTOCOL, `gen_missing_meta.py` durch `Tools/meta/unity_meta.py` ersetzt).
 - Q-03 Benchmark: Domain (Statistik + Bewertung §10.2) getestet; Runner über `IPerformanceMonitor` geschrieben, **ungeprüft in Unity**.
