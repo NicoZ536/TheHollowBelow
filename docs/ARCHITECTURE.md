@@ -1,6 +1,6 @@
 # THE HOLLOW BELOW – Technische Architektur
 
-> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.2.0**.
+> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.3.0**.
 > Änderungen an diesem Dokument nur durch den Lead; Vorschläge per Issue mit Label `interface-change` oder `architecture`.
 
 ## 1. Leitprinzipien
@@ -212,6 +212,8 @@ einem Manager-Tickable iteriert statt jedes mit eigenem `Update()`.
 | `EquipmentUsed` | gameplay-ai (Input) | story-audio (Feldrekorder, Funk) |
 | `AudioZoneChanged` | world-environment | story-audio (Reverb, Room Tone, Ambience) |
 | `NearestEnemyChanged` | gameplay-ai (AI-Director) | story-audio (Funkstörung Hunter, Musik), rendering |
+| `EnemyStateChanged` | gameplay-ai | story-audio (Atem/Vokalisation, ADR-029), QA |
+| `TensionPhaseChanged` | gameplay-ai (Spannungsmodell) | story-audio (HorrorDirector, Musik), rendering |
 
 ### 5.3 Service-Katalog (Contracts 0.2.0)
 
@@ -272,8 +274,9 @@ Konstanten in `Contracts/Runtime/Ids/CanonIds.cs` (Zonen, Kapitel, Gegner, Unter
 | Rätsellogik | gameplay-ai (ADR-023) | `IPuzzleQuery`, `PuzzleSolved` |
 | Terminals, Dokumentinhalte, Feldrekorder, Funk | story-audio (ADR-023/024) | `EquipmentUsed`, `IStoryState` |
 | Dokument-Journal (gesammelte IDs) | gameplay-ai | Inhalte via `ILocalizationService` |
-| Reale Gegner und Bedrohung | gameplay-ai AI-Director (ADR-025) | `ThreatLevelChanged`, `NearestEnemyChanged` |
-| Phantome und Mehrdeutigkeit | story-audio HorrorDirector (ADR-025) | – (keine `NoiseEvent`s) |
+| Reale Gegner und Bedrohung | gameplay-ai AI-Director (ADR-025) | `ThreatLevelChanged`, `NearestEnemyChanged`, `EnemyStateChanged` |
+| Spannungs-/Taktmodell | gameplay-ai (ADR-029) | `TensionPhaseChanged` |
+| Phantome, Mehrdeutigkeit, Kreatur-Vokalisation | story-audio HorrorDirector/Audio (ADR-025, ADR-029) | – (keine `NoiseEvent`s) |
 | Laufzeit-Frame-Statistik | rendering-performance (`IPerformanceMonitor`) | QA konsumiert; QA-Offline-Analyse (Python) bleibt bei QA |
 | Grafik-Einstellungen speichern | Core `ISettingsService` + `SettingKeys` | keine eigene Persistenz in Sessions |
 | JSON | Core `MiniJson` | keine Kopien in Sessions |
@@ -333,6 +336,7 @@ keine Tests deaktivieren, um CI grün zu bekommen.
 |---------|-------|----------|----------|
 | 0.1.0 | 2026-12-15 | Erstveröffentlichung: Interaction, Inventory, Health, Perception, Player, Story, Audio, World, Rendering, Performance, Localization, Settings | – |
 | 0.2.0 | 2026-12-15 | Story-Kanon (ADR-020): `Coupling` (ICouplingState, CouplingChanged, CouplingThresholds), `World.IHumField`/`HumIntensityChanged`/`AudioZoneChanged`, `Ids` (ZoneIds, ChapterIds, EnemyIds, SurfaceIds), `Story.ChapterChanged`, `Flow` (SaveSlots, CheckpointReached), `Puzzles` (IPuzzleQuery, PuzzleSolved), `Inventory.EquipmentUsed`, `Perception.NearestEnemyChanged`; Fakes FakeCouplingState, FakeHumField, FakePuzzles | nein (additiv) |
+| 0.3.0 | 2026-12-15 | `Perception.EnemyBehaviourState`, `EnemyStateChanged`, `TensionPhase`, `TensionPhaseChanged` (ADR-029) | nein (additiv) |
 
 ## 10. Systemarchitektur je Modul
 

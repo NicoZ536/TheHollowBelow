@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HollowBelow.Contracts.Coupling;
 using HollowBelow.Contracts.Flow;
+using HollowBelow.Contracts.Perception;
 using HollowBelow.Contracts.Puzzles;
 using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.Testing;
@@ -114,6 +115,15 @@ namespace HollowBelow.Contracts.Tests
             Assert.That(puzzles.IsSolved("puzzle.z4_patchbay"), Is.True);
             Assert.That(puzzles.IsKnown("puzzle.unknown"), Is.False);
             Assert.That(solvedEvents, Is.EqualTo(1));
+        }
+    
+        [Test]
+        public void BehaviourStates_KeepStableValues()
+        {
+            Assert.That((int)EnemyBehaviourState.Disabled, Is.EqualTo(8));
+            Assert.That((int)EnemyBehaviourState.Listen, Is.EqualTo(9));
+            var e = new TensionPhaseChanged(TensionPhase.Calm, TensionPhase.Peak, 1.5f);
+            Assert.That(e.Intensity01, Is.EqualTo(1f));
         }
     }
 }

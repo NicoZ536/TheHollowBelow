@@ -28,6 +28,19 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Zyklus 2b: Rückmeldungen der Sessions, Contracts 0.3.0
+- **Eingang:** story-audio übernimmt die Ada-Bibel inkl. Auflagen (Fichtenwald CH01, Archiv CH04, Wartung/Strom CH06) und
+  wünscht Gegner-Zustandsevents. gameplay-ai hat Listener/Watcher/Hunter bereits auf gemeinsamem Brain (9 Zustände) und
+  schlägt vor, Spannung und Taktung selbst zu planen. QA meldet #52 umgesetzt und wartet mit dem PR auf eine Freigabe.
+- **Konflikt:** zwei Taktgeber (gameplay-Spannungsmodell vs. story-HorrorDirector/TensionModel) → **ADR-029**: gameplay-ai ist
+  einziger Taktgeber (`TensionPhaseChanged`), story-audio wählt aus, platziert und führt die Horror-Ereignisse aus.
+  `EnemyStateChanged` wandert in die Contracts (Werte = gameplay `EnemyStateId` + `Listen`).
+- **Zonen-IDs:** Contracts-0.2.0-IDs bleiben verbindlich; feinere Teilzonen beantragt world-environment per interface-change.
+- **Prüfung:** Lead-Harness 105 Tests; gameplay-Branch gegen 0.3.0 kompiliert ohne Namenskollision, 114 Tests grün.
+- **Klarstellung an QA:** PRs nach main sind ohne Nutzerfreigabe erwünscht; der Lead reviewt und merged (AGENT_PROTOCOL §7).
+
+---
+
 ## 2026-12-15 – Koordinationszyklus 2: Story-Kanon, Contracts 0.2.0, Doppelungen aufgelöst
 **Geprüft:** TASK_BOARD, INTEGRATION_LOG, alle Branches (6 Agent-Branches, 3 `claude/*`), PRs (#49, #50 gemergt, keine offenen),
 Issues (#56–#60 neu von QA), Session-Status. Gesamt-Merge-Simulation zweimal (13:45 und 14:00 UTC).
