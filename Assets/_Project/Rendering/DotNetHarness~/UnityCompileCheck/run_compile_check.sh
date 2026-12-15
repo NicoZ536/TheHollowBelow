@@ -9,7 +9,8 @@ if [ ! -d "$HERE/refs/lib" ]; then
   mkdir -p "$HERE/refs" && unzip -q -o "$HERE/ue.nupkg" -d "$HERE/refs" && rm "$HERE/ue.nupkg"
 fi
 # Unity 6 APIs that do not exist in the 2021.3 reference assemblies (expected, not defects):
-EXPECTED='cpuMainThreadFrameTime|cpuMainThreadPresentWaitTime|cpuRenderThreadFrameTime|refreshRateRatio|globalTextureMipmapLimit|realtimeSinceStartupAsDouble'
+# FocusController.IgnoreEvent: public in Unity 6.3, absent from the 2021.3 references (verified in UnityCsReference 6000.3, Modules/UIElements/Core/FocusController.cs).
+EXPECTED='cpuMainThreadFrameTime|cpuMainThreadPresentWaitTime|cpuRenderThreadFrameTime|refreshRateRatio|globalTextureMipmapLimit|realtimeSinceStartupAsDouble|IgnoreEvent'
 OUT="$(cd "$HERE" && dotnet build -nologo 2>&1 || true)"
 ERRORS="$(echo "$OUT" | grep -E ' error ' | sort -u || true)"
 UNEXPECTED="$(echo "$ERRORS" | grep -vE "$EXPECTED" | grep -E ' error ' || true)"

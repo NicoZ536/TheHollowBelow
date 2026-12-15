@@ -181,6 +181,40 @@ namespace HollowBelow.Rendering.Tests
             CollectionAssert.IsEmpty(unmapped, "world lighting profiles without LightProfile mapping");
         }
 
+        /// <summary>world's lightingProfiles[].fixture / fixtureSecondary must name the same LP_ prefabs as the map (#123).</summary>
+        [Test]
+        public void WorldFixtureFields_MatchMapping()
+        {
+            string path = FindRepoFile(Path.Combine("Assets", "_Project", "World", "Resources", "World", "FacilityLayout.json"));
+            Assert.IsNotNull(path);
+            string json = File.ReadAllText(path);
+            string section = json.Substring(json.IndexOf("\"lightingProfiles\"", StringComparison.Ordinal));
+            var ids = Regex.Matches(section, "\"id\"\\s*:\\s*\"(lighting\\.[a-z0-9_]+)\"");
+            Assert.IsNotEmpty(ids);
+            var mismatches = new List<string>();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                // Profile objects only nest powered/unpowered (no "id"), so a profile spans until the next id.
+                int start = ids[i].Index, end = i + 1 < ids.Count ? ids[i + 1].Index : section.Length;
+                string profile = section.Substring(start, end - start);
+                string id = ids[i].Groups[1].Value;
+                string fixture = Field(profile, "fixture");
+                string secondary = Field(profile, "fixtureSecondary");
+                Assert.IsTrue(LightingProfileMap.TryGet(id, out var map), id);
+                string expected = map.AmbientOnly ? "" : map.Fixture.ToString();
+                string expectedSecondary = map.Secondary.HasValue ? map.Secondary.Value.ToString() : "";
+                if (fixture != expected) mismatches.Add(id + ": fixture '" + fixture + "' vs map '" + expected + "'");
+                if (secondary != expectedSecondary) mismatches.Add(id + ": fixtureSecondary '" + secondary + "' vs map '" + expectedSecondary + "'");
+            }
+            CollectionAssert.IsEmpty(mismatches);
+        }
+
+        static string Field(string profile, string name)
+        {
+            var m = Regex.Match(profile, "\"" + name + "\"\\s*:\\s*(?:\"([A-Za-z]*)\"|null)");
+            return m.Success ? m.Groups[1].Value : "";
+        }
+
         [Test]
         public void Mappings_AreUnique_AndNotStale()
         {
