@@ -51,8 +51,13 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
   ist nötig, weil story-audios Abdeckungstest `ui.*`-Literale als Text-Keys prüft. Setting- und Text-Keys teilen keine Präfixe mehr.
   (2) `Time.timeScale` gehört dem Core: `TimeScalePolicy` (Paused → 0, sonst 1), angewendet in `GameBootstrap` bei `GameStateChanged`.
   Die UI-Shell entfernt ihre eigene Zuweisung (ARCHITECTURE §5.6).
-- **Offen bei Sessions:** rendering R-06/R-10 (UI-Shell über `ISessionFlow`, fertig auf Branch, wartet auf #135); story-audio #135
-  (`ui_shell.tsv` übernehmen, Text der Inhaltswarnung prüfen).
+- **Nachtrag Zyklus 5:** #137 (Lead, #134) gemergt. #138 (story-audio, #135): der Abdeckungstest liest jetzt auch `UI/Localization/*.tsv` und wertet
+  Literale mit `.` am Ende als Präfix. Text der Inhaltswarnung von story-audio geprüft. #139 (rendering R-06/R-10): UI-Shell mit Warnung, Hauptmenü,
+  Pause und Optionen, ausschließlich über `ISessionFlow` und `IGameStateService`. Keine eigene `Time.timeScale`-Zuweisung. Keys
+  `ui.shell.options.page.*` kleingeschrieben. Dazu Test `WorldFixtureFields_MatchMapping` (#123). Simuliert: **794 Tests** grün.
+- **Issues geschlossen:** #13 (R-01), #14 (R-02, Messung → #129), #15 (R-03), #16 (R-04), #18 (R-06), #110 (R-10), #123, #124, #134, #135, #6 (L-06).
+- **Ergebnis:** Keine offene Session-Aufgabe ist ohne Unity-Editor oder Hardware lösbar. Offen sind nur noch L-03 (nach H-01), Q-02 (nach H-03),
+  die Editor-Läufe #75, #89 und #127, die Messung #129 sowie H-01 … H-05.
 - **Lead-Prozessverbesserung:** Merges erfolgen nur noch mit dem simulierten Commit (`sha`-Bedingung). Zuvor konnte ein während der
   Prüfung nachgeschobener Commit mitgemergt werden (einmal bei #115 aufgetreten; nachträgliche Prüfung von main war grün).
 
