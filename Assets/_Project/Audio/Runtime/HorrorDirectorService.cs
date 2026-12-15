@@ -12,6 +12,7 @@ namespace HollowBelow.Audio
     /// <summary>
     /// Psychological sound design at runtime (docs/systems/audio.md §9): runs the Domain HorrorDirector at 10 Hz and places its
     /// events in the world (behind the player, at the ear, inside walls, other floors, unpowered speakers, ambient drop-outs).
+    /// Phantoms never publish NoiseEvent: enemies cannot hear them (ADR-025).
     /// </summary>
     public sealed class HorrorDirectorService : IInitializable, ITickable, IDisposable
     {
@@ -61,12 +62,14 @@ namespace HollowBelow.Audio
             var decision = _director.Update(new HorrorContext
             {
                 Tension = _ambience.Tension,
-                Susceptibility = _ambience.ChoirInfluence,
+                // Coupling (ADR-021) is the diegetic cause of phantoms; below CouplingThresholds.PhantomsBegin they stay rare.
+                Susceptibility = _ambience.Coupling,
                 ChaseActive = _ambience.Threat == ThreatTier.Hunting,
-                CreatureAudible = _ambience.Threat >= ThreatTier.Searching,
+                CreatureAudible = _ambience.HasNearestEnemy && _ambience.NearestEnemyDistance < 25f,
                 InSafeRoom = _ambience.InSafeRoom,
                 PlayerMoving = moving,
-                Suppressed = _suppressCount > 0,
+                // ADR-025: from ThreatLevel.Searching on, no new phantoms (real danger stays readable).
+                Suppressed = _suppressCount > 0 || _ambience.Threat >= ThreatTier.Searching,
                 HasFlag = _hasFlag
             }, deltaTime);
             if (!decision.HasValue) return;

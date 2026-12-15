@@ -1,30 +1,38 @@
 # Audio cue manifest (story-audio). Source of truth for cue ids, the asset list and procurement status.
 # status: missing | placeholder | final | not_required. Files: A_<Group>_<Name>_<nn>.wav (ASSET_PIPELINE §3), WAV 48 kHz/24 bit.
 cue_id	group	spatial	loop	variants	min_m	max_m	volume_db	priority	purpose	source	status
-amb.ch00_studio.bed	Ambience	2D	yes	1	0	0	-24	64	Treated studio at night: fridge hum, rain on skylight	record/CC0 (stereo, 60–120 s loop)	missing
-amb.ch00_studio.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.ch01_forest.bed	Ambience	2D	yes	1	0	0	-24	64	Snowy spruce forest at night: wind in crowns, distant creek, snow load	record/CC0 (stereo, 60–120 s loop)	missing
-amb.ch01_forest.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.ch01_shaft.bed	Ambience	2D	yes	1	0	0	-24	64	Shaft hall: wind through headframe, steel ticking in cold	record/CC0 (stereo, 60–120 s loop)	missing
-amb.ch01_shaft.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.l1_staff.bed	Ambience	2D	yes	1	0	0	-24	64	Staff level: dead ventilation, fluorescent buzz, fridge	record/CC0 (stereo, 60–120 s loop)	missing
-amb.l1_staff.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.l2_clinic.bed	Ambience	2D	yes	1	0	0	-24	64	Clinic: air handling, distant monitor beeps (unpowered later)	record/CC0 (stereo, 60–120 s loop)	missing
-amb.l2_clinic.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.l3_signal.bed	Ambience	2D	yes	1	0	0	-24	64	Signal lab: server fans, electrical hum, relay clicks	record/CC0 (stereo, 60–120 s loop)	missing
-amb.l3_signal.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.l3_archive.bed	Ambience	2D	yes	1	0	0	-24	64	Archive: dry, paper-dampened, rolling-shelf creaks	record/CC0 (stereo, 60–120 s loop)	missing
-amb.l3_archive.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.l4_maintenance.bed	Ambience	2D	yes	1	0	0	-24	64	Maintenance tunnels: dripping, cable hum, pumps	record/CC0 (stereo, 60–120 s loop)	missing
-amb.l4_maintenance.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.l4_galleries.bed	Ambience	2D	yes	1	0	0	-24	64	Salt galleries: deep air movement, settling rock, far water	record/CC0 (stereo, 60–120 s loop)	missing
-amb.l4_galleries.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.l5_choir.bed	Ambience	2D	yes	1	0	0	-24	64	Resonance chamber: impossible long decay, low wind	record/CC0 (stereo, 60–120 s loop)	missing
-amb.l5_choir.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.mem_k7.bed	Ambience	2D	yes	1	0	0	-24	64	Memory flat 2017: TV through walls, radiator, street	record/CC0 (stereo, 60–120 s loop)	missing
-amb.mem_k7.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
-amb.mem_chapel.bed	Ambience	2D	yes	1	0	0	-24	64	Chapel memory: stone room tone, candle wind, organ pipes resting	record/CC0 (stereo, 60–120 s loop)	missing
-amb.mem_chapel.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z0_studio.bed	Ambience	2D	yes	1	0	0	-24	64	Treated studio at night: fridge hum, rain on skylight	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z0_studio.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z1_headframe.bed	Ambience	2D	yes	1	0	0	-24	64	Shaft hall and headframe: wind through steel, ticking in the cold	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_headframe.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z1_forest.bed	Ambience	2D	yes	1	0	0	-24	64	Snowy spruce forest at night: wind in crowns, distant creek, snow load	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_forest.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z1_lift.bed	Ambience	2D	yes	1	0	0	-24	64	Hoist cage in the shaft: rope, air pressure	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_lift.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z2_level1.bed	Ambience	2D	yes	1	0	0	-24	64	Staff level: dead ventilation, fluorescent buzz, fridge	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z2_level1.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z2_canteen.bed	Ambience	2D	yes	1	0	0	-24	64	Canteen and kitchen: tiles, cold room compressor	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z2_canteen.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z3_clinical.bed	Ambience	2D	yes	1	0	0	-24	64	Clinic: air handling, distant unpowered monitors	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z3_clinical.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z3_quiet_room.bed	Ambience	2D	yes	1	0	0	-24	64	Shielded MEG chamber: near-anechoic, almost nothing	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z3_quiet_room.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z4_signal_lab.bed	Ambience	2D	yes	1	0	0	-24	64	Signal lab: server fans, electrical hum, relay clicks	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z4_signal_lab.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z4_archive.bed	Ambience	2D	yes	1	0	0	-24	64	Research archive: dry, paper-dampened, rolling-shelf creaks	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z4_archive.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z5_memory_flat.bed	Ambience	2D	yes	1	0	0	-24	64	Memory flat 2017: TV through walls, radiator, street	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z5_memory_flat.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z5_memory_lab.bed	Ambience	2D	yes	1	0	0	-24	64	Memory lab 2020: clean room air, glass, observation room	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z5_memory_lab.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z5_memory_chapel.bed	Ambience	2D	yes	1	0	0	-24	64	Chapel memory: stone room tone, candle wind, organ pipes resting	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z5_memory_chapel.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z6_maintenance.bed	Ambience	2D	yes	1	0	0	-24	64	Maintenance tunnels and power: dripping, cable hum, pumps, diesel room	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_maintenance.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z6_galleries.bed	Ambience	2D	yes	1	0	0	-24	64	Salt galleries: deep air movement, settling rock, far water	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_galleries.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z7_choir.bed	Ambience	2D	yes	1	0	0	-24	64	Resonance chamber: impossible long decay, low wind	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z7_choir.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
 amb.hum.array_40hz	Ambience	3D	yes	1	8	120	-20	40	The Hum: 40 Hz entrainment tone with slow beating, pitch drift by state	synth (own)	missing
 amb.hum.choir_layer	Ambience	2D	yes	1	0	0	-30	60	Unintelligible voices inside the hum (high coupling)	VO group record	missing
 amb.quiet_room.body	Ambience	2D	yes	1	0	0	-30	30	Quiet Room: own heartbeat, blood flow, swallowing	record	missing

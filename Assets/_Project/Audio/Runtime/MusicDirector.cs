@@ -74,7 +74,6 @@ namespace HollowBelow.Audio
                 _bLevel = Mathf.MoveTowards(_bLevel, target, deltaTime * 0.25f);
                 _cues.SetVolume(_b, _bLevel);
             }
-            _cues.Bus.Ducking.SetTrigger(DuckTriggers.CreatureNear, threat >= ThreatTier.Searching);
             if (_stingerDuck > 0f)
             {
                 _stingerDuck -= deltaTime;

@@ -83,6 +83,32 @@ namespace HollowBelow.Audio.Tests
         }
 
         [Test]
+        public void AudioZonesReferenceKnownPresetsAndCues()
+        {
+            var manifest = LoadManifest(out _);
+            var presets = new HashSet<string> { "studio_treated", "outdoor_snow", "lift_cage", "shaft_vertical", "corridor_concrete", "office_small",
+                "canteen_tiled", "clinical_room", "quiet_room_dead", "server_hall", "lab_hard", "archive_paper", "maintenance_tunnel",
+                "salt_gallery", "salt_cavern_huge", "forest_snow", "memory_soft", "void_blind" };
+            var errors = new List<string>();
+            string path = Path.Combine(ProjectArea("Audio"), "Content", "audio_zones.tsv");
+            var zones = AudioZoneTable.Parse(File.ReadAllText(path), presets, new HashSet<string>(manifest.Keys), errors);
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+            Assert.That(zones.Count, Is.GreaterThan(10));
+            Assert.That(zones["audiozone.z3_quiet_room"].SafeRoom, Is.True);
+        }
+
+        [Test]
+        public void EveryCanonZoneHasABedAndRoomTone()
+        {
+            var manifest = LoadManifest(out _);
+            foreach (var zone in new[] { "z0_studio", "z1_headframe", "z2_level1", "z3_clinical", "z4_signal_lab", "z6_galleries", "z7_choir" })
+            {
+                Assert.That(manifest.ContainsKey("amb." + zone + ".bed"), zone);
+                Assert.That(manifest.ContainsKey("amb." + zone + ".room_tone"), zone);
+            }
+        }
+
+        [Test]
         public void FileNamesFollowAssetPipeline()
         {
             var entry = new CueManifestEntry { Id = "sfx.enemy.hunter.keys" };
