@@ -3,6 +3,7 @@
     "rootNamespace": "HollowBelow.Audio.Tests",
     "references": [
         "HollowBelow.Core",
+        "HollowBelow.Contracts",
         "HollowBelow.Audio.Domain",
         "HollowBelow.Story.Domain",
         "HollowBelow.Contracts.Testing",

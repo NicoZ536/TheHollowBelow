@@ -583,4 +583,17 @@ namespace HollowBelow.Audio.Tests
             Assert.That(new ReverbPreset { Id = "x", DecayTime = 50f }.Validate(), Is.Not.Null);
         }
     }
+
+    public class HumVoicingTests
+    {
+        [Test]
+        public void HumRisesWithIntensityAndCouplingAndTheBeatChanges()
+        {
+            Assert.That(HumVoicing.Frequency(0f, 0f), Is.EqualTo(40f).Within(1e-4f));
+            Assert.That(HumVoicing.Frequency(1f, 1f), Is.GreaterThan(HumVoicing.Frequency(0.5f, 0.2f)));
+            Assert.That(HumVoicing.BeatHz(0f, 0f), Is.EqualTo(1.2f).Within(1e-3f), "slow beating against the piano's low E");
+            Assert.That(HumVoicing.BeatHz(0f, 0f), Is.Not.EqualTo(HumVoicing.BeatHz(1f, 0f)).Within(0.01f), "audible change of the beating");
+            Assert.That(HumVoicing.Level(1f), Is.GreaterThan(HumVoicing.Level(0f)));
+        }
+    }
 }

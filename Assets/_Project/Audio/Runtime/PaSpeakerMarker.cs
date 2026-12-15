@@ -18,7 +18,13 @@ namespace HollowBelow.Audio
         public bool Powered => _powered;
 
         /// <summary>Nearest speaker to a point within range, or null.</summary>
-        public static PaSpeakerMarker FindNearest(Vector3 point, float maxRange, bool requireUnpowered)
+        public static PaSpeakerMarker FindNearest(Vector3 point, float maxRange, bool requireUnpowered) =>
+            FindNearest(point, maxRange, requireUnpowered, false);
+
+        /// <summary>Nearest powered speaker (PA announcements), or null.</summary>
+        public static PaSpeakerMarker FindNearestPowered(Vector3 point, float maxRange) => FindNearest(point, maxRange, false, true);
+
+        private static PaSpeakerMarker FindNearest(Vector3 point, float maxRange, bool requireUnpowered, bool requirePowered)
         {
             PaSpeakerMarker best = null;
             float bestSqr = maxRange * maxRange;
@@ -26,6 +32,7 @@ namespace HollowBelow.Audio
             {
                 var speaker = Active[i];
                 if (requireUnpowered && speaker._powered) continue;
+                if (requirePowered && !speaker._powered) continue;
                 float sqr = (speaker.transform.position - point).sqrMagnitude;
                 if (sqr < bestSqr) { bestSqr = sqr; best = speaker; }
             }

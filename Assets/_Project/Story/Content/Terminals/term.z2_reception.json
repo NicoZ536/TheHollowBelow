@@ -1,0 +1,17 @@
+{
+  "id": "term.z2_reception",
+  "location": "l1_reception",
+  "header": "ALDANE INSTITUTE · SITE K · FRONTDESK 2.3",
+  "login": { "user": "frontdesk", "password": "7014", "hint_doc": "doc.ch02_house_rules" },
+  "root": [
+    { "type": "document", "label_en": "Telephony and lift log", "label_de": "Telefonie und Aufzugsprotokoll", "doc": "doc.ch02_reception_terminal" },
+    { "type": "text", "label_en": "Visitor book", "label_de": "Besucherbuch",
+      "text_en": "18.11.2026 03:47 — no badge — LIFT CAGE L1\nLast visitor before that: 09.09.2026 08:12 E. DORN (ministry)",
+      "text_de": "18.11.2026 03:47 — kein Ausweis — FÖRDERKORB E1\nLetzter Besucher davor: 09.09.2026 08:12 E. DORN (Ministerium)" },
+    { "type": "folder", "label_en": "Mail (212)", "label_de": "Post (212)", "children": [
+      { "type": "document", "label_en": "RE: ghost footsteps (again)", "label_de": "AW: Geisterschritte (schon wieder)", "doc": "doc.ch02_osei_email_ghost_steps" },
+      { "type": "document", "label_en": "House rules", "label_de": "Hausordnung", "doc": "doc.ch02_house_rules" },
+      { "type": "document", "label_en": "Duty roster", "label_de": "Dienstplan", "doc": "doc.ch02_duty_roster" }
+    ]}
+  ]
+}

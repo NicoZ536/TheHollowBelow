@@ -40,7 +40,7 @@ namespace HollowBelow.Story.EditorTools
                 created = true;
             }
 
-            bool changed = set.SetContent(files.Dialogue.ToArray(), files.Documents.ToArray(), files.Localization.ToArray(), files.Speakers);
+            bool changed = set.SetContent(files.Dialogue.ToArray(), files.Documents.ToArray(), files.Localization.ToArray(), files.Speakers, files.Terminals.ToArray());
             if (changed || created)
             {
                 EditorUtility.SetDirty(set);
@@ -64,6 +64,7 @@ namespace HollowBelow.Story.EditorTools
             Collect(ContentRoot + "/Dialogue", "*.hollow", SearchOption.AllDirectories, result.Dialogue);
             Collect(ContentRoot + "/Documents", "*.md", SearchOption.AllDirectories, result.Documents);
             Collect(ContentRoot + "/Localization", "*.tsv", SearchOption.TopDirectoryOnly, result.Localization);
+            Collect(ContentRoot + "/Terminals", "*.json", SearchOption.TopDirectoryOnly, result.Terminals);
             result.Speakers = File.Exists(SpeakersPath)
                 ? new StoryContentFile(SpeakersPath, File.ReadAllText(SpeakersPath, Encoding.UTF8))
                 : new StoryContentFile(SpeakersPath, string.Empty);

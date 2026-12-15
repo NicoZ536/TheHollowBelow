@@ -1,0 +1,12 @@
+{
+  "id": "term.z4_vox_console",
+  "location": "l3_vox_lab",
+  "header": "VOX 3.1 · INNER SPEECH DECODER · L3",
+  "login": { "user": "mosei", "password": "kwaku", "hint_doc": "doc.ch04_efua_drawing" },
+  "root": [
+    { "type": "document", "label_en": "Decode log", "label_de": "Dekodierprotokoll", "doc": "doc.ch04_vox_console_terminal" },
+    { "type": "action", "label_en": "Identify output source", "label_de": "Ausgabequelle bestimmen",
+      "effect": "flag.vox_source_revealed=true", "sequence": "seq.ch04_vox_console_reveal" },
+    { "type": "dialogue", "label_en": "Open channel SUBJ_04", "label_de": "Kanal SUBJ_04 öffnen", "sequence": "seq.ch04_teo_talk" }
+  ]
+}

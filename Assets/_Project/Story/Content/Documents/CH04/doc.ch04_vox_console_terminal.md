@@ -8,7 +8,7 @@ date: 2026-11-18
 zone: zone.z4_signal_lab
 location: l3_vox_lab
 tags: [terminal, vox]
-sets: [flag.vox_source_revealed=true]
+sets: []
 ---
 [en]
 VOX 3.1 · INNER SPEECH DECODER · L3

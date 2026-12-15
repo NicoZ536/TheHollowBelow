@@ -1,22 +1,77 @@
-# Acoustic zones (audiozone.* ids are placed and published by world-environment via AudioZoneChanged; docs/systems/world.md).
-# Columns: audiozone_id, reverb_preset, bed (amb.*), room_tone (amb.*), liveliness 0..1, safe_room yes/no. Empty bed/room tone = zone default.
-audiozone_id	reverb_preset	bed	room_tone	liveliness	safe_room
-audiozone.z0_studio	studio_treated	amb.z0_studio.bed	amb.z0_studio.room_tone	0.3	no
-audiozone.z1_forest	forest_snow	amb.z1_forest.bed	amb.z1_forest.room_tone	0.7	no
-audiozone.z1_headframe	shaft_vertical	amb.z1_headframe.bed	amb.z1_headframe.room_tone	0.5	no
-audiozone.z1_lift	lift_cage	amb.z1_lift.bed	amb.z1_lift.room_tone	0.2	no
-audiozone.z2_corridor	corridor_concrete	amb.z2_level1.bed	amb.z2_level1.room_tone	0.5	no
-audiozone.z2_quarters	office_small	amb.z2_level1.bed	amb.z2_level1.room_tone	0.3	no
-audiozone.z2_canteen	canteen_tiled	amb.z2_canteen.bed	amb.z2_canteen.room_tone	0.4	no
-audiozone.z3_corridor	corridor_concrete	amb.z3_clinical.bed	amb.z3_clinical.room_tone	0.4	no
-audiozone.z3_subject_room	clinical_room	amb.z3_clinical.bed	amb.z3_clinical.room_tone	0.3	no
-audiozone.z3_quiet_room	quiet_room_dead	amb.z3_quiet_room.bed	amb.z3_quiet_room.room_tone	0	yes
-audiozone.z4_lab	lab_hard	amb.z4_signal_lab.bed	amb.z4_signal_lab.room_tone	0.5	no
-audiozone.z4_server_hall	server_hall	amb.z4_signal_lab.bed	amb.z4_signal_lab.room_tone	0.6	no
-audiozone.z4_archive	archive_paper	amb.z4_archive.bed	amb.z4_archive.room_tone	0.3	no
-audiozone.z5_flat	memory_soft	amb.z5_memory_flat.bed	amb.z5_memory_flat.room_tone	0.5	no
-audiozone.z5_lab_2020	memory_soft	amb.z5_memory_lab.bed	amb.z5_memory_lab.room_tone	0.2	no
-audiozone.z5_chapel	void_blind	amb.z5_memory_chapel.bed	amb.z5_memory_chapel.room_tone	0.4	no
-audiozone.z6_maintenance	maintenance_tunnel	amb.z6_maintenance.bed	amb.z6_maintenance.room_tone	0.7	no
-audiozone.z6_gallery	salt_gallery	amb.z6_galleries.bed	amb.z6_galleries.room_tone	0.6	no
-audiozone.z7_chamber	salt_cavern_huge	amb.z7_choir.bed	amb.z7_choir.room_tone	0.3	no
+# Acoustics per canonical zone (zone.*, default bed and room tone) and per acoustic zone (audiozone.*, published by
+# world-environment via AudioZoneChanged; ids from FacilityLayout.json / docs/systems/world.md §5b).
+# bed/room_tone empty = keep the zone default; layer = extra room ambience (world.md §6.4). Generated from the layout,
+# then tuned by story-audio. Columns: id, reverb_preset, bed, room_tone, layer, liveliness 0..1, safe_room yes/no.
+id	reverb_preset	bed	room_tone	layer	liveliness	safe_room
+zone.z0_studio	corridor_concrete	amb.z0_studio_night	amb.z0_studio.room_tone		0.5	no
+zone.z1_headframe	corridor_concrete	amb.z1_sleet_wind	amb.z1_headframe.room_tone		0.5	no
+zone.z2_level1	corridor_concrete	amb.z2_room_tone	amb.z2_level1.room_tone		0.5	no
+zone.z3_clinical	corridor_concrete	amb.z3_clinic_hum	amb.z3_clinical.room_tone		0.5	no
+zone.z4_signal_lab	corridor_concrete	amb.z4_server_hum	amb.z4_signal_lab.room_tone		0.5	no
+zone.z5_memory	corridor_concrete	amb.z5_memory	amb.z5_memory_flat.room_tone		0.5	no
+zone.z6_galleries	corridor_concrete	amb.z6_galleries	amb.z6_galleries.room_tone		0.5	no
+zone.z7_choir	corridor_concrete	amb.z7_choir	amb.z7_choir.room_tone		0.5	no
+audiozone.z0_studio_stairs	corridor_concrete				0.5	no
+audiozone.z0_studio_main	studio_treated				0.3	no
+audiozone.z0_studio_booth	studio_treated			amb.z0_booth_silence	0.3	no
+audiozone.z0_studio_kitchen	office_small				0.5	no
+audiozone.z1_forest_road	forest_snow				0.7	no
+audiozone.z1_fence	forest_snow				0.7	no
+audiozone.z1_guard_hut	office_small				0.3	no
+audiozone.z1_yard	outdoor_snow				0.6	no
+audiozone.z1_shaft_hall	shaft_vertical			amb.z1_shaft_wind	0.5	no
+audiozone.z1_lamp_room	office_small			amb.z1_chains_creak	0.5	no
+audiozone.z2_lift_landing	shaft_vertical				0.6	no
+audiozone.z2_checkpoint	lab_hard				0.5	no
+audiozone.z2_security_locker	office_small				0.5	no
+audiozone.z2_reception	office_small				0.3	no
+audiozone.z2_admin_office	office_small				0.3	no
+audiozone.z2_corridor_a	corridor_concrete				0.5	no
+audiozone.z2_quarters_room	office_small				0.3	no
+audiozone.z2_washroom	canteen_tiled			amb.z2_washroom_drip	0.5	no
+audiozone.z2_canteen	canteen_tiled			amb.z2_canteen_fridge	0.5	no
+audiozone.z2_kitchen	canteen_tiled			amb.z2_kitchen_drip	0.5	no
+audiozone.z2_cold_store	office_small				0.5	no
+audiozone.z2_stairwell	corridor_concrete				0.5	no
+audiozone.z3_airlock	lab_hard				0.5	no
+audiozone.z3_nurse_station	clinical_room				0.5	no
+audiozone.z3_subject_corridor	corridor_concrete				0.5	no
+audiozone.z3_subject_room	clinical_room				0.3	no
+audiozone.z3_observation	lab_hard			amb.z3_monitor_hiss	0.5	no
+audiozone.z3_quiet_room_1	quiet_room_dead			amb.z3_quiet_room_silence	0.0	yes
+audiozone.z3_quiet_room_2	quiet_room_dead			amb.z3_quiet_room_silence	0.0	yes
+audiozone.z3_treatment	clinical_room				0.5	no
+audiozone.z3_records	archive_paper				0.3	no
+audiozone.z3_bio_lab	lab_hard				0.5	no
+audiozone.z3_cold_storage	office_small			amb.z3_freezer_alarm	0.5	no
+audiozone.z3_service_stair	corridor_concrete				0.5	no
+audiozone.z4_lobby	corridor_concrete				0.5	no
+audiozone.z4_corridor	corridor_concrete				0.5	no
+audiozone.z4_vox_lab	lab_hard				0.5	no
+audiozone.z4_corpus_archive	archive_paper			amb.z4_drive_whir	0.3	no
+audiozone.z4_osei_office	office_small				0.3	no
+audiozone.z4_array_control	lab_hard			amb.z4_array_hum_near	0.5	no
+audiozone.z4_shaft_station	shaft_vertical				0.6	no
+audiozone.z4_security_gate	lab_hard				0.5	no
+audiozone.z4_server_hall	server_hall			amb.z4_server_fans	0.6	no
+audiozone.z4_recall_booth	clinical_room				0.1	no
+audiozone.z5_fire_hallway	memory_soft				0.5	no
+audiozone.z5_fire_living	memory_soft				0.5	no
+audiozone.z5_lab_2020	memory_soft				0.2	no
+audiozone.z5_chapel	void_blind				0.5	no
+audiozone.z6_shaft_bottom	shaft_vertical				0.5	no
+audiozone.z6_weather_lock	lab_hard				0.5	no
+audiozone.z6_gallery_north	salt_gallery				0.6	no
+audiozone.z6_security_post	office_small				0.3	no
+audiozone.z6_substation	maintenance_tunnel			amb.z6_transformer_main_fan	0.7	no
+audiozone.z6_array_breaker	lab_hard			amb.z6_arc_crackle	0.5	no
+audiozone.z6_conveyor_hall	shaft_vertical			amb.z6_conveyor_hall	0.6	no
+audiozone.z6_brine_pool	salt_gallery			amb.z6_brine_drip	0.5	no
+audiozone.z6_old_drift	salt_gallery				0.6	no
+audiozone.z6_drift_cross	salt_gallery				0.6	no
+audiozone.z6_pump_station	maintenance_tunnel			amb.z6_pump_running	0.7	no
+audiozone.z6_descent_ramp	corridor_concrete				0.5	no
+audiozone.z7_ramp_bottom	salt_gallery				0.6	no
+audiozone.z7_resonance_chamber	salt_cavern_huge				0.3	no
+audiozone.z7_center	salt_cavern_huge			amb.z7_choir_circle	0.2	no
+audiozone.z7_vox_relay	lab_hard				0.5	no
