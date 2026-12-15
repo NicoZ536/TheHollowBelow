@@ -17,6 +17,7 @@ namespace HollowBelow.World.Domain
         private readonly Dictionary<string, List<ConnectionDefinition>> _connectionsByRoom = new Dictionary<string, List<ConnectionDefinition>>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<RoomDefinition>> _roomsByZone = new Dictionary<string, List<RoomDefinition>>(StringComparer.Ordinal);
         private readonly Dictionary<string, LightingProfileDefinition> _lighting = new Dictionary<string, LightingProfileDefinition>(StringComparer.Ordinal);
+        private readonly Dictionary<string, PatrolRouteDefinition> _routes = new Dictionary<string, PatrolRouteDefinition>(StringComparer.Ordinal);
         private readonly List<string> _duplicateIds = new List<string>();
 
         public FacilityLayout(
@@ -30,8 +31,15 @@ namespace HollowBelow.World.Domain
             IReadOnlyList<SpawnDefinition> spawns,
             IReadOnlyList<TriggerDefinition> triggers,
             IReadOnlyList<LightingProfileDefinition> lightingProfiles = null,
-            IReadOnlyList<CheckpointDefinition> checkpoints = null)
+            IReadOnlyList<CheckpointDefinition> checkpoints = null,
+            IReadOnlyList<PatrolRouteDefinition> routes = null)
         {
+            Routes = routes ?? Array.Empty<PatrolRouteDefinition>();
+            foreach (PatrolRouteDefinition route in Routes)
+            {
+                AddUnique(_routes, route.Id, route);
+            }
+
             Checkpoints = checkpoints ?? Array.Empty<CheckpointDefinition>();
             StartRoomId = startRoomId ?? string.Empty;
             GoalRoomId = goalRoomId ?? string.Empty;
@@ -107,6 +115,10 @@ namespace HollowBelow.World.Domain
         public IReadOnlyList<LightingProfileDefinition> LightingProfiles { get; }
 
         public IReadOnlyList<CheckpointDefinition> Checkpoints { get; }
+
+        public IReadOnlyList<PatrolRouteDefinition> Routes { get; }
+
+        public bool TryGetRoute(string routeId, out PatrolRouteDefinition route) => _routes.TryGetValue(routeId ?? string.Empty, out route);
 
         /// <summary>Hum presence 0..1 of a room before global intensity (0 for Quiet Rooms).</summary>
         public float GetRoomHumPresence(RoomDefinition room)

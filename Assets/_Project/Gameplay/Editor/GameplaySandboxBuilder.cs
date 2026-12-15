@@ -13,6 +13,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace HollowBelow.Gameplay.EditorTools
 {
@@ -135,7 +136,42 @@ namespace HollowBelow.Gameplay.EditorTools
             rig.AddComponent<EquipmentController>();
             rig.AddComponent<GameplayContentLoader>();
             rig.AddComponent<AIContentLoader>();
+
+            var hudGo = new GameObject("HUD");
+            hudGo.transform.SetParent(rig.transform, false);
+            UIDocument document = hudGo.AddComponent<UIDocument>();
+            document.panelSettings = HudPanelSettings();
+            hudGo.AddComponent<GameplayHud>();
             return rig;
+        }
+
+        /// <summary>Greybox panel settings for the HUD; uses the project's runtime theme if one exists (R-08 provides the final one).</summary>
+        private static PanelSettings HudPanelSettings()
+        {
+            string path = Root + "/GB_HudPanelSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
+            if (settings != null)
+            {
+                return settings;
+            }
+
+            settings = ScriptableObject.CreateInstance<PanelSettings>();
+            settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            settings.referenceResolution = new Vector2Int(1920, 1080);
+            settings.match = 0.5f;
+            string[] themes = AssetDatabase.FindAssets("t:ThemeStyleSheet");
+            if (themes.Length > 0)
+            {
+                settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(AssetDatabase.GUIDToAssetPath(themes[0]));
+            }
+            else
+            {
+                Debug.LogWarning("[Gameplay] No ThemeStyleSheet in the project: create one (Assets > Create > UI Toolkit > Default Runtime Theme File) and assign it to " + path + ".");
+            }
+
+            AssetDatabase.CreateAsset(settings, path);
+            AssetDatabase.SaveAssets();
+            return settings;
         }
 
         private static void BuildGeometry(Transform parent)

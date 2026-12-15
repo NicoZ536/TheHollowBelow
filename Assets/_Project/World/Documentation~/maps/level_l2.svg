@@ -91,10 +91,13 @@
 <text x="410.0" y="159.0" fill="#ff6b6b" font-size="11" text-anchor="middle">★<title>trigger.l2_observation_watcher (scare)</title></text>
 <text x="458.0" y="159.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l2_quiet_room_1 (story)</title></text>
 <text x="458.0" y="195.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l2_quiet_room_2 (story)</title></text>
+<path d="M166.0,126.0 L220.0,138.0 L328.0,138.0 L472.0,138.0" fill="none" stroke="#ff5a3c" stroke-width="1.6" stroke-dasharray="4,3"><title>route.z3_subject_wing</title></path>
+<circle cx="400.0" cy="168.0" r="4.5" fill="#ff5a3c" stroke="#16181a" stroke-width="1"><title>spawn.z3_watcher_1 (enemy.watcher)</title></circle>
+<circle cx="340.0" cy="138.0" r="4.5" fill="#ff5a3c" stroke="#16181a" stroke-width="1"><title>spawn.z3_watcher_2 (enemy.watcher)</title></circle>
 <rect x="40" y="324.0" width="14" height="12" fill="#8c7f62"/>
 <text x="60" y="334.0" fill="#d8d4ca" font-size="11">zone.z2_level1 – Ebene −1 (−540 m): Schleuse, Empfang, Verwaltung, Quartiere, Kantine</text>
 <rect x="40" y="342.0" width="14" height="12" fill="#5f8c8c"/>
 <text x="60" y="352.0" fill="#d8d4ca" font-size="11">zone.z3_clinical – Ebene −2 (−560 m): Klinischer Flügel, Probandenzimmer, Quiet Rooms, Probenlabor, Akten</text>
-<text x="40" y="378.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>
+<text x="40" y="378.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock · ● rot = Gegnermarker, gestrichelt = Patrouille</text>
 <text x="40" y="392.0" fill="#8d8a82" font-size="10">grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>
 </svg>

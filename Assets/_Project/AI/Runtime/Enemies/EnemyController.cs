@@ -43,6 +43,7 @@ namespace HollowBelow.AI.Engine
         private AIDirector _director;
         private IAudioCueService _audio;
         private bool _registered;
+        private PatrolRoute _configuredRoute;
         private EnemyBehaviourState _published;
         private bool _hasPublished;
 
@@ -79,7 +80,8 @@ namespace HollowBelow.AI.Engine
             CreatureProfile profile = _archetype.Profile;
             Vector3 home = _home != null ? _home.position : transform.position;
             Brain = new EnemyBrain(_enemyId, profile, CreatureBehaviour.Create(profile.Kind), new NavMeshNavigationAgent(_agent), environment, this,
-                new DeterministicRandom(StableHash.Fnv1a(_enemyId) ^ System.Environment.TickCount), _route != null ? _route.Build() : null, home.ToDomain());
+                new DeterministicRandom(StableHash.Fnv1a(_enemyId) ^ System.Environment.TickCount),
+                _configuredRoute ?? (_route != null ? _route.Build() : null), home.ToDomain());
             Register();
             PublishState();
         }
@@ -99,6 +101,13 @@ namespace HollowBelow.AI.Engine
                 _director.Unregister(Brain);
                 _registered = false;
             }
+        }
+
+        /// <summary>Configures a marker-spawned instance before it is activated (id and patrol route from world data).</summary>
+        public void Configure(string enemyId, PatrolRoute route)
+        {
+            _enemyId = enemyId;
+            _configuredRoute = route;
         }
 
         /// <summary>Environment stun (electrified floor, collapsing shelf). Enemies cannot be killed.</summary>

@@ -17,20 +17,19 @@
 
 | Session | Branch-Stand | Basis main? | Fertig | Blockiert durch | Nächste Priorität |
 |---------|--------------|-------------|--------|-----------------|-------------------|
-| lead-architecture | auf main | ja | L-01, L-02, L-07, L-08, L-10, L-12 | H-01 (Unity-Verifikation) | L-06 Integration, L-04 Session-Flow, L-05 |
-| rendering-performance | **PR #90 gemergt** (Umzug, Profile, IQualityService, IPerformanceMonitor, Kalibrierung) | ja | #51 | Editor-Lauf #89 (Mensch) | R-09 Keys, R-08 UI-Theme, R-05, R-06 |
-| gameplay-ai | **PR #93 gemergt** (G-01–G-07, G-09–G-11) | ja | 12 Aufgaben | – | G-12 Contracts 0.5.0, G-08 HUD (wartet auf R-08) |
-| world-environment | **PR #77 gemergt** | ja | W-01, W-02, W-06–W-10 | Generator-Lauf #75 (Mensch) | W-11 Gegner-Marker (P1), W-04 Greybox, W-05 |
-| story-audio | **PR #91 gemergt** (Kanon CH00–CH07 DE/EN, Story-/Audio-System) | ja | S-01, S-03, S-08, #55, #59 | – | S-11, Story-Runtime fertigstellen, S-09/S-10 |
-| qa-integration | Branch grün, **PR wartet auf Nutzerfreigabe** | ja | – | Q-08: QA-Harness bricht auf neuem main (alte Rendering-Pfade) | Q-08 (P0), dann PR |
-| human | – | – | – | – | **H-01 Unity-Erststart**, #75/#89 Editor-Läufe, H-03 CI-Lizenz, H-04 inkl. OPEN-06/07, QA-PR-Freigabe |
+| lead-architecture | auf main | ja | L-01–L-05, L-07–L-10, L-12, L-13 | H-01 (Unity-Verifikation) | L-06 Integration, L-11 Windows-Build mit QA |
+| rendering-performance | #90, #103, #113 gemergt | ja | #51, R-08, R-09 | Editor-Lauf #89 (Mensch) | R-06/R-10 Menüs mit ISessionFlow, R-05 Effekte |
+| gameplay-ai | #93, #112 gemergt | ja | G-01–G-12 | – | G-13 Todeszähler, G-14 Sandbox |
+| world-environment | #77, #107 gemergt | ja | W-01–W-03, W-06–W-11 | Szenen-Erzeugung/Bakes #75 (Mensch) | W-12, W-04/W-05 Feinschliff |
+| story-audio | #91, #105 gemergt | ja | S-01, S-03, S-08 | – | Story-Runtime, S-11, S-09/S-10 |
+| qa-integration | **PR #106 offen** (freigegeben) | ja | Q-08 | `qa-static` rot: Runner-SDK 11 (ADR-032: setup-dotnet 8.0.x) | Fix, dann Merge; Q-04/Q-05/Q-06 |
+| human | – | – | – | – | **H-01 Unity-Erststart**, #75/#89 Editor-Läufe, H-03 CI-Lizenz, H-04 (OPEN-01–07) |
 
-**main nach Zyklus 3:** 6/6 Harnesses grün, **488 Tests** (Lead 108, Gameplay 123+6, Story/Audio 120, Rendering 78, World 53),
-35 Assemblies, Meta-, Layout- und Besitzprüfung fehlerfrei. Unity-Compile weiterhin unverifiziert (H-01).
+**main nach Zyklus 4b:** Contracts 0.6.0, 7/7 Harnesses, **545 Tests** grün, 41 Assemblies. Unity-Compile weiterhin unverifiziert (H-01).
 
 ## Schnittstellen-Status (Interface-Gate, ADR-027)
 
-Alle für M0/M1 nötigen sessionsübergreifenden Abhängigkeiten sind seit **Contracts 0.5.0** definiert (0.3.0: Gegnerzustände, Spannungsphase – ADR-029; 0.4.0: Räume, Layout-Abfrage – ADR-030; 0.5.0: Inhaltsanzeige, Tonbandanalyse, Gegner-Marker, gfx-Keys) – keine Aufgabe ist
+Alle für M0/M1 nötigen sessionsübergreifenden Abhängigkeiten sind seit **Contracts 0.6.0** definiert (0.6.0: Session-Flow, Layer; 0.3.0: Gegnerzustände, Spannungsphase – ADR-029; 0.4.0: Räume, Layout-Abfrage – ADR-030; 0.5.0: Inhaltsanzeige, Tonbandanalyse, Gegner-Marker, gfx-Keys) – keine Aufgabe ist
 interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe ruht bis zum Vertrag.
 
 | Abhängigkeit | Vertrag | Liefert → Nutzt |
@@ -47,14 +46,16 @@ interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe r
 | Spannungsphase (einziger Taktgeber) | `TensionPhaseChanged` | gameplay → story, rendering |
 | Räume, Schlossdaten | `PlayerRoomChanged`, `IWorldLayoutQuery` | world → gameplay, story, QA |
 | Gegner-Spawns, Patrouillen | `IEnemySpawnMarkers` | world → gameplay |
+| Session-Flow (Menüs) | `ISessionFlow`, `SessionFlowFailed` | lead → rendering (UI), QA |
+| Layer, Kollisionen | `GameLayers` | lead → alle |
 | Dokument-/Aufnahme-Anzeige, Tonbandanalyse | `ContentViewRequested`, `AudioAnalysisChanged` | gameplay → story |
 | UI-Stil | R-08 UI-Theme (öffentliches Asset) | rendering → gameplay (HUD), story (Untertitel/Terminals) – Struktur darf vorher entstehen |
 
 ## Sofort startbar (Abhängigkeiten erfüllt)
 
-- **lead-architecture:** L-04 [#4](https://github.com/NicoZ536/TheHollowBelow/issues/4) (P1), L-09 [#62](https://github.com/NicoZ536/TheHollowBelow/issues/62) (P1), L-11 [#99](https://github.com/NicoZ536/TheHollowBelow/issues/99) (P2)
-- **rendering-performance:** R-06 [#18](https://github.com/NicoZ536/TheHollowBelow/issues/18) (P1), R-08 [#63](https://github.com/NicoZ536/TheHollowBelow/issues/63) (P1), R-09 [#97](https://github.com/NicoZ536/TheHollowBelow/issues/97) (P1)
-- **world-environment:** W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) (P1), W-11 [#98](https://github.com/NicoZ536/TheHollowBelow/issues/98) (P1)
+- **rendering-performance:** R-06 [#18](https://github.com/NicoZ536/TheHollowBelow/issues/18) (P1)
+- **gameplay-ai:** G-13 [#108](https://github.com/NicoZ536/TheHollowBelow/issues/108) (P1), G-14 [#117](https://github.com/NicoZ536/TheHollowBelow/issues/117) (P2)
+- **world-environment:** W-12 [#109](https://github.com/NicoZ536/TheHollowBelow/issues/109) (P2)
 - **qa-integration:** Q-06 [#48](https://github.com/NicoZ536/TheHollowBelow/issues/48) (P2), Q-08 [#94](https://github.com/NicoZ536/TheHollowBelow/issues/94) (P0)
 - **human:** H-01 [#8](https://github.com/NicoZ536/TheHollowBelow/issues/8) (P0), H-02 [#9](https://github.com/NicoZ536/TheHollowBelow/issues/9) (P1), H-03 [#10](https://github.com/NicoZ536/TheHollowBelow/issues/10) (P0), H-04 [#11](https://github.com/NicoZ536/TheHollowBelow/issues/11) (P1)
 
@@ -67,17 +68,19 @@ interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe r
 | ID | Issue | Prio | Aufgabe | Abhängig von | Status | Notiz |
 |----|-------|------|---------|--------------|--------|-------|
 | L-03 | [#3](https://github.com/NicoZ536/TheHollowBelow/issues/3) | P0 | Editor-Verifikation des Bootstraps auswerten und Compile-Fehler beheben | H-01 [#8](https://github.com/NicoZ536/TheHollowBelow/issues/8) | ⏳ wartet auf Abhängigkeit |  |
-| L-04 | [#4](https://github.com/NicoZ536/TheHollowBelow/issues/4) | P1 | Session-Flow: Neues Spiel, Laden, Tod → Checkpoint (lädt nur, ADR-022) | L-07 [#7](https://github.com/NicoZ536/TheHollowBelow/issues/7) | 🟢 startbar |  |
-| L-05 | [#5](https://github.com/NicoZ536/TheHollowBelow/issues/5) | P1 | Layer, Physik-Matrix und Zeit-Einstellungen per Editor-Tool | L-03 [#3](https://github.com/NicoZ536/TheHollowBelow/issues/3) | ⏳ wartet auf Abhängigkeit |  |
 | L-06 | [#6](https://github.com/NicoZ536/TheHollowBelow/issues/6) | P1 | M0-Integrationszyklus: PR-Reviews, Merges, Konfliktlösung | L-02 [#2](https://github.com/NicoZ536/TheHollowBelow/issues/2) | 🔧 in Arbeit (Branch) | Zyklus 2 abgeschlossen |
-| L-09 | [#62](https://github.com/NicoZ536/TheHollowBelow/issues/62) | P1 | Kanon-Abgleich nach Story-Überführung | S-01 [#35](https://github.com/NicoZ536/TheHollowBelow/issues/35) | 🟢 startbar |  |
-| L-11 | [#99](https://github.com/NicoZ536/TheHollowBelow/issues/99) | P2 | Windows-Zweitplattform vorbereiten (ADR-031) | – | 🟢 startbar |  |
+| L-11 | [#99](https://github.com/NicoZ536/TheHollowBelow/issues/99) | P2 | Windows-Zweitplattform vorbereiten (ADR-031) | – | 🔧 in Arbeit (Branch) | Guard D3D12 fertig; Build-Profil mit Q-04 |
 | L-01 | [#1](https://github.com/NicoZ536/TheHollowBelow/issues/1) | P0 | Projektgrundlage: Core, Contracts, CI, Dokumentation | – | ✅ erledigt | Issue geschlossen |
 | L-02 | [#2](https://github.com/NicoZ536/TheHollowBelow/issues/2) | P0 | GitHub-Koordination: Labels, Milestones, Issues, Agent-Branches | L-01 [#1](https://github.com/NicoZ536/TheHollowBelow/issues/1) | ✅ erledigt | Issue geschlossen |
 | L-07 | [#7](https://github.com/NicoZ536/TheHollowBelow/issues/7) | P0 | Contracts.Testing: Fakes für alle Contract-Interfaces | L-01 [#1](https://github.com/NicoZ536/TheHollowBelow/issues/1) | ✅ erledigt | Issue geschlossen |
 | L-08 | [#61](https://github.com/NicoZ536/TheHollowBelow/issues/61) | P0 | Contracts 0.2.0, ADR-020–027, Layout-Check, Harness-Fix | – | ✅ erledigt | Issue geschlossen |
+| L-04 | [#4](https://github.com/NicoZ536/TheHollowBelow/issues/4) | P1 | Session-Flow: Neues Spiel, Laden, Tod → Checkpoint (lädt nur, ADR-022) | L-07 [#7](https://github.com/NicoZ536/TheHollowBelow/issues/7) | ✅ erledigt | Flow + ISessionFlow (Contracts 0.6.0), 17 Tests |
+| L-05 | [#5](https://github.com/NicoZ536/TheHollowBelow/issues/5) | P1 | Layer, Physik-Matrix und Zeit-Einstellungen per Editor-Tool | L-03 [#3](https://github.com/NicoZ536/TheHollowBelow/issues/3) | ✅ erledigt | Guard: Layer/Matrix/Timestep; Unity-Lauf mit H-01 |
+| L-09 | [#62](https://github.com/NicoZ536/TheHollowBelow/issues/62) | P1 | Kanon-Abgleich nach Story-Überführung | S-01 [#35](https://github.com/NicoZ536/TheHollowBelow/issues/35) | ✅ erledigt | Kanon konsistent (INTEGRATION_LOG Zyklus 4) |
 | L-10 | [#72](https://github.com/NicoZ536/TheHollowBelow/issues/72) | P1 | Gemeinsame Frame-Statistik im Core (ADR-028) | – | ✅ erledigt | Issue geschlossen |
 | L-12 | [#100](https://github.com/NicoZ536/TheHollowBelow/issues/100) | P1 | Contracts 0.5.0 (#87, #88, #92, IEnemySpawnMarkers) und ADR-031 | – | ✅ erledigt |  |
+| L-13 | [#111](https://github.com/NicoZ536/TheHollowBelow/issues/111) | P1 | Session-Flow, Guard-Erweiterungen, Kanon-Abgleich (Zyklus 4) | – | ✅ erledigt |  |
+| L-14 | [#118](https://github.com/NicoZ536/TheHollowBelow/issues/118) | P1 | Konsistenz-Audit und SDK-Pin (ADR-032) | – | ✅ erledigt |  |
 
 ### Rendering & Performance (`rendering-performance`, Label `agent:rendering`)
 
@@ -89,16 +92,17 @@ interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe r
 | R-03 | [#15](https://github.com/NicoZ536/TheHollowBelow/issues/15) | P1 | IQualityService und automatische Grafikoptimierung | R-01 [#13](https://github.com/NicoZ536/TheHollowBelow/issues/13) | 🔧 in Arbeit (Branch) | PR #90; Keys #87 in 0.5.0 → R-09 |
 | R-05 | [#17](https://github.com/NicoZ536/TheHollowBelow/issues/17) | P1 | Wahrnehmungseffekte: Distortion-Requests und Kopplungsstufen | R-01 [#13](https://github.com/NicoZ536/TheHollowBelow/issues/13) | ⏳ wartet auf Abhängigkeit |  |
 | R-06 | [#18](https://github.com/NicoZ536/TheHollowBelow/issues/18) | P1 | UI-Shell: Hauptmenü, Pause, Optionen, Laden/Speichern | G-01 [#20](https://github.com/NicoZ536/TheHollowBelow/issues/20) | 🟢 startbar |  |
-| R-08 | [#63](https://github.com/NicoZ536/TheHollowBelow/issues/63) | P1 | UI-Theme als öffentliches Asset | – | 🟢 startbar |  |
-| R-09 | [#97](https://github.com/NicoZ536/TheHollowBelow/issues/97) | P1 | Neue gfx.*-Keys (#87) anbinden | – | 🟢 startbar |  |
+| R-10 | [#110](https://github.com/NicoZ536/TheHollowBelow/issues/110) | P1 | Menüs an ISessionFlow anbinden | R-06 [#18](https://github.com/NicoZ536/TheHollowBelow/issues/18) | ⏳ wartet auf Abhängigkeit |  |
 | R-07 | [#19](https://github.com/NicoZ536/TheHollowBelow/issues/19) | P2 | Licht-Richtlinien und LightProfile-Prefabs | R-01 [#13](https://github.com/NicoZ536/TheHollowBelow/issues/13) | ⏳ wartet auf Abhängigkeit |  |
+| R-08 | [#63](https://github.com/NicoZ536/TheHollowBelow/issues/63) | P1 | UI-Theme als öffentliches Asset | – | ✅ erledigt | PR #113 |
+| R-09 | [#97](https://github.com/NicoZ536/TheHollowBelow/issues/97) | P1 | Neue gfx.*-Keys (#87) anbinden | – | ✅ erledigt | PR #103 |
 
 ### Gameplay & AI (`gameplay-ai`, Label `agent:gameplay-ai`)
 
 | ID | Issue | Prio | Aufgabe | Abhängig von | Status | Notiz |
 |----|-------|------|---------|--------------|--------|-------|
-| G-12 | [#95](https://github.com/NicoZ536/TheHollowBelow/issues/95) | P1 | Contracts 0.5.0 übernehmen | W-11 [#98](https://github.com/NicoZ536/TheHollowBelow/issues/98) | ⏳ wartet auf Abhängigkeit |  |
-| G-08 | [#27](https://github.com/NicoZ536/TheHollowBelow/issues/27) | P2 | HUD: Interaktionsprompt, Item-Feedback, Rettungsuhr | G-03 [#22](https://github.com/NicoZ536/TheHollowBelow/issues/22), G-05 [#24](https://github.com/NicoZ536/TheHollowBelow/issues/24), R-08 [#63](https://github.com/NicoZ536/TheHollowBelow/issues/63) | ⏳ wartet auf Abhängigkeit |  |
+| G-13 | [#108](https://github.com/NicoZ536/TheHollowBelow/issues/108) | P1 | Todeszähler beim Laden durch den Flow übernehmen | – | 🟢 startbar |  |
+| G-14 | [#117](https://github.com/NicoZ536/TheHollowBelow/issues/117) | P2 | SandboxWorldServices auf Editor/Development beschränken | – | 🟢 startbar |  |
 | G-01 | [#20](https://github.com/NicoZ536/TheHollowBelow/issues/20) | P0 | Input-System: Actions-Asset, Input-Reader, Input-Lock, Rebinding | – | ✅ erledigt | Issue geschlossen |
 | G-02 | [#21](https://github.com/NicoZ536/TheHollowBelow/issues/21) | P0 | Player Controller und First-Person-Kamera | G-01 [#20](https://github.com/NicoZ536/TheHollowBelow/issues/20) | ✅ erledigt | PlayerMovementModel/CameraMotion auf Branch (77 Tests grün) |
 | G-03 | [#22](https://github.com/NicoZ536/TheHollowBelow/issues/22) | P0 | Interaktionssystem, Türen und Pickups | G-02 [#21](https://github.com/NicoZ536/TheHollowBelow/issues/21), L-07 [#7](https://github.com/NicoZ536/TheHollowBelow/issues/7) | ✅ erledigt | InteractionSystem, Türen, Verstecke auf Branch |
@@ -109,20 +113,23 @@ interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe r
 | G-07 | [#26](https://github.com/NicoZ536/TheHollowBelow/issues/26) | P1 | KI-Framework, AI-Director (Threat, NearestEnemy) und Listener v1 | G-06 [#25](https://github.com/NicoZ536/TheHollowBelow/issues/25) | ✅ erledigt | AI-Core laut Session fertig, 9 Zustände in Arbeit |
 | G-10 | [#65](https://github.com/NicoZ536/TheHollowBelow/issues/65) | P1 | Watcher v1 und Hunter v1 | G-07 [#26](https://github.com/NicoZ536/TheHollowBelow/issues/26), G-09 [#64](https://github.com/NicoZ536/TheHollowBelow/issues/64) | ✅ erledigt | Issue geschlossen |
 | G-11 | [#66](https://github.com/NicoZ536/TheHollowBelow/issues/66) | P1 | Contract-Anbindung 0.2.0 | G-04 [#23](https://github.com/NicoZ536/TheHollowBelow/issues/23) | ✅ erledigt | Issue geschlossen |
+| G-12 | [#95](https://github.com/NicoZ536/TheHollowBelow/issues/95) | P1 | Contracts 0.5.0 übernehmen | W-11 [#98](https://github.com/NicoZ536/TheHollowBelow/issues/98) | ✅ erledigt | PR #112 |
+| G-08 | [#27](https://github.com/NicoZ536/TheHollowBelow/issues/27) | P2 | HUD: Interaktionsprompt, Item-Feedback, Rettungsuhr | G-03 [#22](https://github.com/NicoZ536/TheHollowBelow/issues/22), G-05 [#24](https://github.com/NicoZ536/TheHollowBelow/issues/24), R-08 [#63](https://github.com/NicoZ536/TheHollowBelow/issues/63) | ✅ erledigt | PR #112 |
 
 ### World & Environment (`world-environment`, Label `agent:world`)
 
 | ID | Issue | Prio | Aufgabe | Abhängig von | Status | Notiz |
 |----|-------|------|---------|--------------|--------|-------|
-| W-03 | [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) | P1 | Modular-Kit-Spezifikation und datengetriebener Level-Builder | – | 🟢 startbar |  |
-| W-04 | [#31](https://github.com/NicoZ536/TheHollowBelow/issues/31) | P1 | Greybox CH00–CH02: z0_studio, z1_headframe (Wald), z2_level1 | W-01 [#28](https://github.com/NicoZ536/TheHollowBelow/issues/28), W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) | ⏳ wartet auf Abhängigkeit |  |
-| W-11 | [#98](https://github.com/NicoZ536/TheHollowBelow/issues/98) | P1 | IEnemySpawnMarkers implementieren | – | 🟢 startbar |  |
-| W-05 | [#32](https://github.com/NicoZ536/TheHollowBelow/issues/32) | P2 | Greybox CH03: z3_clinical inkl. Quiet Rooms | W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30), W-08 [#67](https://github.com/NicoZ536/TheHollowBelow/issues/67) | ⏳ wartet auf Abhängigkeit |  |
+| W-04 | [#31](https://github.com/NicoZ536/TheHollowBelow/issues/31) | P1 | Greybox CH00–CH02: z0_studio, z1_headframe (Wald), z2_level1 | W-01 [#28](https://github.com/NicoZ536/TheHollowBelow/issues/28), W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) | 🔧 in Arbeit (Branch) | PR #107 Generator; Szenen-Erzeugung #75 |
+| W-05 | [#32](https://github.com/NicoZ536/TheHollowBelow/issues/32) | P2 | Greybox CH03: z3_clinical inkl. Quiet Rooms | W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30), W-08 [#67](https://github.com/NicoZ536/TheHollowBelow/issues/67) | 🔧 in Arbeit (Branch) | PR #107; Szenen-Erzeugung #75 |
+| W-12 | [#109](https://github.com/NicoZ536/TheHollowBelow/issues/109) | P2 | Layer-Konstanten aus Contracts verwenden | – | 🟢 startbar |  |
 | W-01 | [#28](https://github.com/NicoZ536/TheHollowBelow/issues/28) | P0 | Zonen-Framework und Level-Streaming | – | ✅ erledigt | PR #77, ADR-030 |
 | W-02 | [#29](https://github.com/NicoZ536/TheHollowBelow/issues/29) | P0 | Spawnpunkte, Stromnetz, Story-Trigger | – | ✅ erledigt | PR #77 gemergt |
 | W-08 | [#67](https://github.com/NicoZ536/TheHollowBelow/issues/67) | P0 | IHumField: Hum- und Quiet-Room-Volumen | – | ✅ erledigt | PR #77 gemergt |
+| W-03 | [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) | P1 | Modular-Kit-Spezifikation und datengetriebener Level-Builder | – | ✅ erledigt | PR #107 (Generator-Lauf #75) |
 | W-06 | [#33](https://github.com/NicoZ536/TheHollowBelow/issues/33) | P1 | Welt-Licht-Controller (Strom, Flackern, Photosensitivität) | W-02 [#29](https://github.com/NicoZ536/TheHollowBelow/issues/29), R-07 [#19](https://github.com/NicoZ536/TheHollowBelow/issues/19) | ✅ erledigt | PR #77 gemergt |
 | W-09 | [#68](https://github.com/NicoZ536/TheHollowBelow/issues/68) | P1 | Trigger und Flächen: Checkpoints, Audio-Zonen, Physik-Materialien | W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) | ✅ erledigt | PR #77 gemergt |
+| W-11 | [#98](https://github.com/NicoZ536/TheHollowBelow/issues/98) | P1 | IEnemySpawnMarkers implementieren | – | ✅ erledigt | PR #107 |
 | W-07 | [#34](https://github.com/NicoZ536/TheHollowBelow/issues/34) | P2 | Environment-Art-Plan je Zone | – | ✅ erledigt | PR #77 gemergt |
 | W-10 | [#73](https://github.com/NicoZ536/TheHollowBelow/issues/73) | P2 | Benchmark-Kamerapfade | W-04 [#31](https://github.com/NicoZ536/TheHollowBelow/issues/31) | ✅ erledigt | PR #77 gemergt |
 

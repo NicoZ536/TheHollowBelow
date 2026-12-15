@@ -17,6 +17,8 @@
     <Compile Include="../../Assets/_Project/Core/Runtime/**/*.cs" />
     <Compile Include="../../Assets/_Project/Contracts/Runtime/**/*.cs" />
     <Compile Include="../../Assets/_Project/*/Domain/**/*.cs" />
+    <!-- Lead-owned Unity adapters that only touch contract types: compile-checked against the stubs. -->
+    <Compile Include="../../Assets/_Project/Flow/Runtime/**/*.cs" />
     <Compile Include="UnityStubs/**/*.cs" />
   </ItemGroup>
 </Project>

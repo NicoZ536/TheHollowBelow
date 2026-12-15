@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using HollowBelow.Contracts.Health;
 using HollowBelow.Contracts.Interaction;
 using HollowBelow.Contracts.Perception;
+using HollowBelow.Contracts.Story;
 using HollowBelow.Core.Save;
 using HollowBelow.Gameplay.Documents;
 using HollowBelow.Gameplay.Items;
@@ -144,7 +145,7 @@ namespace HollowBelow.Gameplay.Engine
             }
 
             PlayCue(_cue, 0.5f);
-            Bus?.Publish(new ContentViewRequested(string.Empty, _contentId, _isAudioLog ? ItemUseAction.PlayRecording : ItemUseAction.ReadDocument));
+            Bus?.Publish(new ContentViewRequested(_contentId, _isAudioLog ? ContentKind.Recording : ContentKind.Document, string.Empty));
             return InteractionResult.Success;
         }
     }

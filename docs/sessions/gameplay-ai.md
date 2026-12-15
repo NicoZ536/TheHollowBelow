@@ -49,11 +49,13 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | G-05 | P1 | Gesundheit, Verletzungen, Stress | G-02 | erledigt |
 | G-06 | P1 | Wahrnehmung und Geräuschmodell | G-02 | erledigt |
 | G-07 | P1 | KI-Framework, AI-Director (Threat, NearestEnemy) und Listener v1 | G-06 | erledigt |
-| G-08 | P2 | HUD: Interaktionsprompt, Item-Feedback, Rettungsuhr | G-03, G-05, R-08 | offen |
+| G-08 | P2 | HUD: Interaktionsprompt, Item-Feedback, Rettungsuhr | G-03, G-05, R-08 | erledigt |
 | G-09 | P0 | Kopplung: ICouplingState, Quiet Cap, CouplingChanged | – | erledigt |
 | G-10 | P1 | Watcher v1 und Hunter v1 | G-07, G-09 | erledigt |
 | G-11 | P1 | Contract-Anbindung 0.2.0 | G-04 | erledigt |
-| G-12 | P1 | Contracts 0.5.0 übernehmen | W-11 | offen |
+| G-12 | P1 | Contracts 0.5.0 übernehmen | W-11 | erledigt |
+| G-13 | P1 | Todeszähler beim Laden durch den Flow übernehmen | – | offen |
+| G-14 | P2 | SandboxWorldServices auf Editor/Development beschränken | – | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

@@ -5,7 +5,8 @@
         "HollowBelow.Core",
         "HollowBelow.Contracts",
         "HollowBelow.World.Domain",
-        "HollowBelow.World"
+        "HollowBelow.World",
+        "Unity.AI.Navigation"
     ],
     "includePlatforms": [
         "Editor"

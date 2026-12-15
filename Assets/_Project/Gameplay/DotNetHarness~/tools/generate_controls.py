@@ -38,7 +38,7 @@ def wasd(m, act, keys, groups, name):
 def player_map():
     m = "Player"
     buttons = ["Sprint", "Crouch", "Sneak", "Jump", "Interact", "Flashlight", "Inventory", "QuickHeal", "HoldBreath", "Journal",
-               "EquipPrimary", "EquipSecondary", "EquipToggle", "CycleDevice"]
+               "EquipPrimary", "EquipSecondary", "EquipToggle", "CycleDevice", "Watch"]
     acts = [action(m, "Move", "Value", "Vector2"), action(m, "LookMouse", "Value", "Vector2"), action(m, "LookStick", "Value", "Vector2")]
     acts += [action(m, b, "Button", "Button") for b in buttons]
     b = wasd(m, "Move", ("w", "s", "a", "d"), KM, "WASD")
@@ -58,7 +58,8 @@ def player_map():
                     ("EquipPrimary", "<Keyboard>/r", KM), ("EquipPrimary", "<Gamepad>/dpad/right", GP),
                     ("EquipSecondary", "<Keyboard>/t", KM), ("EquipSecondary", "<Gamepad>/dpad/left", GP),
                     ("EquipToggle", "<Keyboard>/q", KM), ("EquipToggle", "<Gamepad>/dpad/down", GP),
-                    ("CycleDevice", "<Keyboard>/g", KM), ("CycleDevice", "<Gamepad>/leftShoulder", GP)]:
+                    ("CycleDevice", "<Keyboard>/g", KM), ("CycleDevice", "<Gamepad>/leftShoulder", GP),
+                    ("Watch", "<Keyboard>/v", KM), ("Watch", "<Gamepad>/rightStickPress", GP)]:
         b.append(bind(m, a, k, g))
     return {"name": m, "id": gid(m), "actions": acts, "bindings": b}
 

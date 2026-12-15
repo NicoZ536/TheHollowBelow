@@ -259,6 +259,21 @@ namespace HollowBelow.Gameplay.Engine
         }
     }
 
+    /// <summary>Publishes Contracts.Story.ContentViewRequested for item "read/play" (story-audio presents it).</summary>
+    public sealed class ContentPresenter : IContentPresenter
+    {
+        private readonly HollowBelow.Core.Events.IEventBus _bus;
+
+        public ContentPresenter(HollowBelow.Core.Events.IEventBus bus)
+        {
+            _bus = bus;
+        }
+
+        public void Present(string contentId, bool isRecording, string sourceItemId) =>
+            _bus?.Publish(new HollowBelow.Contracts.Story.ContentViewRequested(contentId,
+                isRecording ? HollowBelow.Contracts.Story.ContentKind.Recording : HollowBelow.Contracts.Story.ContentKind.Document, sourceItemId));
+    }
+
     /// <summary>Inventory query used by interactables through the contract request.</summary>
     internal static class InventoryQueryExtensions
     {

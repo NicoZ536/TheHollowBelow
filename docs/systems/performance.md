@@ -74,7 +74,9 @@ Emissive, 360 Kisten), **Dunkles Lager** (nur schwankende Taschenlampe, Nebel, 1
 (Staub/Dampf/Funken, 6 Glasscheiben, 6 geskinnte Kreaturen, Lüfter, schwingende Lampe, 2000 Kleinteile, Pfützen, Reflection Probe).
 
 Ablauf: je Kandidat 1 kalter + N warme Läufe **ungedrosselt** → Zusammenfassung → Empfehlung → **Validierung mit echtem Frame-Cap**
-entlang des Validierungsplans → Bericht → `IQualityService.SetTier` (+ Auto-Qualität an, falls reduziert/unbestanden).
+entlang des Validierungsplans → Bericht → `IQualityService.SetTier` (+ Auto-Qualität an, falls reduziert/unbestanden) →
+`gfx.calibration_fingerprint` (GPU, Grafik-API, Speicher, Display). `QualityService.NeedsCalibration` ist wahr, solange der
+gespeicherte Fingerabdruck nicht zur aktuellen Hardware passt – ein GPU- oder Displaywechsel fordert eine neue Kalibrierung an.
 
 Kandidaten: MacBook Neo ⇒ nur „MacBook Neo Optimized“; sonst Ultra → High → Medium → Low → Neo-Profil (30-FPS-Notlösung).
 
