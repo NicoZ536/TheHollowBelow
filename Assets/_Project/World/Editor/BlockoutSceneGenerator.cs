@@ -12,6 +12,7 @@ using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace HollowBelow.World.Editor
@@ -30,8 +31,15 @@ namespace HollowBelow.World.Editor
         public const string SceneFolder = "Assets/_Project/Levels/Greybox";
         public const string MaterialFolder = "Assets/_Project/Environment/Greybox/Materials";
 
-        private const int MaxLightsPerRoom = 4;
-        private const float LightSpacing = 10f;
+        /// <summary>Folder of rendering-performance's LightProfile prefabs (public assets, #123).</summary>
+        public const string LightProfileFolder = "Assets/_Project/Rendering/Prefabs/LightProfiles";
+        public const string FogProfileFolder = "Assets/_Project/Environment/Greybox/Fog";
+
+        /// <summary>Base intensity of the greybox fallback light (matches the Practical prefab, so profile factors stay meaningful).</summary>
+        private const float FallbackBaseIntensity = 3f;
+
+        private static readonly HashSet<string> MissingLightProfiles = new HashSet<string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, VolumeProfile> FogProfiles = new Dictionary<string, VolumeProfile>(StringComparer.Ordinal);
 
         private static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>(StringComparer.Ordinal);
 
@@ -99,6 +107,12 @@ namespace HollowBelow.World.Editor
 
             AssetDatabase.SaveAssets();
             Debug.Log("[World] Generated " + layout.Zones.Count + " blockout scenes in " + SceneFolder + ".");
+            if (MissingLightProfiles.Count > 0)
+            {
+                Debug.LogWarning("[World] LightProfile prefabs missing (run Hollow Below > Rendering > Generate LightProfile Prefabs, #89), " +
+                                 "fallback lights used for: " + string.Join(", ", MissingLightProfiles));
+                MissingLightProfiles.Clear();
+            }
         }
 
         [MenuItem("Hollow Below/World/Bake NavMesh In Open Scenes", priority = 115)]
@@ -225,11 +239,14 @@ namespace HollowBelow.World.Editor
             var doors = Child(root, "Doors");
             var markers = Child(root, "Markers");
             var audio = Child(root, "Audio");
+            var fog = Child(root, "Fog Volumes");
 
             foreach (RoomDefinition room in layout.GetRoomsInZone(zone.Id))
             {
-                BuildRoom(layout, zone, room, geometry, lights, audio);
+                BuildRoom(layout, zone, room, geometry, lights, audio, fog);
             }
+
+            BuildZoneBaseFog(layout, zone, fog);
 
             foreach (ConnectionDefinition connection in layout.Connections)
             {
@@ -323,7 +340,7 @@ namespace HollowBelow.World.Editor
             return path;
         }
 
-        private static void BuildRoom(FacilityLayout layout, ZoneDefinition zone, RoomDefinition room, GameObject geometry, GameObject lights, GameObject audio)
+        private static void BuildRoom(FacilityLayout layout, ZoneDefinition zone, RoomDefinition room, GameObject geometry, GameObject lights, GameObject audio, GameObject fog)
         {
             layout.TryGetLightingProfile(room.LightingId, out LightingProfileDefinition profile);
             var roomRoot = Child(geometry, room.Id);
@@ -345,10 +362,8 @@ namespace HollowBelow.World.Editor
                 CreateRamp(roomRoot, "Flight Upper", plan.UpperFlight);
             }
 
-            if (profile != null)
-            {
-                BuildRoomLights(zone, room, profile, lights);
-            }
+            BuildRoomLights(layout, zone, room, lights);
+            BuildRoomFog(room, profile != null ? profile.FogDensity : 0f, fog);
 
             if (PreviewReverb)
             {
@@ -364,64 +379,193 @@ namespace HollowBelow.World.Editor
             }
         }
 
-        private static void BuildRoomLights(ZoneDefinition zone, RoomDefinition room, LightingProfileDefinition profile, GameObject lights)
+        private static void BuildRoomLights(FacilityLayout layout, ZoneDefinition zone, RoomDefinition room, GameObject lights)
         {
-            bool hasGrid = zone.GridId.Length > 0;
-            if (!profile.Powered.IsLit && !(hasGrid && profile.Unpowered.IsLit))
+            List<PlannedLight> plan = RoomLightingPlanner.Plan(layout, room);
+            if (plan.Count == 0)
             {
-                return;
+                return; // Ambient-only profile: probes, fog volume and the flashlight carry the room.
             }
 
+            bool hasGrid = zone.GridId.Length > 0;
             var group = Child(lights, "Lights " + room.Id);
             var mainLights = new List<Light>();
-            var emergencyLights = new List<Light>();
-            float y = room.Type == "exterior" ? room.Floor + 6f : room.Ceiling - 0.3f;
-
-            if (profile.Powered.IsLit)
+            var secondaryLights = new List<Light>();
+            bool flickerAdded = false;
+            foreach (PlannedLight planned in plan)
             {
-                int nx = Math.Max(1, Math.Min(MaxLightsPerRoom, (int)Math.Ceiling(room.Rect.Width / LightSpacing)));
-                int nz = Math.Max(1, Math.Min(MaxLightsPerRoom / nx, (int)Math.Ceiling(room.Rect.Depth / LightSpacing)));
-                for (int ix = 0; ix < nx; ix++)
+                Light light = CreateLight(group, planned, room);
+                if (planned.IsSecondary)
                 {
-                    for (int iz = 0; iz < nz; iz++)
-                    {
-                        float x = room.Rect.X0 + room.Rect.Width * (ix + 0.5f) / nx;
-                        float z = room.Rect.Z0 + room.Rect.Depth * (iz + 0.5f) / nz;
-                        Light light = CreateLight(group, "Main", new Vector3(x, y, z), profile.Powered, room);
-                        mainLights.Add(light);
-                        if (profile.Powered.Flicker != "none" && ix == 0 && iz == 0)
-                        {
-                            light.gameObject.AddComponent<FaultyLight>(); // Mode set below via SerializedObject.
-                            SetFlickerMode(light.gameObject.GetComponent<FaultyLight>(), profile.Powered.Flicker);
-                        }
-                    }
+                    (hasGrid ? secondaryLights : mainLights).Add(light);
+                    continue;
                 }
-            }
 
-            if (hasGrid && profile.Unpowered.IsLit)
-            {
-                Vector3 position = new Vector3(room.Rect.X0 + 0.4f, room.Floor + Math.Min(2.4f, room.Height - 0.3f), room.Rect.CenterZ);
-                emergencyLights.Add(CreateLight(group, "Emergency", position, profile.Unpowered, room));
+                mainLights.Add(light);
+                if (!flickerAdded && planned.Spec.Flicker != "none")
+                {
+                    SetFlickerMode(light.gameObject.AddComponent<FaultyLight>(), planned.Spec.Flicker);
+                    flickerAdded = true;
+                }
             }
 
             if (hasGrid)
             {
-                group.AddComponent<PoweredLightGroup>().EditorConfigure(zone.GridId, mainLights.ToArray(), emergencyLights.ToArray());
+                group.AddComponent<PoweredLightGroup>().EditorConfigure(zone.GridId, mainLights.ToArray(), secondaryLights.ToArray());
             }
         }
 
-        private static Light CreateLight(GameObject parent, string name, Vector3 position, LightSpec spec, RoomDefinition room)
+        /// <summary>
+        /// Instantiates rendering's LightProfile prefab LP_&lt;Fixture&gt; (public asset, docs/systems/rendering.md §5) and applies the
+        /// world profile: colour, and intensity as a relative factor (Light.intensity = prefab intensity × profile intensity, #130).
+        /// Without the prefab (not generated yet, #89) a plain unshadowed point light marked GB_FallbackLight is created.
+        /// </summary>
+        private static Light CreateLight(GameObject parent, PlannedLight planned, RoomDefinition room)
         {
-            var go = Child(parent, name);
-            go.transform.position = position;
-            Light light = go.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = new Color(spec.R, spec.G, spec.B);
-            light.intensity = spec.Intensity;
-            light.range = Math.Max(4f, Math.Min(LightSpacing * 1.2f, Math.Max(room.Rect.Width, room.Rect.Depth) * 0.9f));
-            light.shadows = LightShadows.None; // Shadow budget is assigned during the lighting pass (docs/systems/world.md §7.2).
-            light.lightmapBakeType = LightmapBakeType.Realtime;
+            string name = (planned.IsSecondary ? "Secondary " : "Main ") + planned.Fixture;
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(LightProfileFolder + "/LP_" + planned.Fixture + ".prefab");
+            GameObject go;
+            Light light;
+            if (prefab != null)
+            {
+                go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                go.transform.SetParent(parent.transform, false);
+                go.name = name;
+                light = go.GetComponentInChildren<Light>(true);
+            }
+            else
+            {
+                MissingLightProfiles.Add(planned.Fixture);
+                go = Child(parent, "GB_FallbackLight " + name);
+                light = go.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.intensity = FallbackBaseIntensity;
+                light.range = Math.Max(4f, Math.Min(12f, Math.Max(room.Rect.Width, room.Rect.Depth) * 0.9f));
+                light.shadows = LightShadows.None;
+                light.lightmapBakeType = LightmapBakeType.Realtime;
+            }
+
+            go.transform.position = new Vector3(planned.Position.X, planned.Position.Y, planned.Position.Z);
+            if (light != null)
+            {
+                light.color = new Color(planned.Spec.R, planned.Spec.G, planned.Spec.B);
+                light.intensity *= planned.Spec.Intensity;
+                if (!planned.ShadowAllowed)
+                {
+                    light.shadows = LightShadows.None;
+                }
+            }
+
             return light;
+        }
+
+        /// <summary>
+        /// Local fog volume per room (#123/#130): Volume with a box collider over the room, blend distance 1 m, profile with
+        /// rendering's HollowBelowFog override, density = profile fog (extinction 1/m, 0 in Quiet Rooms).
+        /// </summary>
+        private static void BuildRoomFog(RoomDefinition room, float density, GameObject parent)
+        {
+            VolumeProfile profile = GetFogProfile(room.IsQuietRoom ? 0f : density);
+            if (profile == null)
+            {
+                return;
+            }
+
+            var go = Child(parent, "Fog " + room.Id);
+            go.transform.position = new Vector3(room.Rect.CenterX, room.Floor + room.Height * 0.5f, room.Rect.CenterZ);
+            BoxCollider box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(room.Rect.Width, room.Height, room.Rect.Depth);
+            Volume volume = go.AddComponent<Volume>();
+            volume.isGlobal = false;
+            volume.blendDistance = 1f;
+            volume.priority = 10f;
+            volume.sharedProfile = profile;
+        }
+
+        /// <summary>Global base volume per zone scene: smallest non-zero room fog of the zone, so transitions blend cleanly.</summary>
+        private static void BuildZoneBaseFog(FacilityLayout layout, ZoneDefinition zone, GameObject parent)
+        {
+            float baseDensity = float.MaxValue;
+            foreach (RoomDefinition room in layout.GetRoomsInZone(zone.Id))
+            {
+                if (layout.TryGetLightingProfile(room.LightingId, out LightingProfileDefinition profile) && profile.FogDensity > 0f && !room.IsQuietRoom)
+                {
+                    baseDensity = Math.Min(baseDensity, profile.FogDensity);
+                }
+            }
+
+            VolumeProfile fogProfile = GetFogProfile(baseDensity == float.MaxValue ? 0f : baseDensity);
+            if (fogProfile == null)
+            {
+                return;
+            }
+
+            Volume volume = Child(parent, "Fog Base (global)").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 0f;
+            volume.sharedProfile = fogProfile;
+        }
+
+        /// <summary>
+        /// Shared VolumeProfile asset per density ("GB_VP_Fog_0.020.asset"). HollowBelowFog belongs to rendering-performance;
+        /// World may not reference its assembly, so the override type is looked up by name via TypeCache (public component,
+        /// docs/systems/rendering.md §5). Returns null (with one warning) while the component does not exist.
+        /// </summary>
+        private static VolumeProfile GetFogProfile(float density)
+        {
+            string key = density.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
+            if (FogProfiles.TryGetValue(key, out VolumeProfile cached) && cached != null)
+            {
+                return cached;
+            }
+
+            string path = FogProfileFolder + "/GB_VP_Fog_" + key + ".asset";
+            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                Type fogType = FindFogType();
+                if (fogType == null)
+                {
+                    if (FogProfiles.Count == 0)
+                    {
+                        Debug.LogWarning("[World] HollowBelowFog (rendering-performance) not found: fog volumes skipped.");
+                    }
+
+                    FogProfiles[key] = null;
+                    return null;
+                }
+
+                EnsureFolder(FogProfileFolder);
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+                VolumeComponent component = profile.Add(fogType, true);
+                if (fogType.GetField("density")?.GetValue(component) is VolumeParameter<float> densityParameter)
+                {
+                    densityParameter.overrideState = true;
+                    densityParameter.value = density;
+                }
+
+                component.name = fogType.Name;
+                AssetDatabase.AddObjectToAsset(component, profile);
+                EditorUtility.SetDirty(profile);
+            }
+
+            FogProfiles[key] = profile;
+            return profile;
+        }
+
+        private static Type FindFogType()
+        {
+            foreach (Type type in TypeCache.GetTypesDerivedFrom<VolumeComponent>())
+            {
+                if (type.Name == "HollowBelowFog")
+                {
+                    return type;
+                }
+            }
+
+            return null;
         }
 
         private static void SetFlickerMode(FaultyLight light, string flicker)

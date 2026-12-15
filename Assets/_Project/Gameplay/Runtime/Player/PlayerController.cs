@@ -530,6 +530,7 @@ namespace HollowBelow.Gameplay.Engine
 
             Movement.CrouchToggleMode = _settings.GetBool(SettingKeys.CrouchToggle, true);
             Movement.SprintToggleMode = _settings.GetBool(SettingKeys.SprintToggle, false);
+            Flashlight.ReduceFlashing = _settings.GetBool(SettingKeys.ReduceFlashing, false);
             if (_cameraRig != null)
             {
                 _cameraRig.ApplySettings(_settings);

@@ -52,7 +52,22 @@ Publiziert: `NoiseEvent`, `InteractionPerformed`, `InventoryChanged`, `PlayerVit
   Landedip, Shakes aus `CameraImpulseRequested` (max. 2,5°), FOV aus Settings, Anker für Verstecke/Sitzplätze, Todes-Kollaps.
   Komfort: `a11y.head_bob` aus → kein Bob; `a11y.reduce_motion` → 35 %; `a11y.camera_shake_scale` skaliert Shakes.
 - **`FlashlightController`**: Lichtstärke aus `FlashlightModel` (Akku, Flackern < 15 %, Störung, Zwangsausfall), Trägheit,
-  Stress-Zittern.
+  Stress-Zittern. Steuerung nur über `Light.enabled`/`Light.intensity` (keine Code-Abhängigkeit zu Rendering).
+- **Taschenlampe nach Rendering-Spezifikation #124 (G-15):**
+  - Licht: `LP_Flashlight` (`Rendering/Prefabs/LightProfiles/`) wird vom Sandbox-Builder als verschachtelte Prefab-Instanz
+    per Pfad eingesetzt; fehlt es (noch nicht im Editor generiert), baut der Builder einen Spot mit denselben Werten:
+    55° (innen 24,75°), 18 m, 5600 K, Intensität 3,2, weiche Schatten, Near Plane 0,08 m.
+  - Volle Akkuladung = die am Licht hinterlegte Intensität (`_baseFromLight`, LP_Flashlight: 3,2).
+  - **Montage relativ zur Kamera:** 0,18 m rechts, 0,12 m unten, 0,25 m vor (`_mountOffset` = (0,18; −0,12; 0,25),
+    Kamera-Lokalraum); Rotation folgt der Kamera mit Trägheit (`_followSharpness` 14) und Stress-Zittern (max. 0,8°).
+  - **Akku:** unter 15 % Ladung dimmt das Licht linear, aber nie unter 15 % der Intensität (`MinimumDimIntensity`);
+    bei 0 % sofort aus.
+  - **Photosensitivität:** Automatische Ein/Aus-Wechsel (Flacker-Aussetzer, Störungen, Zwangsausfall) und Spielerschalten
+    teilen sich ein Fenster von höchstens 3 sichtbaren Umschaltungen pro gleitender Sekunde; weitere Wünsche werden
+    nachgeholt, sobald das Fenster es erlaubt (≤ 1 s). Nur leerer Akku schaltet sofort aus. Mit
+    `a11y.reduce_flashing` erzeugen Flackern und Störung keine Aussetzer mehr, nur Dimmen (≥ 15 %).
+  - Tests: `FlashlightAndDifficultyTests` (Untergrenze, ≤ 3 Umschaltungen/s unter starker Störung, Reduce Flashing,
+    Spieler-Mashing, leerer Akku).
 - **Bewegungswerte (Standard):** Gehen 1,85 m/s, Schleichen 1,05, Hocken 1,15, Hocken+Schleichen 0,7, Sprint 4,1;
   rückwärts ×0,7, seitlich ×0,85; Sprint ≈ 9 s; Sprunghöhe 0,42 m. Alles im Inspector (`MovementConfig`).
 
