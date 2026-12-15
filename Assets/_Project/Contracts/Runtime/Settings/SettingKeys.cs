@@ -112,6 +112,9 @@ namespace HollowBelow.Contracts.Settings
         public const string DistortionIntensity = "a11y.distortion_intensity";  // rendering, float 0..1 (perception effects)
         public const string ScreenReaderMenus = "a11y.screen_reader_menus"; // UI (Unity accessibility module)
 
+        // ---- App/UI state, not localization keys (owner: rendering-performance) ----
+        public const string ContentWarningAcknowledged = "app.content_warning_acknowledged"; // bool: first-start content/photosensitivity warning confirmed
+
         // ---- Gameplay (owner: gameplay-ai) ----
         public const string Difficulty = "game.difficulty";                 // int 0=story,1=standard,2=hard
 
@@ -168,6 +171,8 @@ namespace HollowBelow.Contracts.Settings
             Bool(HighContrastPrompts, false, "rendering-performance"),
             Float(DistortionIntensity, 1f, 0f, 1f, "rendering-performance"),
             Bool(ScreenReaderMenus, false, "rendering-performance"),
+
+            Bool(ContentWarningAcknowledged, false, "rendering-performance"),
 
             Int(Difficulty, 1, 0, 2, "gameplay-ai")
         };
