@@ -1,5 +1,6 @@
 using System;
 using HollowBelow.Contracts.Coupling;
+using HollowBelow.Contracts.Health;
 using HollowBelow.Contracts.Rendering;
 using HollowBelow.Contracts.Settings;
 using HollowBelow.Core.Events;
@@ -15,7 +16,7 @@ using UnityEngine.Rendering.Universal;
 namespace HollowBelow.Rendering
 {
     /// <summary>
-    /// Receiver of <see cref="PerceptionDistortionRequested"/> and <see cref="CouplingChanged"/> (docs/systems/rendering.md
+    /// Receiver of <see cref="PerceptionDistortionRequested"/>, <see cref="CouplingChanged"/> and <see cref="PlayerVitalsChanged"/> (docs/systems/rendering.md
     /// §Perception). The engine-free <see cref="PerceptionEffectMixer"/> decides strengths and applies the accessibility
     /// rules; this class only maps its output to three global URP volumes (weights) and the full-screen
     /// <see cref="PerceptionFeature"/>. Effects show in Playing/Cutscene only; Paused hides them and freezes their timers,
@@ -30,7 +31,7 @@ namespace HollowBelow.Rendering
         readonly bool m_Headless;
         readonly PerceptionEffectMixer m_Mixer = new PerceptionEffectMixer();
         ISettingsService m_Settings;
-        IDisposable m_RequestSub, m_CouplingSub, m_SettingSub, m_StateSub, m_TickReg;
+        IDisposable m_RequestSub, m_CouplingSub, m_VitalsSub, m_SettingSub, m_StateSub, m_TickReg;
         bool m_Visible = true;
 
         GameObject m_Root;
@@ -59,6 +60,7 @@ namespace HollowBelow.Rendering
 
             m_RequestSub = events.Subscribe<PerceptionDistortionRequested>(OnRequest);
             m_CouplingSub = events.Subscribe<CouplingChanged>(OnCoupling);
+            m_VitalsSub = events.Subscribe<PlayerVitalsChanged>(OnVitals);
             m_SettingSub = events.Subscribe<SettingChanged>(OnSetting);
             m_StateSub = events.Subscribe<GameStateChanged>(OnState);
 
@@ -70,6 +72,7 @@ namespace HollowBelow.Rendering
         {
             m_RequestSub?.Dispose();
             m_CouplingSub?.Dispose();
+            m_VitalsSub?.Dispose();
             m_SettingSub?.Dispose();
             m_StateSub?.Dispose();
             m_TickReg?.Dispose();
@@ -98,6 +101,8 @@ namespace HollowBelow.Rendering
         void OnRequest(PerceptionDistortionRequested e) => m_Mixer.Request((PerceptionChannel)(int)e.Kind, e.Intensity01, e.DurationSeconds);
 
         void OnCoupling(CouplingChanged e) => m_Mixer.SetCoupling(e.Coupling01);
+
+        void OnVitals(PlayerVitalsChanged e) => m_Mixer.SetVitals(e.Health01, e.Stress01);
 
         void OnSetting(SettingChanged e)
         {

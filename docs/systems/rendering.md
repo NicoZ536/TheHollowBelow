@@ -56,7 +56,7 @@ Partikel/Decals; Kameras erhalten AA/SSAO-Renderer beim nächsten Rendern (`Came
 | `IPerformanceMonitor` | genutzt (GPU/CPU-Zeiten für die adaptive Qualität) |
 | `ISettingsService` + `SettingKeys` (Contracts 0.5.0) | gelesen: `gfx.quality_tier`, `gfx.auto_quality`, `gfx.render_scale`, `gfx.upscaler`, `gfx.frame_rate_cap`, `gfx.vsync`, `gfx.brightness`, `gfx.film_grain`, `gfx.motion_blur`, `gfx.custom_enabled` + `gfx.shadow_quality`/`ssao`/`volumetrics`/`contact_shadows`/`texture_quality`/`particles`, `a11y.reduce_motion`; geschrieben (Kalibrierung): `gfx.quality_tier`, `gfx.auto_quality`, `gfx.calibration_fingerprint`; reagiert auf `SettingChanged` |
 | `GameStateChanged` | Adaptive Messung nur in `Playing`/`Cutscene`; Laden/Menüs/Pause leeren die Fenster |
-| `PerceptionDistortionRequested`, `CouplingChanged` | **empfangen** (`PerceptionEffectsService`, R-05, siehe §5 „Wahrnehmungseffekte“); `ICouplingState` optional für den Startwert; liest `a11y.distortion_intensity`, `a11y.reduce_flashing`, `a11y.reduce_motion` |
+| `PerceptionDistortionRequested`, `CouplingChanged`, `PlayerVitalsChanged` | **empfangen** (`PerceptionEffectsService`, R-05, siehe §5 „Wahrnehmungseffekte“); `ICouplingState` optional für den Startwert; liest `a11y.distortion_intensity`, `a11y.reduce_flashing`, `a11y.reduce_motion` |
 
 **Tier ↔ Profil:** Die Contracts kennen 4 Tiers. Intern gibt es 6 Profile: **MacBook Neo Optimized** ist das, worauf
 Tier Medium auf MacBook-Neo-Hardware aufgelöst wird (PERFORMANCE_REQUIREMENTS §4 „Medium (Neo)“); auf anderer Hardware
@@ -277,6 +277,9 @@ Anfrage mit Intensität 0 kommt. Hüllkurven (Ein-/Ausblendzeiten je Art) verhin
 0,45→0,8, Tunnelblick bis 0,3 und kurze Glitch-Impulse (0,18 s, alle 6–14 s, deterministischer Zufall). Stärke je Kanal =
 max(Anfrage, Kopplung). Die Story-Untergrenze (`StoryFloor01`) wirkt über den publizierten Kopplungswert.
 
+**Vitalwerte** (`PlayerVitalsChanged`, gameplay-ai): Stress ab 0,6 steigert den Tunnelblick bis 0,45, Gesundheit unter 0,35 bis 0,6
+(bei 0,05 voll). Werte werden bei Hauptmenü/Laden/GameOver zurückgesetzt.
+
 **Barrierefreiheit (getestet):**
 - `a11y.distortion_intensity` skaliert alle Effekte linear; 0 schaltet alles ab.
 - `a11y.reduce_motion`: keine Lens Distortion, keine Bandverschiebung, kein schwankendes Doppelbild (statisch, halbiert), kein Vignetten-Puls.
@@ -358,7 +361,7 @@ R-02-Messplan, Korridorszene und Entscheidungsregeln: `docs/perf-reports/renderi
 
 | Prüfung | Ergebnis (Stand dieses Branches) |
 |---|---|
-| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj` gegen lead-Assembly `HollowBelow.Pure` + `Contracts/Testing`) | 137/137 grün |
+| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj` gegen lead-Assembly `HollowBelow.Pure` + `Contracts/Testing`) | 140/140 grün |
 | `Tools/DotNetHarness` (lead) kompiliert `Rendering/Domain` (netstandard2.1, Warnings = Errors) | grün |
 | `DotNetHarness~/UnityCompileCheck` – Runtime/Calibration/Performance + echte Core/Contracts gegen UnityEngine-Referenzen + URP-17.3-Signatur-Stubs | grün bis auf 6 erwartete Unity-6-API-Lücken der 2021er-Referenzen |
 | `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 34/34 Pass/Varianten ok |

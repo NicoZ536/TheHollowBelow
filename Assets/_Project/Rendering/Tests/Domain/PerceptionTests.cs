@@ -250,6 +250,41 @@ namespace HollowBelow.Rendering.Tests
             Assert.IsFalse(Run(rig.Mixer, 3f).AnyActive);
         }
 
+        // ------------------------------------------------------------ vitals (PlayerVitalsChanged)
+
+        [Test]
+        public void Vitals_CalmAndHealthy_NoTunnel()
+        {
+            var m = Mixer();
+            m.SetVitals(1f, 0.3f);
+            Assert.IsFalse(Run(m, 2f).AnyActive);
+        }
+
+        [Test]
+        public void Vitals_HighStressOrLowHealth_AddTunnelVision()
+        {
+            var m = Mixer(new PerceptionAccessibility { intensity = 1f, reduceMotion = true }); // no pulse: exact values
+            m.SetVitals(1f, 1f);
+            Assert.AreEqual(m.Config.tunnelAtFullStress, Run(m, 3f).tunnelWeight, 1e-3f);
+            m.SetVitals(0.05f, 0f);
+            Assert.AreEqual(m.Config.tunnelAtLowHealth, Run(m, 3f).tunnelWeight, 1e-3f);
+            m.SetVitals(0.2f, 0f);
+            float mid = Run(m, 3f).tunnelWeight;
+            Assert.That(mid, Is.GreaterThan(0f).And.LessThan(m.Config.tunnelAtLowHealth));
+            m.SetVitals(1f, 0f);
+            Assert.IsFalse(Run(m, 3f).AnyActive, "recovers");
+        }
+
+        [Test]
+        public void Vitals_RespectDistortionIntensity_AndIgnoreNaN()
+        {
+            var m = Mixer(new PerceptionAccessibility { intensity = 0f });
+            m.SetVitals(0f, 1f);
+            Assert.IsFalse(Run(m, 2f).AnyActive);
+            m.SetVitals(float.NaN, float.NaN);
+            Assert.Greater(m.VitalsTunnel, 0f, "NaN keeps the last values");
+        }
+
         // ------------------------------------------------------------ accessibility
 
         [Test]

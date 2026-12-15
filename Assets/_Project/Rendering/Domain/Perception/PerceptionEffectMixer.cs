@@ -45,6 +45,12 @@ namespace HollowBelow.Rendering.Domain
         /// <summary>Tunnel vision strength from coupling at 1 (starts at <see cref="couplingChoir"/>).</summary>
         public float tunnelAtFull = 0.3f;
 
+        /// <summary>Tunnel vision from player vitals (PlayerVitalsChanged): stress ramps in from <see cref="stressStart"/> to 1.</summary>
+        public float stressStart = 0.6f, tunnelAtFullStress = 0.45f;
+
+        /// <summary>Tunnel vision from low health: starts below <see cref="lowHealthStart"/>, full at <see cref="lowHealthFull"/>.</summary>
+        public float lowHealthStart = 0.35f, lowHealthFull = 0.05f, tunnelAtLowHealth = 0.6f;
+
         /// <summary>Glitch pulses at high coupling: strength, duration and random interval range (seconds).</summary>
         public float pulseStrength = 0.5f, pulseDuration = 0.18f, pulseIntervalMin = 6f, pulseIntervalMax = 14f;
 
@@ -121,7 +127,8 @@ namespace HollowBelow.Rendering.Domain
     /// intensity 0 arrives; otherwise the channel releases after the duration.</item>
     /// <item>Coupling below <see cref="PerceptionConfig.couplingStart"/> adds nothing. Above it the resonance shift ramps
     /// in; from <see cref="PerceptionConfig.couplingChoir"/> tunnel vision and short glitch pulses join.</item>
-    /// <item>A channel's strength is max(request envelope, coupling contribution), then multiplied by a11y intensity.</item>
+    /// <item>Player vitals add tunnel vision (high stress, low health).</item>
+    /// <item>A channel's strength is max(request envelope, coupling/vitals contribution), then multiplied by a11y intensity.</item>
     /// </list>
     /// </summary>
     public sealed class PerceptionEffectMixer
@@ -136,6 +143,7 @@ namespace HollowBelow.Rendering.Domain
         uint m_Random;
         float m_Time;
         float m_Coupling;
+        float m_Health = 1f, m_Stress;
         float m_NextPulse;
         float m_PulseRemaining;
         float m_GlitchSeed;
@@ -169,13 +177,32 @@ namespace HollowBelow.Rendering.Domain
 
         public void SetCoupling(float coupling01) => m_Coupling = Clamp01(coupling01);
 
+        /// <summary>Player vitals (Contracts.Health.PlayerVitalsChanged). NaN is ignored.</summary>
+        public void SetVitals(float health01, float stress01)
+        {
+            if (!float.IsNaN(health01)) m_Health = Clamp01(health01);
+            if (!float.IsNaN(stress01)) m_Stress = Clamp01(stress01);
+        }
+
+        /// <summary>Tunnel vision contribution of the current vitals (0..1, before accessibility).</summary>
+        public float VitalsTunnel
+        {
+            get
+            {
+                var c = m_Config;
+                float stress = c.tunnelAtFullStress * SmoothStep(c.stressStart, 1f, m_Stress);
+                float lowHealth = c.tunnelAtLowHealth * SmoothStep(c.lowHealthStart, c.lowHealthFull, m_Health);
+                return Math.Max(stress, lowHealth);
+            }
+        }
+
         public void SetAccessibility(PerceptionAccessibility access)
         {
             access.intensity = Clamp01(access.intensity);
             m_Access = access;
         }
 
-        /// <summary>Clears all requests (new game / level change). Coupling and accessibility stay.</summary>
+        /// <summary>Clears all requests and vitals (new game / level change). Coupling and accessibility stay.</summary>
         public void Reset()
         {
             for (int i = 0; i < ChannelCount; i++)
@@ -186,6 +213,8 @@ namespace HollowBelow.Rendering.Domain
                 m_Smooth[i] = 0f;
             }
             m_PulseRemaining = 0f;
+            m_Health = 1f;
+            m_Stress = 0f;
             Output = default;
         }
 
@@ -227,7 +256,7 @@ namespace HollowBelow.Rendering.Domain
             }
             if (m_Coupling < c.couplingChoir) m_PulseRemaining = 0f;
 
-            m_Smooth[(int)PerceptionChannel.TunnelVision] = Math.Max(m_Envelope[0], tunnel);
+            m_Smooth[(int)PerceptionChannel.TunnelVision] = Math.Max(m_Envelope[0], Math.Max(tunnel, VitalsTunnel));
             m_Smooth[(int)PerceptionChannel.ResonanceShift] = Math.Max(m_Envelope[1], resonance);
             m_Smooth[(int)PerceptionChannel.Concussion] = m_Envelope[2];
             m_Smooth[(int)PerceptionChannel.Flashback] = m_Envelope[3];
@@ -356,8 +385,10 @@ namespace HollowBelow.Rendering.Domain
         static float Clamp01(float v) => float.IsNaN(v) ? 0f : (v < 0f ? 0f : (v > 1f ? 1f : v));
         static float Lerp(float a, float b, float t) => a + (b - a) * t;
 
+        /// <summary>Hermite ramp from a to b; a &gt; b gives a falling ramp (e.g. low health).</summary>
         static float SmoothStep(float a, float b, float x)
         {
+            if (a == b) return x >= b ? 1f : 0f;
             float t = Clamp01((x - a) / (b - a));
             return t * t * (3f - 2f * t);
         }
