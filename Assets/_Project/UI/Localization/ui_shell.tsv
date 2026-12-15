@@ -18,6 +18,8 @@ ui.option.a11y.subtitle_background	Subtitle background	Untertitelhintergrund
 ui.option.a11y.subtitle_scale	Subtitle size	Untertitelgröße
 ui.option.a11y.subtitles_enabled	Subtitles	Untertitel
 ui.option.a11y.ui_scale	Interface size	Oberflächengröße
+ui.option.app.content_warning_acknowledged	Content warning	Inhaltswarnung
+ui.option.app.content_warning_acknowledged.action	Show again at next start	Beim nächsten Start erneut zeigen
 ui.option.audio.ambience_volume	Ambience	Atmosphäre
 ui.option.audio.dynamic_range	Dynamic range	Dynamikumfang
 ui.option.audio.dynamic_range.0	Full (headphones)	Voll (Kopfhörer)

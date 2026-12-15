@@ -25,7 +25,7 @@ namespace HollowBelow.UI
     /// from <see cref="SettingKeys.All"/>, load list, confirmations and a loading indicator. Menu logic lives in the
     /// engine-free <see cref="ShellNavigator"/> / <see cref="ShellController"/>; this class wires them to the game state,
     /// <see cref="ISessionFlow"/> (lead, R-10: the only way to start, continue, load or leave a session),
-    /// <see cref="ISaveService"/> (slot list only, never Load), settings, localization, input lock, cursor and time scale.
+    /// <see cref="ISaveService"/> (slot list only, never Load), settings, localization, input lock and cursor. Time scale belongs to Core (TimeScalePolicy, #134).
     /// Per frame it only polls the pause/back buttons (no allocations).
     /// </summary>
     public sealed class UiShellService : IInitializable, ITickable, IDisposable
@@ -34,7 +34,7 @@ namespace HollowBelow.UI
 
         readonly IServiceRegistry m_Registry;
         readonly bool m_Headless;
-        readonly ShellNavigator m_Navigator = new ShellNavigator(showWarning: true);
+        ShellNavigator m_Navigator;
         ShellController m_Controller;
         readonly List<IDisposable> m_Subscriptions = new List<IDisposable>();
 
@@ -53,8 +53,6 @@ namespace HollowBelow.UI
         bool m_CursorCaptured;
         bool m_PrevCursorVisible;
         CursorLockMode m_PrevCursorLock;
-        float m_TimeScaleBeforePause = 1f;
-        bool m_TimeFrozen;
 
         public UiShellService(IServiceRegistry registry, bool headless)
         {
@@ -67,6 +65,8 @@ namespace HollowBelow.UI
         public void Initialize()
         {
             m_Settings = m_Registry.Resolve<ISettingsService>();
+            // First-start warning: shown until acknowledged once (SettingKeys.ContentWarningAcknowledged, #134).
+            m_Navigator = new ShellNavigator(showWarning: !m_Settings.GetBool(SettingKeys.ContentWarningAcknowledged, false));
             m_State = m_Registry.Resolve<IGameStateService>();
             m_Registry.TryResolve(out m_Flow);
             m_Registry.TryResolve(out m_Saves);
@@ -100,7 +100,6 @@ namespace HollowBelow.UI
             m_Tick?.Dispose();
             m_Lock?.Dispose();
             m_Lock = null;
-            UnfreezeTime();
             m_View?.Destroy();
         }
 
@@ -140,8 +139,6 @@ namespace HollowBelow.UI
 
         void OnGameState(GameStateChanged e)
         {
-            if (e.Current == GameState.Paused) FreezeTime();
-            else if (e.Previous == GameState.Paused) UnfreezeTime();
             m_Navigator.OnGameState(e.Current);
             Refresh();
         }
@@ -166,6 +163,8 @@ namespace HollowBelow.UI
         internal void AcknowledgeWarning(bool openAccessibility)
         {
             m_Navigator.AcknowledgeWarning();
+            m_Settings.SetBool(SettingKeys.ContentWarningAcknowledged, true);
+            m_Settings.SaveToDisk();
             if (openAccessibility)
             {
                 m_Navigator.OpenOptions();
@@ -306,21 +305,6 @@ namespace HollowBelow.UI
                 m_CursorCaptured = false;
                 m_Settings.SaveToDisk();
             }
-        }
-
-        void FreezeTime()
-        {
-            if (m_TimeFrozen) return;
-            m_TimeScaleBeforePause = Time.timeScale > 0f ? Time.timeScale : 1f;
-            Time.timeScale = 0f;
-            m_TimeFrozen = true;
-        }
-
-        void UnfreezeTime()
-        {
-            if (!m_TimeFrozen) return;
-            Time.timeScale = m_TimeScaleBeforePause;
-            m_TimeFrozen = false;
         }
     }
 }

@@ -95,7 +95,7 @@ Optionen bei `QualityTierChanged`.
 
 | Bildschirm | Inhalt | Verhalten |
 |---|---|---|
-| Warnung | Inhalts- und Photosensitivitätswarnung (STORY_BIBLE §11), „Weiter“ / „Barrierefreiheit“ | vor dem Hauptmenü bei **jedem** Start (es gibt noch keinen Setting-Key für „gesehen“ → Interface-Change-Issue) |
+| Warnung | Inhalts- und Photosensitivitätswarnung (STORY_BIBLE §11), „Weiter“ / „Barrierefreiheit“ | vor dem Hauptmenü, bis sie einmal bestätigt wurde (`app.content_warning_acknowledged`, #134); Optionen › Barrierefreiheit › „Beim nächsten Start erneut zeigen“ |
 | Hauptmenü | Fortsetzen (`ISessionFlow.FindContinueSlot`), Neues Spiel (Bestätigung, wenn Spielstände existieren), Laden, Optionen, Beenden (Bestätigung) | Fehler aus `SessionFlowFailed` werden als Hinweis gezeigt |
 | Pause | Weiterspielen, Laden (Bestätigung), Optionen, Hauptmenü (Bestätigung), Beenden (Bestätigung) | Esc/Start öffnet im Zustand `Playing`; Esc/Start/B schließt bzw. geht zurück |
 | Optionen | Reiter Grafik, Audio, Steuerung, Spiel, Barrierefreiheit, Sprache; Zeilen **generiert aus `SettingKeys.All`** | Änderungen wirken sofort (`ISettingsService`), gespeichert beim Verlassen; „Seite zurücksetzen“ |
@@ -113,8 +113,8 @@ oder generisch nach Typ/Präfix für künftige Keys. Strings: `ctrl.binding_over
 Bestätigen = A/Enter). Bei Auswahl- und An/Aus-Zeilen ändern Links/Rechts den Wert statt den Fokus. Zurück: Esc, B; Pause: Esc, Start.
 
 **Nebenwirkungen:** Solange ein Menü während einer Sitzung offen ist, hält die Shell `IPlayerInputLock` („ui.shell“), zeigt den
-Cursor und stellt ihn danach wieder her. Im Zustand `Paused` setzt sie `Time.timeScale = 0` und stellt den vorigen Wert beim
-Verlassen wieder her (Zuständigkeit bei lead angefragt).
+Cursor und stellt ihn danach wieder her. Pause/Fortsetzen nur über `IGameStateService.TryTransition`; die Zeitskala setzt Core
+(`TimeScalePolicy`, #134).
 
 **Texte:** zuerst `ILocalizationService` (story-audio), sonst die EN/DE-Fallbacks aus `UiShellStrings`. Die Tabelle
 `UI/Localization/ui_shell.tsv` (Format wie story-audio: key/en/de) wird daraus generiert und per Test synchron gehalten;
@@ -126,5 +126,4 @@ story-audio übernimmt sie in die Lokalisierung (Issue).
 - `.uss`/`.tss`-Metas enthalten nur `guid`; Unity ergänzt die Importer-Daten beim ersten Import, die GUIDs bleiben.
 - `a11y.screen_reader_menus` ist bedienbar, eine Bildschirmleser-Ausgabe ist **nicht** umgesetzt (Unity-Accessibility-Modul auf
   macOS noch zu prüfen).
-- Warnung „nur beim ersten Start“ braucht einen neuen Setting-Key (Interface-Change-Issue); bis dahin bei jedem Start.
 - Manuelles Speichern gibt es in der Shell nicht: Speichern besitzt gameplay-ai (ADR-022, Quiet-Room-Terminals).

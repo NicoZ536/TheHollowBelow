@@ -177,6 +177,8 @@ namespace HollowBelow.UI.Domain
             A("ui.option.a11y.ui_scale", "Interface size", "Oberflächengröße");
             A("ui.option.a11y.high_contrast_prompts", "High-contrast interface", "Kontrastreiche Oberfläche");
             A("ui.option.a11y.screen_reader_menus", "Screen reader (menus)", "Bildschirmleser (Menüs)");
+            A("ui.option.app.content_warning_acknowledged", "Content warning", "Inhaltswarnung");
+            A("ui.option.app.content_warning_acknowledged.action", "Show again at next start", "Beim nächsten Start erneut zeigen");
             return t;
         }
 

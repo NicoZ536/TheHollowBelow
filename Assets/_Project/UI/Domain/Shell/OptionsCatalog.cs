@@ -76,7 +76,7 @@ namespace HollowBelow.UI.Domain
         public float DefaultNumber;
         public string DefaultString;
         public OptionChoice[] Choices = Array.Empty<OptionChoice>();
-        /// <summary>For <see cref="OptionControl.Action"/>: the value written when the button is pressed.</summary>
+        /// <summary>For <see cref="OptionControl.Action"/>: the value written when the button is pressed (bool/number settings write 0).</summary>
         public string ActionValue;
         public int Order;
         /// <summary>Row is shown only when the bool setting <see cref="VisibleWhenKey"/> equals <see cref="VisibleWhenValue"/>.</summary>
@@ -237,6 +237,8 @@ namespace HollowBelow.UI.Domain
             Add("a11y.ui_scale", new Rule { format = OptionFormat.Percent, step = 0.05f });
             Add("a11y.high_contrast_prompts", new Rule());
             Add("a11y.screen_reader_menus", new Rule());
+            // Bool app state (#134): the action clears it, so the content/photosensitivity warning shows again next start.
+            Add("app.content_warning_acknowledged", new Rule { page = OptionPage.Accessibility, control = OptionControl.Action, actionValue = string.Empty });
             return r;
         }
 
