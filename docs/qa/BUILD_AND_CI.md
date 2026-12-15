@@ -48,6 +48,17 @@ Lokaler Build (Unity installiert):
 
 `CiBuild` bricht mit Exit-Code 1 ab, wenn keine Szene in den Build Settings aktiviert ist, der macOS-Build-Support fehlt oder der Build Fehler meldet.
 
+Build-Pipeline (Q-04, `HollowBelow.QA.Editor.CiBuild`, **nicht im Editor ausgeführt**):
+
+| Option | Werte | Standard |
+|---|---|---|
+| `-thbProfile` | `development` (Development-Build + `THB_QA`) / `release` | `development` mit `-thbQaBuild`, sonst `release` |
+| `-thbBackend` | `mono` / `il2cpp` (IL2CPP nur auf nativem Host: macOS-Player auf macOS mit Xcode, Windows-Player auf Windows) | `mono` |
+| `-thbMacArch` | `ARM64` (Apple Silicon) / `x64ARM64` (Universal) | `ARM64` |
+| `-buildVersion` | Versionsstempel → `PlayerSettings.bundleVersion` (GameCI übergibt ihn); Build-Nummer aus `GITHUB_RUN_NUMBER` | Projektversion |
+
+Menü: *Tools › Hollow Below › QA › Build …* (macOS Apple Silicon und Windows x64, jeweils Development/Release; Release nutzt IL2CPP, wenn der Host es kann). Neben dem Player entsteht `build_report.json` (THB-BUILD v1: Ziel, Profil, Backend, Architektur, Version, Commit, Ergebnis, Größe, Dauer, Fehler, Warnungen, Szenen). Geänderte Player-Settings (Defines, Backend, Version, Architektur) werden nach dem Build zurückgesetzt, damit lokal keine veränderten ProjectSettings zurückbleiben. Signieren und Notarisieren (M4) sind nicht Teil der Pipeline.
+
 ## 4. Caching
 
 | Cache | Schlüssel | Zweck |

@@ -29,6 +29,12 @@ namespace HollowBelow.QA.Benchmarking
 
         [Min(0.1f)] public float pathSpeedMetersPerSecond = 1.4f;
 
+        [Tooltip("Story trigger published (StoryTriggerActivated) at the start of every run, e.g. BM-07.")]
+        public string storyTriggerId = "";
+
+        [Tooltip("Story flags cleared before every run so a play-once sequence starts again (IStoryState.SetFlag false).")]
+        public string[] storyFlagsToClear = new string[0];
+
         [Tooltip("Seconds between zone switches in streaming runs (BM-06).")]
         [Min(1f)] public float zoneSwitchIntervalSeconds = 20f;
 
@@ -42,6 +48,12 @@ namespace HollowBelow.QA.Benchmarking
             s.zoneIds = d.Zones;
             s.powerGridsOn = d.GridsOn;
             s.powerGridsOff = d.GridsOff;
+            if (id == "BM-07")
+            {
+                // Story content: Story/Content/Dialogue/ch03_quiet_rooms.hollow, seq.ch03_watcher_intro.
+                s.storyTriggerId = "trigger.l2_observation_watcher";
+                s.storyFlagsToClear = new[] { "flag.played.ch03_watcher_intro" }; // StoryStateService.PlayedFlagPrefix + name
+            }
             s.pathPrefix = "spawn.bench_" + id.Replace("-", string.Empty).ToLowerInvariant() + "_p"; // PERFORMANCE_REQUIREMENTS §10.1
             return s;
         }
@@ -67,8 +79,8 @@ namespace HollowBelow.QA.Benchmarking
         private static readonly string[] Lab = { LabGrid };
 
         // PERFORMANCE_REQUIREMENTS §10.1 (Contracts.Ids.ZoneIds, ADR-020); room/path mapping: docs/systems/world.md §5b
-        // (camera paths spawn.bench_bm<NN>_p<MM>, world-environment W-10). BM-07 additionally needs the story trigger for
-        // the CH03 Watcher introduction, which no contract exposes yet: the runner reports that instead of measuring.
+        // (camera paths spawn.bench_bm<NN>_p<MM>, world-environment W-10). BM-07 starts the CH03 Watcher introduction
+        // through the contract event StoryTriggerActivated in every run (issue #84).
         private static readonly Dictionary<string, DefaultScenario> Defaults = new Dictionary<string, DefaultScenario>
         {
             ["BM-01"] = new DefaultScenario("Level 1 reception/corridor/canteen, many lights", Lab, None, ZoneIds.Level1),

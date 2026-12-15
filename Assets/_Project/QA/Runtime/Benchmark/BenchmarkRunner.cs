@@ -17,6 +17,7 @@ using System.IO;
 using HollowBelow.Contracts.Performance;
 using HollowBelow.Contracts.Player;
 using HollowBelow.Contracts.Rendering;
+using HollowBelow.Contracts.Story;
 using HollowBelow.Contracts.World;
 using HollowBelow.Core.Engine;
 using HollowBelow.QA.Perf;
@@ -120,6 +121,8 @@ namespace HollowBelow.QA.Benchmarking
             int run, List<string> errors, Dictionary<string, string> meta)
         {
             _accumulator.Reset();
+            StartStorySequence(scenario, run, errors, meta);
+            if (errors.Count > 0) yield break;
             double start = Time.realtimeSinceStartupAsDouble;
             double warmupEnd = start + criteria.WarmupSeconds;
             double end = warmupEnd + criteria.MeasureSeconds;
@@ -241,12 +244,25 @@ namespace HollowBelow.QA.Benchmarking
             else if (_camera != null) _camera.transform.SetPositionAndRotation(pos, rot);
         }
 
+        /// <summary>BM-07: re-arms a play-once story sequence and starts it via the contract event (no Story assembly reference).</summary>
+        private static void StartStorySequence(BenchmarkScenario scenario, int run, List<string> errors, Dictionary<string, string> meta)
+        {
+            if (string.IsNullOrEmpty(scenario.storyTriggerId)) return;
+            if (!Game.Services.TryResolve(out IStoryState story))
+            {
+                errors.Add("IStoryState is not registered (story-audio)");
+                return;
+            }
+            foreach (var flag in scenario.storyFlagsToClear) story.SetFlag(flag, false);
+            Game.Events.Publish(new StoryTriggerActivated(scenario.storyTriggerId));
+            meta["story_trigger"] = scenario.storyTriggerId;
+            meta["run" + run + "_story_trigger_published"] = "true";
+        }
+
         private static void SwitchPower(BenchmarkScenario scenario, Dictionary<string, string> meta, List<string> errors)
         {
             if (scenario.id == "BM-08" && scenario.powerGridsOff.Length == 0)
                 errors.Add("BM-08 needs powerGridsOff (flashlight-only run)");
-            if (scenario.id == "BM-07")
-                errors.Add("BM-07: no contract exposes the CH03 story trigger yet (story-audio); a camera-only run would not be the story sequence");
             if (scenario.powerGridsOn.Length == 0 && scenario.powerGridsOff.Length == 0) return;
             if (!Game.Services.TryResolve(out IPowerGridService grids))
             {

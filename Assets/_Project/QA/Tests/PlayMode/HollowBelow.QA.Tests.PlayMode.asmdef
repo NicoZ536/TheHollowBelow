@@ -4,6 +4,10 @@
     "references": [
         "HollowBelow.QA.Domain",
         "HollowBelow.QA.Runtime",
+        "HollowBelow.Core",
+        "HollowBelow.Core.Engine",
+        "HollowBelow.Contracts",
+        "HollowBelow.Contracts.Testing",
         "UnityEngine.TestRunner"
     ],
     "includePlatforms": [],

@@ -49,7 +49,7 @@ Kanonisch sind die Benchmark-Szenarien aus PERFORMANCE_REQUIREMENTS §10.1 (Zone
 | Außenbereich | BM-05 | `zone.z1_headframe`, Wald/Zechenplatz (5 Punkte) | – | Vegetation |
 | Streaming | BM-06 | `zone.z2_level1` → `zone.z4_signal_lab` | `grid.lab_main` an | Lade-Spikes, Speicher |
 
-`grid.lab_main` ist beim Spielstart **aus** (world.md §5); der Runner schaltet es je Szenario. BM-07 meldet derzeit „nicht durchführbar“, weil kein Contract den Start der CH03-Sequenz auslöst (story-audio) – eine reine Kamerafahrt wäre nicht die Story-Sequenz.
+`grid.lab_main` ist beim Spielstart **aus** (world.md §5); der Runner schaltet es je Szenario. BM-07 startet in jedem Lauf die Sequenz `seq.ch03_watcher_intro` über das Contract-Event `StoryTriggerActivated("trigger.l2_observation_watcher")`; vorher setzt der Runner das Played-Flag `flag.played.ch03_watcher_intro` über `IStoryState` zurück (#84). Ob die Sequenz die 60-s-Messung ausfüllt, ist erst im Editor feststellbar.
 
 Kamerapfad: Spawn-Points `spawn.bench_bm<NN>_p<MM>` (ISpawnPointRegistry), geliefert von world-environment (W-10, #73). Fehlt der Pfad, misst der Runner eine statische Ansicht und vermerkt `camera_path=missing` – nicht abnahmefähig. 
 
