@@ -481,4 +481,16 @@ namespace HollowBelow.Core.Tests
             public void Tick(float deltaTime) => throw new InvalidOperationException("tick");
         }
     }
+
+    public class TimeScalePolicyTests
+    {
+        [Test]
+        public void OnlyPausedFreezesTime()
+        {
+            foreach (GameState state in Enum.GetValues(typeof(GameState)))
+            {
+                Assert.That(TimeScalePolicy.For(state), Is.EqualTo(state == GameState.Paused ? 0f : 1f), state.ToString());
+            }
+        }
+    }
 }

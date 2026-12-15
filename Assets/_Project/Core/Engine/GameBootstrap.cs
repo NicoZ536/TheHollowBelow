@@ -22,6 +22,7 @@ namespace HollowBelow.Core.Engine
     {
         private static ServiceRegistry _registry;
         private static GameObject _runtimeRoot;
+        private static System.IDisposable _timeScaleSubscription;
 
         public static bool IsBooted => _registry != null;
 
@@ -31,6 +32,7 @@ namespace HollowBelow.Core.Engine
         {
             _registry = null;
             _runtimeRoot = null;
+            _timeScaleSubscription = null;
             Game.Clear();
         }
 
@@ -59,6 +61,7 @@ namespace HollowBelow.Core.Engine
             string dataPath = Application.persistentDataPath;
 
             registry.Register<IEventBus>(eventBus);
+            _timeScaleSubscription = eventBus.Subscribe<GameStateChanged>(OnGameStateChanged);
             registry.Register<ITickScheduler>(scheduler);
             registry.Register<IGameStateService>(new GameStateMachine(eventBus));
             registry.Register<ISaveService>(new SaveService(new FileSaveStorage(Path.Combine(dataPath, "saves")), eventBus, Application.version));
@@ -92,6 +95,12 @@ namespace HollowBelow.Core.Engine
             _runtimeRoot.AddComponent<GameLoopDriver>().Bind(scheduler);
         }
 
+        // Single owner of Time.timeScale (TimeScalePolicy, issue #134).
+        private static void OnGameStateChanged(GameStateChanged change)
+        {
+            Time.timeScale = TimeScalePolicy.For(change.Current);
+        }
+
         /// <summary>Disposes all services (reverse order). Called on application quit and by test harnesses.</summary>
         public static void Shutdown()
         {
@@ -105,6 +114,9 @@ namespace HollowBelow.Core.Engine
                 settings.SaveToDisk();
             }
 
+            _timeScaleSubscription?.Dispose();
+            _timeScaleSubscription = null;
+            Time.timeScale = 1f;
             _registry.DisposeAll();
             _registry = null;
             Game.Clear();

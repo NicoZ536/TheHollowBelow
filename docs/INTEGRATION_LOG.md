@@ -38,6 +38,26 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Zyklus 5: Abschluss-Merges aller Sessions, #134 entschieden
+- **Gemergt (jeweils Merge-Simulation mit main und vollständig grüner CI, nur der geprüfte Commit):** #115 (gameplay G-13/G-14/HUD-Theme),
+  #120 (world: Raumhall nur über story-audio, #116), #106 (QA-Infrastruktur, Benchmarks, CiBuild, Integrationszyklus), #122
+  (story: Geräte, Terminals, Inhaltsansicht, HorrorDirector-Fairness, Ambience aus Layout), #128 (story S-12: Lokalisierungs-
+  Abdeckungstest, der 55 `ui.interact.*`-Keys, 42 Item-Keys und 10 HUD-Keys nachgezogen hat), #132 (gameplay G-15 Taschenlampe),
+  #133 (world W-13 Lichtrichtlinie), #136 (rendering R-05 Wahrnehmungseffekte, R-07 Lichtkatalog/Prefab-Generator/Nebel-Volume,
+  R-02 Evaluationswerkzeuge).
+- **main jetzt:** 8/8 Harnesses, **765 Tests** grün (Lead 128, Gameplay 138+9, Rendering 140, Story/Audio 150, UI 6, World 67, QA 127),
+  47 Assemblies, Struktur fehlerfrei.
+- **#134 entschieden:** (1) Setting-Key `app.content_warning_acknowledged` (Contracts 0.7.0). Die neue Setting-Kategorie `app.`
+  ist nötig, weil story-audios Abdeckungstest `ui.*`-Literale als Text-Keys prüft. Setting- und Text-Keys teilen keine Präfixe mehr.
+  (2) `Time.timeScale` gehört dem Core: `TimeScalePolicy` (Paused → 0, sonst 1), angewendet in `GameBootstrap` bei `GameStateChanged`.
+  Die UI-Shell entfernt ihre eigene Zuweisung (ARCHITECTURE §5.6).
+- **Offen bei Sessions:** rendering R-06/R-10 (UI-Shell über `ISessionFlow`, fertig auf Branch, wartet auf #135); story-audio #135
+  (`ui_shell.tsv` übernehmen, Text der Inhaltswarnung prüfen).
+- **Lead-Prozessverbesserung:** Merges erfolgen nur noch mit dem simulierten Commit (`sha`-Bedingung). Zuvor konnte ein während der
+  Prüfung nachgeschobener Commit mitgemergt werden (einmal bei #115 aufgetreten; nachträgliche Prüfung von main war grün).
+
+---
+
 ## 2026-12-15 – Zyklus 4b: Merge #107/#112/#113, Konsistenz-Audit, SDK-Pin
 - **Gesamt-Simulation** #106, #107, #112, #113 mit main: konfliktfrei, 47 Assemblies, 8/8 Harnesses, 672 Tests grün.
 - **Gemergt nach vollständig grüner CI:** #113 (rendering, R-08 UI-Theme), #112 (gameplay, G-12 + HUD G-08), #107 (world, W-11 Gegnermarker,
