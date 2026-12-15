@@ -150,6 +150,20 @@ def render_level(layout, key, title, predicate):
         fill = "#ff6b6b" if t["kind"] == "scare" else "#ffd34d"
         out.append(f'<text x="{cx:.1f}" y="{cz:.1f}" fill="{fill}" font-size="11" text-anchor="middle">★<title>{html.escape(t["id"])} ({t["kind"]})</title></text>')
 
+    for route in layout.get("routes", []):
+        pts = [pt for pt in route["points"]]
+        if not pts or not any(predicate(rooms[sp["room"]]) for sp in layout["spawns"] if sp.get("route") == route["id"]):
+            continue
+        seq = pts + ([pts[0]] if route.get("loop") else [])
+        d = " ".join(("M" if i == 0 else "L") + f"{px(p[0]):.1f},{pz(p[2]):.1f}" for i, p in enumerate(seq))
+        out.append(f'<path d="{d}" fill="none" stroke="#ff5a3c" stroke-width="1.6" stroke-dasharray="4,3"><title>{html.escape(route["id"])}</title></path>')
+
+    for sp in layout["spawns"]:
+        if sp["kind"] != "enemy" or not predicate(rooms[sp["room"]]) or "position" not in sp:
+            continue
+        x, _, z = sp["position"]
+        out.append(f'<circle cx="{px(x):.1f}" cy="{pz(z):.1f}" r="4.5" fill="#ff5a3c" stroke="#16181a" stroke-width="1"><title>{html.escape(sp["id"])} ({html.escape(sp.get("archetype", ""))})</title></circle>')
+
     ly = pz(z0) + 28
     for zone_id in sorted({r["zone"] for r in level_rooms}, key=lambda z: zone_index[z]):
         color = ZONE_COLORS[zone_index[zone_id] % len(ZONE_COLORS)]
@@ -157,7 +171,7 @@ def render_level(layout, key, title, predicate):
         out.append(f'<text x="{MARGIN + 20}" y="{ly:.1f}" fill="#d8d4ca" font-size="11">{html.escape(zone_id)} – {html.escape(zone_names[zone_id])}</text>')
         ly += 18
     out.append(f'<text x="{MARGIN}" y="{ly + 8:.1f}" fill="#8d8a82" font-size="10">'
-               'Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>')
+               'Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock · ● rot = Gegnermarker, gestrichelt = Patrouille</text>')
     out.append(f'<text x="{MARGIN}" y="{ly + 22:.1f}" fill="#8d8a82" font-size="10">'
                'grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>')
     out.append("</svg>")

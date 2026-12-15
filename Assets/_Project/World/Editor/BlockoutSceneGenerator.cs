@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using HollowBelow.World.Domain;
+using HollowBelow.World.Enemies;
 using HollowBelow.World.Lighting;
 using HollowBelow.World.Spawning;
 using HollowBelow.World.Streaming;
 using HollowBelow.World.Triggers;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -16,8 +18,8 @@ namespace HollowBelow.World.Editor
     /// <summary>
     /// Generates one greybox scene per streaming zone ("GB_{prefix}.unity" in Levels/Greybox) from FacilityLayout.json:
     /// floors/walls/ceilings with door openings, switchback stairs, door frames + sockets, shaft markers, spawn points,
-    /// story trigger volumes, checkpoint volumes, PM_ surface physics materials, reverb zones and a first lighting pass
-    /// from the lighting profiles.
+    /// story trigger volumes, checkpoint volumes, enemy markers with patrol routes, hide sockets, a NavMeshSurface,
+    /// PM_ surface physics materials, reverb zones and a first lighting pass from the lighting profiles.
     /// Everything generated is greybox (GB_ prefix on scenes and materials, ASSET_PIPELINE §3) and is replaced by the zone's
     /// art scene "{prefix}". Re-running overwrites only GB_ scenes; art scenes are never touched.
     /// </summary>
@@ -86,6 +88,7 @@ namespace HollowBelow.World.Editor
                     ZoneDefinition zone = layout.Zones[i];
                     EditorUtility.DisplayProgressBar("Blockout", zone.Name, i / (float)layout.Zones.Count);
                     GenerateZone(layout, zone);
+                    BakeNavMesh(SceneManager.GetActiveScene());
                 }
             }
             finally
@@ -95,6 +98,55 @@ namespace HollowBelow.World.Editor
 
             AssetDatabase.SaveAssets();
             Debug.Log("[World] Generated " + layout.Zones.Count + " blockout scenes in " + SceneFolder + ".");
+        }
+
+        [MenuItem("Hollow Below/World/Bake NavMesh In Open Scenes", priority = 115)]
+        public static void BakeNavMeshMenu()
+        {
+            int baked = 0;
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                baked += BakeNavMesh(SceneManager.GetSceneAt(i));
+            }
+
+            Debug.Log("[World] Baked " + baked + " NavMeshSurface(s).");
+        }
+
+        /// <summary>Builds every NavMeshSurface of the scene and stores the data next to the scene ("NavMesh_&lt;scene&gt;.asset").</summary>
+        public static int BakeNavMesh(Scene scene)
+        {
+            if (!scene.IsValid() || !scene.isLoaded || string.IsNullOrEmpty(scene.path))
+            {
+                return 0;
+            }
+
+            int baked = 0;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (NavMeshSurface surface in root.GetComponentsInChildren<NavMeshSurface>(true))
+                {
+                    surface.BuildNavMesh();
+                    if (surface.navMeshData == null)
+                    {
+                        continue;
+                    }
+
+                    string folder = Path.GetDirectoryName(scene.path)?.Replace('\\', '/');
+                    string path = folder + "/NavMesh_" + scene.name + (baked > 0 ? "_" + baked : string.Empty) + ".asset";
+                    AssetDatabase.DeleteAsset(path);
+                    AssetDatabase.CreateAsset(surface.navMeshData, path);
+                    EditorUtility.SetDirty(surface);
+                    baked++;
+                }
+            }
+
+            if (baked > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+
+            return baked;
         }
 
         [MenuItem("Hollow Below/World/Add World Scenes To Build Settings", priority = 120)]
@@ -211,6 +263,36 @@ namespace HollowBelow.World.Editor
                     go.AddComponent<CheckpointVolume>().EditorConfigure(checkpoint.Id, checkpoint.ForceSave);
                 }
             }
+
+            foreach (PatrolRouteDefinition route in layout.Routes)
+            {
+                if (route.ZoneId != zone.Id)
+                {
+                    continue;
+                }
+
+                var points = new Vector3[route.Points.Count];
+                for (int i = 0; i < points.Length; i++)
+                {
+                    points[i] = new Vector3(route.Points[i].X, route.Points[i].Y, route.Points[i].Z);
+                }
+
+                Child(markers, route.Id).AddComponent<PatrolRouteMarker>().EditorConfigure(route.Id, route.Loop, points);
+            }
+
+            foreach (RoomDefinition room in layout.GetRoomsInZone(zone.Id))
+            {
+                if (room.HasTag("hiding"))
+                {
+                    // Socket for gameplay-ai's hide prefab (locker, bed, shelf); placed in the room corner away from the door line.
+                    var socket = Child(markers, "HideSocket " + room.Id);
+                    socket.transform.position = new Vector3(room.Rect.X1 - 0.8f, room.Floor, room.Rect.Z1 - 0.8f);
+                }
+            }
+
+            NavMeshSurface surface = root.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
 
             root.AddComponent<ZoneSceneRoot>().EditorConfigure(zone.Id, new[] { lights });
 
