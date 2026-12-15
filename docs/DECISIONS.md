@@ -222,6 +222,16 @@ Gegnerzustände, um Atem und Stimme zustandsabhängig und ortbar zu machen.
   das Streaming feinere Teilzonen (z. B. Wald und Schacht getrennt, Archiv getrennt), beantragt es zusätzliche IDs per
   `interface-change`. Der Vorschlag von story-audio wird dabei als Vorlage genutzt.
 
+### ADR-030 – FacilityLayout.json als einzige Layoutquelle; Raum-Ereignisse
+**Status:** Akzeptiert (Issue #76)
+**Entscheidung:** `Resources/World/FacilityLayout.json` (Owner world-environment) ersetzt die in ARCHITECTURE §10.11 geplanten
+`ZoneDefinition`-ScriptableObjects. Begründung: von Cloud-Sessions pflegbar, in Diffs reviewbar und vollständig automatisch
+validiert. Ein optionaler SO-Wrapper für Inspector-Arbeit ist erlaubt. Schlossdaten von Verbindungen existieren nur dort.
+gameplay-ai liest sie über `IWorldLayoutQuery` (Contracts 0.4.0). `PlayerRoomChanged` (Raum + Zone) kommt zusätzlich zu
+`AudioZoneChanged`; Akustikzonen können mehrere Räume umfassen.
+**Abgrenzung Ambience:** Zonen- und Raum-Ambience spielt ausschließlich story-audio (S-05). Der `ZoneAmbienceDirector` von
+world-environment wird nicht registriert. world-environment liefert die Ambience-IDs je Zone als Daten.
+
 ---
 
 ## Offene Entscheidungen (Nutzer)

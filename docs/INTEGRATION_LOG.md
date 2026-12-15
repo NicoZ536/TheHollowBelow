@@ -28,6 +28,18 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Zyklus 2c: world-environment liefert (PR #77), Contracts 0.4.0
+- **PR #78** (Contracts 0.3.0, ADR-029) gemergt.
+- **world-environment PR #77:** `FacilityLayout.json` mit 8 Kanon-Zonen, 81 Räumen und 87 Verbindungen, validierende Domain
+  (`HollowBelow.World.Domain`), Streaming, Strom, Spawns, Trigger, Licht-Controller, Greybox-Generator, Doku. Besitz- und
+  Layout-konform, main mergt konfliktfrei. **CI rot, zu Recht:** `World/Tests/Domain` wird von keinem Harness-Projekt erfasst;
+  die 40 Tests liefen nur lokal. Zusätzlich doppelte Ambience-Wiedergabe (`ZoneAmbienceDirector` registriert, Konflikt mit S-05).
+  → Review „Changes requested“.
+- **Issue #76 entschieden (ADR-030):** FacilityLayout.json ersetzt ZoneDefinition-SOs; `PlayerRoomChanged` und
+  `IWorldLayoutQuery` (Schlossdaten aus einer Quelle) in Contracts **0.4.0**; Ambience nur bei story-audio.
+
+---
+
 ## 2026-12-15 – Zyklus 2b: Rückmeldungen der Sessions, Contracts 0.3.0
 - **Eingang:** story-audio übernimmt die Ada-Bibel inkl. Auflagen (Fichtenwald CH01, Archiv CH04, Wartung/Strom CH06) und
   wünscht Gegner-Zustandsevents. gameplay-ai hat Listener/Watcher/Hunter bereits auf gemeinsamem Brain (9 Zustände) und

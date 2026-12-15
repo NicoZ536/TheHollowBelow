@@ -125,5 +125,18 @@ namespace HollowBelow.Contracts.Tests
             var e = new TensionPhaseChanged(TensionPhase.Calm, TensionPhase.Peak, 1.5f);
             Assert.That(e.Intensity01, Is.EqualTo(1f));
         }
+    
+        [Test]
+        public void FakeWorldLayout_ReturnsLocks()
+        {
+            var layout = new FakeWorldLayout();
+            layout.AddLock("door.z3_quiet_room_2", items: new[] { "item.keycard_clinical" }, grids: new[] { "grid.z3_main" });
+
+            Assert.That(layout.TryGetLock("door.z3_quiet_room_2", out var items, out var flags, out var grids), Is.True);
+            Assert.That(items, Is.EqualTo(new[] { "item.keycard_clinical" }));
+            Assert.That(flags, Is.Empty);
+            Assert.That(grids, Is.EqualTo(new[] { "grid.z3_main" }));
+            Assert.That(layout.TryGetLock("door.unknown", out _, out _, out _), Is.False);
+        }
     }
 }
