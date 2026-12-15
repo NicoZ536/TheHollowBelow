@@ -19,7 +19,7 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 ---
 
 ## 2026-12-15 – Projektgrundlage (L-01, L-02, L-07)
-- **Branch:** `agent/lead-architecture` → `main` (Foundation-PR).
+- **Branch:** `agent/lead-architecture` → `main`, PR #49 (Merge durch Lead nach grüner `repo-checks`-CI).
 - **Inhalt:** Unity-6.3-Projektgerüst (Manifest, ProjectVersion), Bereichsstruktur mit Owner-READMEs, 16 Assembly-Definitionen
   (inkl. Contracts.Testing), Core-Framework (EventBus, ServiceRegistry, Installer-Discovery, Log, StableIds, MiniJson,
   Save-System mit atomarem Schreiben und Backup-Fallback, Settings, GameStateMachine, TickScheduler), Unity-Hosting
