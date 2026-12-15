@@ -6,6 +6,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 if [ ! -d "$HERE/refs/lib" ]; then
   curl -sSL -o "$HERE/ue.nupkg" https://api.nuget.org/v3-flatcontainer/unityengine.modules/2021.3.33/unityengine.modules.2021.3.33.nupkg
   mkdir -p "$HERE/refs" && unzip -q -o "$HERE/ue.nupkg" -d "$HERE/refs" && rm "$HERE/ue.nupkg"
+  # nupkg entries carry no unix permissions; unzip on the GitHub runner extracts them as mode 000 (unreadable).
+  chmod -R u+rwX,go+rX "$HERE/refs"
 fi
 REFDIR="$HERE/refs/lib/netstandard2.0"
 COUNT=$(find "$REFDIR" -maxdepth 1 -name 'UnityEngine*.dll' 2>/dev/null | wc -l)
