@@ -57,11 +57,11 @@ Kriterium laut Bible: „Projekt öffnet ohne Fehler in Unity 6.3; Testszene: Sp
 | # | Prüfpunkt | Nachweis | Status |
 |---|---|---|---|
 | M0-1 | Repo-Regeln: `unity_meta.py check`, `check_repo.py asmdefs/layout/ownership` ohne Fehler auf `main` | `integration_cycle.sh` | ✅ |
-| M0-2 | Alle .NET-Harnesses grün (`run_harnesses.py`) | `integration_cycle.sh` | 🟡 grün mit PR #105 (Bug #104) |
+| M0-2 | Alle .NET-Harnesses grün (`run_harnesses.py`) | `integration_cycle.sh` | ✅ 8/8, 719 Tests (Zyklus 8) |
 | M0-3 | Unity-6.3-Projekt öffnet ohne Fehler/Warnungen in der Konsole | Editor-Lauf | 👤 |
 | M0-4 | Alle Assemblies kompilieren im Editor (inkl. Tests) | Editor / `unity-ci` | 👤 / ⛔ Lizenz |
 | M0-5 | EditMode- und PlayMode-Tests grün (u. a. `BootIntegrationTests`, `ProjectIntegrityTests`) | Test Runner / `unity-ci` | 👤 / ⛔ |
-| M0-6 | Boot: jeder Dienst aus ARCHITECTURE §5.3 registriert (`EveryCatalogServiceIsRegisteredAfterBoot`) | PlayMode | ⛔ – `IEnemySpawnMarkers` (W-11, #98) fehlt |
+| M0-6 | Boot: jeder Dienst aus ARCHITECTURE §5.3 registriert (`EveryCatalogServiceIsRegisteredAfterBoot`) | PlayMode | 🟡 statisch: alle Installer registrieren die Katalog-Dienste (inkl. `IEnemySpawnMarkers` seit W-11); Laufzeit 👤 |
 | M0-7 | Speichern/Laden über alle registrierten Systeme ohne fehlgeschlagene Teilnehmer | PlayMode `SaveAndLoadSmokeAcrossAllRegisteredSystems` | 👤 |
 | M0-8 | Testszene: Spieler läuft, interagiert (Tür/Item), ein Gegner hört ihn (Wahrnehmung → Zustand Investigate) | manuell im Editor, Greybox-Szene (#75) | 👤 |
 | M0-9 | Fehlerfälle aus dem QA-Auftrag abgedeckt (Save, Tür, KI, Event, Inventar, Audio, Grafik) | QA-Harness | ✅ (Domain-Ebene) |

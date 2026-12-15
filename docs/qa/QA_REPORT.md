@@ -4,6 +4,35 @@ Owner: Session 6 (QA & Integration). Neueste Zyklen oben. Prozess: `docs/qa/INTE
 
 ---
 
+## Integrationszyklus 8 – 2026-12-15 22:18 UTC (Abschluss M0-QA)
+
+Bericht: [`cycles/2026-12-15T2218Z.md`](cycles/2026-12-15T2218Z.md). **Alle CI- und QA-Prüfungen grün** auf main + QA: meta, asmdefs, layout, ownership 0, `run_harnesses.py` **8/8 mit 719 Tests** (Gameplay/AI 134 + Contract-Parität 9, Rendering 110, Story/Audio 144, UI 6, World 62, QA 127, Core/Contracts 127), QA-Integrations-Check 0, Unity-Compile-Check grün – lokal und in GitHub (PR #106: `qa-static`, Struktur, Harnesses grün; Unity-Jobs mangels Lizenz sichtbar übersprungen).
+
+Seit Zyklus 7:
+- #104 (Audio-NaN) behoben durch PR #105, nachgetestet, geschlossen. #103 (Rendering R-09) gemergt.
+- PR #106 (`agent/qa-integration` → main) eröffnet.
+- Q-01 `GameTestHost` + Q-05 `BootIntegrationTests` (Dienstkatalog §5.3, Speichern/Laden über alle Systeme, Story-Trigger → Sequenz → Kapitel, Neustart) – PlayMode, gegen UnityEngine-Referenzen kompiliert, **nicht im Editor ausgeführt**.
+- Q-04 `CiBuild`: Profile Development/Release, Mono/IL2CPP, Architektur, Versionsstempel, `build_report.json`, Menü + Batchmode – nur gegen Editor-Stubs kompiliert.
+- Q-06 Abnahme-Checklisten M0/Barrierefreiheit/Performance in `docs/systems/qa.md` §6.
+- BM-07 lauffähig über `StoryTriggerActivated` + Zurücksetzen des Played-Flags (#84 wartet auf Bestätigung der Flag-Benennung durch story-audio).
+- CI-Korrekturen: Unity-Compile-Check im Runner (nupkg ohne Dateirechte entpackt → `chmod`; .NET-8-SDK fixiert), QA-Schichtregel für `Core.Editor` an ARCHITECTURE angeglichen.
+
+### Endstand QA-Auftrag
+
+| Auftragsteil | Stand |
+|---|---|
+| 1/2 Integration & PR-Prüfung | 8 Zyklen, Befunde #56–#60, #79, #80, #84, #94, #104 an die Owner; alle außer #84 erledigt und nachgetestet |
+| 3 Automatisierte Tests inkl. Fehlerfälle | Domain-Ebene vollständig für die genannten Fehlerfälle (Save, Tür, KI, Event, Inventar, Audio, Grafik, Benchmark); Unity-Ebene geschrieben, **ungeprüft** |
+| 4 Performance-Validierung | Testplan, Runner (BM-01…08), Analyzer mit Schwellwerten §10.2 – **keine Messung**, Hardware nötig |
+| 5 Langzeittest 10/20/30 min | Soak-Runner, Stufenregel, Thermik-Logger – **keine Messung** |
+| 6 Benchmark-System prüfen | Kalibrierung per Akzeptanztests geprüft (ehrlich, reduziert weiter, „Ziel unerreichbar“) |
+| 7 Build-System | Workflows + `CiBuild`; **kein Build** (Unity-Lizenz-Secrets fehlen) |
+| 8 Qualitätsbericht | dieser Bericht + `cycles/` |
+
+**Das Spiel ist weiterhin nicht nachweislich startbar.** Es fehlen: Unity-Editor-Lauf (Kompilierung, EditMode/PlayMode), Szenen (Greybox-Generator, #75), Player-Build (Lizenz-Secrets, `docs/qa/BUILD_AND_CI.md` §2) und alle Messungen auf dem MacBook Neo.
+
+---
+
 ## Integrationszyklus 7 – 2026-12-15 15:55 UTC
 
 Bericht: [`cycles/2026-12-15T1544Z.md`](cycles/2026-12-15T1544Z.md). Keine neuen Commits auf main seit Zyklus 6; offen: rendering-PR #103 (Zyklus 6 grün).
