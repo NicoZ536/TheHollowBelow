@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using HollowBelow.Contracts.Coupling;
+using HollowBelow.Contracts.Flow;
 using HollowBelow.Contracts.Health;
+using HollowBelow.Contracts.Puzzles;
 using HollowBelow.Contracts.Inventory;
 using HollowBelow.Contracts.Player;
 using HollowBelow.Contracts.Settings;
@@ -17,6 +20,7 @@ using HollowBelow.Gameplay.Engine;
 using HollowBelow.Gameplay.Hiding;
 using HollowBelow.Gameplay.Interaction;
 using HollowBelow.Gameplay.Items;
+using HollowBelow.Gameplay.Player;
 using HollowBelow.Gameplay.Progression;
 using HollowBelow.Gameplay.Puzzles;
 
@@ -72,8 +76,12 @@ namespace HollowBelow.Gameplay.Engine
             var puzzles = new PuzzleRegistry(new PuzzleEffectContext(bus, power, openables, flags, knowledge));
             registry.Register(puzzles);
             registry.Register<IPuzzleRegistry>(puzzles);
+            registry.Register<IPuzzleQuery>(new PuzzleQueryService(puzzles));
+            var coupling = new CouplingService(new CouplingModel(new CouplingConfig(), bus), registry, players);
+            registry.Register(coupling);
+            registry.Register<ICouplingState>(coupling);
             registry.Register(new ItemUseService(inventory, catalog, bus, () => players.Current != null ? players.Current.Vitals : null,
-                () => players.Current != null ? players.Current.Flashlight : null));
+                () => players.Current != null ? players.Current.Flashlight : null, () => coupling.Model));
             var openableAnimator = new OpenableAnimator();
             registry.Register(openableAnimator);
             var focus = new InteractionFocusService();
@@ -101,6 +109,8 @@ namespace HollowBelow.Gameplay.Engine
         private ISaveService _saves;
         private IDisposable _tick;
         private IDisposable _openableTick;
+        private IDisposable _couplingTick;
+        private CouplingService _coupling;
 
         public GameplaySession(IServiceRegistry services, IEventBus bus, Inventory inventory, DocumentJournal journal, KnowledgeLog knowledge,
             DifficultyService difficulty, PlayerRegistry players, PlayerInputLock inputLock)
@@ -138,6 +148,8 @@ namespace HollowBelow.Gameplay.Engine
 
             _subscriptions.Add(_bus.Subscribe<AutosaveRequested>(e => Checkpoints?.RequestAutosave(e.ReasonId, false)));
             _subscriptions.Add(_bus.Subscribe<StoryBeatReached>(e => Checkpoints?.OnStoryBeat(e.BeatId)));
+            _subscriptions.Add(_bus.Subscribe<ChapterChanged>(e => Checkpoints?.OnChapterChanged(e.ChapterId)));
+            _subscriptions.Add(_bus.Subscribe<CheckpointReached>(e => Checkpoints?.OnCheckpointReached(e.CheckpointId, e.ForceSave)));
             _subscriptions.Add(_bus.Subscribe<StressImpulse>(OnStress));
 
             if (_services.TryResolve(out ITickScheduler scheduler))
@@ -146,6 +158,13 @@ namespace HollowBelow.Gameplay.Engine
                 if (_services.TryResolve(out OpenableAnimator openables))
                 {
                     _openableTick = scheduler.Register(openables, TickPhase.Update, order: 110);
+                }
+
+                if (_services.TryResolve(out CouplingService coupling))
+                {
+                    _couplingTick = scheduler.Register(coupling, TickPhase.Update, order: 120, intervalSeconds: 0.1f);
+                    _saves?.Register(coupling.Model);
+                    _coupling = coupling;
                 }
             }
         }
@@ -168,6 +187,12 @@ namespace HollowBelow.Gameplay.Engine
         {
             _tick?.Dispose();
             _openableTick?.Dispose();
+            _couplingTick?.Dispose();
+            if (_coupling != null)
+            {
+                _saves?.Unregister(_coupling.Model);
+            }
+
             foreach (IDisposable s in _subscriptions)
             {
                 s.Dispose();

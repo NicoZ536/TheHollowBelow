@@ -3,6 +3,7 @@ using HollowBelow.AI.Brain;
 using HollowBelow.AI.Creatures;
 using HollowBelow.AI.Director;
 using HollowBelow.Contracts.Audio;
+using HollowBelow.Contracts.Perception;
 using HollowBelow.Core.Engine;
 using HollowBelow.Gameplay;
 using HollowBelow.Gameplay.Engine;
@@ -26,7 +27,7 @@ namespace HollowBelow.AI.Engine
         private static readonly int AttackPhaseParam = Animator.StringToHash("AttackPhase");
         private static readonly int AttackTrigger = Animator.StringToHash("Attack");
 
-        [SerializeField, Tooltip("Unique enemy instance id used by story reactions, e.g. enemy.hunter")] private string _enemyId = "enemy.hunter";
+        [SerializeField, Tooltip("Enemy id (Contracts.Ids.EnemyIds), used by story reactions and NearestEnemyChanged")] private string _enemyId = "enemy.hunter";
         [SerializeField] private EnemyArchetypeAsset _archetype;
         [SerializeField] private PatrolRouteComponent _route;
         [SerializeField, Tooltip("Lair / retreat position (defaults to the spawn position)")] private Transform _home;
@@ -42,6 +43,8 @@ namespace HollowBelow.AI.Engine
         private AIDirector _director;
         private IAudioCueService _audio;
         private bool _registered;
+        private EnemyBehaviourState _published;
+        private bool _hasPublished;
 
         public EnemyBrain Brain { get; private set; }
 
@@ -78,6 +81,7 @@ namespace HollowBelow.AI.Engine
             Brain = new EnemyBrain(_enemyId, profile, CreatureBehaviour.Create(profile.Kind), new NavMeshNavigationAgent(_agent), environment, this,
                 new DeterministicRandom(StableHash.Fnv1a(_enemyId) ^ System.Environment.TickCount), _route != null ? _route.Build() : null, home.ToDomain());
             Register();
+            PublishState();
         }
 
         private void OnEnable()
@@ -103,6 +107,32 @@ namespace HollowBelow.AI.Engine
         public void OnStateChanged(EnemyStateId previous, EnemyStateId current)
         {
             SetInt(StateParam, (int)current);
+            PublishState();
+        }
+
+        /// <summary>
+        /// Contracts EnemyStateChanged (ADR-029): story-audio drives breathing/vocals from it. The Listener's listening
+        /// pause is reported as <see cref="EnemyBehaviourState.Listen"/> (it holds its breath).
+        /// </summary>
+        private void PublishState()
+        {
+            if (Brain == null || !Game.IsReady)
+            {
+                return;
+            }
+
+            EnemyBehaviourState current = Brain.Behaviour is ListenerBehaviour listener && listener.IsListening
+                ? EnemyBehaviourState.Listen
+                : (EnemyBehaviourState)(int)Brain.State;
+            if (_hasPublished && current == _published)
+            {
+                return;
+            }
+
+            EnemyBehaviourState previous = _hasPublished ? _published : current;
+            _published = current;
+            _hasPublished = true;
+            Game.Events.Publish(new EnemyStateChanged(gameObject.GetInstanceID(), _archetype.ArchetypeId, previous, current, transform));
         }
 
         public void PlayGesture(string gestureId)
@@ -161,6 +191,7 @@ namespace HollowBelow.AI.Engine
 
         public void SetAgitation(float agitation01)
         {
+            PublishState(); // catches Listen <-> state changes that are not brain state transitions
             SetFloat(AgitationParam, agitation01);
             SetFloat(SpeedParam, _agent.velocity.magnitude);
         }

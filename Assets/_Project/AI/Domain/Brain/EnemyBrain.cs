@@ -8,28 +8,6 @@ using HollowBelow.Gameplay.Hiding;
 
 namespace HollowBelow.AI.Brain
 {
-    public readonly struct EnemyStateChanged
-    {
-        public EnemyStateChanged(string enemyId, CreatureKind kind, EnemyStateId previous, EnemyStateId current, Vec3 position)
-        {
-            EnemyId = enemyId ?? string.Empty;
-            Kind = kind;
-            Previous = previous;
-            Current = current;
-            Position = position;
-        }
-
-        public string EnemyId { get; }
-
-        public CreatureKind Kind { get; }
-
-        public EnemyStateId Previous { get; }
-
-        public EnemyStateId Current { get; }
-
-        public Vec3 Position { get; }
-    }
-
     /// <summary>
     /// The decision core of one enemy: senses → awareness → state selection (with creature-specific filtering) →
     /// state behaviour issuing navigation commands. The brain can only move the body through <see cref="INavigationAgent"/>
@@ -529,7 +507,6 @@ namespace HollowBelow.AI.Brain
             if (previous != next)
             {
                 Presentation.OnStateChanged(previous, next);
-                Environment.EventBus?.Publish(new EnemyStateChanged(Id, Profile.Kind, previous, next, Agent.Position));
                 StateChanged?.Invoke(this, previous, next);
             }
         }

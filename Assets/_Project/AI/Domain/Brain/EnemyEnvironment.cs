@@ -55,6 +55,14 @@ namespace HollowBelow.AI.Brain
 
         public IEventBus EventBus { get; set; }
 
+        /// <summary>Player coupling 0..1 (ICouplingState); null = 0.</summary>
+        public Func<float> Coupling { get; set; }
+
+        /// <summary>Contracts CouplingThresholds.ChoirPerceivesPlayer: the Watcher always knows where the player is.</summary>
+        public const float ChoirPerceivesPlayerThreshold = 0.75f;
+
+        public float CurrentCoupling => Coupling != null ? Coupling() : 0f;
+
         public float PerceptionMultiplier => Difficulty?.Current.EnemyPerceptionMultiplier ?? 1f;
 
         public float SpeedMultiplier => Difficulty?.Current.EnemySpeedMultiplier ?? 1f;

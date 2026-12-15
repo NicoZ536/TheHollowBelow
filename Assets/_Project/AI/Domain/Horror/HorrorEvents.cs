@@ -44,7 +44,7 @@ namespace HollowBelow.AI.Horror
         Calm = 1 << 0,
         BuildUp = 1 << 1,
         Peak = 1 << 2,
-        Recovery = 1 << 3
+        Relief = 1 << 3
     }
 
     /// <summary>Authored horror event (ScriptableObject in the Runtime, plain data here).</summary>
@@ -111,9 +111,9 @@ namespace HollowBelow.AI.Horror
         bool Execute(HorrorEventDefinition definition, in HorrorSituation situation);
     }
 
-    public readonly struct HorrorEventFired
+    public readonly struct WorldHorrorEventStaged
     {
-        public HorrorEventFired(string eventId, HorrorEventKind kind, bool major, bool scripted)
+        public WorldHorrorEventStaged(string eventId, HorrorEventKind kind, bool major, bool scripted)
         {
             EventId = eventId ?? string.Empty;
             Kind = kind;
@@ -431,7 +431,7 @@ namespace HollowBelow.AI.Horror
             }
 
             _pacing.NotifyScare(def.Major);
-            _eventBus?.Publish(new HorrorEventFired(def.Id, def.Kind, def.Major, scripted));
+            _eventBus?.Publish(new WorldHorrorEventStaged(def.Id, def.Kind, def.Major, scripted));
             if (def.StressAmount > 0f)
             {
                 _eventBus?.Publish(new StressRaised(def.StressAmount, def.Id));

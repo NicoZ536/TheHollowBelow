@@ -55,19 +55,37 @@ namespace HollowBelow.Gameplay.Tests
             Assert.That(_checkpoints.HasPendingAutosave, Is.True);
             _bus.Publish(new ThreatTierChanged(ThreatTier.Hunting, ThreatTier.Suspicious));
             _checkpoints.Tick(1f);
-            Assert.That(_saves.GetSlotIds(), Does.Contain(CheckpointService.AutosaveSlotA));
+            Assert.That(_saves.GetSlotIds(), Does.Contain(CheckpointService.AutosaveSlot));
         }
 
         [Test]
-        public void AutosavesRotateAndRespectMinimumInterval()
+        public void AutosavesRespectMinimumInterval()
         {
             _checkpoints.RequestAutosave("a", false);
             _checkpoints.Tick(0.1f);
+            Assert.That(_saves.TryGetSlotInfo(CheckpointService.AutosaveSlot, out SaveSlotInfo first), Is.True);
+            _now = _now.AddMinutes(1);
             _checkpoints.RequestAutosave("b", false);
             _checkpoints.Tick(10f);
-            Assert.That(_saves.GetSlotIds().Count, Is.EqualTo(1), "throttled");
+            _saves.TryGetSlotInfo(CheckpointService.AutosaveSlot, out SaveSlotInfo still);
+            Assert.That(still.Label, Is.EqualTo("a"), "throttled");
             _checkpoints.Tick(100f);
-            Assert.That(_saves.GetSlotIds(), Does.Contain(CheckpointService.AutosaveSlotB));
+            _saves.TryGetSlotInfo(CheckpointService.AutosaveSlot, out SaveSlotInfo later);
+            Assert.That(later.Label, Is.EqualTo("b"));
+        }
+
+        [Test]
+        public void CheckpointsWriteTheCheckpointSlotOncePerId()
+        {
+            _checkpoints.OnCheckpointReached("checkpoint.z2_before_chase", true);
+            _checkpoints.Tick(0.1f);
+            Assert.That(_saves.GetSlotIds(), Does.Contain(CheckpointService.CheckpointSlot));
+            Assert.That(_saves.GetSlotIds(), Does.Not.Contain(CheckpointService.AutosaveSlot));
+            _checkpoints.OnCheckpointReached("checkpoint.z2_before_chase", true);
+            Assert.That(_checkpoints.HasPendingAutosave, Is.False);
+            _checkpoints.OnChapterChanged("chapter.ch02_room_tone");
+            _checkpoints.Tick(0.1f);
+            Assert.That(_saves.GetSlotIds(), Does.Contain(CheckpointService.AutosaveSlot));
         }
 
         [Test]
@@ -78,7 +96,7 @@ namespace HollowBelow.Gameplay.Tests
             _checkpoints.OnStoryBeat("beat.act1_distress_call");
             _checkpoints.OnStoryBeat("beat.act1_distress_call");
             _checkpoints.Tick(0.1f);
-            Assert.That(_saves.GetSlotIds().Count, Is.EqualTo(2), "beats ignore the interval");
+            Assert.That(_saves.TryGetSlotInfo(CheckpointService.AutosaveSlot, out SaveSlotInfo info) && info.Label == "beat.act1_distress_call", Is.True, "beats ignore the interval");
             Assert.That(_progress.ReachedBeats.Count, Is.EqualTo(1));
         }
 
@@ -122,7 +140,7 @@ namespace HollowBelow.Gameplay.Tests
             _checkpoints.Tick(1f);
             _now = _now.AddMinutes(5);
             Assert.That(_checkpoints.ManualSave(3, "savepoint.a", null), Is.EqualTo(ManualSaveResult.Saved));
-            Assert.That(_checkpoints.FindLatestSlot(), Is.EqualTo("manual_3"));
+            Assert.That(_checkpoints.FindLatestSlot(), Is.EqualTo("slot_3"));
 
             _bus.Publish(new PlayerKilled(DamageKind.Bite, 1));
             _bus.Publish(new PlayerKilled(DamageKind.Bite, 1));

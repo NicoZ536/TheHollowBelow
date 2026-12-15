@@ -9,7 +9,7 @@ namespace HollowBelow.AI.Creatures
     /// her, and moves only where no attention rests. Under the player's gaze she is a statue; the moment the player turns
     /// away she closes in, almost silently. She watches from darkness at a distance, approaches from behind, attacks only
     /// unseen and withdraws after an attack or when held in the flashlight for too long.
-    /// Coupled observers (ICouplingState, Contracts 0.2.0) will feed <see cref="ReportExternalAttention"/>.
+    /// From coupling ≥ 0.75 (ICouplingState) she always knows the player's position.
     /// </summary>
     public sealed class WatcherBehaviour : CreatureBehaviour
     {
@@ -41,6 +41,12 @@ namespace HollowBelow.AI.Creatures
 
         public override void OnPerceptionTick(EnemyBrain brain, float deltaTime)
         {
+            // At high coupling the Choir perceives through the player (STORY_BIBLE §3.4, CouplingThresholds).
+            if (brain.State != EnemyStateId.Disabled && brain.Environment.CurrentCoupling >= EnemyEnvironment.ChoirPerceivesPlayerThreshold)
+            {
+                ReportExternalAttention(brain);
+            }
+
             bool observed = brain.IsObservedByPlayer && brain.State != EnemyStateId.Disabled;
             if (observed != _frozen)
             {

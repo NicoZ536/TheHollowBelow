@@ -7,22 +7,6 @@ using HollowBelow.Core.Save;
 
 namespace HollowBelow.Gameplay.Progression
 {
-    /// <summary>Published by checkpoint trigger volumes (engine) when the player passes a checkpoint.</summary>
-    public readonly struct CheckpointReached
-    {
-        public CheckpointReached(string checkpointId, bool forceSave)
-        {
-            CheckpointId = checkpointId ?? string.Empty;
-            ForceSave = forceSave;
-        }
-
-        /// <summary>"checkpoint.z2_ward_entry".</summary>
-        public string CheckpointId { get; }
-
-        /// <summary>Ignore the minimum autosave interval (chapter starts, before boss chases).</summary>
-        public bool ForceSave { get; }
-    }
-
     public enum SaveKind
     {
         Autosave = 0,
@@ -186,16 +170,16 @@ namespace HollowBelow.Gameplay.Progression
     }
 
     /// <summary>
-    /// Automatic and manual saving with safety rules:
-    /// autosaves only happen when no enemy is searching/hunting and the player is free; requests are queued until safe.
-    /// Two rotating autosave slots protect against a bad autosave right before death. Manual saves happen at save points;
-    /// on Hard they consume a tape reel. After death the newest save (autosave or manual) is reloaded.
+    /// The only writer of game saves (ADR-022). Slots mirror Contracts.Flow.SaveSlots: "autosave" (story beats,
+    /// chapters, AutosaveRequested), "checkpoint" (checkpoint volumes, before chases) and "slot_1".."slot_5" (manual saves
+    /// at save points; Hard consumes a tape reel). Saving only happens when no enemy is searching/hunting and the player is
+    /// free; requests are queued until it is safe. Core storage keeps a backup variant of every slot.
     /// </summary>
     public sealed class CheckpointService : IDisposable
     {
-        public const string AutosaveSlotA = "autosave_a";
-        public const string AutosaveSlotB = "autosave_b";
-        public const int ManualSlotCount = 6;
+        public const string AutosaveSlot = "autosave";
+        public const string CheckpointSlot = "checkpoint";
+        public const int ManualSlotCount = 5;
 
         private readonly ISaveService _saves;
         private readonly IEventBus _eventBus;
@@ -210,7 +194,7 @@ namespace HollowBelow.Gameplay.Progression
         private string _pendingReason = string.Empty;
         private double _lastAutosaveTime = double.NegativeInfinity;
         private double _time;
-        private bool _useSlotB;
+        private bool _pendingCheckpoint;
 
         public CheckpointService(ISaveService saves, IEventBus eventBus, IDifficultyService difficulty, ProgressionState progress, ISaveSafetyQuery safety)
         {
@@ -221,9 +205,8 @@ namespace HollowBelow.Gameplay.Progression
             _safety = safety;
             if (eventBus != null)
             {
-                // Contract events (AutosaveRequested, StoryBeatReached) are forwarded by the Runtime bridge
-                // to RequestAutosave/OnStoryBeat; domain events are consumed directly.
-                _subscriptions.Add(eventBus.Subscribe<CheckpointReached>(OnCheckpoint));
+                // Contract events (AutosaveRequested, StoryBeatReached, ChapterChanged, CheckpointReached) are forwarded
+                // by the Runtime to RequestAutosave/OnStoryBeat/OnChapterChanged/OnCheckpointReached.
                 _subscriptions.Add(eventBus.Subscribe<ThreatTierChanged>(e => _threat = e.Current));
                 _subscriptions.Add(eventBus.Subscribe<PlayerKilled>(_ => OnPlayerDied()));
             }
@@ -235,7 +218,8 @@ namespace HollowBelow.Gameplay.Progression
 
         public bool IsThreatSafe => _threat < ThreatTier.Searching;
 
-        public static string ManualSlotId(int index) => "manual_" + Math.Max(1, Math.Min(ManualSlotCount, index)).ToString(CultureInfo.InvariantCulture);
+        /// <summary>Same ids as Contracts.Flow.SaveSlots.Manual ("slot_1".."slot_5").</summary>
+        public static string ManualSlotId(int index) => "slot_" + Math.Max(1, Math.Min(ManualSlotCount, index)).ToString(CultureInfo.InvariantCulture);
 
         public void RequestAutosave(string reasonId, bool force)
         {
@@ -389,15 +373,15 @@ namespace HollowBelow.Gameplay.Progression
 
         private void PerformAutosave()
         {
-            string slot = _useSlotB ? AutosaveSlotB : AutosaveSlotA;
+            string slot = _pendingCheckpoint ? CheckpointSlot : AutosaveSlot;
             SaveOperationResult result = _saves.Save(slot, Metadata(_pendingReason));
             _eventBus?.Publish(new GameSaved(slot, SaveKind.Autosave, _pendingReason, result.Success));
             if (result.Success)
             {
-                _useSlotB = !_useSlotB;
                 _lastAutosaveTime = _time;
                 _pending = false;
                 _pendingForced = false;
+                _pendingCheckpoint = false;
             }
             else
             {
@@ -422,15 +406,26 @@ namespace HollowBelow.Gameplay.Progression
         /// <summary>Threat from outside the domain bus (tests, scripted sequences).</summary>
         public void SetThreat(ThreatTier threat) => _threat = threat;
 
-        private void OnCheckpoint(CheckpointReached checkpoint)
+        /// <summary>Contracts.Flow.CheckpointReached: saves the "checkpoint" slot (once per checkpoint id in a row).</summary>
+        public void OnCheckpointReached(string checkpointId, bool forceSave)
         {
-            if (checkpoint.CheckpointId == _progress.LastCheckpointId)
+            if (string.IsNullOrEmpty(checkpointId) || checkpointId == _progress.LastCheckpointId)
             {
                 return;
             }
 
-            _progress.SetCheckpoint(checkpoint.CheckpointId);
-            RequestAutosave(checkpoint.CheckpointId, checkpoint.ForceSave);
+            _progress.SetCheckpoint(checkpointId);
+            _pendingCheckpoint = true;
+            RequestAutosave(checkpointId, forceSave);
+        }
+
+        /// <summary>Contracts.Story.ChapterChanged: chapter starts are always saved (when safe).</summary>
+        public void OnChapterChanged(string chapterId)
+        {
+            if (!string.IsNullOrEmpty(chapterId))
+            {
+                RequestAutosave(chapterId, true);
+            }
         }
 
         private void OnPlayerDied()
@@ -438,9 +433,10 @@ namespace HollowBelow.Gameplay.Progression
             _progress.RecordDeath();
             _pending = false; // never autosave a dead player
             _pendingForced = false;
+            _pendingCheckpoint = false;
         }
 
         private static bool IsGameSlot(string slot) =>
-            slot == AutosaveSlotA || slot == AutosaveSlotB || (slot != null && slot.StartsWith("manual_", StringComparison.Ordinal));
+            slot == AutosaveSlot || slot == CheckpointSlot || (slot != null && slot.StartsWith("slot_", StringComparison.Ordinal));
     }
 }

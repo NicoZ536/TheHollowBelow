@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HollowBelow.Contracts.Audio;
+using HollowBelow.Contracts.Coupling;
 using HollowBelow.Contracts.Health;
 using HollowBelow.Contracts.Interaction;
 using HollowBelow.Contracts.Inventory;
@@ -8,6 +9,9 @@ using HollowBelow.Contracts.Perception;
 using HollowBelow.Contracts.Player;
 using HollowBelow.Contracts.Story;
 using HollowBelow.Core.Events;
+using HollowBelow.Gameplay.Player;
+using HollowBelow.Gameplay.Puzzles;
+using ContractPuzzleSolved = HollowBelow.Contracts.Puzzles.PuzzleSolved;
 
 namespace HollowBelow.Gameplay.Engine
 {
@@ -33,6 +37,8 @@ namespace HollowBelow.Gameplay.Engine
             _subscriptions.Add(bus.Subscribe<InteractionDone>(OnInteraction));
             _subscriptions.Add(bus.Subscribe<StoryTriggerRaised>(OnStoryTrigger));
             _subscriptions.Add(bus.Subscribe<ThreatTierChanged>(OnThreat));
+            _subscriptions.Add(bus.Subscribe<PuzzleCompleted>(OnPuzzle));
+            _subscriptions.Add(bus.Subscribe<CouplingUpdated>(OnCoupling));
         }
 
         public void Dispose()
@@ -62,6 +68,10 @@ namespace HollowBelow.Gameplay.Engine
         private void OnInteraction(InteractionDone e) => _bus.Publish(new InteractionPerformed(e.TargetId, (InteractionKind)(int)e.Kind, e.Outcome.ToContract()));
 
         private void OnStoryTrigger(StoryTriggerRaised e) => _bus.Publish(new StoryTriggerActivated(e.TriggerId));
+
+        private void OnPuzzle(PuzzleCompleted e) => _bus.Publish(new ContractPuzzleSolved(e.PuzzleId));
+
+        private void OnCoupling(CouplingUpdated e) => _bus.Publish(new CouplingChanged(e.Coupling01, e.IsDampened));
 
         private void OnThreat(ThreatTierChanged e) => _bus.Publish(new ThreatLevelChanged(e.Previous.ToContract(), e.Current.ToContract()));
     }

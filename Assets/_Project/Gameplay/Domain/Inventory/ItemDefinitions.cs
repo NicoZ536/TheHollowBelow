@@ -35,7 +35,13 @@ namespace HollowBelow.Gameplay.Items
         Inspect = 4,
 
         /// <summary>Plays the attached audio recording (story-audio).</summary>
-        PlayRecording = 5
+        PlayRecording = 5,
+
+        /// <summary>Put on / take off a worn item (Quiet Cap: dampens coupling).</summary>
+        ToggleWorn = 6,
+
+        /// <summary>Select as the active device (field recorder, radio; operated through EquipmentUsed).</summary>
+        Equip = 7
     }
 
     /// <summary>Immutable item description. Authoring happens in ItemDefinitionAsset (engine) or code (base items).</summary>
@@ -187,6 +193,9 @@ namespace HollowBelow.Gameplay.Items
         public const string KeycardLevel2 = "item.keycard_l2";
         public const string KeycardLevel3 = "item.keycard_l3";
         public const string Flashlight = "item.flashlight";
+        public const string QuietCap = "item.quiet_cap";
+        public const string FieldRecorder = "item.field_recorder";
+        public const string Radio = "item.radio";
     }
 
     /// <summary>Items every chapter relies on. Story-specific keys/documents are authored as assets.</summary>
@@ -212,6 +221,9 @@ namespace HollowBelow.Gameplay.Items
             catalog.Register(new ItemDefinition(ItemIds.KeycardLevel2, ItemCategory.Key, inspectModelKey: "inspect.keycard"));
             catalog.Register(new ItemDefinition(ItemIds.KeycardLevel3, ItemCategory.Key, inspectModelKey: "inspect.keycard"));
             catalog.Register(new ItemDefinition(ItemIds.Flashlight, ItemCategory.Tool, inspectModelKey: "inspect.flashlight"));
+            catalog.Register(new ItemDefinition(ItemIds.QuietCap, ItemCategory.Tool, useAction: ItemUseAction.ToggleWorn, inspectModelKey: "inspect.quiet_cap"));
+            catalog.Register(new ItemDefinition(ItemIds.FieldRecorder, ItemCategory.Tool, useAction: ItemUseAction.Equip, inspectModelKey: "inspect.field_recorder"));
+            catalog.Register(new ItemDefinition(ItemIds.Radio, ItemCategory.Tool, useAction: ItemUseAction.Equip, inspectModelKey: "inspect.radio"));
         }
     }
 }

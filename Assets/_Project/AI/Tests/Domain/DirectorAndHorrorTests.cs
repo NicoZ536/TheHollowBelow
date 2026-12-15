@@ -119,7 +119,7 @@ namespace HollowBelow.AI.Tests
         public void RecoveryPullsLingeringCreaturesAway()
         {
             var (director, s, _) = DirectorWithTwoEnemies();
-            director.Pacing = () => PacingPhase.Recovery;
+            director.Pacing = () => PacingPhase.Relief;
             s.Player.SetPosition(new Vec3(0, 0, -8));
             s.Player.Look(Vec3.back);
             director.Tick(0.05f);
@@ -156,7 +156,7 @@ namespace HollowBelow.AI.Tests
             Assert.That(pacing.Phase, Is.EqualTo(PacingPhase.Peak));
             pacing.Tick(4f, ThreatTier.None);
             pacing.Tick(4f, ThreatTier.None);
-            Assert.That(pacing.Phase, Is.EqualTo(PacingPhase.Recovery));
+            Assert.That(pacing.Phase, Is.EqualTo(PacingPhase.Relief));
             pacing.Tick(1f, ThreatTier.Hunting);
             Assert.That(pacing.Phase, Is.EqualTo(PacingPhase.Peak), "a real encounter is always a peak");
         }
@@ -199,7 +199,7 @@ namespace HollowBelow.AI.Tests
             HorrorEventDirector horror = NewHorror(out RecordingExecutor figure, out RecordingExecutor flicker, out EventBus bus);
             var times = new List<float>();
             float now = 0f;
-            bus.Subscribe<HorrorEventFired>(e => times.Add(now));
+            bus.Subscribe<WorldHorrorEventStaged>(e => times.Add(now));
             var situation = new HorrorSituation { ZoneId = "zone.z1" };
             for (; now < 200f; now += 0.5f)
             {
@@ -214,7 +214,7 @@ namespace HollowBelow.AI.Tests
             }
 
             Assert.That(figure.Fired, Does.Contain("horror.figure_major"));
-            Assert.That(horror.Pacing.Phase, Is.EqualTo(PacingPhase.Peak).Or.EqualTo(PacingPhase.Recovery));
+            Assert.That(horror.Pacing.Phase, Is.EqualTo(PacingPhase.Peak).Or.EqualTo(PacingPhase.Relief));
         }
 
         [Test]

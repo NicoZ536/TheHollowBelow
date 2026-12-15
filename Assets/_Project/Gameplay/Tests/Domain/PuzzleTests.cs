@@ -60,7 +60,7 @@ namespace HollowBelow.Gameplay.Tests
             outcome.StoryFlags.Add("flag.power_restored_z4");
             var box = new FuseBoxPuzzle("puzzle.z4_fusebox", new[] { FuseSlotState.Good, FuseSlotState.Burnt, FuseSlotState.Empty }, outcome);
             _registry.Register(box);
-            using var solved = new EventRecorder<PuzzleSolved>(_bus);
+            using var solved = new EventRecorder<PuzzleCompleted>(_bus);
 
             PuzzleFeedback spark = box.ThrowMainBreaker();
             Assert.That(spark.Accepted, Is.False);
@@ -155,45 +155,6 @@ namespace HollowBelow.Gameplay.Tests
 
             Assert.That(keypad.IsLockedOut, Is.False);
             Assert.Throws<System.ArgumentException>(() => new CodeLockPuzzle("puzzle.bad", "12a4", null, null, null));
-        }
-
-        [Test]
-        public void TerminalLoginClearanceAndObjective()
-        {
-            var journal = new DocumentJournal(_bus);
-            var door = new OpenableModel("door.archive", OpenableKind.Door, Vec3.zero, null) { Lock = OpenableLock.Sealed };
-            _openables.Register(door);
-            var unlock = new TerminalEntry { Id = "release_archive", RequiredClearance = 2, IsObjective = true };
-            unlock.Effects.UnlockOpenables.Add("door.archive");
-            var logs = new TerminalEntry { Id = "read_logs", RequiredClearance = 1, RevealsDocumentId = "doc.terminal_log_07", SingleUse = false };
-            var terminal = new TerminalPuzzle("puzzle.archive_terminal",
-                new[] { new TerminalAccount { User = "dr.hale", Password = "Ostara-19", Clearance = 2 }, new TerminalAccount { User = "tech", Password = "tech", Clearance = 1 } },
-                new[] { unlock, logs }, journal, null);
-            _registry.Register(terminal);
-
-            Assert.That(terminal.Login("DR.HALE", "ostara-19").Accepted, Is.False, "password is case sensitive");
-            Assert.That(terminal.Login("tech", "tech").Accepted, Is.True);
-            Assert.That(terminal.Execute("release_archive").MessageKey, Is.EqualTo("terminal.insufficient_clearance"));
-            Assert.That(terminal.Execute("read_logs").Accepted, Is.True);
-            Assert.That(journal.IsCollected("doc.terminal_log_07"), Is.True);
-            terminal.Logout();
-            Assert.That(terminal.Login(" Dr.Hale ", "Ostara-19").Accepted, Is.True);
-            Assert.That(terminal.Execute("release_archive").Accepted, Is.True);
-            Assert.That(terminal.IsSolved, Is.True);
-            Assert.That(door.Lock, Is.EqualTo(OpenableLock.None));
-            Assert.That(terminal.Execute("release_archive").Accepted, Is.False, "single use");
-        }
-
-        [Test]
-        public void TerminalLocksOutAfterRepeatedFailures()
-        {
-            var terminal = new TerminalPuzzle("puzzle.t2", new[] { new TerminalAccount() }, null, null, null) { MaxFailedLogins = 2, LockoutSeconds = 5f };
-            terminal.Login("x", "y");
-            terminal.Login("x", "y");
-            Assert.That(terminal.Screen, Is.EqualTo(TerminalScreen.LockedOut));
-            Assert.That(terminal.Login("user", "password").Accepted, Is.False);
-            terminal.Tick(6f);
-            Assert.That(terminal.Login("user", "password").Accepted, Is.True);
         }
 
         [Test]

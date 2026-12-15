@@ -5,6 +5,7 @@ using HollowBelow.AI.Director;
 using HollowBelow.AI.Engine;
 using HollowBelow.AI.Horror;
 using HollowBelow.AI.Perception;
+using HollowBelow.Contracts.Coupling;
 using HollowBelow.Contracts.Perception;
 using HollowBelow.Contracts.Player;
 using HollowBelow.Contracts.Story;
@@ -71,6 +72,11 @@ namespace HollowBelow.AI.Engine
         private IPlayerInputLock _inputLock;
         private ISaveService _saves;
         private IDisposable _tick;
+        private ICouplingState _coupling;
+        private float _nearestTimer;
+        private string _nearestId = string.Empty;
+        private int _nearestBucket = -1;
+        private bool _nearestLos;
 
         public AISystem(IServiceRegistry services, IEventBus bus, AIClock clock, UnityPerceptionWorld perception, PlayerTrail trail,
             AIDirector director, PacingModel pacing, IRandomSource random)
@@ -102,6 +108,7 @@ namespace HollowBelow.AI.Engine
             _services.TryResolve(out IDifficultyService difficulty);
             _services.TryResolve(out IPowerPort power);
             _services.TryResolve(out IFlagPort flags);
+            _services.TryResolve(out _coupling);
 
             _signature = new PlayerSignatureSource(_players);
             var environment = new EnemyEnvironment(_clock, _perception, _signature, CurrentPlayerVitals)
@@ -110,7 +117,8 @@ namespace HollowBelow.AI.Engine
                 HidingSpots = hiding,
                 Openables = openables,
                 Trail = _trail,
-                Difficulty = difficulty
+                Difficulty = difficulty,
+                Coupling = () => _coupling != null ? _coupling.Coupling01 : 0f
             };
             _services.Register(environment);
             _director.Pacing = () => _pacing.Phase;
@@ -140,6 +148,7 @@ namespace HollowBelow.AI.Engine
                 }
             }));
             _subscriptions.Add(_bus.Subscribe<LoadCompleted>(_ => _trail.Clear()));
+            _subscriptions.Add(_bus.Subscribe<PacingPhaseChanged>(OnPacingPhase));
 
             if (_services.TryResolve(out ITickScheduler scheduler))
             {
@@ -169,6 +178,7 @@ namespace HollowBelow.AI.Engine
                 Suppressed = !hasPlayer || !player.IsAlive || (_inputLock != null && _inputLock.IsLocked)
             };
             _horror.Tick(deltaTime, situation);
+            UpdateNearestEnemy(deltaTime, hasPlayer, player);
             _flicker.Tick();
             _outage.Tick();
 
@@ -222,6 +232,69 @@ namespace HollowBelow.AI.Engine
         {
             PlayerController player = _players != null ? _players.Current : null;
             return player != null ? player.Vitals : null;
+        }
+
+        /// <summary>Contracts TensionPhaseChanged: gameplay-ai's pacing model is the only pacing clock (ADR-029).</summary>
+        private void OnPacingPhase(PacingPhaseChanged change)
+        {
+            float intensity;
+            switch (change.Current)
+            {
+                case PacingPhase.Peak:
+                    intensity = 1f;
+                    break;
+                case PacingPhase.BuildUp:
+                    intensity = 0.35f;
+                    break;
+                case PacingPhase.Relief:
+                    intensity = 0.5f;
+                    break;
+                default:
+                    intensity = 0.1f;
+                    break;
+            }
+
+            _bus.Publish(new TensionPhaseChanged((TensionPhase)(int)change.Previous, (TensionPhase)(int)change.Current, intensity));
+        }
+
+        /// <summary>Contracts NearestEnemyChanged: ≤ 4 Hz, only on enemy change, 1 m bucket change or line-of-sight change.</summary>
+        private void UpdateNearestEnemy(float deltaTime, bool hasPlayer, in PlayerSignature player)
+        {
+            _nearestTimer -= deltaTime;
+            if (_nearestTimer > 0f)
+            {
+                return;
+            }
+
+            _nearestTimer = 0.25f;
+            EnemyBrain nearest = null;
+            float best = float.MaxValue;
+            if (hasPlayer)
+            {
+                IReadOnlyList<EnemyBrain> enemies = _director.Enemies;
+                for (int i = 0; i < enemies.Count; i++)
+                {
+                    float d = Vec3.Distance(enemies[i].Agent.Position, player.Position);
+                    if (d < best)
+                    {
+                        best = d;
+                        nearest = enemies[i];
+                    }
+                }
+            }
+
+            string id = nearest != null ? nearest.Id : string.Empty;
+            int bucket = nearest != null ? Mathf.FloorToInt(best) : -1;
+            bool los = nearest != null && _perception.HasLineOfSight(nearest.EyePosition, player.EyePosition);
+            if (id == _nearestId && bucket == _nearestBucket && los == _nearestLos)
+            {
+                return;
+            }
+
+            _nearestId = id;
+            _nearestBucket = bucket;
+            _nearestLos = los;
+            _bus.Publish(new NearestEnemyChanged(nearest != null, id, nearest != null ? best : 0f, los));
         }
 
         private void OnNoise(NoiseEvent noise) => _director.BroadcastNoise(noise.ToDomain());

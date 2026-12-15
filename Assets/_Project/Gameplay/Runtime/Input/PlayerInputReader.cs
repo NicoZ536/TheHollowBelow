@@ -10,6 +10,13 @@ using UnityEngine.InputSystem;
 
 namespace HollowBelow.Gameplay.Engine
 {
+    public struct ButtonState
+    {
+        public bool Pressed;
+        public bool Held;
+        public bool Released;
+    }
+
     /// <summary>All player input of one frame, device-independent (built by <see cref="PlayerInputReader"/>).</summary>
     public struct PlayerInputFrame
     {
@@ -25,6 +32,12 @@ namespace HollowBelow.Gameplay.Engine
         public bool QuickHealPressed;
         public bool HoldBreathHeld;
         public bool UsingGamepad;
+
+        /// <summary>Equipment buttons (field recorder, radio): pressed/released edges and held state.</summary>
+        public ButtonState EquipPrimary;
+        public ButtonState EquipSecondary;
+        public ButtonState EquipToggle;
+        public bool CycleDevicePressed;
     }
 
     /// <summary>
@@ -58,6 +71,10 @@ namespace HollowBelow.Gameplay.Engine
         private InputAction _journal;
         private InputAction _quickHeal;
         private InputAction _holdBreath;
+        private InputAction _equipPrimary;
+        private InputAction _equipSecondary;
+        private InputAction _equipToggle;
+        private InputAction _cycleDevice;
         private IPlayerInputLock _inputLock;
         private ISettingsService _settings;
         private IDisposable _settingSubscription;
@@ -90,6 +107,10 @@ namespace HollowBelow.Gameplay.Engine
             _journal = player.FindAction("Journal", true);
             _quickHeal = player.FindAction("QuickHeal", true);
             _holdBreath = player.FindAction("HoldBreath", true);
+            _equipPrimary = player.FindAction("EquipPrimary", true);
+            _equipSecondary = player.FindAction("EquipSecondary", true);
+            _equipToggle = player.FindAction("EquipToggle", true);
+            _cycleDevice = player.FindAction("CycleDevice", true);
 
             if (Game.IsReady)
             {
@@ -158,8 +179,19 @@ namespace HollowBelow.Gameplay.Engine
             frame.JournalPressed = _journal.WasPressedThisFrame();
             frame.QuickHealPressed = _quickHeal.WasPressedThisFrame();
             frame.HoldBreathHeld = _holdBreath.IsPressed();
+            frame.EquipPrimary = Read(_equipPrimary);
+            frame.EquipSecondary = Read(_equipSecondary);
+            frame.EquipToggle = Read(_equipToggle);
+            frame.CycleDevicePressed = _cycleDevice.WasPressedThisFrame();
             return frame;
         }
+
+        private static ButtonState Read(InputAction action) => new ButtonState
+        {
+            Pressed = action.WasPressedThisFrame(),
+            Held = action.IsPressed(),
+            Released = action.WasReleasedThisFrame()
+        };
 
         /// <summary>Interactive rebinding for the options menu; the result is persisted in the settings.</summary>
         public bool StartRebind(string actionName, int bindingIndex, Action<bool> completed)

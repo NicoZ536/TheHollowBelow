@@ -239,7 +239,7 @@ namespace HollowBelow.AI.Director
                 bool calmState = brain.State == EnemyStateId.Patrol || brain.State == EnemyStateId.Idle;
                 float distance = brain.DistanceToPlayer;
 
-                if (phase == PacingPhase.Recovery)
+                if (phase == PacingPhase.Relief)
                 {
                     // Give the player room to breathe: a nearby creature that is not engaged withdraws.
                     if (calmState && distance < 15f)

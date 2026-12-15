@@ -10,7 +10,9 @@ namespace HollowBelow.AI.Horror
         Calm = 0,
         BuildUp = 1,
         Peak = 2,
-        Recovery = 3
+
+        /// <summary>Relief/recovery (contract name TensionPhase.Relief).</summary>
+        Relief = 3
     }
 
     public readonly struct PacingPhaseChanged
@@ -45,7 +47,7 @@ namespace HollowBelow.AI.Horror
     }
 
     /// <summary>
-    /// The tension curve that decides WHEN horror events may happen. Calm → BuildUp → Peak → Recovery → Calm.
+    /// The tension curve that decides WHEN horror events may happen. Calm → BuildUp → Peak → Relief → Calm.
     /// Real encounters (threat ≥ Hunting) always force a peak; recovery is protected (no scares, enemies back off).
     /// If a build-up ends without anything happening, <see cref="PeakDue"/> asks the event director for a major event.
     /// </summary>
@@ -109,7 +111,7 @@ namespace HollowBelow.AI.Horror
                     if (PhaseTime >= _phaseDuration + 60f)
                     {
                         // Nothing could be staged: do not stay tense forever.
-                        Enter(PacingPhase.Recovery);
+                        Enter(PacingPhase.Relief);
                     }
 
                     break;
@@ -118,11 +120,11 @@ namespace HollowBelow.AI.Horror
                     bool threatGone = _sinceThreat >= _config.PeakAfterThreatSeconds;
                     if ((minDone && threatGone) || (PhaseTime >= _config.PeakMaxSeconds && !engaged))
                     {
-                        Enter(PacingPhase.Recovery);
+                        Enter(PacingPhase.Relief);
                     }
 
                     break;
-                case PacingPhase.Recovery:
+                case PacingPhase.Relief:
                     if (engaged)
                     {
                         Enter(PacingPhase.Peak);
@@ -173,7 +175,7 @@ namespace HollowBelow.AI.Horror
                     return _random.Range(_config.CalmMinSeconds, _config.CalmMaxSeconds);
                 case PacingPhase.BuildUp:
                     return _random.Range(_config.BuildUpMinSeconds, _config.BuildUpMaxSeconds);
-                case PacingPhase.Recovery:
+                case PacingPhase.Relief:
                     return _random.Range(_config.RecoveryMinSeconds, _config.RecoveryMaxSeconds);
                 default:
                     return _config.PeakMaxSeconds;

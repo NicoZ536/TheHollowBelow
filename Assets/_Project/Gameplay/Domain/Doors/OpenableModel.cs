@@ -119,14 +119,17 @@ namespace HollowBelow.Gameplay.Doors
         private readonly IEventBus _eventBus;
         private readonly IPowerPort _power;
         private readonly IItemStore _inventory;
+        private readonly IFlagPort _flags;
+        private readonly List<string> _requiredFlags = new List<string>();
         private float _target;
         private float _speed;
         private float _breakDamage;
         private float _time;
 
         public OpenableModel(string id, OpenableKind kind, Vec3 position, OpenableConfig config, IEventBus eventBus = null,
-            IPowerPort power = null, IItemStore inventory = null)
+            IPowerPort power = null, IItemStore inventory = null, IFlagPort flags = null)
         {
+            _flags = flags;
             Id = id ?? string.Empty;
             Kind = kind;
             Position = position;
@@ -185,6 +188,34 @@ namespace HollowBelow.Gameplay.Doors
 
         public bool RequiresPower => !string.IsNullOrEmpty(PowerGridId);
 
+        /// <summary>Story flags that must be set before it opens (from FacilityLayout lock data, ADR-030).</summary>
+        public IReadOnlyList<string> RequiredFlags => _requiredFlags;
+
+        public bool FlagsSatisfied
+        {
+            get
+            {
+                for (int i = 0; i < _requiredFlags.Count; i++)
+                {
+                    if (_flags == null || !_flags.GetFlag(_requiredFlags[i]))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        public void SetRequiredFlags(IEnumerable<string> flagIds)
+        {
+            _requiredFlags.Clear();
+            if (flagIds != null)
+            {
+                _requiredFlags.AddRange(flagIds);
+            }
+        }
+
         public bool HasPower => !RequiresPower || (_power != null && _power.IsPowered(PowerGridId));
 
         public bool TryGetPrompt(IItemQuery inventory, out PromptInfo prompt)
@@ -225,6 +256,12 @@ namespace HollowBelow.Gameplay.Doors
                 case OpenableLock.Sealed:
                     prompt = new PromptInfo(InteractKind.Open, open, 0f, true, BlockedSealed);
                     return true;
+            }
+
+            if (!FlagsSatisfied)
+            {
+                prompt = new PromptInfo(InteractKind.Open, open, 0f, true, BlockedSealed);
+                return true;
             }
 
             if (!HasPower)
@@ -285,6 +322,11 @@ namespace HollowBelow.Gameplay.Doors
                     return new OpenableActionResult(InteractOutcome.Blocked, _config.RattleNoiseRadius, "rattle");
             }
 
+            if (!FlagsSatisfied)
+            {
+                return new OpenableActionResult(InteractOutcome.Blocked, _config.RattleNoiseRadius, "rattle");
+            }
+
             if (!HasPower)
             {
                 return new OpenableActionResult(InteractOutcome.Blocked, 0f, "no_power");
@@ -305,9 +347,9 @@ namespace HollowBelow.Gameplay.Doors
                 return new OpenableActionResult(InteractOutcome.Success, 0f, null);
             }
 
-            if (Lock != OpenableLock.None || !HasPower)
+            if (Lock != OpenableLock.None || !HasPower || !FlagsSatisfied)
             {
-                if (!Breakable || force <= 0f || Lock == OpenableLock.Sealed)
+                if (!Breakable || force <= 0f || Lock == OpenableLock.Sealed || !FlagsSatisfied)
                 {
                     return new OpenableActionResult(InteractOutcome.Blocked, _config.RattleNoiseRadius, "rattle");
                 }

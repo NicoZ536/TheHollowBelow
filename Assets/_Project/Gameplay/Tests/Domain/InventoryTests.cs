@@ -111,3 +111,26 @@ namespace HollowBelow.Gameplay.Tests
         }
     }
 }
+
+namespace HollowBelow.Gameplay.Tests
+{
+    public sealed class EquipmentAndWornItemTests
+    {
+        [NUnit.Framework.Test]
+        public void QuietCapTogglesCouplingDampeningAndDevicesCanBeSelected()
+        {
+            var catalog = new Items.ItemCatalog();
+            Items.BaseItems.RegisterInto(catalog);
+            var inv = new Items.Inventory(catalog, null);
+            var coupling = new Player.CouplingModel(null, null);
+            var use = new Items.ItemUseService(inv, catalog, null, () => null, () => null, () => coupling);
+            inv.TryAdd(Items.ItemIds.QuietCap);
+            inv.TryAdd(Items.ItemIds.FieldRecorder);
+            NUnit.Framework.Assert.That(use.TryUse(Items.ItemIds.QuietCap), NUnit.Framework.Is.EqualTo(Items.ItemUseResult.Used));
+            NUnit.Framework.Assert.That(coupling.IsDampened, NUnit.Framework.Is.True);
+            NUnit.Framework.Assert.That(inv.HasItem(Items.ItemIds.QuietCap), NUnit.Framework.Is.True, "worn items are not consumed");
+            use.TryUse(Items.ItemIds.FieldRecorder);
+            NUnit.Framework.Assert.That(use.ActiveDevice, NUnit.Framework.Is.EqualTo(Items.ItemIds.FieldRecorder));
+        }
+    }
+}

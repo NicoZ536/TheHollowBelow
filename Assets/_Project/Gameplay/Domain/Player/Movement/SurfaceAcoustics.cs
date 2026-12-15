@@ -22,7 +22,12 @@ namespace HollowBelow.Gameplay.Player
             { "surface.dirt", 0.7f },
             { "surface.water_shallow", 1.4f },
             { "surface.glass_debris", 1.8f },
-            { "surface.snow", 0.6f }
+            { "surface.snow", 0.6f },
+            { "surface.salt", 1.2f },
+            { "surface.drywall", 1f },
+            { "surface.glass", 1.3f },
+            { "surface.shielded_wall", 1f },
+            { "surface.door", 1.1f }
         };
 
         private static readonly Dictionary<string, string> MaterialCache = new Dictionary<string, string>();

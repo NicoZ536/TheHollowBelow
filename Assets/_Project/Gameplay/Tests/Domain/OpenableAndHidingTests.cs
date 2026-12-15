@@ -85,6 +85,19 @@ namespace HollowBelow.Gameplay.Tests
         }
 
         [Test]
+        public void LayoutFlagRequirementsSealTheDoorUntilSet()
+        {
+            var flags = new FakeStoryState();
+            var door = new OpenableModel("door.z3_ward", OpenableKind.Door, Vec3.zero, null, null, null, null, flags);
+            door.SetRequiredFlags(new[] { "flag.ward_unlocked" });
+            Assert.That(door.TryGetPrompt(null, out PromptInfo p) && p.IsBlocked && p.BlockedReasonKey == OpenableModel.BlockedSealed, Is.True);
+            Assert.That(door.PlayerInteract(null, false).Result, Is.EqualTo(InteractOutcome.Blocked));
+            Assert.That(door.EnemyPush(10f).Result, Is.EqualTo(InteractOutcome.Blocked));
+            flags.SetFlag("flag.ward_unlocked", true);
+            Assert.That(door.PlayerInteract(null, false).Result, Is.EqualTo(InteractOutcome.Success));
+        }
+
+        [Test]
         public void EnemyBreaksBreakableBarricadeOverSeveralHits()
         {
             var door = new OpenableModel("door.barricade", OpenableKind.Door, Vec3.zero, new OpenableConfig { BreakHealth = 3f })

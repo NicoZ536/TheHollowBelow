@@ -54,16 +54,22 @@ namespace HollowBelow.Gameplay.Items
         private readonly IEventBus _eventBus;
         private readonly Func<PlayerVitals> _vitals;
         private readonly Func<FlashlightModel> _flashlight;
+        private readonly Func<CouplingModel> _coupling;
 
         /// <param name="vitals">Late-bound: the player may not exist yet when the service is created.</param>
-        public ItemUseService(Inventory inventory, IItemCatalog catalog, IEventBus eventBus, Func<PlayerVitals> vitals, Func<FlashlightModel> flashlight)
+        public ItemUseService(Inventory inventory, IItemCatalog catalog, IEventBus eventBus, Func<PlayerVitals> vitals, Func<FlashlightModel> flashlight,
+            Func<CouplingModel> coupling = null)
         {
+            _coupling = coupling ?? (() => null);
             _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _eventBus = eventBus;
             _vitals = vitals ?? (() => null);
             _flashlight = flashlight ?? (() => null);
         }
+
+        /// <summary>Device selected for the equipment buttons (empty = none). Operated via Contracts EquipmentUsed.</summary>
+        public string ActiveDevice { get; set; } = string.Empty;
 
         public ItemUseResult TryUse(string itemId)
         {
@@ -112,6 +118,23 @@ namespace HollowBelow.Gameplay.Items
                 case ItemUseAction.ReadDocument:
                 case ItemUseAction.PlayRecording:
                     _eventBus?.Publish(new ContentViewRequested(itemId, def.LinkedContentId, def.UseAction));
+                    applied = true;
+                    break;
+                case ItemUseAction.ToggleWorn:
+                {
+                    CouplingModel coupling = _coupling();
+                    if (coupling == null || itemId != ItemIds.QuietCap)
+                    {
+                        return ItemUseResult.Unavailable;
+                    }
+
+                    coupling.SetDampened(!coupling.IsDampened);
+                    applied = true;
+                    break;
+                }
+
+                case ItemUseAction.Equip:
+                    ActiveDevice = ActiveDevice == itemId ? string.Empty : itemId;
                     applied = true;
                     break;
                 case ItemUseAction.Inspect:

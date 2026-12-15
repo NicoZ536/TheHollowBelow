@@ -120,6 +120,19 @@ namespace HollowBelow.AI.Tests
         }
 
         [Test]
+        public void WatcherKnowsThePlayerAtHighCoupling()
+        {
+            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vec3(0, 0, -40), Vec3.back);
+            s.World.AddWall(-50, -20, 50, -20);
+            s.Player.SetPosition(Vec3.zero);
+            s.Run(1f);
+            Assert.That(s.Brain.Awareness.IsDetected, Is.False);
+            s.Environment.Coupling = () => 0.8f;
+            s.Run(0.3f);
+            Assert.That(s.Brain.Awareness.IsDetected, Is.True);
+        }
+
+        [Test]
         public void HunterSometimesStalksBeforeChasing()
         {
             int stalked = 0;

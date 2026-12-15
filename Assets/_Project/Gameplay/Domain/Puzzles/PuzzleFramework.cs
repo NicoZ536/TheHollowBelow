@@ -14,9 +14,9 @@ namespace HollowBelow.Gameplay.Puzzles
         Solved = 1
     }
 
-    public readonly struct PuzzleSolved
+    public readonly struct PuzzleCompleted
     {
-        public PuzzleSolved(string puzzleId)
+        public PuzzleCompleted(string puzzleId)
         {
             PuzzleId = puzzleId ?? string.Empty;
         }
@@ -191,7 +191,7 @@ namespace HollowBelow.Gameplay.Puzzles
 
             State = PuzzleState.Solved;
             Effects?.Apply(Outcome);
-            Effects?.EventBus?.Publish(new PuzzleSolved(Id));
+            Effects?.EventBus?.Publish(new PuzzleCompleted(Id));
             Solved?.Invoke(this);
         }
 

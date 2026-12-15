@@ -1,3 +1,4 @@
+using HollowBelow.Contracts.Flow;
 using HollowBelow.Contracts.Interaction;
 using HollowBelow.Core.Engine;
 using HollowBelow.Gameplay.Progression;
@@ -64,8 +65,8 @@ namespace HollowBelow.Gameplay.Engine
     }
 
     /// <summary>
-    /// Trigger volume (layer Triggers) that marks a checkpoint and requests an autosave when the player passes it.
-    /// Place one before every chase (GDD §2.3). Set <see cref="_forceSave"/> for chapter starts and pre-chase points.
+    /// Trigger volume (layer Triggers) publishing Contracts.Flow.CheckpointReached when the player passes it
+    /// (public asset; world-environment places them, ADR-022). One before every chase (GDD §2.3).
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class CheckpointTrigger : MonoBehaviour

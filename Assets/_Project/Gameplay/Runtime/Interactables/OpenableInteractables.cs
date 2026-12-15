@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using HollowBelow.Contracts.Interaction;
 using HollowBelow.Contracts.Inventory;
 using HollowBelow.Contracts.Perception;
+using HollowBelow.Contracts.World;
 using HollowBelow.Core.Save;
 using HollowBelow.Core.Ticking;
 using HollowBelow.Gameplay.Doors;
@@ -54,6 +55,8 @@ namespace HollowBelow.Gameplay.Engine
         [SerializeField] private bool _startsOpen;
 
         [Header("Lock")]
+        [SerializeField, Tooltip("Connection id in FacilityLayout.json (ADR-030). When set, lock data comes from the layout and the fields below are ignored.")]
+        private string _connectionId = string.Empty;
         [SerializeField] private OpenableLock _lock = OpenableLock.None;
         [SerializeField, Tooltip("item.* key for OpenableLock.Key")] private string _keyItemId = string.Empty;
         [SerializeField] private bool _consumeKey;
@@ -91,7 +94,8 @@ namespace HollowBelow.Gameplay.Engine
             _closedPosition = _moving.localPosition;
             IInventoryService inventory = Resolve<IInventoryService>();
             InventoryService store = inventory as InventoryService;
-            _model = new OpenableModel(InteractableId, _kind, transform.position.ToDomain(), _config, Bus, Resolve<IPowerPort>(), store != null ? store.Model : null)
+            _model = new OpenableModel(InteractableId, _kind, transform.position.ToDomain(), _config, Bus, Resolve<IPowerPort>(), store != null ? store.Model : null,
+                Resolve<IFlagPort>())
             {
                 Lock = _lock,
                 KeyItemId = _keyItemId,
@@ -108,6 +112,32 @@ namespace HollowBelow.Gameplay.Engine
             _registry = Resolve<OpenableRegistry>();
             _animator = Resolve<OpenableAnimator>();
             _saves = Resolve<ISaveService>();
+            ApplyLayoutLock();
+        }
+
+        /// <summary>Single source of lock data: FacilityLayout via IWorldLayoutQuery (world-environment).</summary>
+        private void ApplyLayoutLock()
+        {
+            if (string.IsNullOrEmpty(_connectionId))
+            {
+                return;
+            }
+
+            IWorldLayoutQuery layout = Resolve<IWorldLayoutQuery>();
+            if (layout == null || !layout.TryGetLock(_connectionId, out IReadOnlyList<string> items, out IReadOnlyList<string> flags, out IReadOnlyList<string> grids))
+            {
+                Debug.LogWarning("[Gameplay] Connection '" + _connectionId + "' not found in the facility layout; using inspector lock data.", this);
+                return;
+            }
+
+            _model.Lock = items.Count > 0 ? OpenableLock.Key : OpenableLock.None;
+            _model.KeyItemId = items.Count > 0 ? items[0] : string.Empty;
+            _model.PowerGridId = grids.Count > 0 ? grids[0] : string.Empty;
+            _model.SetRequiredFlags(flags);
+            if (items.Count > 1 || grids.Count > 1)
+            {
+                Debug.LogWarning("[Gameplay] Connection '" + _connectionId + "': only the first item/grid requirement is supported.", this);
+            }
         }
 
         private void OnEnable()
