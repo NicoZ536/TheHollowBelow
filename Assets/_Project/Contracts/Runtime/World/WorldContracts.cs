@@ -140,7 +140,7 @@ namespace HollowBelow.Contracts.World
             PatrolRouteId = patrolRouteId ?? string.Empty;
         }
 
-        /// <summary>"spawn.enemy_&lt;zone&gt;_&lt;n&gt;".</summary>
+        /// <summary>"spawn.&lt;zone&gt;_&lt;archetype&gt;_&lt;n&gt;", e.g. "spawn.z2_listener_1" (scheme already used in FacilityLayout.json).</summary>
         public string MarkerId { get; }
 
         /// <summary><c>Contracts.Ids.EnemyIds</c> value.</summary>

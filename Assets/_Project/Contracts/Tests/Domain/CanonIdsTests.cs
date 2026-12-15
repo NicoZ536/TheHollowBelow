@@ -154,8 +154,8 @@ namespace HollowBelow.Contracts.Tests
         public void FakeEnemySpawnMarkers_FiltersByZone()
         {
             var markers = new FakeEnemySpawnMarkers();
-            markers.Add(new EnemySpawnMarker("spawn.enemy_z2_1", EnemyIds.Listener, ZoneIds.Level1, new Vector3(1f, 0f, 2f), Quaternion.identity, "route.z2_canteen"));
-            markers.Add(new EnemySpawnMarker("spawn.enemy_z3_1", EnemyIds.Watcher, ZoneIds.Clinical, new Vector3(0f, 0f, 0f), Quaternion.identity, null));
+            markers.Add(new EnemySpawnMarker("spawn.z2_listener_1", EnemyIds.Listener, ZoneIds.Level1, new Vector3(1f, 0f, 2f), Quaternion.identity, "route.z2_canteen"));
+            markers.Add(new EnemySpawnMarker("spawn.z3_watcher_1", EnemyIds.Watcher, ZoneIds.Clinical, new Vector3(0f, 0f, 0f), Quaternion.identity, null));
             markers.AddRoute("route.z2_canteen", new Vector3(0f, 0f, 0f), new Vector3(5f, 0f, 0f));
             var found = new List<EnemySpawnMarker>();
             var route = new List<Vector3>();
