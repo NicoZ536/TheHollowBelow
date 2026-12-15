@@ -81,7 +81,7 @@ Orte: `l2_airlock`, `l2_nurse_station`, `l2_subject_wing` (Zimmer S01–S11), `l
 | 2 | Schwesternstation: Probandenakten, Terminal | `trigger.l2_nurse_station` | Terminal `doc.ch03_nurse_station_terminal`, Dok `doc.ch03_subject_roster`, `doc.ch03_lotte_tally` |
 | 3 | Zimmer S04 (Teo): Stimmgabeln, Kassettenrekorder | – | Dok `doc.ch03_teo_room_note`, Log `seq.ch03_log_teo_last` |
 | 4 | Zimmer S07 (Ines): Klebeband-Markierungen am Boden (Blickwinkel) | – | Dok `doc.ch03_ines_observation_log` |
-| 5 | **Watcher-Einführung** im Observationsraum (Monitore zeigen Ada) | `trigger.l2_observation_watcher` | Seq `seq.ch03_watcher_intro`, Musik `suspense` |
+| 5 | **Watcher-Einführung** im Observationsraum (Monitore zeigen Ada) – **Benchmark-Startpunkt BM-07 (QA #60)** | `trigger.l2_observation_watcher` | Seq `seq.ch03_watcher_intro`, Musik `suspense` |
 | 6 | Quiet Room 1: absolute Stille, Tinnitus | `trigger.l2_quiet_room_1` | Seq `seq.ch03_quiet_room_silence` |
 | 7 | Quiet Room 2: Lotte persönlich | `trigger.l2_quiet_room_2` | Seq `seq.ch03_meet_lotte` (setzt `flag.lotte_met`), Erhalt Quiet Cap |
 | 8 | Dorns E-Mail auf Saals Tablet | – | Dok `doc.ch03_dorn_be_useful` |
