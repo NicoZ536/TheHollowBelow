@@ -303,6 +303,37 @@ A sub.q_001: ...
         }
     }
 
+    public class ContentRoutingTests
+    {
+        [Test]
+        public void MapsRecordingsAndFirstTimeFlags()
+        {
+            Assert.That(ContentRouting.TryMapRecording("vo.ch02_log_teo_recipe", out var seq) && seq == "seq.ch02_log_teo_recipe");
+            Assert.That(ContentRouting.TryMapRecording("seq.orlik_fragment_1", out var same) && same == "seq.orlik_fragment_1");
+            Assert.That(ContentRouting.TryMapRecording("doc.x", out _), Is.False);
+            Assert.That(ContentRouting.FirstReadFlag("doc.ch02_house_rules"), Is.EqualTo("flag.read.ch02_house_rules"));
+            Assert.That(ContentRouting.FirstHeardFlag("seq.orlik_fragment_3"), Is.EqualTo("flag.heard.orlik_fragment_3"));
+            Assert.That(HollowScriptParser.IsId(ContentRouting.FirstReadFlag("doc.ch02_house_rules"), "flag"));
+            Assert.Throws<ArgumentException>(() => ContentRouting.FirstReadFlag("seq.x"));
+        }
+    }
+
+    public class TextRevealTests
+    {
+        [Test]
+        public void RevealsMonotonicallyAndStably()
+        {
+            const string text = "No. No, I'm alone. Only the television.";
+            Assert.That(TextReveal.Mask(text, 0f, 7).Replace("·", ""), Does.Not.Contain("television"));
+            Assert.That(TextReveal.Mask(text, 1f, 7), Is.EqualTo(text));
+            Assert.That(TextReveal.Mask(text, 0.5f, 7), Is.EqualTo(TextReveal.Mask(text, 0.5f, 7)), "deterministic");
+            int Hidden(string s) { int n = 0; foreach (char c in s) if (c == TextReveal.Hidden) n++; return n; }
+            Assert.That(Hidden(TextReveal.Mask(text, 0.8f, 7)), Is.LessThanOrEqualTo(Hidden(TextReveal.Mask(text, 0.3f, 7))));
+            Assert.That(TextReveal.Mask(text, 0f, 7).Length, Is.EqualTo(text.Length));
+            Assert.That(TextReveal.Mask(text, 0f, 7)[2], Is.EqualTo('.'), "punctuation stays visible");
+        }
+    }
+
     public class SubtitleFormatterTests
     {
         [Test]
@@ -415,35 +446,67 @@ A sub.q_001: ...
 
     public class TerminalModelTests
     {
-        [Test]
-        public void ParsesTreeChecksLoginAndConditions()
-        {
-            const string json = @"{
-  ""id"": ""term.z2_reception"", ""chapter"": ""chapter.ch02_room_tone"", ""location"": ""l1_reception"", ""header"": ""SITE K"",
+        private const string Json = @"{
+  ""id"": ""term.z2_test"", ""location"": ""l1_reception"", ""header"": ""SITE K"",
   ""login"": { ""user"": ""frontdesk"", ""password"": ""7014"", ""hint_doc"": ""doc.ch02_house_rules"" },
   ""root"": [
-    { ""type"": ""folder"", ""label"": ""ui.term.mail"", ""children"": [ { ""type"": ""document"", ""label"": ""ui.term.x"", ""doc"": ""doc.ch02_a"" } ] },
-    { ""type"": ""action"", ""label"": ""ui.term.reconstruct"", ""event"": ""flag.orlik_reconstructed"", ""once"": true, ""requires"": ""counter.orlik_tapes>=7"" },
-    { ""type"": ""dialogue"", ""label"": ""ui.term.talk"", ""sequence"": ""seq.ch04_teo_talk"" }
+    { ""type"": ""folder"", ""label_en"": ""Mail"", ""label_de"": ""Post"", ""children"": [ { ""type"": ""document"", ""label_en"": ""x"", ""label_de"": ""x"", ""doc"": ""doc.ch02_a"" } ] },
+    { ""type"": ""action"", ""label_en"": ""Assemble"", ""label_de"": ""Zusammensetzen"", ""effect"": ""flag.orlik_reconstructed=true"", ""requires"": ""counter.orlik_tapes>=7"" },
+    { ""type"": ""action"", ""label_en"": ""Patch"", ""label_de"": ""Patchen"", ""effect"": ""flag.patched=true"", ""requires_puzzle"": ""puzzle.z4_vox_patchbay"" },
+    { ""type"": ""dialogue"", ""label_en"": ""Talk"", ""label_de"": ""Sprechen"", ""sequence"": ""seq.ch04_teo_talk"" },
+    { ""type"": ""text"", ""label_en"": ""Log"", ""label_de"": ""Protokoll"", ""text_en"": ""EN"", ""text_de"": ""DE"" }
   ]
 }";
-            var def = TerminalDefinition.FromJson(json);
-            Assert.That(def.AllNodes().Count(), Is.EqualTo(4));
+
+        [Test]
+        public void ParsesBilingualTreeAndChecksLogin()
+        {
+            var def = TerminalDefinition.FromJson(Json);
+            Assert.That(def.AllNodes().Count(), Is.EqualTo(6));
             Assert.That(def.CheckLogin("FRONTDESK", "7014"), Is.True);
             Assert.That(def.CheckLogin("frontdesk", "4107"), Is.False);
-            var action = def.AllNodes().First(n => n.Type == TerminalNodeType.Action);
-            Assert.That(action.Once, Is.True);
+            Assert.That(def.Root[0].Label("de"), Is.EqualTo("Post"));
+            Assert.That(def.Root[4].Text("en"), Is.EqualTo("EN"));
+        }
+
+        [Test]
+        public void SessionHandlesLoginNavigationConditionsAndPuzzles()
+        {
             var state = new StoryState();
-            Assert.That(state.Evaluate(action.Requires), Is.False);
+            bool puzzleSolved = false;
+            var session = new TerminalSession(TerminalDefinition.FromJson(Json), new StoryTerminalWorld(state, id => puzzleSolved), false);
+            Assert.That(session.Open(0, out _), Is.EqualTo(TerminalOpenResult.NotLoggedIn));
+            for (int i = 0; i < 3; i++) Assert.That(session.TryLogin("frontdesk", "wrong"), Is.False);
+            Assert.That(session.ShowHint, Is.True);
+            Assert.That(session.TryLogin("frontdesk", "7014"), Is.True);
+
+            Assert.That(session.Open(0, out _), Is.EqualTo(TerminalOpenResult.EnteredFolder));
+            Assert.That(session.Open(0, out var doc), Is.EqualTo(TerminalOpenResult.ShowDocument));
+            Assert.That(doc.DocumentId, Is.EqualTo("doc.ch02_a"));
+            Assert.That(session.Back(), Is.True);
+            Assert.That(session.Back(), Is.False);
+
+            Assert.That(session.Open(1, out _), Is.EqualTo(TerminalOpenResult.ActionBlocked), "needs 7 tapes");
             state.SetCounter("counter.orlik_tapes", 7);
-            Assert.That(state.Evaluate(action.Requires), Is.True);
+            Assert.That(session.Open(1, out _), Is.EqualTo(TerminalOpenResult.ActionExecuted));
+            Assert.That(state.GetFlag("flag.orlik_reconstructed"), Is.True);
+            Assert.That(session.Open(1, out _), Is.EqualTo(TerminalOpenResult.ActionAlreadyDone));
+
+            Assert.That(session.Open(2, out _), Is.EqualTo(TerminalOpenResult.ActionBlocked), "puzzle via IPuzzleQuery");
+            puzzleSolved = true;
+            Assert.That(session.Open(2, out _), Is.EqualTo(TerminalOpenResult.ActionExecuted));
+            Assert.That(session.Open(3, out var dialogue), Is.EqualTo(TerminalOpenResult.StartDialogue));
+            Assert.That(dialogue.SequenceId, Is.EqualTo("seq.ch04_teo_talk"));
+            Assert.That(session.Open(9, out _), Is.EqualTo(TerminalOpenResult.InvalidIndex));
         }
 
         [Test]
         public void RejectsMalformedTerminals()
         {
             Assert.That(() => TerminalDefinition.FromJson("{\"id\":\"term.x\"}"), Throws.InstanceOf<FormatException>());
-            Assert.That(() => TerminalDefinition.FromJson("{\"id\":\"term.x\",\"root\":[{\"type\":\"teleport\"}]}"), Throws.InstanceOf<FormatException>());
+            Assert.That(() => TerminalDefinition.FromJson("{\"id\":\"x\",\"root\":[]}"), Throws.InstanceOf<FormatException>(), "id must be term.*");
+            Assert.That(() => TerminalDefinition.FromJson("{\"id\":\"term.x\",\"root\":[{\"type\":\"teleport\",\"label_en\":\"a\",\"label_de\":\"b\"}]}"), Throws.InstanceOf<FormatException>());
+            Assert.That(() => TerminalDefinition.FromJson("{\"id\":\"term.x\",\"root\":[{\"type\":\"action\",\"label_en\":\"a\",\"label_de\":\"b\",\"effect\":\"open the door\"}]}"), Throws.InstanceOf<FormatException>());
         }
     }
 }

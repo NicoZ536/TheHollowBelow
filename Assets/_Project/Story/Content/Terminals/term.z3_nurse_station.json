@@ -1,0 +1,11 @@
+{
+  "id": "term.z3_nurse_station",
+  "location": "l2_nurse_station",
+  "header": "CARENET 4 · CLINICAL WING L2 · STATION 2",
+  "login": { "user": "station2", "password": "442", "hint_doc": "doc.ch03_teo_room_note" },
+  "root": [
+    { "type": "document", "label_en": "Alerts", "label_de": "Alarme", "doc": "doc.ch03_nurse_station_terminal" },
+    { "type": "document", "label_en": "Subject roster", "label_de": "Probandenliste", "doc": "doc.ch03_subject_roster" },
+    { "type": "document", "label_en": "Handover notes", "label_de": "Übergabenotizen", "doc": "doc.ch03_handover_notes" }
+  ]
+}

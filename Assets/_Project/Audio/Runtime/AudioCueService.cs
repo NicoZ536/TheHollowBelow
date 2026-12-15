@@ -183,6 +183,16 @@ namespace HollowBelow.Audio
 
         public bool IsPlaying(AudioHandle handle) => Find(handle) != null;
 
+        /// <summary>Signed pitch and band limits of a playing cue (tape analysis). Negative pitch plays backwards.</summary>
+        internal void SetVoiceShape(AudioHandle handle, float pitch, float lowPassHz, float highPassHz)
+        {
+            var voice = Find(handle);
+            if (voice == null) return;
+            voice.Source.pitch = pitch;
+            voice.MaxLowPassHz = Mathf.Clamp(lowPassHz, 10f, 22000f);
+            voice.HighPass.cutoffFrequency = Mathf.Clamp(highPassHz, 10f, 22000f);
+        }
+
         /// <summary>Changes the instance volume (0..1) of a playing cue, e.g. ambience layer weights.</summary>
         internal void SetVolume(AudioHandle handle, float volume01)
         {
@@ -273,6 +283,7 @@ namespace HollowBelow.Audio
                 }
             }
             if (!_bus.UsesMixer && AudioBusMixer.IsWorld(def.Group) && _bus.WorldLowPassHz < cutoff) cutoff = _bus.WorldLowPassHz;
+            if (voice.MaxLowPassHz < cutoff) cutoff = voice.MaxLowPassHz;
             voice.Source.volume = Mathf.Clamp01(gain);
             voice.LowPass.cutoffFrequency = cutoff;
         }

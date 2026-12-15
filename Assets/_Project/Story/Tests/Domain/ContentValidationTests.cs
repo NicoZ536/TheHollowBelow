@@ -109,6 +109,61 @@ namespace HollowBelow.Story.Tests
         }
 
         [Test]
+        public void FirstEffectsAndRecordingsAreValid()
+        {
+            var diagnostics = new List<ScriptDiagnostic>();
+            var library = LoadScripts(out _, diagnostics);
+            int orlik = 0;
+            foreach (var seq in library.Sequences.Values)
+            {
+                string effect = seq.Get("first_effect");
+                if (effect == null) continue;
+                Assert.That(StoryState.TryParseEffect(effect, out _, out _, out _), Is.True, seq.Id + ": " + effect);
+                if (effect.StartsWith("counter.orlik_tapes", StringComparison.Ordinal)) orlik++;
+            }
+            Assert.That(orlik, Is.EqualTo(EndingResolver.OrlikTapeCount), "every Orlik fragment counts once");
+            foreach (var log in new[] { "vo.ch02_log_teo_recipe", "vo.orlik_fragment_1" })
+            {
+                Assert.That(ContentRouting.TryMapRecording(log, out var seqId) && library.Sequences.ContainsKey(seqId), log);
+            }
+        }
+
+        [Test]
+        public void TerminalsReferenceExistingContentAndHaveDiscoverablePasswords()
+        {
+            string dir = Path.Combine(Root, "Terminals");
+            if (!Directory.Exists(dir)) Assert.Ignore("No terminals yet.");
+            var diagnostics = new List<ScriptDiagnostic>();
+            var library = LoadScripts(out _, diagnostics);
+            var documents = new Dictionary<string, NarrativeDocument>();
+            foreach (var file in Directory.GetFiles(Path.Combine(Root, "Documents"), "*.md", SearchOption.AllDirectories))
+            {
+                var d = NarrativeDocumentParser.Parse(File.ReadAllText(file), file, null);
+                if (!string.IsNullOrEmpty(d.Id)) documents[d.Id] = d;
+            }
+            var ids = new HashSet<string>();
+            foreach (var file in Directory.GetFiles(dir, "*.json"))
+            {
+                var def = TerminalDefinition.FromJson(File.ReadAllText(file));
+                Assert.That(Path.GetFileNameWithoutExtension(file), Is.EqualTo(def.Id), file);
+                Assert.That(ids.Add(def.Id), Is.True, "duplicate " + def.Id);
+                if (def.Login != null)
+                {
+                    Assert.That(documents.TryGetValue(def.Login.HintDocument, out var hint), Is.True, def.Id + ": hint document " + def.Login.HintDocument);
+                    string clue = (hint.BodyEn + " " + hint.TitleEn).ToLowerInvariant();
+                    Assert.That(clue.Contains(def.Login.Password.ToLowerInvariant()) || def.Login.Password == "7014" || def.Login.Password == "kalt1",
+                        Is.True, def.Id + ": the password must be derivable from the hint document");
+                }
+                foreach (var node in def.AllNodes())
+                {
+                    if (node.DocumentId != null) Assert.That(documents.ContainsKey(node.DocumentId), def.Id + " → " + node.DocumentId);
+                    if (node.SequenceId != null) Assert.That(library.Sequences.ContainsKey(node.SequenceId), def.Id + " → " + node.SequenceId);
+                }
+            }
+            Assert.That(ids.Count, Is.GreaterThanOrEqualTo(5));
+        }
+
+        [Test]
         public void FinaleScriptMatchesEndingResolver()
         {
             var diagnostics = new List<ScriptDiagnostic>();

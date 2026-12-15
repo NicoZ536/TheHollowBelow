@@ -19,6 +19,7 @@ namespace HollowBelow.Story
         [SerializeField] private StoryContentFile[] _documents = Array.Empty<StoryContentFile>();
         [SerializeField] private StoryContentFile[] _localization = Array.Empty<StoryContentFile>();
         [SerializeField] private StoryContentFile _speakers = new StoryContentFile();
+        [SerializeField] private StoryContentFile[] _terminals = Array.Empty<StoryContentFile>();
 
         /// <summary>.hollow scripts (Content/Dialogue/**).</summary>
         public IReadOnlyList<StoryContentFile> Dialogue => _dialogue ?? Array.Empty<StoryContentFile>();
@@ -32,16 +33,21 @@ namespace HollowBelow.Story
         /// <summary>Speaker register (Content/speakers.tsv); empty text when missing.</summary>
         public StoryContentFile Speakers => _speakers;
 
+        /// <summary>Terminal definitions (Content/Terminals/*.json, ADR-023).</summary>
+        public IReadOnlyList<StoryContentFile> Terminals => _terminals ?? Array.Empty<StoryContentFile>();
+
         /// <summary>Replaces the content. Editor builder only. Returns false when nothing changed.</summary>
-        internal bool SetContent(StoryContentFile[] dialogue, StoryContentFile[] documents, StoryContentFile[] localization, StoryContentFile speakers)
+        internal bool SetContent(StoryContentFile[] dialogue, StoryContentFile[] documents, StoryContentFile[] localization, StoryContentFile speakers, StoryContentFile[] terminals)
         {
             dialogue = dialogue ?? Array.Empty<StoryContentFile>();
             documents = documents ?? Array.Empty<StoryContentFile>();
             localization = localization ?? Array.Empty<StoryContentFile>();
             speakers = speakers ?? new StoryContentFile();
+            terminals = terminals ?? Array.Empty<StoryContentFile>();
 
             bool changed = !SameFiles(_dialogue, dialogue) || !SameFiles(_documents, documents) ||
-                           !SameFiles(_localization, localization) || _speakers == null || !_speakers.ContentEquals(speakers);
+                           !SameFiles(_localization, localization) || _speakers == null || !_speakers.ContentEquals(speakers) ||
+                           !SameFiles(_terminals, terminals);
             if (!changed)
             {
                 return false;
@@ -51,6 +57,7 @@ namespace HollowBelow.Story
             _documents = documents;
             _localization = localization;
             _speakers = speakers;
+            _terminals = terminals;
             return true;
         }
 

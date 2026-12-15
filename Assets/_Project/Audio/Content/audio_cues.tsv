@@ -328,3 +328,9 @@ sfx.vox.relay_playback_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.ho
 sfx.vox.relay_playback_stop	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): vox relay playback stop	record/design	missing
 sfx.weatherlock.hydraulic_release	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): weatherlock hydraulic release	record/design	missing
 sfx.weatherlock.hydraulic_stall	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): weatherlock hydraulic stall	record/design	missing
+sfx.recorder.tape_noise	SFX/World	2D	yes	1	0	0	-20	60	Tape analysis: tape hiss / noise bed (loop)	record	missing
+sfx.recorder.mains_hum	SFX/World	2D	yes	1	0	0	-24	60	Tape analysis: 50 Hz mains hum on old recordings (loop, removed by notch)	synth	missing
+sfx.recorder.playback_device	SFX/Player	3D-near	no	2	0.3	8	-16	70	Field recorder speaker colouring for playback (impulse/click)	record	missing
+sfx.radio.interference_hunter	SFX/Player	2D	no	6	0	0	-18	50	Radio: Hunter's channel-2 transmissions bleeding into Ada's radio	design	missing
+sfx.radio.channel_switch	SFX/Player	2D	no	2	0	0	-22	80	Radio channel switch click	record	missing
+sfx.radio.power	SFX/Player	2D	no	2	0	0	-22	80	Radio on/off	record	missing
