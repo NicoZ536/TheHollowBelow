@@ -1,0 +1,58 @@
+{
+  "_comment": "QA thresholds (Owner: qa-integration). Source: docs/PERFORMANCE_REQUIREMENTS.md §2, §5, §7, §9, §10.2. Top level = defaults (long-run/soak); 'scenarios' = overrides per benchmark id. Hard limits fail a run, soft limits warn. Keep in sync with HollowBelow.QA.Perf.BenchmarkCriteria (checked by Tools/DotNetHarness/QA.Tests).",
+  "frame_budget_ms": 33.3,
+  "min_avg_fps": 30.0,
+  "target_avg_fps": 40.0,
+  "min_one_percent_low_fps": 25.0,
+  "max_p99_frame_ms": 33.3,
+  "max_frame_ms": 0,
+  "sustained_window_s": 2.0,
+  "max_sustained_drops": 0,
+  "hitch_ms": 100.0,
+  "max_hitches_after_warmup": 2,
+  "warmup_s": 60.0,
+  "max_memory_slope_mb_per_min": 2.0,
+  "max_peak_reserved_mb": 3000.0,
+  "max_avg_gc_alloc_bytes": 1024.0,
+  "max_perf_degradation_pct": 10.0,
+  "trend_window_s": 180.0,
+  "max_load_time_s": 15.0,
+  "max_errors": 0,
+  "tier_tolerance": 0.98,
+  "scenarios": {
+    "_comment": "PERFORMANCE_REQUIREMENTS §10.1/§10.2: 10 s warm-up, avg >= 40 FPS in BM-01/02/05/08, >= 33 FPS in BM-03/04/07, P99 <= 33.3 ms everywhere, no frame > 50 ms in BM-06.",
+    "BM-01": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 40.0
+    },
+    "BM-02": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 40.0
+    },
+    "BM-03": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 33.0
+    },
+    "BM-04": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 33.0
+    },
+    "BM-05": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 40.0
+    },
+    "BM-06": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 30.0,
+      "max_frame_ms": 50.0
+    },
+    "BM-07": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 33.0
+    },
+    "BM-08": {
+      "warmup_s": 10.0,
+      "min_avg_fps": 40.0
+    }
+  }
+}
