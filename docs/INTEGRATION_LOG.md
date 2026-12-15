@@ -38,6 +38,15 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Zyklus 3b: QA verifiziert, Spawn-ID-Schema
+- **qa-integration @ 0e74a9b** (Q-08 erledigt): Lead-Simulation PR-Merge mit main ergibt keine Konflikte, Besitz 0 Verstöße, Meta/Assemblies/Layout
+  fehlerfrei, **7/7 Harnesses, 566 Tests grün**. Der PR wartet ausschließlich auf die Freigabe durch den Projektinhaber (Arbeitsregel der Session).
+- **Spawn-IDs:** world verwendet bereits `spawn.<zone>_<archetype>_<n>` (z. B. `spawn.z2_listener_1`). Der Contract-Kommentar
+  von `EnemySpawnMarker` wurde daran angepasst, eine Umbenennung entfällt.
+- world-environment und QA warten vor neuen Arbeitspaketen auf die Freigabe ihres Nutzers.
+
+---
+
 ## 2026-12-15 – Koordinationszyklus 3: Merge rendering (#90), story-audio (#91), gameplay-ai (#93); Contracts 0.5.0
 - **Simulierter Gesamt-Merge** main + gameplay + rendering + story + qa: konfliktfrei; 41 Assemblies, Meta- und Layout-Check fehlerfrei.
   Rendering ist vollständig nach `Assets/_Project/Rendering|Performance` umgezogen (#51 erledigt). Der doppelte Assembly-Name ist weg.
