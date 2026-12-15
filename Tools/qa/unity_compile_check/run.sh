@@ -29,7 +29,11 @@ if [ -n "$UNEXPECTED" ]; then
   echo "$UNEXPECTED" | head -20
   echo "--- MSBuild reference diagnostics:"
   echo "$OUT" | grep -E "warning MSB|MSB3245|MSB3243|Could not resolve" | sort -u | head -20 || true
-  dotnet --version
+  (cd "$HERE" && echo "sdk: $(dotnet --version)")
+  head -c 400 "$HERE/refs/UnityRefs.props"; echo
+  ls -la "$REFDIR/UnityEngine.CoreModule.dll" || true
+  head -c 4 "$REFDIR/UnityEngine.CoreModule.dll" | od -c | head -1 || true
+  (cd "$HERE" && dotnet build -nologo -v:n 2>&1 | grep -iE "CoreModule|ResolveAssemblyReference|primary reference" | head -15) || true
   echo "QA UNITY COMPILE CHECK FAILED"; exit 1
 fi
 if ! echo "$OUT" | grep -qE ' error |Build succeeded'; then echo "$OUT" | tail -20; echo "QA UNITY COMPILE CHECK: build did not run"; exit 1; fi
