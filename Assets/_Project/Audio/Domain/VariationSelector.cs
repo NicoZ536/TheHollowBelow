@@ -14,6 +14,7 @@ namespace HollowBelow.Audio.Domain
         private readonly IRandomSource _random;
         private readonly Queue<int> _history = new Queue<int>();
         private readonly List<int> _bag = new List<int>();
+        private readonly List<int> _candidates = new List<int>();
         private int _sequentialIndex = -1;
         private int _lastPick = -1;
 
@@ -52,7 +53,8 @@ namespace HollowBelow.Audio.Domain
         private int NextNoRepeat()
         {
             int depth = Math.Max(1, _noRepeatDepth);
-            var candidates = new List<int>(_count);
+            var candidates = _candidates;
+            candidates.Clear();
             for (int i = 0; i < _count; i++)
             {
                 if (!_history.Contains(i)) candidates.Add(i);

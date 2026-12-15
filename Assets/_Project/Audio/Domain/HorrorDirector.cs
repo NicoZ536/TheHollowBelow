@@ -96,7 +96,8 @@ namespace HollowBelow.Audio.Domain
 
         private readonly List<HorrorEventSpec> _catalog;
         private readonly IRandomSource _random;
-        private readonly Dictionary<string, float> _cooldowns = new Dictionary<string, float>();
+        private readonly float[] _cooldowns;
+        private readonly List<HorrorEventSpec> _eligible = new List<HorrorEventSpec>();
         private readonly Queue<bool> _recentCues = new Queue<bool>(); // true = phantom
         private readonly Queue<string> _recentIds = new Queue<string>();
         private float _sinceLast = float.PositiveInfinity;
@@ -106,6 +107,7 @@ namespace HollowBelow.Audio.Domain
         public HorrorDirector(IEnumerable<HorrorEventSpec> catalog, IRandomSource random)
         {
             _catalog = new List<HorrorEventSpec>(catalog ?? throw new ArgumentNullException(nameof(catalog)));
+            _cooldowns = new float[_catalog.Count];
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _budget = BudgetMax * 0.5f;
         }
@@ -134,8 +136,7 @@ namespace HollowBelow.Audio.Domain
             _sinceLast += deltaTime;
             if (_lull > 0f) _lull = Math.Max(0f, _lull - deltaTime);
             _budget = Math.Min(BudgetMax, _budget + BudgetRefillPerMinute * deltaTime / 60f);
-            var keys = new List<string>(_cooldowns.Keys);
-            foreach (var key in keys) _cooldowns[key] = Math.Max(0f, _cooldowns[key] - deltaTime);
+            for (int i = 0; i < _cooldowns.Length; i++) if (_cooldowns[i] > 0f) _cooldowns[i] = Math.Max(0f, _cooldowns[i] - deltaTime);
 
             if (!IsAllowed(context)) return null;
 
@@ -162,7 +163,8 @@ namespace HollowBelow.Audio.Domain
         public bool IsEligible(HorrorEventSpec spec, HorrorContext context)
         {
             if (spec.Escalation > _budget) return false;
-            if (_cooldowns.TryGetValue(spec.Id, out var cd) && cd > 0f) return false;
+            int index = _catalog.IndexOf(spec);
+            if (index >= 0 && _cooldowns[index] > 0f) return false;
             if (_recentIds.Contains(spec.Id)) return false;
             if (context.Tension < spec.MinTension || context.Tension > spec.MaxTension) return false;
             if (context.Susceptibility < spec.MinSusceptibility) return false;
@@ -179,19 +181,21 @@ namespace HollowBelow.Audio.Domain
         private HorrorEventSpec Pick(HorrorContext context)
         {
             float total = 0f;
-            var eligible = new List<HorrorEventSpec>();
-            foreach (var spec in _catalog)
+            var eligible = _eligible;
+            eligible.Clear();
+            for (int i = 0; i < _catalog.Count; i++)
             {
+                var spec = _catalog[i];
                 if (!IsEligible(spec, context) || spec.Weight <= 0f) continue;
                 eligible.Add(spec);
                 total += spec.Weight;
             }
             if (eligible.Count == 0) return null;
             float roll = _random.NextFloat() * total;
-            foreach (var spec in eligible)
+            for (int i = 0; i < eligible.Count; i++)
             {
-                roll -= spec.Weight;
-                if (roll <= 0f) return spec;
+                roll -= eligible[i].Weight;
+                if (roll <= 0f) return eligible[i];
             }
             return eligible[eligible.Count - 1];
         }
@@ -200,7 +204,8 @@ namespace HollowBelow.Audio.Domain
         {
             _sinceLast = 0f;
             _budget -= spec.Escalation;
-            _cooldowns[spec.Id] = spec.CooldownSeconds;
+            int index = _catalog.IndexOf(spec);
+            if (index >= 0) _cooldowns[index] = spec.CooldownSeconds;
             _recentIds.Enqueue(spec.Id);
             while (_recentIds.Count > 3) _recentIds.Dequeue();
             if (spec.Escalation >= 3) _lull = LullAfterShockSeconds;

@@ -62,13 +62,19 @@ namespace HollowBelow.Audio.Domain
         private readonly Dictionary<string, float> _rate = new Dictionary<string, float>();
         private readonly Dictionary<string, float> _lastRelease = new Dictionary<string, float>();
 
+        private readonly string[] _targets;
+
         public DuckingModel(IEnumerable<DuckingRule> rules)
         {
             _rules = new List<DuckingRule>(rules ?? throw new ArgumentNullException(nameof(rules)));
+            var targets = new List<string>();
             foreach (var rule in _rules)
             {
-                if (!_currentDb.ContainsKey(rule.Target)) _currentDb[rule.Target] = 0f;
+                if (_currentDb.ContainsKey(rule.Target)) continue;
+                _currentDb[rule.Target] = 0f;
+                targets.Add(rule.Target);
             }
+            _targets = targets.ToArray();
         }
 
         /// <summary>The rule set from AUDIO_ARCHITECTURE.md 5.1. Creatures are never ducked by dialogue.</summary>
@@ -96,7 +102,7 @@ namespace HollowBelow.Audio.Domain
             });
         }
 
-        public IEnumerable<string> Targets => _currentDb.Keys;
+        public IReadOnlyList<string> Targets => _targets;
 
         public void SetTrigger(string trigger, bool active)
         {
@@ -117,8 +123,9 @@ namespace HollowBelow.Audio.Domain
             float depth = 0f;
             attack = 0f;
             DuckingRule deepest = null;
-            foreach (var rule in _rules)
+            for (int i = 0; i < _rules.Count; i++)
             {
+                var rule = _rules[i];
                 if (rule.Target != target || !_activeTriggers.Contains(rule.Trigger)) continue;
                 if (rule.DepthDb < depth)
                 {
@@ -141,9 +148,9 @@ namespace HollowBelow.Audio.Domain
         /// </summary>
         public void Update(float deltaTime)
         {
-            var targets = new List<string>(_currentDb.Keys);
-            foreach (var target in targets)
+            for (int t = 0; t < _targets.Length; t++)
             {
+                string target = _targets[t];
                 float goal = GetTargetDb(target, out float attack, out float release);
                 float current = _currentDb[target];
                 if (!_goal.TryGetValue(target, out float previousGoal) || Math.Abs(previousGoal - goal) > 0.001f)
