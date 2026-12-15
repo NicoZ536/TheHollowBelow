@@ -1,0 +1,36 @@
+<!-- THE HOLLOW BELOW - QA .NET harness (Owner: qa-integration, Session 6).
+     Compiles the engine-independent QA sources from Assets/_Project/QA/Runtime/Perf
+     and runs their NUnit tests without a Unity editor or licence:
+       dotnet test Tools/DotNetHarness/QA.Tests -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>HollowBelow.QA.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_Project/QA/Runtime/Perf/**/*.cs" Link="QA/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- Integration: engine-independent sources of other sessions are compiled in when present
+       (e.g. on an integration candidate branch). Each detected system enables a THB_HAS_* define,
+       which switches on the matching QA acceptance tests in Acceptance/. -->
+  <ItemGroup>
+    <ThbRenderingCore Include="../../../Assets/**/Rendering/Core/**/*.cs" />
+    <Compile Include="@(ThbRenderingCore)" Link="Integration/Rendering/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="ThbDetectSystems" BeforeTargets="CoreCompile">
+    <PropertyGroup Condition="'@(ThbRenderingCore)' != ''">
+      <DefineConstants>$(DefineConstants);THB_HAS_RENDERING_CORE</DefineConstants>
+    </PropertyGroup>
+    <Message Importance="high" Text="QA harness: rendering core detected (@(ThbRenderingCore->Count()) files)" Condition="'@(ThbRenderingCore)' != ''" />
+    <Message Importance="high" Text="QA harness: rendering core NOT present - its acceptance tests are not compiled" Condition="'@(ThbRenderingCore)' == ''" />
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+</Project>

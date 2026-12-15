@@ -1,0 +1,21 @@
+{
+    "name": "HollowBelow.QA.Tests.PlayMode",
+    "rootNamespace": "HollowBelow.QA.Tests",
+    "references": [
+        "HollowBelow.QA.Runtime",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,16 @@
+{
+    "name": "HollowBelow.QA.Runtime",
+    "rootNamespace": "HollowBelow.QA",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || DEVELOPMENT_BUILD || THB_QA"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,19 @@
+{
+  "_comment": "QA default thresholds (Session 6). Replace by the values from PERFORMANCE_REQUIREMENTS.md once Session 1 publishes it; keep keys stable. Hard limits fail a run, soft limits only warn.",
+  "frame_budget_ms": 33.333,
+  "min_avg_fps": 30.0,
+  "target_avg_fps": 40.0,
+  "min_one_percent_low_fps": 25.0,
+  "sustained_window_s": 2.0,
+  "max_sustained_drops": 0,
+  "hitch_ms": 100.0,
+  "max_hitches_after_warmup": 2,
+  "warmup_s": 60.0,
+  "max_memory_slope_mb_per_min": 2.0,
+  "max_peak_reserved_mb": 4096.0,
+  "max_perf_degradation_pct": 10.0,
+  "trend_window_s": 180.0,
+  "max_load_time_s": 15.0,
+  "max_errors": 0,
+  "tier_tolerance": 0.98
+}

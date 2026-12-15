@@ -1,0 +1,20 @@
+{
+  "_comment": "Integration rules for qa_integration_check.py (Owner: qa-integration). Assembly names are regexes. Align with ARCHITECTURE.md once Session 1 publishes the final assembly list.",
+  "large_file_mb": 5,
+  "forbidden_references": [
+    {"from": "HollowBelow\\.Core(\\..*)?", "to": "HollowBelow\\.(?!Core(\\.|$)).*", "reason": "Core is the bottom layer and must not depend on feature or test assemblies"},
+    {"from": "HollowBelow\\.Contracts(\\..*)?", "to": "HollowBelow\\.(?!Core(\\.|$)|Contracts(\\.|$)).*", "reason": "Contracts may only depend on Core"},
+    {"from": "HollowBelow\\.(?!QA)(?!.*Tests)(?!.*Editor).*", "to": "HollowBelow\\.QA.*", "reason": "game code must not depend on QA tooling"},
+    {"from": "HollowBelow\\.(?!.*Tests)(?!.*Editor).*", "to": ".*\\.Tests(\\..*)?", "reason": "runtime code must not reference test assemblies"},
+    {"from": "HollowBelow\\.(?!.*Editor)(?!.*Tests).*", "to": ".*\\.Editor(\\..*)?", "reason": "runtime code must not reference editor assemblies (breaks player builds)"}
+  ],
+  "single_owner_types": {
+    ".*EventBus": ["Assets/_Project/Core/"],
+    ".*Save(Service|Manager|System)": ["Assets/_Project/Core/"],
+    ".*Settings(Service|Manager)": ["Assets/_Project/Core/"],
+    ".*ServiceRegistry|ServiceLocator": ["Assets/_Project/Core/"],
+    ".*GameStateMachine": ["Assets/_Project/Core/"],
+    ".*TickScheduler": ["Assets/_Project/Core/"]
+  },
+  "cs_without_asmdef_allowed": ["Assets/Editor/", "Assets/ThirdParty/", "Assets/Plugins/"]
+}
