@@ -77,7 +77,7 @@ namespace HollowBelow.UI.Tests
                 var keys = new List<string> { o.LabelKey };
                 foreach (var c in o.Choices) keys.Add(c.LabelKey);
                 if (o.Control == OptionControl.Action) keys.Add(o.ActionLabelKey);
-                keys.Add("ui.shell.options.page." + o.Page);
+                keys.Add("ui.shell.options.page." + o.Page.ToString().ToLowerInvariant());
                 foreach (var k in keys)
                     if (string.IsNullOrEmpty(Text(k, "en")) || string.IsNullOrEmpty(Text(k, "de"))) missing.Add(k);
             }

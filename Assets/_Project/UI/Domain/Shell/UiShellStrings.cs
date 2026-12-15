@@ -8,7 +8,7 @@ namespace HollowBelow.UI.Domain
     /// <summary>
     /// English/German texts of the UI shell. The localization service (story-audio) is asked first; these are the
     /// fallbacks and the source of <c>UI/Localization/ui_shell.tsv</c> (generated, same format as story-audio's tables).
-    /// The content warning follows STORY_BIBLE §11 and is to be confirmed by story-audio (canon owner).
+    /// The content warning text was confirmed by story-audio (canon owner, #135).
     /// </summary>
     public static class UiShellStrings
     {
@@ -21,8 +21,8 @@ namespace HollowBelow.UI.Domain
 
             // ---- warning
             A("ui.shell.warning.title", "Before you begin", "Bevor du beginnst");
-            A("ui.shell.warning.content", "The Hollow Below is a psychological horror game. It contains death, violence (mostly heard, not shown), self-harm, unethical human experiments, themes of loss and guilt, and sudden loud sounds.",
-              "The Hollow Below ist ein psychologisches Horrorspiel. Es enthält Tod, Gewalt (überwiegend hörbar, nicht gezeigt), Selbstverletzung, unethische Menschenversuche, Themen wie Verlust und Schuld sowie plötzliche laute Geräusche.");
+            A("ui.shell.warning.content", "The Hollow Below is a psychological horror game. It contains death and dead bodies, violence (mostly heard, not shown), self-harm, a fatal house fire, unethical human experiments, themes of loss and guilt, sudden loud sounds, and sustained ringing and low humming tones.",
+              "The Hollow Below ist ein psychologisches Horrorspiel. Es enthält Tod und Leichen, Gewalt (überwiegend hörbar, nicht gezeigt), Selbstverletzung, einen tödlichen Wohnungsbrand, unethische Menschenversuche, Themen wie Verlust und Schuld, plötzliche laute Geräusche sowie anhaltende Pfeif- und Brummtöne.");
             A("ui.shell.warning.photosensitivity", "Photosensitivity warning: some scenes contain flickering lights and flashes. You can reduce them in Options › Accessibility › Reduce flashing.",
               "Photosensitivitätswarnung: Einige Szenen enthalten flackerndes Licht und Blitze. Du kannst sie unter Optionen › Barrierefreiheit › Blitze reduzieren abschwächen.");
             A("ui.shell.warning.continue", "Continue", "Weiter");
@@ -73,12 +73,12 @@ namespace HollowBelow.UI.Domain
             A("ui.shell.off", "Off", "Aus");
             A("ui.shell.options.title", "Options", "Optionen");
             A("ui.shell.options.reset_page", "Reset page", "Seite zurücksetzen");
-            A("ui.shell.options.page.Graphics", "Graphics", "Grafik");
-            A("ui.shell.options.page.Audio", "Audio", "Audio");
-            A("ui.shell.options.page.Controls", "Controls", "Steuerung");
-            A("ui.shell.options.page.Gameplay", "Gameplay", "Spiel");
-            A("ui.shell.options.page.Accessibility", "Accessibility", "Barrierefreiheit");
-            A("ui.shell.options.page.Language", "Language", "Sprache");
+            A("ui.shell.options.page.graphics", "Graphics", "Grafik");
+            A("ui.shell.options.page.audio", "Audio", "Audio");
+            A("ui.shell.options.page.controls", "Controls", "Steuerung");
+            A("ui.shell.options.page.gameplay", "Gameplay", "Spiel");
+            A("ui.shell.options.page.accessibility", "Accessibility", "Barrierefreiheit");
+            A("ui.shell.options.page.language", "Language", "Sprache");
 
             // ---- option labels (ui.option.<key>) and choices (ui.option.<key>.<value>)
             A("ui.option.gfx.quality_tier", "Quality", "Qualität");

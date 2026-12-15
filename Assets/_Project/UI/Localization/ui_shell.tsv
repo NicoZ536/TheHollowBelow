@@ -117,12 +117,12 @@ ui.shell.main.options	Options	Optionen
 ui.shell.main.quit	Quit	Beenden
 ui.shell.off	Off	Aus
 ui.shell.on	On	An
-ui.shell.options.page.Accessibility	Accessibility	Barrierefreiheit
-ui.shell.options.page.Audio	Audio	Audio
-ui.shell.options.page.Controls	Controls	Steuerung
-ui.shell.options.page.Gameplay	Gameplay	Spiel
-ui.shell.options.page.Graphics	Graphics	Grafik
-ui.shell.options.page.Language	Language	Sprache
+ui.shell.options.page.accessibility	Accessibility	Barrierefreiheit
+ui.shell.options.page.audio	Audio	Audio
+ui.shell.options.page.controls	Controls	Steuerung
+ui.shell.options.page.gameplay	Gameplay	Spiel
+ui.shell.options.page.graphics	Graphics	Grafik
+ui.shell.options.page.language	Language	Sprache
 ui.shell.options.reset_page	Reset page	Seite zurücksetzen
 ui.shell.options.title	Options	Optionen
 ui.shell.pause.load	Load game	Spiel laden
@@ -132,7 +132,7 @@ ui.shell.pause.quit	Quit game	Spiel beenden
 ui.shell.pause.resume	Resume	Weiterspielen
 ui.shell.pause.title	Paused	Pause
 ui.shell.warning.accessibility	Accessibility options	Barrierefreiheit
-ui.shell.warning.content	The Hollow Below is a psychological horror game. It contains death, violence (mostly heard, not shown), self-harm, unethical human experiments, themes of loss and guilt, and sudden loud sounds.	The Hollow Below ist ein psychologisches Horrorspiel. Es enthält Tod, Gewalt (überwiegend hörbar, nicht gezeigt), Selbstverletzung, unethische Menschenversuche, Themen wie Verlust und Schuld sowie plötzliche laute Geräusche.
+ui.shell.warning.content	The Hollow Below is a psychological horror game. It contains death and dead bodies, violence (mostly heard, not shown), self-harm, a fatal house fire, unethical human experiments, themes of loss and guilt, sudden loud sounds, and sustained ringing and low humming tones.	The Hollow Below ist ein psychologisches Horrorspiel. Es enthält Tod und Leichen, Gewalt (überwiegend hörbar, nicht gezeigt), Selbstverletzung, einen tödlichen Wohnungsbrand, unethische Menschenversuche, Themen wie Verlust und Schuld, plötzliche laute Geräusche sowie anhaltende Pfeif- und Brummtöne.
 ui.shell.warning.continue	Continue	Weiter
 ui.shell.warning.photosensitivity	Photosensitivity warning: some scenes contain flickering lights and flashes. You can reduce them in Options › Accessibility › Reduce flashing.	Photosensitivitätswarnung: Einige Szenen enthalten flackerndes Licht und Blitze. Du kannst sie unter Optionen › Barrierefreiheit › Blitze reduzieren abschwächen.
 ui.shell.warning.title	Before you begin	Bevor du beginnst

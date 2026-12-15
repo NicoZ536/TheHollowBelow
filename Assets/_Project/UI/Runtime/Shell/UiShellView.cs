@@ -232,7 +232,7 @@ namespace HollowBelow.UI
             foreach (OptionPage page in Enum.GetValues(typeof(OptionPage)))
             {
                 var captured = page;
-                var tab = AddButton(tabs, "ui.shell.options.page." + page, () => { m_Page = captured; m_FocusName = "tab-" + captured; Show(ShellScreen.Options); }, true, "tab-" + page);
+                var tab = AddButton(tabs, "ui.shell.options.page." + page.ToString().ToLowerInvariant(), () => { m_Page = captured; m_FocusName = "tab-" + captured; Show(ShellScreen.Options); }, true, "tab-" + page);
                 if (page == m_Page) tab.AddToClassList("hb-button--active");
                 if (firstTab == null) firstTab = tab;
                 if (m_FocusName == tab.name) focus = tab;
