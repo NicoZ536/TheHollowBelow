@@ -39,16 +39,19 @@ Hinweis Speicher: Der Benchmark misst `PerformanceSnapshot.TotalUsedMemoryBytes`
 
 Kanonisch sind die Benchmark-Szenarien aus PERFORMANCE_REQUIREMENTS §10.1 (Zonen-IDs: `Contracts.Ids.ZoneIds`, ADR-020; Abgrenzung QA ↔ Rendering: ADR-028 – Abnahme-Benchmarks, Soak und Thermik macht QA, der Kalibrierungs-Benchmark der Grafikoptimierung gehört rendering-performance). Abbildung der Szenen A–E aus dem QA-Auftrag:
 
-| Auftrag | Benchmark | Zone | Prüffokus |
-|---|---|---|---|
-| A Dunkler Korridor mit Taschenlampe | **BM-08** (Netz aus über `IPowerGridService`) | `zone.z2_level1` | Taschenlampen-Schatten, Volumetrik, Dunkelheit |
-| B Laborraum mit mehreren Lichtquellen | BM-01 / BM-02 | `zone.z2_level1`, `zone.z3_clinical` | Lichter, Draw Calls, Materialien |
-| C Verfolgung mit Gegner, Partikeln, Audio | BM-04 (Hunter + Listener + Watcher) + BM-03 (Staub, Partikel) | `zone.z6_galleries` | KI, Animation, Audio, Overdraw |
-| D Großer Raum mit vielen Objekten | BM-02, BM-05 (Wald bei Nacht) | `zone.z3_clinical`, `zone.z1_headframe` | Culling, Batching, Speicher |
-| E Anspruchsvolle Story-Sequenz | **BM-07** (CH03 Watcher-Einführung) | – (Startpunkt der Sequenz noch nicht im Contract) | Timeline, Audio-Schichten, Event-Kaskade |
-| (Streaming) | BM-06 | `zone.z2_level1` → `zone.z4_signal_lab` | Lade-Spikes, Speicher |
+| Auftrag | Benchmark | Zone / Raum (world.md §5b) | Strom | Prüffokus |
+|---|---|---|---|---|
+| A Dunkler Korridor mit Taschenlampe | **BM-08** | `zone.z2_level1`, Flur A (4 Pfadpunkte) | `grid.lab_main` **aus** | Taschenlampen-Schatten, Volumetrik, Dunkelheit |
+| B Laborraum mit mehreren Lichtquellen | BM-01 | `zone.z2_level1`, Empfang/Flur/Kantine (5 Punkte) | `grid.lab_main` an | Lichter, Schatten |
+| C Verfolgung mit Gegner, Partikeln, Audio | BM-04 (+ BM-03) | `zone.z6_galleries`, Förderhalle/Nordstrecke | – | KI, Animation, Audio, Overdraw |
+| D Großer Raum mit vielen Objekten | BM-02 | `zone.z3_clinical`, Probandenflügel (5 Punkte); sehr groß: z7 Resonance Chamber | `grid.lab_main` an | Draw Calls, Culling, Speicher |
+| E Anspruchsvolle Story-Sequenz | **BM-07** | `zone.z3_clinical`, Observationsraum (Watcher-Einführung) | `grid.lab_main` an | Timeline, Audio-Schichten, Event-Kaskade |
+| Außenbereich | BM-05 | `zone.z1_headframe`, Wald/Zechenplatz (5 Punkte) | – | Vegetation |
+| Streaming | BM-06 | `zone.z2_level1` → `zone.z4_signal_lab` | `grid.lab_main` an | Lade-Spikes, Speicher |
 
-Kamerapfad: Spawn-Points `spawn.bench_bm<NN>_p<MM>` (ISpawnPointRegistry), geliefert von world-environment (W-10, #73). Fehlt der Pfad, misst der Runner eine statische Ansicht und vermerkt `camera_path=missing` – nicht abnahmefähig. BM-07 und BM-08 laufen nur mit einem `BenchmarkScenario`-Asset (Zone/Startpunkt bzw. abzuschaltende Netze); die Standardwerte brechen mit klarer Fehlermeldung ab.
+`grid.lab_main` ist beim Spielstart **aus** (world.md §5); der Runner schaltet es je Szenario. BM-07 meldet derzeit „nicht durchführbar“, weil kein Contract den Start der CH03-Sequenz auslöst (story-audio) – eine reine Kamerafahrt wäre nicht die Story-Sequenz.
+
+Kamerapfad: Spawn-Points `spawn.bench_bm<NN>_p<MM>` (ISpawnPointRegistry), geliefert von world-environment (W-10, #73). Fehlt der Pfad, misst der Runner eine statische Ansicht und vermerkt `camera_path=missing` – nicht abnahmefähig. 
 
 Ausführung (QA-Development-Build oder Release-Build, §10.1 verlangt beide):
 

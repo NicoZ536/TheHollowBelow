@@ -76,6 +76,9 @@ namespace HollowBelow.QA.UnityIntegration
                 ["segment_s"] = segment.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ["graphics_profile"] = Arg(args, "-thb-profile") ?? "unspecified",
             });
+            // Lab levels (-1 … -3) start without power (docs/systems/world.md §5); a soak run in the dark would not be representative.
+            if (Game.Services.TryResolve(out IPowerGridService grids)) grids.SetPowered("grid.lab_main", true);
+            else _recorder.Mark("event:power_grid_service_missing");
             _session = new SoakSession(plan, this, _recorder.Mark);
             Debug.Log($"[QA] Soak run started: {minutes} min, zones {string.Join(",", scenarios)}, log {file}");
             _session.Start(Time.realtimeSinceStartupAsDouble);

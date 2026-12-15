@@ -88,7 +88,7 @@ namespace HollowBelow.QA.Benchmarking
                 {
                     yield return ActivateZone(scenario.zoneIds.Length > 0 ? scenario.zoneIds[0] : null, errors);
                     LoadPath(scenario, meta);
-                    SwitchPowerOff(scenario, meta, errors);
+                    SwitchPower(scenario, meta, errors);
                 }
                 for (int run = 0; errors.Count == 0 && run < criteria.RequiredRuns; run++)
                 {
@@ -241,17 +241,21 @@ namespace HollowBelow.QA.Benchmarking
             else if (_camera != null) _camera.transform.SetPositionAndRotation(pos, rot);
         }
 
-        private static void SwitchPowerOff(BenchmarkScenario scenario, Dictionary<string, string> meta, List<string> errors)
+        private static void SwitchPower(BenchmarkScenario scenario, Dictionary<string, string> meta, List<string> errors)
         {
             if (scenario.id == "BM-08" && scenario.powerGridsOff.Length == 0)
-                errors.Add("BM-08 needs powerGridsOff in its BenchmarkScenario asset (flashlight-only run)");
-            if (scenario.powerGridsOff.Length == 0) return;
+                errors.Add("BM-08 needs powerGridsOff (flashlight-only run)");
+            if (scenario.id == "BM-07")
+                errors.Add("BM-07: no contract exposes the CH03 story trigger yet (story-audio); a camera-only run would not be the story sequence");
+            if (scenario.powerGridsOn.Length == 0 && scenario.powerGridsOff.Length == 0) return;
             if (!Game.Services.TryResolve(out IPowerGridService grids))
             {
                 errors.Add("IPowerGridService is not registered (world-environment)");
                 return;
             }
+            foreach (var grid in scenario.powerGridsOn) grids.SetPowered(grid, true);
             foreach (var grid in scenario.powerGridsOff) grids.SetPowered(grid, false);
+            meta["power_grids_on"] = string.Join(",", scenario.powerGridsOn);
             meta["power_grids_off"] = string.Join(",", scenario.powerGridsOff);
         }
 
