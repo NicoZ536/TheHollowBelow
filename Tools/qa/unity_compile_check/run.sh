@@ -11,9 +11,17 @@ REFDIR="$HERE/refs/lib/netstandard2.0"
 COUNT=$(find "$REFDIR" -maxdepth 1 -name 'UnityEngine*.dll' 2>/dev/null | wc -l)
 echo "UnityEngine reference assemblies: $COUNT in $REFDIR"
 if [ "$COUNT" -lt 10 ]; then echo "QA UNITY COMPILE CHECK: UnityEngine references missing - download/unzip failed"; exit 1; fi
+{
+  echo '<Project><ItemGroup>'
+  for dll in "$REFDIR"/UnityEngine*.dll; do
+    name=$(basename "$dll" .dll)
+    echo "  <Reference Include=\"$name\"><HintPath>$dll</HintPath><Private>false</Private></Reference>"
+  done
+  echo '</ItemGroup></Project>'
+} > "$HERE/refs/UnityRefs.props"
 # Unity 6 APIs absent from the 2021.3 references (not defects):
 EXPECTED='refreshRateRatio'
-OUT="$(cd "$HERE" && dotnet build -nologo "-p:UnityRefDir=$REFDIR" 2>&1 || true)"
+OUT="$(cd "$HERE" && dotnet build -nologo 2>&1 || true)"
 ERRORS="$(echo "$OUT" | grep -E ' error ' | sed 's|^.*/Assets/|Assets/|; s| \[.*||' | sort -u || true)"
 echo "$ERRORS" | grep -E "$EXPECTED" | sed 's|^|expected (Unity 6 API): |' || true
 UNEXPECTED="$(echo "$ERRORS" | grep -vE "$EXPECTED" | grep -E ' error ' || true)"
