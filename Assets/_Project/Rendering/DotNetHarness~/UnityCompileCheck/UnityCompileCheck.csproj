@@ -22,6 +22,8 @@
     <Compile Include="../../Runtime/**/*.cs" />
     <Compile Include="../../Calibration/**/*.cs" />
     <Compile Include="../../../Performance/Runtime/**/*.cs" />
+    <Compile Include="../../../UI/Domain/**/*.cs" />
+    <Compile Include="../../../UI/Runtime/**/*.cs" />
     <Compile Include="UrpStubs.cs" />
   </ItemGroup>
   <ItemGroup>
