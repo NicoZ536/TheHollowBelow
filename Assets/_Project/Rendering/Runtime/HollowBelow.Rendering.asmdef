@@ -5,6 +5,7 @@
         "HollowBelow.Core",
         "HollowBelow.Core.Engine",
         "HollowBelow.Contracts",
+        "HollowBelow.Rendering.Domain",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"
     ],

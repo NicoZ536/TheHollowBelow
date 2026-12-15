@@ -8,9 +8,9 @@ Nur die Owner-Session ändert Dateien in diesem Ordner (siehe `docs/AGENT_PROTOC
 
 Konventionen: `docs/ARCHITECTURE.md` §3 (Ordner/Assemblies), §5 (Kommunikation), `docs/ASSET_PIPELINE.md` (Assets).
 
+Systemdoku: `docs/systems/performance.md`.
+
 Struktur:
-- `Runtime/` – Assembly `HollowBelow.Performance` (Unity-Schicht, MonoBehaviours, Adapter)
-- `Domain/` – optional, reine C#-Logik (asmdef mit `noEngineReferences: true`), wird im .NET-Harness kompiliert
-- `Tests/Domain/` – engine-freie NUnit-Tests (Unity EditMode + .NET-Harness)
-- `Tests/EditMode/`, `Tests/PlayMode/` – Unity-spezifische Tests
-- `Editor/` – Editor-Tools (asmdef nur Editor-Plattform)
+- `Runtime/` – `HollowBelow.Performance`: `PerformanceMonitor` (IPerformanceMonitor, 0 B GC/Frame), `FrameTimingSampler`,
+  `PerformanceOverlay` (F3, nur Development/Editor)
+- Regel-Logik (adaptiver Regler, Statistik) liegt engine-frei in `Rendering/Domain` (gleiche Session) und wird dort getestet.
