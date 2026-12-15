@@ -154,6 +154,21 @@ namespace HollowBelow.Audio.Tests
             foreach (var dir in new[] { "left", "right", "behind", "ahead", "above", "below" }) Assert.That(table.Contains("cap.dir." + dir), dir);
         }
 
+        [TestCase("NaN", "1", "-10")]
+        [TestCase("1", "Infinity", "-10")]
+        [TestCase("1", "20", "NaN")]
+        [TestCase("1", "20", "-Infinity")]
+        public void NonFiniteNumbersAreRejected(string min, string max, string volume)
+        {
+            string text = string.Join("\t", CueManifest.Header) + "\n" +
+                string.Join("\t", new[] { "sfx.test.x", "SFX/World", "3D", "no", "1", min, max, volume, "100", "p", "s", "missing" });
+            var errors = new List<string>();
+            var manifest = CueManifest.Parse(text, errors);
+            Assert.That(manifest, Is.Empty);
+            Assert.That(errors, Is.Not.Empty);
+            Assert.That(new AudioCueSpec { Id = "sfx.x", VolumeDb = float.NaN }.Validate(), Is.Not.Null);
+        }
+
         [Test]
         public void FileNamesFollowAssetPipeline()
         {

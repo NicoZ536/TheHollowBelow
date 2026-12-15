@@ -99,6 +99,22 @@ namespace HollowBelow.Rendering.Domain
     }
 
     /// <summary>
+    /// Identity of a machine for "calibration already done" (gfx.calibration_fingerprint): GPU, graphics API, system
+    /// memory and display. A GPU or display change requests a new calibration.
+    /// </summary>
+    public static class HardwareFingerprint
+    {
+        public static string Of(HardwareInfo hw)
+        {
+            if (hw == null) return string.Empty;
+            return hw.graphicsDeviceName + "|" + hw.graphicsDeviceType + "|" + hw.systemMemoryMB + "|" + hw.screenWidth + "x" + hw.screenHeight;
+        }
+
+        public static bool NeedsCalibration(string storedFingerprint, HardwareInfo hw) =>
+            string.IsNullOrEmpty(storedFingerprint) || storedFingerprint != Of(hw);
+    }
+
+    /// <summary>
     /// Derives memory budgets from installed memory. On 8 GB unified-memory machines the GPU and CPU share one pool
     /// with macOS; the process footprint must stay ≤ 3.0 GB (PERFORMANCE_REQUIREMENTS §5), so texture memory is
     /// bounded explicitly.
