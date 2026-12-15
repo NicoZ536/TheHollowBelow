@@ -5,6 +5,7 @@
         "HollowBelow.Core",
         "HollowBelow.Core.Engine",
         "HollowBelow.Contracts",
+        "HollowBelow.World.Domain",
         "Unity.AI.Navigation"
     ],
     "includePlatforms": [],
