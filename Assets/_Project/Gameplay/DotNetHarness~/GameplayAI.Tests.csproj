@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    gameplay-ai session harness (AGENT_PROTOCOL §8, run in CI by Tools/ci/run_harnesses.py via `dotnet test`).
+    Compiles Core/Runtime plus the engine-free Domain assemblies of Gameplay and AI exactly as Unity does
+    (no UnityEngine, no Contracts: Domain code may only depend on Core) and runs their NUnit tests.
+    Local: `dotnet test "Assets/_Project/Gameplay/DotNetHarness~/GameplayAI.Tests.csproj"`
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>HollowBelow.Tests</RootNamespace>
+    <AssemblyName>HollowBelow.GameplayAI.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ProjectRoot)Core/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Domain/**/*.cs" />
+    <Compile Include="$(ProjectRoot)AI/Domain/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Tests/Domain/**/*.cs" />
+    <Compile Include="$(ProjectRoot)AI/Tests/Domain/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+</Project>

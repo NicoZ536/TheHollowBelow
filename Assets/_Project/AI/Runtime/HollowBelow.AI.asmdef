@@ -5,7 +5,10 @@
         "HollowBelow.Core",
         "HollowBelow.Core.Engine",
         "HollowBelow.Contracts",
-        "Unity.AI.Navigation"
+        "Unity.AI.Navigation",
+        "HollowBelow.Gameplay.Domain",
+        "HollowBelow.AI.Domain",
+        "HollowBelow.Gameplay"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
