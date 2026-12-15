@@ -12,7 +12,7 @@ Die UI basiert auf **UI Toolkit** (keine uGUI-Canvas). Alle Bildschirme – Men�
 | `UI/Theme/HB_Tokens.uss` | Design-Tokens als USS-Variablen (`--hb-*`): Farben, Schriftgrößen, Abstände. **Generiert** aus `UiPalette`/`UiThemeStylesheet` (Domain) – nicht von Hand bearbeiten. |
 | `UI/Theme/HB_Components.uss` | Komponentenklassen (`.hb-panel`, `.hb-button`, `.hb-subtitle`, …), nutzen nur Tokens. |
 | `UI/Theme/HollowBelowTheme.tss` | Theme Style Sheet: importiert `unity-theme://default`, Tokens, Komponenten. |
-| `UI/Resources/HollowBelowUI/HB_PanelSettings.asset` | Referenz-PanelSettings (1920×1080, Match Height, Theme gesetzt), zur Laufzeit von der UI-Shell geladen. Wird im Editor erzeugt: **Hollow Below → UI → Generate Theme Assets** (siehe #89, human-required). |
+| `UI/Theme/HB_PanelSettings.asset` | Referenz-PanelSettings (1920×1080, Match Height, Theme gesetzt). Wird im Editor erzeugt: **Hollow Below → UI → Generate Theme Assets** (siehe #89, human-required). |
 
 Engine-freie Logik (`HollowBelow.UI.Domain`): Palette pro Barrierefreiheits-Variante, Klassenregeln, UI-Skalierung,
 Token-Generator, Farbfehlsichtigkeits-Simulation. Tests: `UI/Tests/Domain/ThemeTests.cs`
@@ -81,43 +81,7 @@ Wahrnehmung durch Betroffene. Simulation ersetzt keine Nutzertests.
 - Ein Theme, wenige Selektoren, keine Bilder → geringe Style-Resolve-Kosten. HUD-Owner sollten häufig aktualisierte
   Elemente (Meter) über `style.width`/Klassenwechsel steuern, nicht über Neuaufbau von Hierarchien.
 
-## 5. UI-Shell (R-06)
-
-`UiShellService` (Runtime, registriert in `UIInstaller`) + `UiShellView` (UI Toolkit, Code-gebaut, nur Theme-Klassen).
-Menülogik engine-frei in `UI/Domain/Shell` (`ShellNavigator`, `OptionsCatalog`, `UiShellStrings`), getestet in `ShellTests`.
-
-| Bildschirm | Inhalt | Verhalten |
-|---|---|---|
-| Warnung | Inhalts- und Photosensitivitätswarnung (STORY_BIBLE §11), „Weiter“ / „Barrierefreiheit“ | vor dem Hauptmenü bei **jedem** Start (es gibt noch keinen Setting-Key für „gesehen“ → Interface-Change-Issue) |
-| Hauptmenü | Fortsetzen (`ISessionFlow.FindContinueSlot`), Neues Spiel (Bestätigung, wenn Spielstände existieren), Laden, Optionen, Beenden (Bestätigung) | Fehler aus `SessionFlowFailed` werden als Hinweis gezeigt |
-| Pause | Weiterspielen, Laden (Bestätigung), Optionen, Hauptmenü (Bestätigung), Beenden (Bestätigung) | Esc/Start öffnet im Zustand `Playing`; Esc/Start/B schließt bzw. geht zurück |
-| Optionen | Reiter Grafik, Audio, Steuerung, Spiel, Barrierefreiheit, Sprache; Zeilen **generiert aus `SettingKeys.All`** | Änderungen wirken sofort (`ISettingsService`), gespeichert beim Verlassen; „Seite zurücksetzen“ |
-| Laden | `ISaveService.GetSlotIds/TryGetSlotInfo`, neueste zuerst, Datum lokal, Spielzeit | Laden über `ISessionFlow.LoadSlot` |
-| Bestätigung | Ja/Nein, **Nein** hat den Fokus | Zurück = Nein |
-| Laden… | während `GameState.Loading` | – |
-
-**Optionen aus `SettingKeys.All`:** Jeder Key bekommt ein Bedienelement – kuratiert (Auswahl mit Beschriftungen, Schrittweiten,
-Formate %, °, ×; abhängige Zeilen wie „Benutzerdefiniert“ → Schatten/SSAO/…, manuelle Renderauflösung nur ohne Auto-Qualität)
-oder generisch nach Typ/Präfix für künftige Keys. Strings: `ctrl.binding_overrides` → „Auf Standard zurücksetzen“
-(Neubelegung braucht das InputActionAsset von gameplay-ai), `gfx.calibration_fingerprint` → „Beim nächsten Start neu kalibrieren“,
-`loc.language` → Deutsch/English. Test `EverySettingKey_HasAnOperableControl` schlägt fehl, wenn ein neuer Key keine Regel hat.
-
-**Navigation (Gamepad/Tastatur):** Alle Bedienelemente sind fokussierbar (UI-Toolkit-Navigation: Steuerkreuz/Stick/Pfeile,
-Bestätigen = A/Enter). Bei Auswahl- und An/Aus-Zeilen ändern Links/Rechts den Wert statt den Fokus. Zurück: Esc, B; Pause: Esc, Start.
-
-**Nebenwirkungen:** Solange ein Menü während einer Sitzung offen ist, hält die Shell `IPlayerInputLock` („ui.shell“), zeigt den
-Cursor und stellt ihn danach wieder her. Im Zustand `Paused` setzt sie `Time.timeScale = 0` und stellt den vorigen Wert beim
-Verlassen wieder her (Zuständigkeit bei lead angefragt).
-
-**Texte:** zuerst `ILocalizationService` (story-audio), sonst die EN/DE-Fallbacks aus `UiShellStrings`. Die Tabelle
-`UI/Localization/ui_shell.tsv` (Format wie story-audio: key/en/de) wird daraus generiert und per Test synchron gehalten;
-story-audio übernimmt sie in die Lokalisierung (Issue).
-
-## 6. Offene Punkte
-- `HB_PanelSettings.asset` und Prüfung von Theme und Shell im Editor: human-required (#89). Gamepad-Navigation und
-  Bildschirmaufbau sind **nicht** in Unity getestet; PlayMode-Test für den Menüfluss folgt, sobald Unity-CI verfügbar ist.
+## 5. Offene Punkte
+- `HB_PanelSettings.asset` und Prüfung des Themes im Editor: human-required (#89).
 - `.uss`/`.tss`-Metas enthalten nur `guid`; Unity ergänzt die Importer-Daten beim ersten Import, die GUIDs bleiben.
-- `a11y.screen_reader_menus` ist bedienbar, eine Bildschirmleser-Ausgabe ist **nicht** umgesetzt (Unity-Accessibility-Modul auf
-  macOS noch zu prüfen).
-- Warnung „nur beim ersten Start“ braucht einen neuen Setting-Key (Interface-Change-Issue); bis dahin bei jedem Start.
-- Manuelles Speichern gibt es in der Shell nicht: Speichern besitzt gameplay-ai (ADR-022, Quiet-Room-Terminals).
+- UI-Shell (Hauptmenü, Pause, Optionen, Laden, Warnungen): R-06 (#18).
