@@ -278,6 +278,7 @@
     {"id": "spawn.bench_bm05_p03", "room": "room.z1_fence", "kind": "benchmark", "position": [0, 0, -90], "yaw": 0},
     {"id": "spawn.bench_bm05_p04", "room": "room.z1_yard", "kind": "benchmark", "position": [-10, 0, -60], "yaw": 30},
     {"id": "spawn.bench_bm05_p05", "room": "room.z1_yard", "kind": "benchmark", "position": [15, 0, -30], "yaw": 300},
+    {"id": "spawn.bench_bm07_p00", "room": "room.z3_observation", "kind": "benchmark", "position": [90, -560, 26], "yaw": 0},
     {"id": "spawn.bench_bm08_p01", "room": "room.z2_corridor_a", "kind": "benchmark", "position": [28, -540, 20], "yaw": 270},
     {"id": "spawn.bench_bm08_p02", "room": "room.z2_corridor_a", "kind": "benchmark", "position": [10, -540, 20], "yaw": 270},
     {"id": "spawn.bench_bm08_p03", "room": "room.z2_corridor_a", "kind": "benchmark", "position": [-10, -540, 20], "yaw": 270},

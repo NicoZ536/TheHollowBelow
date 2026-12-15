@@ -174,6 +174,9 @@ Raumwerte: `room.z1_shaft_hall` 0.05, `room.z2_lift_landing` 0.25, `room.z4_arra
 
 **Benchmark-Kamerapfade** (`spawn.bench_bm<NN>_p<MM>`, Typ `benchmark`, exakte Position + Blickrichtung; Yaw 0 = Nord, 90 = Ost; y = Boden, die Kamerahöhe setzt der Benchmark-Runner):
 
+- **BM-08** (Taschenlampen-Korridor, `zone.z2_level1`, Flur A): Netz **`grid.lab_main`** muss aus sein (Startzustand). Für BM-01/02/06/07 schaltet der Runner es mit `IPowerGridService.SetPowered("grid.lab_main", true)` ein – zulässig ohne Umspannwerk-Fortschritt, der Service prüft keine Story-Bedingungen (die Bedingung steht nur im Layout für Türen/Solver).
+- **BM-07** (Watcher-Einführung, Story-Sequenz): Startpunkt `spawn.bench_bm07_p00` im Observationsraum; die Kamerafahrt selbst steuert die Story-Sequenz.
+
 | ID | Raum | Position (x, y, z) | Blick (Yaw) |
 |---|---|---|---|
 | `spawn.bench_bm01_p01` | `room.z2_reception` | 0, -540, 10 | 0° |
@@ -191,6 +194,7 @@ Raumwerte: `room.z1_shaft_hall` 0.05, `room.z2_lift_landing` 0.25, `room.z4_arra
 | `spawn.bench_bm05_p03` | `room.z1_fence` | 0, 0, -90 | 0° |
 | `spawn.bench_bm05_p04` | `room.z1_yard` | -10, 0, -60 | 30° |
 | `spawn.bench_bm05_p05` | `room.z1_yard` | 15, 0, -30 | 300° |
+| `spawn.bench_bm07_p00` | `room.z3_observation` | 90, -560, 26 | 0° |
 | `spawn.bench_bm08_p01` | `room.z2_corridor_a` | 28, -540, 20 | 270° |
 | `spawn.bench_bm08_p02` | `room.z2_corridor_a` | 10, -540, 20 | 270° |
 | `spawn.bench_bm08_p03` | `room.z2_corridor_a` | -10, -540, 20 | 270° |
