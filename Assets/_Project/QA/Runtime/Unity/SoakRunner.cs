@@ -3,8 +3,8 @@
 //
 // Start the player with:
 //   -thb-soak <minutes>            10, 20 or 30 for official tiers (other values = smoke run)
-//   -thb-scenarios A,B,C,D,E       scenario ids, mapped to scenes via -thb-scene-map or the defaults below
-//   -thb-scene-map A=Scene1;B=...  optional explicit mapping (scene names as in Build Settings)
+//   -thb-scenarios <zone ids>      comma separated zone Stable IDs (default: the BM-01..05 zones)
+// Zones are activated through ILevelStreamingService (world-environment); QA does not load scenes itself.
 //   -thb-segment <seconds>         time per scenario before the next level change (default 120)
 //   -thb-out <directory>           where the CSV is written (default: Application.persistentDataPath/QA)
 //   -thb-profile <name>            graphics profile label written into the log metadata
@@ -13,42 +13,41 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using HollowBelow.Contracts.World;
+using HollowBelow.Core.Engine;
 using HollowBelow.QA.Perf;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace HollowBelow.QA.UnityIntegration
 {
     public sealed class SoakRunner : MonoBehaviour, ISoakDriver
     {
-        /// <summary>
-        /// Default scenario -> scene mapping. Placeholder names until the world/level session publishes the
-        /// benchmark scenes; a missing scene makes the run fail loudly (error marker + abort), never silently pass.
-        /// </summary>
-        public static readonly IReadOnlyDictionary<string, string> DefaultSceneMap = new Dictionary<string, string>
-        {
-            ["A"] = "QA_Bench_A_DarkCorridor",
-            ["B"] = "QA_Bench_B_Laboratory",
-            ["C"] = "QA_Bench_C_Chase",
-            ["D"] = "QA_Bench_D_LargeHall",
-            ["E"] = "QA_Bench_E_StorySequence",
-        };
+        /// <summary>Zones of the benchmark scenarios BM-01 … BM-05 (PERFORMANCE_REQUIREMENTS §10.1), rotated during the run.</summary>
+        public const string DefaultZones = "zone.z1_entrance,zone.z2_medical,zone.z4_power,zone.z6_restricted,zone.z0_surface";
 
         private SoakSession _session;
         private PerfRecorder _recorder;
-        private Dictionary<string, string> _sceneMap;
+        private ILevelStreamingService _streaming;
+        private string _pendingZone;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapFromCommandLine()
         {
             var args = Environment.GetCommandLineArgs();
-            string minutes = Arg(args, "-thb-soak");
-            if (minutes == null) return;
+            if (Arg(args, "-thb-soak") == null) return;
+            var go = new GameObject("[QA] SoakRunner");
+            DontDestroyOnLoad(go);
+            var runner = go.AddComponent<SoakRunner>();
+            runner.StartCoroutine(runner.BeginWhenReady(args));
+        }
+
+        private IEnumerator BeginWhenReady(string[] args)
+        {
+            double waitStart = Time.realtimeSinceStartupAsDouble;
+            while (!Game.IsReady && Time.realtimeSinceStartupAsDouble - waitStart < 30) yield return null;
             try
             {
-                var go = new GameObject("[QA] SoakRunner");
-                DontDestroyOnLoad(go);
-                go.AddComponent<SoakRunner>().Begin(args);
+                Begin(args);
             }
             catch (Exception ex)
             {
@@ -59,19 +58,12 @@ namespace HollowBelow.QA.UnityIntegration
 
         public void Begin(string[] args)
         {
+            if (!Game.IsReady) throw new InvalidOperationException("Game services not ready after 30 s");
+            if (!Game.Services.TryResolve(out _streaming))
+                throw new InvalidOperationException("ILevelStreamingService is not registered (world-environment)");
             double minutes = double.Parse(Arg(args, "-thb-soak"), System.Globalization.CultureInfo.InvariantCulture);
-            var scenarios = (Arg(args, "-thb-scenarios") ?? "A,B,C,D,E").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            var scenarios = (Arg(args, "-thb-scenarios") ?? DefaultZones).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             double segment = double.Parse(Arg(args, "-thb-segment") ?? "120", System.Globalization.CultureInfo.InvariantCulture);
-            _sceneMap = new Dictionary<string, string>(DefaultSceneMap);
-            string map = Arg(args, "-thb-scene-map");
-            if (!string.IsNullOrEmpty(map))
-            {
-                foreach (var pair in map.Split(';'))
-                {
-                    var kv = pair.Split('=');
-                    if (kv.Length == 2 && kv[0].Trim().Length > 0) _sceneMap[kv[0].Trim()] = kv[1].Trim();
-                }
-            }
             var plan = new SoakPlan(minutes, scenarios, segment);
             string outDir = Arg(args, "-thb-out") ?? Path.Combine(Application.persistentDataPath, "QA");
             string tier = plan.OfficialTier.HasValue ? plan.OfficialTier + "min" : "custom";
@@ -84,45 +76,27 @@ namespace HollowBelow.QA.UnityIntegration
                 ["graphics_profile"] = Arg(args, "-thb-profile") ?? "unspecified",
             });
             _session = new SoakSession(plan, this, _recorder.Mark);
-            Debug.Log($"[QA] Soak run started: {minutes} min, scenarios {string.Join(",", scenarios)}, log {file}");
+            Debug.Log($"[QA] Soak run started: {minutes} min, zones {string.Join(",", scenarios)}, log {file}");
             _session.Start(Time.realtimeSinceStartupAsDouble);
         }
 
-        public void RequestLoad(string scenarioId)
+        public void RequestLoad(string zoneId)
         {
-            if (!_sceneMap.TryGetValue(scenarioId, out var sceneName))
-                throw new InvalidOperationException($"no scene mapped for scenario '{scenarioId}'");
-            if (!Application.CanStreamedLevelBeLoaded(sceneName))
-                throw new InvalidOperationException($"scene '{sceneName}' is not in Build Settings");
-            StartCoroutine(LoadRoutine(scenarioId, sceneName));
-        }
-
-        private IEnumerator LoadRoutine(string scenarioId, string sceneName)
-        {
-            AsyncOperation op;
-            try
-            {
-                op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
-            }
-            catch (Exception ex)
-            {
-                _session.NotifyLoadCompleted(Time.realtimeSinceStartupAsDouble, scenarioId, false, ex.Message);
-                yield break;
-            }
-            if (op == null)
-            {
-                _session.NotifyLoadCompleted(Time.realtimeSinceStartupAsDouble, scenarioId, false, "LoadSceneAsync returned null");
-                yield break;
-            }
-            while (!op.isDone) yield return null;
-            yield return Resources.UnloadUnusedAssets();
-            _session.NotifyLoadCompleted(Time.realtimeSinceStartupAsDouble, scenarioId, true);
+            _pendingZone = zoneId;
+            _streaming.RequestActivateZone(zoneId);
         }
 
         private void Update()
         {
             if (_session == null) return;
-            _session.Tick(Time.realtimeSinceStartupAsDouble);
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (_pendingZone != null && _streaming.GetZoneState(_pendingZone) == ZoneState.Active)
+            {
+                string zone = _pendingZone;
+                _pendingZone = null;
+                _session.NotifyLoadCompleted(now, zone, true);
+            }
+            _session.Tick(now);
             if (_session.IsFinished)
             {
                 var state = _session.State;

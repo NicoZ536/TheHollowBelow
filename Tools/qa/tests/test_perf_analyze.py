@@ -192,6 +192,52 @@ class VerdictTests(unittest.TestCase):
         self.assertIn("last_window_fps", " ".join(res.reasons))
 
 
+class RequirementsTests(unittest.TestCase):
+    """PERFORMANCE_REQUIREMENTS §10.2 via Tools/qa/perf_thresholds.json."""
+    CONFIG = json.loads((QA_DIR / "perf_thresholds.json").read_text())
+
+    def analyze(self, text):
+        return pa.analyze(pa.parse_log(text), self.CONFIG)
+
+    def test_scenario_overrides_are_applied(self):
+        th = pa.resolve_thresholds(self.CONFIG, "BM-04:chase")
+        self.assertEqual(th["min_avg_fps"], 33.0)
+        self.assertEqual(th["warmup_s"], 10.0)
+        self.assertEqual(pa.resolve_thresholds(self.CONFIG, "soak:A+B")["min_avg_fps"], 30.0)
+
+    def test_bm01_needs_40_fps(self):
+        text = synth(90, fps=36, jitter=0.01).replace("# scenario=synthetic", "# scenario=BM-01")
+        res = self.analyze(text)
+        self.assertEqual(res.verdict, "FAIL")
+        text = synth(90, fps=36, jitter=0.01).replace("# scenario=synthetic", "# scenario=BM-04")
+        self.assertNotEqual(self.analyze(text).verdict, "FAIL")
+
+    def test_p99_above_budget_fails_even_with_good_average(self):
+        res = run(synth(90, fps=50, slow_windows=[(20 + i * 5, 20 + i * 5 + 0.5, 40.0) for i in range(12)]))
+        self.assertGreater(res.metrics["frame_ms_p99"], 33.3)
+        self.assertIn("p99_frame_ms", " ".join(res.reasons))
+
+    def test_bm06_no_frame_above_50ms(self):
+        text = synth(90, fps=45, spikes=[(40, 60.0)]).replace("# scenario=synthetic", "# scenario=BM-06")
+        res = self.analyze(text)
+        self.assertEqual(res.verdict, "FAIL")
+        self.assertIn("max_frame_ms", " ".join(res.reasons))
+
+    def test_gc_allocation_per_frame(self):
+        text = synth(90, fps=45).replace(",gc_mb,", ",gc_mb,gc_alloc_b,")
+        lines = text.splitlines()
+        out = []
+        for line in lines:
+            if line[:1].isdigit():
+                parts = line.split(",")
+                parts.insert(7, "4096")
+                line = ",".join(parts)
+            out.append(line)
+        res = run("\n".join(out) + "\n")
+        self.assertEqual(res.metrics["avg_gc_alloc_bytes"], 4096.0)
+        self.assertEqual(res.verdict, "FAIL")
+
+
 class ThermalTests(unittest.TestCase):
     def test_nominal_thermal_log_keeps_pass(self):
         res = run(synth(11 * 60, fps=45), tier=10)

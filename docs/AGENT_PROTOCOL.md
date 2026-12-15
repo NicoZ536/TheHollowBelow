@@ -71,7 +71,7 @@ Issue. Wenn die Antwort eine Schnittstelle betrifft, eröffnet der Lead daraus e
 | `Assets/_Project/Gameplay/**`, `AI/**` | gameplay-ai |
 | `Assets/_Project/World/**`, `Levels/**`, `Environment/**`; `ProjectSettings/NavMeshAreas.asset`, `EditorBuildSettings.asset` | world-environment |
 | `Assets/_Project/Story/**`, `Audio/**`; `ProjectSettings/AudioManager.asset`; `docs/narrative/**` | story-audio |
-| `Assets/_Project/QA/**`; `.github/workflows/unity-ci.yml`, `.github/workflows/qa-*.yml`; `Tools/qa/**`, `Tools/DotNetHarness/QA.Tests/**`; `docs/qa/**`, `docs/perf-reports/**`; `QA_REPORT.md` (Übergang, Ziel: `docs/qa/`) | qa-integration |
+| `Assets/_Project/QA/**`; `.github/workflows/unity-ci.yml`, `.github/workflows/qa-*.yml`; `Tools/qa/**`, `Tools/DotNetHarness/QA.Tests/**`; `docs/qa/**`, `docs/perf-reports/**`; `docs/qa/QA_REPORT.md` (Übergang, Ziel: `docs/qa/`) | qa-integration |
 | `docs/systems/<eigenes System>.md`, `docs/status/<rolle>.md` | jeweilige Session |
 
 Zusätzliche Regeln:

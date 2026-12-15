@@ -1,7 +1,12 @@
 {
     "name": "HollowBelow.QA.Runtime",
     "rootNamespace": "HollowBelow.QA",
-    "references": [],
+    "references": [
+        "HollowBelow.QA.Domain",
+        "HollowBelow.Core",
+        "HollowBelow.Core.Engine",
+        "HollowBelow.Contracts"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

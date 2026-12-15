@@ -92,7 +92,7 @@ namespace HollowBelow.QA.Tests
                 Assert.That(lines[0], Is.EqualTo("# THB-PERF v1"));
                 Assert.That(lines[1], Is.EqualTo("# device=MacBook Neo  A18 Pro"));
                 Assert.That(lines[3], Is.EqualTo(PerfLogWriter.Header));
-                Assert.That(lines[4], Is.EqualTo("1.5000,22.250,,,,1234.50,,Corridor,load_end:Corridor"));
+                Assert.That(lines[4], Is.EqualTo("1.5000,22.250,,,,1234.50,,,Corridor,load_end:Corridor"));
             }
             finally
             {

@@ -70,10 +70,10 @@ python3 -m unittest discover -s Tools/qa/tests              # QA-Werkzeuge
 python3 Tools/qa/qa_integration_check.py --root .            # Repo-Integrität
 dotnet test Tools/DotNetHarness/QA.Tests                     # QA-C#-Kern + Akzeptanztests
 Tools/qa/integration_cycle.sh                                # alle agent/*-Branches zusammenführen und prüfen
-python3 Tools/qa/gen_missing_meta.py Assets/_Project/<Bereich> # fehlende .meta erzeugen (ohne Unity-Editor)
+python3 Tools/meta/unity_meta.py generate                  # fehlende .meta erzeugen (gemeinsames Werkzeug, Owner Lead)
 python3 Tools/qa/perf_analyze.py run.csv --tier 30 --thermal thermal.csv
 ```
 
 ## 7. Aktueller Status
 
-Siehe `QA_REPORT.md` → Abschnitt „Build-Status“ und „Plattformstatus“.
+Siehe `docs/qa/QA_REPORT.md` → Abschnitt „Build-Status“ und „Plattformstatus“.

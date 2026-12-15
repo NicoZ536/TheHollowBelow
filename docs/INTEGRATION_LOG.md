@@ -24,7 +24,7 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 - **Konfliktanalyse (Test-Merge gegen die Foundation; nach Anpassung mergen beide Branches konfliktfrei):**
   - qa-integration: Add/Add-Konflikte bei `Assets/_Project/QA.meta`, `QA/Runtime` (zwei asmdefs in einem Ordner wären ein
     Unity-Fehler) und `.github/workflows/unity-ci.yml`. QA-Tooling (`Tools/qa`, `docs/qa`, `qa-static.yml`,
-    `Tools/DotNetHarness/QA.Tests`, `QA_REPORT.md`) lag außerhalb der Besitzregeln.
+    `Tools/DotNetHarness/QA.Tests`, `docs/qa/QA_REPORT.md`) lag außerhalb der Besitzregeln.
   - rendering-performance: Code unter zweiter Wurzel `Assets/HollowBelow/Rendering/` ohne `.meta`-Dateien, eigene
     Test-Harness `Tools/RenderingCoreTests`.
 - **Lösung durch Lead (Foundation angepasst, keine fremden Branches verändert):** QA-Gerüst und `unity-ci.yml` aus der
@@ -32,7 +32,7 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
   erweitert; `.gitignore` erlaubt `Tools/**/*.csproj`.
 - **Offene Angleichungen (Issues an die Sessions):** rendering-performance verschiebt nach `Assets/_Project/Rendering/`
   (engine-freie Teile nach `Rendering/Domain`), erzeugt `.meta`-Dateien und mergt main.
-  qa-integration mergt main, verschiebt `QA_REPORT.md` nach `docs/qa/` und richtet Benchmark/Perf-Aufzeichnung an
+  qa-integration mergt main, verschiebt `docs/qa/QA_REPORT.md` nach `docs/qa/` und richtet Benchmark/Perf-Aufzeichnung an
   `IPerformanceMonitor` (R-04) aus; doppelte `FrameStatistics` (QA und Rendering) werden zusammengeführt.
 
 ---

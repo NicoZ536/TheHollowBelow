@@ -195,7 +195,8 @@ def check_yaml_refs(root: Path, report: Report, guids: Dict[str, str]) -> None:
         if p.suffix.lower() not in YAML_ASSET_EXT:
             continue
         try:
-            head = p.open("rb").read(16)
+            with p.open("rb") as fh:
+                head = fh.read(16)
         except OSError:
             continue
         if not head.startswith(b"%YAML"):

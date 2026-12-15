@@ -2,6 +2,7 @@
     "name": "HollowBelow.QA.Tests.PlayMode",
     "rootNamespace": "HollowBelow.QA.Tests",
     "references": [
+        "HollowBelow.QA.Domain",
         "HollowBelow.QA.Runtime",
         "UnityEngine.TestRunner"
     ],

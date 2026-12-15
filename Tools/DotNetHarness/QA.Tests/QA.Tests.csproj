@@ -1,6 +1,8 @@
-<!-- THE HOLLOW BELOW - QA .NET harness (Owner: qa-integration, Session 6).
-     Compiles the engine-independent QA sources from Assets/_Project/QA/Runtime/Perf
-     and runs their NUnit tests without a Unity editor or licence:
+<!-- THE HOLLOW BELOW - QA cross-session acceptance harness (Owner: qa-integration, Session 6).
+     The QA domain tests themselves live in Assets/_Project/QA/Tests/Domain and run in the shared
+     harness (Tools/DotNetHarness/Tests). This project holds black-box acceptance tests against other
+     sessions' engine-free code. Each system is detected by its folder; a THB_HAS_* define switches on
+     the matching tests in Acceptance/, so the project also builds on branches without that system.
        dotnet test Tools/DotNetHarness/QA.Tests -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -12,21 +14,21 @@
     <RootNamespace>HollowBelow.QA.Tests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../Assets/_Project/QA/Runtime/Perf/**/*.cs" Link="QA/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ProjectReference Include="../HollowBelow.Pure.csproj" />
   </ItemGroup>
-  <!-- Integration: engine-independent sources of other sessions are compiled in when present
-       (e.g. on an integration candidate branch). Each detected system enables a THB_HAS_* define,
-       which switches on the matching QA acceptance tests in Acceptance/. -->
   <ItemGroup>
-    <ThbRenderingCore Include="../../../Assets/**/Rendering/Core/**/*.cs" />
-    <Compile Include="@(ThbRenderingCore)" Link="Integration/Rendering/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Rendering engine-free core: Rendering/Domain is already part of HollowBelow.Pure; the pre-foundation
+         location Assets/HollowBelow/Rendering/Core is compiled here so older branches can still be checked. -->
+    <ThbRenderingDomain Include="../../../Assets/_Project/Rendering/Domain/**/*.cs" />
+    <ThbRenderingLegacy Include="../../../Assets/HollowBelow/Rendering/Core/**/*.cs" />
+    <Compile Include="@(ThbRenderingLegacy)" Link="Legacy/Rendering/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <Target Name="ThbDetectSystems" BeforeTargets="CoreCompile">
-    <PropertyGroup Condition="'@(ThbRenderingCore)' != ''">
+    <PropertyGroup Condition="'@(ThbRenderingDomain)' != '' Or '@(ThbRenderingLegacy)' != ''">
       <DefineConstants>$(DefineConstants);THB_HAS_RENDERING_CORE</DefineConstants>
     </PropertyGroup>
-    <Message Importance="high" Text="QA harness: rendering core detected (@(ThbRenderingCore->Count()) files)" Condition="'@(ThbRenderingCore)' != ''" />
-    <Message Importance="high" Text="QA harness: rendering core NOT present - its acceptance tests are not compiled" Condition="'@(ThbRenderingCore)' == ''" />
+    <Message Importance="high" Text="QA harness: rendering core detected" Condition="'@(ThbRenderingDomain)' != '' Or '@(ThbRenderingLegacy)' != ''" />
+    <Message Importance="high" Text="QA harness: rendering core NOT present - its acceptance tests are not compiled" Condition="'@(ThbRenderingDomain)' == '' And '@(ThbRenderingLegacy)' == ''" />
   </Target>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

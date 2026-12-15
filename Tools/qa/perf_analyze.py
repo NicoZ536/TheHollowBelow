@@ -33,8 +33,10 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 FORMAT_TAG = "THB-PERF v1"
 REQUIRED_COLUMNS = ("t_s", "frame_ms")
-OPTIONAL_COLUMNS = ("cpu_ms", "gpu_ms", "alloc_mb", "reserved_mb", "gc_mb", "scene", "marker")
+OPTIONAL_COLUMNS = ("cpu_ms", "gpu_ms", "alloc_mb", "reserved_mb", "gc_mb", "gc_alloc_b", "scene", "marker")
 
+# Defaults follow docs/PERFORMANCE_REQUIREMENTS.md (§2, §5, §7, §10.2). Per-scenario overrides
+# (BM-01 ... BM-06) live in Tools/qa/perf_thresholds.json under "scenarios".
 DEFAULT_THRESHOLDS: Dict[str, float] = {
     "frame_budget_ms": 1000.0 / 30.0,     # 33.33 ms
     "min_avg_fps": 30.0,                  # hard
@@ -46,7 +48,10 @@ DEFAULT_THRESHOLDS: Dict[str, float] = {
     "max_hitches_after_warmup": 2,        # hard
     "warmup_s": 60.0,                     # ignored for hitches/memory trend
     "max_memory_slope_mb_per_min": 2.0,   # hard (leak indicator), needs >= 5 min of data
-    "max_peak_reserved_mb": 4096.0,       # hard (MacBook Neo has 8 GB unified memory)
+    "max_peak_reserved_mb": 3000.0,       # hard: PERFORMANCE_REQUIREMENTS §2/§10.2 (3.0 GB)
+    "max_p99_frame_ms": 33.3,             # hard: P99 <= 33.3 ms (§2, §10.2)
+    "max_frame_ms": 0.0,                  # hard when > 0: no gameplay frame above this (BM-06: 50 ms)
+    "max_avg_gc_alloc_bytes": 1024.0,     # hard: average GC allocation per frame (§7), needs gc_alloc_b
     "max_perf_degradation_pct": 10.0,     # soft: first vs last 3 minutes (thermal)
     "trend_window_s": 180.0,
     "max_load_time_s": 15.0,              # soft
@@ -67,6 +72,7 @@ class Frame:
     alloc: Optional[float] = None
     reserved: Optional[float] = None
     gc: Optional[float] = None
+    gc_alloc: Optional[float] = None
     scene: str = ""
     marker: str = ""
 
@@ -143,7 +149,7 @@ def parse_log(text: str) -> PerfLog:
                 raise ValueError("bad time/frame value")
             f = Frame(t=t, ms=ms, cpu=_num(row.get("cpu_ms")), gpu=_num(row.get("gpu_ms")),
                       alloc=_num(row.get("alloc_mb")), reserved=_num(row.get("reserved_mb")),
-                      gc=_num(row.get("gc_mb")), scene=(row.get("scene") or "").strip(),
+                      gc=_num(row.get("gc_mb")), gc_alloc=_num(row.get("gc_alloc_b")), scene=(row.get("scene") or "").strip(),
                       marker=(row.get("marker") or "").strip())
         except (ValueError, TypeError):
             malformed += 1
@@ -258,11 +264,26 @@ def sustained_drops(frames: Sequence[Frame], budget_ms: float, window_s: float,
 
 
 # ---------------------------------------------------------------------- analysis
+def resolve_thresholds(config: Optional[Dict[str, object]], scenario: str) -> Dict[str, float]:
+    """Defaults <- top-level config values <- config["scenarios"][<id>] for the log's scenario.
+
+    The scenario id is the part of the "scenario" metadata before the first ':' or space (e.g. "BM-04")."""
+    th: Dict[str, float] = dict(DEFAULT_THRESHOLDS)
+    if not config:
+        return th
+    for k, v in config.items():
+        if k != "scenarios" and not k.startswith("_"):
+            th[k] = v  # type: ignore[assignment]
+    sid = scenario.replace(" ", ":").split(":")[0].strip()
+    overrides = (config.get("scenarios") or {}).get(sid)  # type: ignore[union-attr]
+    if isinstance(overrides, dict):
+        th.update({k: v for k, v in overrides.items() if not k.startswith("_")})
+    return th
+
+
 def analyze(log: PerfLog, thresholds: Optional[Dict[str, float]] = None,
             tier_minutes: Optional[int] = None) -> Result:
-    th = dict(DEFAULT_THRESHOLDS)
-    if thresholds:
-        th.update(thresholds)
+    th = resolve_thresholds(thresholds, log.meta.get("scenario", ""))
     res = Result(verdict="INVALID", meta=dict(log.meta))
     frames = log.frames
     total_rows = len(frames) + log.malformed_rows
@@ -301,6 +322,10 @@ def analyze(log: PerfLog, thresholds: Optional[Dict[str, float]] = None,
     m["frame_ms_p99"] = round(percentile(sorted_ms, 99), 2)
     m["frame_ms_max"] = round(sorted_ms[-1], 2)
     m["pct_frames_over_budget"] = round(100.0 * sum(1 for x in gp_ms if x > budget) / len(gp_ms), 2)
+    gc_vals = [f.gc_alloc for f in gameplay if f.gc_alloc is not None]
+    if gc_vals:
+        m["avg_gc_alloc_bytes"] = round(sum(gc_vals) / len(gc_vals), 1)
+        m["max_gc_alloc_bytes"] = round(max(gc_vals), 1)
     for key, attr in (("cpu_ms_p95", "cpu"), ("gpu_ms_p95", "gpu")):
         vals = sorted(getattr(f, attr) for f in gameplay if getattr(f, attr) is not None)
         if vals:
@@ -389,6 +414,16 @@ def analyze(log: PerfLog, thresholds: Optional[Dict[str, float]] = None,
     if loads:
         add("max_load_time", SOFT, m["max_load_time_s"] <= th["max_load_time_s"], m["max_load_time_s"],
             f"<= {th['max_load_time_s']} s")
+    add("p99_frame_ms", HARD, m["frame_ms_p99"] <= th["max_p99_frame_ms"], m["frame_ms_p99"],
+        f"<= {th['max_p99_frame_ms']} ms")
+    if th.get("max_frame_ms", 0) > 0:
+        over = [f for f in gameplay if f.ms > th["max_frame_ms"] and f.t - t0 >= th["warmup_s"]]
+        add("max_frame_ms", HARD, not over, m["frame_ms_max"], f"no frame > {th['max_frame_ms']} ms",
+            f"{len(over)} frame(s) above limit")
+    if "avg_gc_alloc_bytes" in m:
+        add("gc_alloc_per_frame", HARD, m["avg_gc_alloc_bytes"] <= th["max_avg_gc_alloc_bytes"],
+            m["avg_gc_alloc_bytes"], f"<= {th['max_avg_gc_alloc_bytes']} B avg")
+    m["thresholds_applied"] = {k: th[k] for k in ("min_avg_fps", "max_p99_frame_ms", "max_frame_ms", "warmup_s")}
     add("errors", HARD, len(res.errors) <= th["max_errors"], len(res.errors), f"<= {int(th['max_errors'])}")
 
     hard_failed = [c for c in res.checks if c.kind == HARD and not c.passed]
@@ -517,8 +552,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         thresholds = None
         path = args.thresholds or Path(__file__).with_name("perf_thresholds.json")
         if path.is_file():
-            thresholds = {k: v for k, v in json.loads(path.read_text(encoding="utf-8")).items()
-                          if not k.startswith("_")}
+            thresholds = json.loads(path.read_text(encoding="utf-8"))
         log = parse_log(args.log.read_text(encoding="utf-8"))
         res = analyze(log, thresholds, args.tier)
         if args.thermal:

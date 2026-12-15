@@ -19,6 +19,8 @@ namespace HollowBelow.QA.Perf
         public double AllocatedMb;
         public double ReservedMb;
         public double GcMb;
+        /// <summary>Managed bytes allocated during this frame (IPerformanceMonitor), NaN if unknown.</summary>
+        public double GcAllocBytes;
         public string Scene;
 
         public static PerfSample Create(double timeSeconds, double frameMs) => new PerfSample
@@ -30,6 +32,7 @@ namespace HollowBelow.QA.Perf
             AllocatedMb = double.NaN,
             ReservedMb = double.NaN,
             GcMb = double.NaN,
+            GcAllocBytes = double.NaN,
             Scene = string.Empty,
         };
     }
@@ -37,7 +40,7 @@ namespace HollowBelow.QA.Perf
     public sealed class PerfLogWriter : IDisposable
     {
         public const string FormatTag = "THB-PERF v1";
-        public const string Header = "t_s,frame_ms,cpu_ms,gpu_ms,alloc_mb,reserved_mb,gc_mb,scene,marker";
+        public const string Header = "t_s,frame_ms,cpu_ms,gpu_ms,alloc_mb,reserved_mb,gc_mb,gc_alloc_b,scene,marker";
 
         private readonly TextWriter _writer;
         private readonly bool _ownsWriter;
@@ -106,6 +109,7 @@ namespace HollowBelow.QA.Perf
             Num(s.AllocatedMb, "F2").Append(',');
             Num(s.ReservedMb, "F2").Append(',');
             Num(s.GcMb, "F2").Append(',');
+            Num(s.GcAllocBytes, "F0").Append(',');
             _line.Append(Clean(s.Scene)).Append(',');
             for (int i = 0; i < _pendingMarkers.Count; i++)
             {
