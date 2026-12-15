@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using HollowBelow.Contracts.Coupling;
+using HollowBelow.Contracts.Flow;
+using HollowBelow.Contracts.Puzzles;
+using HollowBelow.Contracts.Ids;
+using HollowBelow.Contracts.Testing;
+using HollowBelow.Contracts.World;
+using HollowBelow.Core.Events;
+using HollowBelow.Core.Ids;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HollowBelow.Contracts.Tests
+{
+    public class CanonIdsTests
+    {
+        private static void AssertValidUnique(IReadOnlyList<string> ids, string category)
+        {
+            var seen = new HashSet<string>();
+            foreach (string id in ids)
+            {
+                Assert.That(StableIds.IsValid(id), Is.True, id);
+                Assert.That(StableIds.GetCategory(id), Is.EqualTo(category), id);
+                Assert.That(seen.Add(id), Is.True, "duplicate " + id);
+            }
+        }
+
+        [Test]
+        public void AllCanonIds_AreValidUniqueAndCategorized()
+        {
+            AssertValidUnique(ZoneIds.All, "zone");
+            AssertValidUnique(ChapterIds.All, "chapter");
+            AssertValidUnique(EnemyIds.All, "enemy");
+            AssertValidUnique(SurfaceIds.All, "surface");
+            Assert.That(ZoneIds.All.Count, Is.EqualTo(8));
+            Assert.That(EnemyIds.All.Count, Is.EqualTo(3));
+        }
+
+        [TestCase("PM_Metal_Grate", "surface.metal_grate")]
+        [TestCase("PM_Salt", "surface.salt")]
+        [TestCase("PM_Shielded_Wall (Instance)", "surface.shielded_wall")]
+        [TestCase("PM_Unknown", "surface.concrete")]
+        [TestCase("Default", "surface.concrete")]
+        [TestCase(null, "surface.concrete")]
+        public void Surface_FromPhysicsMaterialName(string name, string expected)
+        {
+            Assert.That(SurfaceIds.FromPhysicsMaterialName(name), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Thresholds_AreOrdered()
+        {
+            Assert.That(CouplingThresholds.PhantomsBegin, Is.LessThan(CouplingThresholds.LabelsUnreliable));
+            Assert.That(CouplingThresholds.LabelsUnreliable, Is.LessThan(CouplingThresholds.ChoirPerceivesPlayer));
+            Assert.That(CouplingThresholds.ChoirPerceivesPlayer, Is.LessThan(1f));
+        }
+
+        [Test]
+        public void FakeCoupling_RespectsFloor_AndPublishes()
+        {
+            var bus = new EventBus();
+            var events = new List<CouplingChanged>();
+            bus.Subscribe<CouplingChanged>(events.Add);
+            var coupling = new FakeCouplingState(bus);
+
+            coupling.SetStoryFloor(0.3f);
+            coupling.Set(0.1f, dampened: true);
+
+            Assert.That(coupling.Coupling01, Is.EqualTo(0.3f));
+            Assert.That(events.Count, Is.EqualTo(1));
+            Assert.That(events[0].IsDampened, Is.True);
+        }
+
+        [Test]
+        public void FakeHumField_QuietRoomsAndGlobalIntensity()
+        {
+            var bus = new EventBus();
+            int changes = 0;
+            bus.Subscribe<HumIntensityChanged>(_ => changes++);
+            var hum = new FakeHumField(bus, 0.8f);
+            var room = new Vector3(1f, 0f, 1f);
+            hum.AddQuietRoom(room);
+
+            Assert.That(hum.GetPresence(room), Is.EqualTo(0f));
+            Assert.That(hum.GetPresence(new Vector3(5f, 0f, 5f)), Is.EqualTo(0.8f).Within(1e-6f));
+            hum.SetGlobalIntensity(0f);
+            hum.SetGlobalIntensity(0f);
+            Assert.That(hum.GetPresence(new Vector3(5f, 0f, 5f)), Is.EqualTo(0f));
+            Assert.That(changes, Is.EqualTo(1));
+        }
+    
+        [Test]
+        public void SaveSlots_AreValidStableIds()
+        {
+            Assert.That(StableIds.IsValid(SaveSlots.Autosave), Is.True);
+            Assert.That(StableIds.IsValid(SaveSlots.Checkpoint), Is.True);
+            Assert.That(SaveSlots.Manual(1), Is.EqualTo("slot_1"));
+            Assert.That(StableIds.IsValid(SaveSlots.Manual(SaveSlots.ManualSlotCount)), Is.True);
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => SaveSlots.Manual(0));
+        }
+
+        [Test]
+        public void FakePuzzles_PublishesSolvedOnce()
+        {
+            var bus = new EventBus();
+            int solvedEvents = 0;
+            bus.Subscribe<PuzzleSolved>(_ => solvedEvents++);
+            var puzzles = new FakePuzzles(bus);
+            puzzles.Add("puzzle.z4_patchbay");
+
+            puzzles.Solve("puzzle.z4_patchbay");
+            puzzles.Solve("puzzle.z4_patchbay");
+
+            Assert.That(puzzles.IsSolved("puzzle.z4_patchbay"), Is.True);
+            Assert.That(puzzles.IsKnown("puzzle.unknown"), Is.False);
+            Assert.That(solvedEvents, Is.EqualTo(1));
+        }
+    }
+}

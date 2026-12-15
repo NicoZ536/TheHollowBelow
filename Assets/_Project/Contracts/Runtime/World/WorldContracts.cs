@@ -70,4 +70,22 @@ namespace HollowBelow.Contracts.World
 
         public bool Powered { get; }
     }
+
+    /// <summary>
+    /// Published by world-environment when the audio listener (player camera) enters a different acoustic zone volume.
+    /// Ids: category "audiozone", e.g. "audiozone.z2_canteen". story-audio maps ids to reverb preset, room tone and
+    /// ambience layers (docs/systems/audio.md); world-environment documents every placed id in docs/systems/world.md.
+    /// </summary>
+    public readonly struct AudioZoneChanged
+    {
+        public AudioZoneChanged(string previousAudioZoneId, string audioZoneId)
+        {
+            PreviousAudioZoneId = previousAudioZoneId ?? string.Empty;
+            AudioZoneId = audioZoneId ?? string.Empty;
+        }
+
+        public string PreviousAudioZoneId { get; }
+
+        public string AudioZoneId { get; }
+    }
 }

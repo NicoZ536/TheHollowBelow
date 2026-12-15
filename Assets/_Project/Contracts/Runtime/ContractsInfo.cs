@@ -8,6 +8,6 @@ namespace HollowBelow.Contracts
     /// </summary>
     public static class ContractsInfo
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
     }
 }

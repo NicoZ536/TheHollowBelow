@@ -1,6 +1,6 @@
 # Agent-Protokoll – Zusammenarbeit der Sessions
 
-> Owner: `lead-architecture`. Verbindlich für jede Session vor jeder Arbeit. Version 1.0 (2026-12-15).
+> Owner: `lead-architecture`. Verbindlich für jede Session vor jeder Arbeit. Version 1.1 (2026-12-15, Koordinationszyklus 2).
 
 ## 1. Sessions und Rollen
 
@@ -75,6 +75,9 @@ Issue. Wenn die Antwort eine Schnittstelle betrifft, eröffnet der Lead daraus e
 | `docs/systems/<eigenes System>.md`, `docs/status/<rolle>.md` | jeweilige Session |
 
 Zusätzliche Regeln:
+- **Eine Projektwurzel (ADR-026, CI `check_repo.py layout`):** Code und Assets nur unter `Assets/_Project/<Bereich>/`; keine
+  Ordner wie `Assets/HollowBelow/`, `Docs/`, `Content/`. Erzählinhalte (Dialogskripte, Dokumente) gehören nach
+  `Assets/_Project/Story/Content/`, Doku nach `docs/`. Groß-/Kleinschreibungs-Varianten bestehender Pfade sind verboten.
 - **Szenen, Prefabs, zentrale Konfigurationsdateien** haben immer genau einen Owner. Nur der Owner öffnet/speichert sie.
   Andere Sessions liefern Prefabs/Komponenten, die der Owner einbaut (Issue mit genauer Anleitung).
 - Testszenen einer Session liegen in deren Bereich (`<Area>/Tests/Scenes/` bzw. `QA/TestScenes/`).
@@ -92,6 +95,11 @@ Zusätzliche Regeln:
 4. **Bis zur Umsetzung** arbeitet die anfragende Session mit einem lokalen Adapter in ihrem eigenen Bereich weiter und
    markiert ihn mit `// TODO(interface-change #<n>)` – nicht als „fertig“ deklarieren.
 5. Breaking Changes nur mit Übergangsphase (alte Signatur `[Obsolete]` für einen Meilenstein).
+6. **Interface-Gate (ADR-027):** Hängt eine Aufgabe von einer Schnittstelle ab, die noch nicht in `Contracts` steht, wird sie
+   **nicht begonnen** – auch nicht mit einem eigenen Ersatz-Interface. Stattdessen: Issue `interface-change`, Aufgabe auf
+   `blocked` setzen, an einer anderen Aufgabe weiterarbeiten. Der Lead liefert den Vertrag, danach geht es los.
+7. **Keine Doppel-Implementierungen:** Vor dem Bau eines Systems ARCHITECTURE §5.6 (Querschnitts-Zuständigkeiten) prüfen.
+   Gibt es einen Owner, wird dessen Contract genutzt.
 
 ## 6. Konflikte
 
