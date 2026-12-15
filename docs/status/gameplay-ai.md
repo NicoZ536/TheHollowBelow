@@ -20,6 +20,7 @@
 - PR #93 gemergt (G-01..G-07, G-09..G-11).
 - G-12: `ContentViewRequested`/`AudioAnalysisChanged` als Contracts (keine lokalen Duplikate), Spawns über `IEnemySpawnMarkers` (getestet mit `FakeEnemySpawnMarkers`).
 - G-13: Lade-Logik entfernt (Session-Flow lädt), Todeszähler wird nach Tod + LoadCompleted übernommen; Layer über `GameLayers`.
+- G-14: `SandboxWorldServices` (Ersatz-Stromnetz für Testszenen) nur in Editor- und Development-Builds.
 - G-08: HUD (Prompt mit Halte-Fortschritt, Rettungsuhr mit Vitalwerten, Item-Feedback, Speicheranzeige), gestylt mit dem UI-Theme R-08 (a11y über ThemedDocument).
 
 ## Blocker / benötigt von anderen

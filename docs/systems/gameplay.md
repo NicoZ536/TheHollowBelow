@@ -185,4 +185,4 @@ UI-Map bleibt aktiv; Maus 0,075°/Count, Stick 160°/s mit quadratischer Kurve; 
 - HUD in Unity nicht gesichtet; Lokalisierungs-Keys `hud.*` müssen in den Tabellen von story-audio ergänzt werden.
 - Animationen/Arme der Spielfigur fehlen (Art-Pipeline); Kamera und Taschenlampe sind prozedural.
 - `IWorldLayoutQuery`: pro Verbindung wird nur die erste Item- und Netz-Anforderung unterstützt (Warnung im Log).
-- Die Graybox-Testszene wird per Menü erzeugt (nicht eingecheckt), Testtüren am Außenrand führen ins Leere.
+- Die Graybox-Testszene wird per Menü erzeugt (nicht eingecheckt), Testtüren am Außenrand führen ins Leere. Ihr Ersatz-Stromnetz `SandboxWorldServices` existiert nur in Editor- und Development-Builds (G-14).
