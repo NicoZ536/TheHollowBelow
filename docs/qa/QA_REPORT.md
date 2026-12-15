@@ -4,6 +4,14 @@ Owner: Session 6 (QA & Integration). Neueste Zyklen oben. Prozess: `docs/qa/INTE
 
 ---
 
+## Integrationszyklus 7 – 2026-12-15 15:55 UTC
+
+Bericht: [`cycles/2026-12-15T1544Z.md`](cycles/2026-12-15T1544Z.md). Keine neuen Commits auf main seit Zyklus 6; offen: rendering-PR #103 (Zyklus 6 grün).
+
+Neue QA-Fehlerfalltests (20): Inventar 9/9 grün, Grafikoptionen 4/4 grün (Klemmen mit Warnung, NaN/Infinity, idempotent, beliebige Nutzeroptionen gültig), Audio-Cues 4/7 – **3 rot: `CueManifest.Parse` akzeptiert `NaN`/`Infinity` als Distanz und Lautstärke (Bug #104, story-audio)**. Die Tests bleiben bewusst rot, bis die Korrektur auf main ist; dadurch ist `run_harnesses.py` auf dem Kandidaten **rot** (QA.Tests: 3 von 127 fehlgeschlagen). Alle anderen Harnesses grün.
+
+---
+
 ## Integrationszyklus 6 – 2026-12-15 15:10 UTC
 
 Bericht: [`cycles/2026-12-15T1509Z.md`](cycles/2026-12-15T1509Z.md). Alle CI- und QA-Prüfungen grün auf main + QA (main inkl. Contracts 0.5.0, ADR-031; rendering @ aa78b1c ebenfalls grün).
