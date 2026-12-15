@@ -1,8 +1,8 @@
 using System;
 using HollowBelow.Contracts.Performance;
+using HollowBelow.Core.Diagnostics;
 using HollowBelow.Core.Services;
 using HollowBelow.Core.Ticking;
-using HollowBelow.Rendering.Domain;
 using Unity.Profiling;
 using UnityEngine;
 
@@ -10,22 +10,24 @@ namespace HollowBelow.Performance
 {
     /// <summary>
     /// Implements <see cref="IPerformanceMonitor"/> (ARCHITECTURE §10.15): FrameTimingManager (CPU/GPU) and
-    /// ProfilerRecorders (GC alloc, draw/SetPass calls, memory), 120-frame window with average and P95.
-    /// Allocation-free per frame: fixed ring buffer, preallocated sort scratch, cached snapshot struct.
+    /// ProfilerRecorders (GC alloc, draw/SetPass calls, memory), 120-frame window with average and P95 computed by the
+    /// shared <see cref="FrameTimeStatistics"/> (ADR-028). Allocation-free per frame: fixed ring buffer, preallocated
+    /// sort scratch, cached snapshot struct; the window summary is refreshed every <see cref="SummaryIntervalFrames"/> frames.
     /// Values the platform/build cannot provide are -1 (contract).
     /// </summary>
     public sealed class PerformanceMonitor : IPerformanceMonitor, IInitializable, ITickable, IDisposable
     {
         public const int WindowFrames = 120;
+        public const int SummaryIntervalFrames = 10;
 
         readonly IServiceRegistry m_Registry;
         readonly FrameTimingSampler m_Sampler = new FrameTimingSampler();
-        // TODO(ADR-028): switch the window statistics to HollowBelow.Core.Diagnostics.FrameTimeStatistics once it is on main.
-        readonly RollingWindow m_Window = new RollingWindow(WindowFrames);
+        readonly FrameTimeStatistics m_Window = new FrameTimeStatistics(WindowFrames);
+        float m_AverageMs = -1f, m_P95Ms = -1f;
+        int m_FramesSinceSummary;
         ProfilerRecorder m_GcAlloc, m_DrawCalls, m_SetPass, m_TotalUsed, m_GfxUsed;
         PerformanceSnapshot m_Snapshot = new PerformanceSnapshot(-1f, -1f, -1f, -1f, -1f, -1, -1, -1, -1, -1);
         IDisposable m_Tick;
-        double m_Clock;
 
         public PerformanceMonitor(IServiceRegistry registry)
         {
@@ -37,7 +39,12 @@ namespace HollowBelow.Performance
 
         public PerformanceSnapshot GetSnapshot() => m_Snapshot;
 
-        public void ResetWindow() => m_Window.Clear();
+        public void ResetWindow()
+        {
+            m_Window.Clear();
+            m_AverageMs = m_P95Ms = -1f;
+            m_FramesSinceSummary = 0;
+        }
 
         public void Initialize()
         {
@@ -67,13 +74,22 @@ namespace HollowBelow.Performance
         {
             m_Sampler.Sample();
             float frameMs = m_Sampler.FrameMs;
-            m_Clock += frameMs / 1000.0;
-            m_Window.Add(m_Clock, frameMs);
+            m_Window.Add(frameMs);
+            if (++m_FramesSinceSummary >= SummaryIntervalFrames || m_AverageMs < 0f)
+            {
+                m_FramesSinceSummary = 0;
+                var summary = m_Window.Summarize();
+                if (!summary.IsEmpty)
+                {
+                    m_AverageMs = (float)summary.AverageMs;
+                    m_P95Ms = (float)summary.P95Ms;
+                }
+            }
 
             m_Snapshot = new PerformanceSnapshot(
                 frameMs,
-                (float)m_Window.Mean(),
-                (float)m_Window.Percentile(0.95),
+                m_AverageMs,
+                m_P95Ms,
                 m_Sampler.CpuMainThreadMs,
                 m_Sampler.GpuMs,
                 Last(m_GcAlloc),

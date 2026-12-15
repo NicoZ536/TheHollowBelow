@@ -19,7 +19,7 @@ Rendering/Domain   (HollowBelow.Rendering.Domain, engine-frei, nur HollowBelow.C
   Adaptive/   QualityLadder, AdaptiveQualityController           → performance.md
   Calibration/BenchmarkModels, BenchmarkRecommender (Empfehlung, Validierung, Reduktionsplan) → performance.md
   Hardware/   HardwareClassifier (MacBook-Neo-Erkennung), MemoryBudgetPlanner (≤ 3,0 GB Footprint)
-  Statistics/ FrameStatistics, RollingWindow (TODO ADR-028: Core FrameTimeStatistics)
+  Statistics/ FrameStatistics (Kalibrierungs-Obermenge, Definitionen = Core FrameTimeStatistics), RollingWindow
 Rendering/Runtime  (HollowBelow.Rendering)
   Quality/    QualityService (IQualityService), RenderingInstaller, UrpSettingsApplier, CameraConfigurator,
               QualityVolumeController, RenderingConfig (SO), RenderingQualityState, HardwareProbe
@@ -239,7 +239,7 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 
 | Prüfung | Ergebnis (Stand dieses Branches) |
 |---|---|
-| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj`) | 77/77 grün |
+| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj`) | 78/78 grün |
 | `Tools/DotNetHarness` (lead) kompiliert `Rendering/Domain` (netstandard2.1, Warnings = Errors) | grün |
 | `DotNetHarness~/UnityCompileCheck` – Runtime/Calibration/Performance + echte Core/Contracts gegen UnityEngine-Referenzen + URP-17.3-Signatur-Stubs | grün bis auf 6 erwartete Unity-6-API-Lücken der 2021er-Referenzen |
 | `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 31/31 Pass/Varianten ok |

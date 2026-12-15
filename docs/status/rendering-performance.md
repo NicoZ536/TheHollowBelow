@@ -3,7 +3,7 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- #51 Angleichung an die Foundation abgeschlossen (Branch gemergt mit `main` @ 51d487a, PR offen).
+- #51 Angleichung an die Foundation abgeschlossen (Branch gemergt mit `main` @ 92e2c85, PR #90 offen).
 - R-01/R-03/R-04 im Code umgesetzt; Editor-/Geräte-Verifikation ausstehend (siehe Mensch-Schritte).
 
 ## Erledigt
@@ -17,12 +17,11 @@
 - **R-03:** `QualityService` (IQualityService, QualityTierChanged, SettingChanged/GameStateChanged), Tier↔Profil (MacBook Neo Optimized =
   Tier Medium auf Neo), adaptive Qualität mit Hysterese/Haltezeiten/gelernten Kosten/Anti-Oszillation, **Signal „Ziel unerreichbar“** (#57),
   Kalibrierungs-Benchmark mit **Validierungsplan inkl. weiterer Neo-Reduktionsstufen** (#57), kein Soak (ADR-028).
-- **R-04:** `PerformanceMonitor` (IPerformanceMonitor, FrameTimingManager + ProfilerRecorder, 120-Frame-Fenster, 0 B GC), F3-Overlay nur Development.
-- Prüfungen: Rendering-Harness 77/77, Lead-Harness 87/87, Meta 0 Fehler, Assemblies 0 Fehler, Unity-Compile-Check (Stubs) grün bis auf
+- **R-04:** `PerformanceMonitor` (IPerformanceMonitor, FrameTimingManager + ProfilerRecorder, 120-Frame-Fenster über Core `FrameTimeStatistics` (ADR-028), 0 B GC), F3-Overlay nur Development.
+- Prüfungen: Rendering-Harness 78/78, Lead-Harness 106/106, Meta 0 Fehler, Assemblies 0 Fehler, Unity-Compile-Check (Stubs) grün bis auf
   6 erwartete Unity-6-API-Lücken, Shader-Check 31/31.
 
 ## Offen
-- ADR-028: Fenster-/Benchmark-Statistik auf `Core.Diagnostics.FrameTimeStatistics` umstellen, sobald auf `main` (TODO im Code).
 - R-02 (Forward+ vs. Deferred+, FSR1 vs. STP) – braucht MacBook-Neo-Messung.
 - R-05 Wahrnehmungseffekte, R-06 UI-Shell, R-07 LightProfile-Prefabs, R-08 UI-Theme – nicht begonnen.
 

@@ -13,12 +13,13 @@ Messen (IPerformanceMonitor, Debug-Overlay), Bildrate halten (adaptive Qualität
 - Registriert in `PerformanceInstaller` (`ServiceInstallOrder.Performance`), tickt als erster `LateUpdate`-Tickable.
 - `FrameTimingManager`: CPU-Main-Thread-Arbeit (`cpuMainThreadFrameTime − cpuMainThreadPresentWaitTime`), Render-Thread, GPU.
 - `ProfilerRecorder`: GC Allocated In Frame, Draw Calls, SetPass Calls, Total Used Memory, Gfx Used Memory. Nicht verfügbare Werte = −1.
-- 120-Frame-Ringpuffer mit Mittelwert und P95, **0 B GC pro Frame** (feste Arrays, vorbelegter Sortierpuffer, gecachter Snapshot).
+- 120-Frame-Fenster über die gemeinsame `HollowBelow.Core.Diagnostics.FrameTimeStatistics` (ADR-028); Mittelwert/P95 alle 10 Frames
+  aktualisiert, **0 B GC pro Frame** (feste Arrays, vorbelegter Sortierpuffer, gecachter Snapshot).
 - `ResetWindow()` (z. B. nach Ladebildschirmen; die adaptive Qualität ruft es bei `GameStateChanged`).
 - Debug-Overlay (F3, Input System bzw. Legacy Input) nur in Development-Builds/Editor (`#if DEVELOPMENT_BUILD || UNITY_EDITOR`):
   FPS, Avg/P95, CPU main/render, GPU, GC/Frame, Draw/SetPass, Speicher, Profil/Tier, Budget, Render Scale, Adaptive-Level und letzte Entscheidung, „TARGET UNREACHABLE“.
-- TODO(ADR-028): Fenster-Statistik auf `HollowBelow.Core.Diagnostics.FrameTimeStatistics` umstellen, sobald sie auf `main` ist; die
-  Definitionen sind bereits identisch (QA-Test `QaAndBenchmarkAgreeOnOnePercentLow`).
+- Die Kalibrierungs-Statistik (`FrameStatistics`, Obermenge mit Spikes, StdAbw, Segmenten) nutzt dieselben Definitionen;
+  Test `SharedStatisticsTests` vergleicht sie Wert für Wert mit `FrameTimeStatistics`.
 
 ## 3. Adaptive Qualität (`AdaptiveQualityController`, `QualityLadder`)
 
