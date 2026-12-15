@@ -60,10 +60,14 @@ crashlytics-build.properties
 Thumbs.db
 desktop.ini
 
-# .NET harness output
-Tools/DotNetHarness/**/bin/
-Tools/DotNetHarness/**/obj/
-Tools/DotNetHarness/TestResults/
+# .NET harness output (all session harnesses)
+Tools/**/bin/
+Tools/**/obj/
+Tools/**/TestResults/
+Assets/**/DotNetHarness~/**/bin/
+Assets/**/DotNetHarness~/**/obj/
+Assets/**/DotNetHarness~/bin/
+Assets/**/DotNetHarness~/obj/
 
 # Python
 __pycache__/

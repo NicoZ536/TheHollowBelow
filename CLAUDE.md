@@ -29,7 +29,7 @@ MacBook Neo (A18 Pro, 5-Core GPU, 8 GB) mit ≥ 30 FPS. Mehrere Claude-Code-Sess
 python3 Tools/meta/unity_meta.py generate && python3 Tools/meta/unity_meta.py check
 python3 Tools/ci/check_repo.py asmdefs
 python3 Tools/ci/check_repo.py ownership agent/<rolle> origin/main
-dotnet test Tools/DotNetHarness/Tests/HollowBelow.Pure.Tests.csproj   # .NET 8 SDK: apt-get install -y dotnet-sdk-8.0
+python3 Tools/ci/run_harnesses.py   # alle .NET-Harnesses; .NET 8 SDK: apt-get install -y dotnet-sdk-8.0
 ```
 
 ## Wichtige Orte

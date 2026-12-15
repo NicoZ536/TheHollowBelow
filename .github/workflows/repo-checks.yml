@@ -37,7 +37,7 @@ jobs:
         run: python3 Tools/ci/check_repo.py ownership "$HEAD_REF" "origin/$BASE_REF"
 
   pure-tests:
-    name: Engine-free C# (compile + NUnit)
+    name: Engine-free C# (compile + NUnit, all harnesses)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,5 +46,5 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
-      - name: Build and test (netstandard2.1 / C# 9 like Unity 6)
-        run: dotnet test Tools/DotNetHarness/Tests/HollowBelow.Pure.Tests.csproj --nologo --logger "console;verbosity=normal"
+      - name: Build and test every harness project (netstandard2.1 / C# 9 like Unity 6)
+        run: python3 Tools/ci/run_harnesses.py

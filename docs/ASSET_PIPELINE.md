@@ -97,7 +97,8 @@ Import-Presets (Unity Presets) pflegt rendering-performance (Grafik) bzw. story-
 
 - Binärdateien über Git LFS (`.gitattributes`). Vor dem ersten Commit von Binärdaten: `git lfs install`.
 - Quelldateien (`.blend`, `.psd`, Rohaufnahmen) nur, wenn sie zur Weiterbearbeitung im Team nötig sind.
-- LFS-Kontingent wird vom Menschen überwacht (H-05). Cloud-Sessions committen keine großen Binärdateien.
+- LFS-Kontingent wird vom Menschen überwacht (H-02). **Cloud-Sessions können den LFS-Host nicht erreichen** und committen
+  daher keine Binärdateien (auch keine Build-Ausgaben/DLLs); Binär-Assets kommen ausschließlich vom Menschen.
 
 ## 9. Lizenz- und Asset-Register
 

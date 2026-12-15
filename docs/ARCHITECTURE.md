@@ -277,7 +277,7 @@ Typ-Tags: `i` int, `f` float, `b` bool, `s` string, `l` Stringliste. Schlüssel 
 
 | Ebene | Ort | Ausführung | Pflicht |
 |-------|-----|-----------|---------|
-| Domain (engine-frei) | `<Area>/Tests/Domain` | .NET-Harness (CI immer) + Unity EditMode | für jede Domain-Logik |
+| Domain (engine-frei) | `<Area>/Tests/Domain` (+ Test-asmdef) | Session-Harness (`*Tests.csproj`, CI immer via `run_harnesses.py`) + Unity EditMode | für jede Domain-Logik |
 | EditMode (Unity) | `<Area>/Tests/EditMode` | Unity-CI / Editor | für ScriptableObject-Validierung, Editor-Tools |
 | PlayMode (Unity) | `<Area>/Tests/PlayMode` | Unity-CI / Editor | für Komponenten-Verhalten |
 | Integration | `QA/Tests/PlayMode` | Unity-CI / Editor | Systemübergreifende Szenarien |
