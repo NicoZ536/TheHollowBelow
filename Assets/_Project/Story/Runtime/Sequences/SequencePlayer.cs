@@ -29,6 +29,8 @@ namespace HollowBelow.Story
         public const int MaxActionsPerTick = 64;
         public const int TickOrder = 0;
         private const float VoStopFadeSeconds = 0.15f;
+        private const float VoOverrunFactor = 3f;
+        private const float VoOverrunSeconds = 10f;
         private const string InputLockReason = "story.sequence";
 
         private readonly IServiceRegistry _services;
@@ -565,6 +567,13 @@ namespace HollowBelow.Story
 
             bool textDone = _lineElapsed >= _layout.TotalSeconds;
             bool voDone = !_hasVo || _audio == null || !_audio.IsPlaying(_voHandle);
+            if (textDone && !voDone && _lineElapsed >= _layout.TotalSeconds * VoOverrunFactor + VoOverrunSeconds)
+            {
+                // Safety net against looping/stuck VO cues: never block a sequence forever.
+                Log.Warning(StoryLog.Channel, "VO of '" + _lineId + "' still playing after " + _lineElapsed + " s; line ended.");
+                voDone = true;
+            }
+
             if (textDone && voDone)
             {
                 EndLine();
