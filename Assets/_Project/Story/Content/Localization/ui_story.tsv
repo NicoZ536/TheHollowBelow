@@ -29,3 +29,8 @@ ui.story.analysis_lowpass	low-pass	Tiefpass
 ui.story.analysis_bandpass	voice band	Sprachband
 ui.story.analysis_highpass	high-pass	Hochpass
 ui.story.analysis_notch	hum notch	Brummfilter
+ui.story.recorder_rec	● REC	● AUFN
+ui.story.recorder_play	▶ PLAY	▶ WIEDERG.
+ui.story.recorder_stop	■ STOP	■ STOPP
+ui.story.radio_channel	Radio ch	Funk Kanal
+ui.story.radio_off	Radio off	Funk aus

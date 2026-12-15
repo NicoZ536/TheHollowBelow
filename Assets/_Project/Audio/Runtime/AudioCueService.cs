@@ -66,6 +66,9 @@ namespace HollowBelow.Audio
 
         internal AudioCueLibrary Library => _library;
 
+        /// <summary>Microphone of the field recorder (S-10): sees every spatial sound that starts playing.</summary>
+        internal IAudioTap Tap { get; set; }
+
         internal bool TryGetListener(out Vector3 position, out Vector3 forward)
         {
             position = _listenerPosition;
@@ -97,7 +100,10 @@ namespace HollowBelow.Audio
 
         public bool HasCue(string cueId) => _library != null && _library.TryGet(cueId, out var def) && def.Clips != null && def.Clips.Length > 0;
 
-        public AudioHandle Play(in AudioCueRequest request)
+        public AudioHandle Play(in AudioCueRequest request) => Play(request, false);
+
+        /// <summary>Plays a cue; <paramref name="phantom"/> marks sounds that exist only in Ada's perception (never recorded).</summary>
+        internal AudioHandle Play(in AudioCueRequest request, bool phantom)
         {
             if (!_library.TryGet(request.CueId, out var def))
             {
@@ -165,6 +171,7 @@ namespace HollowBelow.Audio
             voice.GameObject.SetActive(true);
             ApplyVolume(voice, 0f);
             source.Play();
+            if (Tap != null && !is2D) Tap.OnSpatialSoundPlayed(spec.Id, voice.Transform.position, voice.CueLinear * voice.ExternalVolume, phantom);
             return new AudioHandle(voice.Handle);
         }
 
@@ -436,5 +443,11 @@ namespace HollowBelow.Audio
             limits[AudioCategory.Ambience] = 6;
             return limits;
         }
+    }
+
+    /// <summary>Listens to spatial sounds as they start (field recorder microphone).</summary>
+    internal interface IAudioTap
+    {
+        void OnSpatialSoundPlayed(string cueId, Vector3 position, float level01, bool phantom);
     }
 }

@@ -72,6 +72,7 @@ namespace HollowBelow.Story.EditorTools
                 var overlay = root.AddComponent<StoryOverlay>();
                 root.AddComponent<TerminalView>();
                 root.AddComponent<AudioAnalysisView>();
+                root.AddComponent<EquipmentView>();
                 var serialized = new SerializedObject(overlay);
                 SerializedProperty documentProperty = serialized.FindProperty("_document");
                 if (documentProperty != null)

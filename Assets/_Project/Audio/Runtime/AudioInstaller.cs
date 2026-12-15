@@ -21,6 +21,8 @@ namespace HollowBelow.Audio
             registry.Register(horror);
             registry.Register(new CreatureAudioDirector(registry, context.EventBus, cues, horror));
             registry.Register(new AudioAnalysisPresenter(registry, context.EventBus, cues));
+            registry.Register(new FieldRecorderController(registry, context.EventBus, cues));
+            registry.Register(new RadioController(registry, context.EventBus, cues));
         }
     }
 }
