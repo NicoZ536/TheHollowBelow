@@ -95,3 +95,21 @@ namespace UnityEngine.InputSystem
         }
     }
 }
+
+namespace Unity.AI.Navigation
+{
+    public enum CollectObjects
+    {
+        All = 0,
+        Volume = 1,
+        Children = 2
+    }
+
+    // Compile-only stand-in for com.unity.ai.navigation's NavMeshSurface (members used by editor tools).
+    public class NavMeshSurface : UnityEngine.MonoBehaviour
+    {
+        public CollectObjects collectObjects { get; set; }
+        public UnityEngine.LayerMask layerMask { get; set; }
+        public void BuildNavMesh() { }
+    }
+}
