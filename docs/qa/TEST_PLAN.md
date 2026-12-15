@@ -1,6 +1,6 @@
 # Automatisierter Testplan – THE HOLLOW BELOW
 
-Owner: Session 6 (QA & Integration). Stand: 2026-12-15, Integrationszyklus 6.
+Owner: Session 6 (QA & Integration). Stand: 2026-12-15, Integrationszyklus 7.
 
 Ebenen: **H** = .NET-Harness (engine-unabhängiges C#, läuft ohne Unity in CI), **E** = Unity EditMode, **P** = Unity PlayMode, **G** = Gerätetest (manuell/halbautomatisch auf echter Hardware).
 Status: ✅ implementiert und grün · 🟡 implementiert, nicht ausführbar (Unity fehlt) · ⛔ blockiert (System noch nicht geliefert) · ❌ rot.
@@ -28,10 +28,10 @@ QA schreibt die Akzeptanz- und Fehlerfalltests unabhängig von den Feature-Sessi
 ## 3. Inventar (Owner: Gameplay)
 | # | Fall | Ebene | Status |
 |---|---|---|---|
-| INV-1 | Hinzufügen/Entfernen/Stapeln, Kapazitätsgrenze | H | ⛔ |
-| INV-2 | Unbekannte Item-ID wird abgelehnt (kein Absturz) | H | ⛔ |
-| INV-3 | Entfernen von nicht vorhandenem Item | H | ⛔ |
-| INV-4 | Round-Trip über Speicherstand verlustfrei | H | ⛔ |
+| INV-1 | Hinzufügen/Entfernen/Stapeln, Kapazitätsgrenze, volles Inventar behält Inhalt | H | ✅ gameplay-ai + QA `InventoryFaultTests` |
+| INV-2 | Unbekannte/leere/null/ungültige Item-ID wird ohne Nebenwirkung abgelehnt; Zählwerte ≤ 0 abgelehnt | H | ✅ QA `InventoryFaultTests` |
+| INV-3 | Entfernen von mehr als vorhanden scheitert atomar; nicht vorhandenes Item | H | ✅ QA `InventoryFaultTests` |
+| INV-4 | Round-Trip über Speicherstand; Item aus neuerem Katalog entfernt → wird verworfen, Rest geladen | H | ✅ QA `InventoryFaultTests` |
 
 ## 4. Speicherstände (Owner: Lead Architecture / Core)
 | # | Fall | Ebene | Status |
@@ -66,7 +66,7 @@ QA schreibt die Akzeptanz- und Fehlerfalltests unabhängig von den Feature-Sessi
 | # | Fall | Ebene | Status |
 |---|---|---|---|
 | AU-1 | Trigger löst genau einmal bzw. gemäß Wiederholregel aus | H | ⛔ |
-| AU-2 | Fehlender Audio-Clip / fehlende Referenz → Warnung, kein Absturz | H/E | ⛔ |
+| AU-2 | Cue ohne Clip → Auswahl liefert „keine Variante“ statt Exception; fehlerhafte Manifest-Zeilen gemeldet und übersprungen; **NaN/Infinity im Manifest werden NICHT abgelehnt** | H | ❌ #104 (2 Fälle grün, 3 rot) |
 | AU-3 | Maximale gleichzeitige Stimmen, Priorisierung | H | ⛔ |
 | AU-4 | Dynamische Musik reagiert auf KI-Zustand (Jagd) innerhalb definierter Zeit | H | ⛔ |
 
@@ -74,7 +74,7 @@ QA schreibt die Akzeptanz- und Fehlerfalltests unabhängig von den Feature-Sessi
 | # | Fall | Ebene | Status |
 |---|---|---|---|
 | GP-1 | Alle eingebauten Profile gültig (Validator) | H | ✅ (Rendering-eigene Tests, 56 grün) |
-| GP-2 | **Grafikoptionen werden geändert**: Werte validiert/geklemmt, sofort wirksam, ohne Neustart, persistiert, beim nächsten Start wiederhergestellt | H/P | 🟡 Validierung getestet; Anwendung/Persistenz ⛔ |
+| GP-2 | **Grafikoptionen werden geändert**: Bereichs- und NaN-Werte geklemmt und gemeldet, Sanitize idempotent, beliebige Nutzeroptionen ergeben gültige Einstellungen | H | ✅ QA `GraphicsOptionsFaultTests`; Anwendung ohne Neustart und Persistenz in Unity ⛔ |
 | GP-3 | Wechsel des Profils während laufender Szene ohne Hänger > 100 ms | G | ⛔ |
 | GP-4 | Jede Unity-Quality-Stufe hat eine Render-Pipeline | E | 🟡 (`ProjectIntegrityTests`) |
 
