@@ -72,8 +72,7 @@ namespace HollowBelow.Gameplay.Engine
 
                 _occupant = player;
                 player.SetMode(PlayerMode.Hiding);
-                player.CameraRig?.EnterAnchor(_viewAnchor, _yawHalfRange);
-                player.GetComponent<PlayerInteractor>()?.SetExclusive(this);
+                player.AttachView(_viewAnchor, _yawHalfRange, this);
                 EmitPlayerNoise(noise, NoiseCategory.ObjectImpact);
                 PlayCue(_cuePrefix + "_enter", quiet ? 0.4f : 0.9f);
                 if (_occupant.TryGetComponent(out PlayerHidingDriver driver))
@@ -130,8 +129,7 @@ namespace HollowBelow.Gameplay.Engine
                 return;
             }
 
-            player.CameraRig?.ExitAnchor();
-            player.GetComponent<PlayerInteractor>()?.SetExclusive(null);
+            player.DetachView();
             Transform exit = _exitPoint != null ? _exitPoint : transform;
             player.Teleport(exit.position, exit.rotation);
             if (player.Mode == PlayerMode.Hiding)
@@ -211,8 +209,7 @@ namespace HollowBelow.Gameplay.Engine
             {
                 PlayerController player = _seated;
                 _seated = null;
-                player.CameraRig?.ExitAnchor();
-                player.GetComponent<PlayerInteractor>()?.SetExclusive(null);
+                player.DetachView();
                 Transform stand = _standPoint != null ? _standPoint : transform;
                 player.Teleport(stand.position, stand.rotation);
                 player.SetMode(PlayerMode.Free);
@@ -228,7 +225,7 @@ namespace HollowBelow.Gameplay.Engine
 
             _seated = p;
             p.SetMode(PlayerMode.Seated);
-            p.CameraRig?.EnterAnchor(_viewAnchor, _yawHalfRange);
+            p.AttachView(_viewAnchor, _yawHalfRange, this);
             PlayCue("sfx.chair_sit", 0.5f);
             return InteractionResult.Success;
         }

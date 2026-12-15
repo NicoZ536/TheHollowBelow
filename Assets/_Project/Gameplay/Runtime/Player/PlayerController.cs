@@ -229,7 +229,10 @@ namespace HollowBelow.Gameplay.Engine
             _verticalVelocity = 0f;
             _wasGrounded = true;
             Movement.Halt();
-            _cameraRig?.SnapTo(rotation.eulerAngles.y, 0f);
+            if (_cameraRig != null)
+            {
+                _cameraRig.SnapTo(rotation.eulerAngles.y, 0f);
+            }
         }
 
         public void SetMode(PlayerMode mode)
@@ -254,6 +257,33 @@ namespace HollowBelow.Gameplay.Engine
 
             _controller.enabled = mode == PlayerMode.Free || mode == PlayerMode.Dead || mode == PlayerMode.Inspecting;
             ModeChanged?.Invoke(previous, mode);
+        }
+
+        /// <summary>Moves the view into an anchor (hiding spot, seat) and restricts interaction to <paramref name="exclusive"/>.</summary>
+        public void AttachView(Transform anchor, float yawHalfRange, HollowBelow.Contracts.Interaction.IInteractable exclusive)
+        {
+            if (_cameraRig != null)
+            {
+                _cameraRig.EnterAnchor(anchor, yawHalfRange);
+            }
+
+            if (TryGetComponent(out PlayerInteractor interactor))
+            {
+                interactor.SetExclusive(exclusive);
+            }
+        }
+
+        public void DetachView()
+        {
+            if (_cameraRig != null)
+            {
+                _cameraRig.ExitAnchor();
+            }
+
+            if (TryGetComponent(out PlayerInteractor interactor))
+            {
+                interactor.SetExclusive(null);
+            }
         }
 
         /// <summary>Publishes a gameplay noise caused by the player (contract NoiseEvent → AI hearing).</summary>
@@ -298,7 +328,10 @@ namespace HollowBelow.Gameplay.Engine
             var position = new Vector3(reader.GetFloat("pos.x", 0f), reader.GetFloat("pos.y", 0f), reader.GetFloat("pos.z", 0f));
             float yaw = reader.GetFloat("yaw", 0f);
             Teleport(position, Quaternion.Euler(0f, yaw, 0f));
-            _cameraRig?.SnapTo(yaw, reader.GetFloat("pitch", 0f));
+            if (_cameraRig != null)
+            {
+                _cameraRig.SnapTo(yaw, reader.GetFloat("pitch", 0f));
+            }
             Movement.ForceStance(reader.GetBool("crouch", false) ? PlayerStance.Crouching : PlayerStance.Standing, true);
             Movement.RestoreStamina(reader.GetFloat("stamina", 1f));
             SetMode(PlayerMode.Free);
@@ -330,7 +363,10 @@ namespace HollowBelow.Gameplay.Engine
             if (env.JustLanded)
             {
                 Vitals.ApplyFallDamage(env.LandingSpeed, transform.position.ToDomain());
-                _cameraRig?.OnLanded(env.LandingSpeed);
+                if (_cameraRig != null)
+            {
+                _cameraRig.OnLanded(env.LandingSpeed);
+            }
             }
 
             if (grounded)
@@ -494,7 +530,10 @@ namespace HollowBelow.Gameplay.Engine
 
             Movement.CrouchToggleMode = _settings.GetBool(SettingKeys.CrouchToggle, true);
             Movement.SprintToggleMode = _settings.GetBool(SettingKeys.SprintToggle, false);
-            _cameraRig?.ApplySettings(_settings);
+            if (_cameraRig != null)
+            {
+                _cameraRig.ApplySettings(_settings);
+            }
         }
     }
 }

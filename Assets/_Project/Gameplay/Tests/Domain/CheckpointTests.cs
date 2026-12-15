@@ -132,6 +132,19 @@ namespace HollowBelow.Gameplay.Tests
         }
 
         [Test]
+        public void NextManualSlotFillsEmptySlotsThenOverwritesOldest()
+        {
+            Assert.That(_checkpoints.NextManualSlot(), Is.EqualTo(1));
+            for (int i = 1; i <= CheckpointService.ManualSlotCount; i++)
+            {
+                _now = _now.AddMinutes(1);
+                Assert.That(_checkpoints.ManualSave(_checkpoints.NextManualSlot(), "savepoint.a", null), Is.EqualTo(ManualSaveResult.Saved));
+            }
+
+            Assert.That(_checkpoints.NextManualSlot(), Is.EqualTo(1), "all full: oldest first");
+        }
+
+        [Test]
         public void ProgressionRestoresDifficultyOfTheSave()
         {
             _difficulty.SetLevel(DifficultyLevel.Hard);

@@ -138,7 +138,7 @@ namespace HollowBelow.Gameplay.Engine
 
             _subscriptions.Add(_bus.Subscribe<AutosaveRequested>(e => Checkpoints?.RequestAutosave(e.ReasonId, false)));
             _subscriptions.Add(_bus.Subscribe<StoryBeatReached>(e => Checkpoints?.OnStoryBeat(e.BeatId)));
-            _subscriptions.Add(_bus.Subscribe<StressImpulse>(e => _players.Current?.Vitals?.AddStress(e.Amount01)));
+            _subscriptions.Add(_bus.Subscribe<StressImpulse>(OnStress));
 
             if (_services.TryResolve(out ITickScheduler scheduler))
             {
@@ -153,6 +153,15 @@ namespace HollowBelow.Gameplay.Engine
         public void Tick(float deltaTime)
         {
             Checkpoints?.Tick(deltaTime);
+        }
+
+        private void OnStress(StressImpulse impulse)
+        {
+            PlayerController player = _players.Current;
+            if (player != null && player.Vitals != null)
+            {
+                player.Vitals.AddStress(impulse.Amount01);
+            }
         }
 
         public void Dispose()

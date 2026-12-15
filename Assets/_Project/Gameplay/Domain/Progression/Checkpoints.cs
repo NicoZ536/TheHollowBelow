@@ -309,6 +309,28 @@ namespace HollowBelow.Gameplay.Progression
             return result.Success ? ManualSaveResult.Saved : ManualSaveResult.WriteFailed;
         }
 
+        /// <summary>Manual slot for a quick save at a save point: the first empty slot, otherwise the oldest one.</summary>
+        public int NextManualSlot()
+        {
+            int oldest = 1;
+            string oldestTime = null;
+            for (int i = 1; i <= ManualSlotCount; i++)
+            {
+                if (!_saves.TryGetSlotInfo(ManualSlotId(i), out SaveSlotInfo info))
+                {
+                    return i;
+                }
+
+                if (oldestTime == null || string.CompareOrdinal(info.SavedAtUtc, oldestTime) < 0)
+                {
+                    oldestTime = info.SavedAtUtc;
+                    oldest = i;
+                }
+            }
+
+            return oldest;
+        }
+
         /// <summary>Newest slot by save time among autosaves and manual saves (null if none).</summary>
         public string FindLatestSlot()
         {

@@ -73,7 +73,7 @@ namespace HollowBelow.Gameplay.Engine
         protected PlayerController Player()
         {
             PlayerRegistry players = Resolve<PlayerRegistry>();
-            return players?.Current;
+            return players != null ? players.Current : null;
         }
 
         protected virtual void OnValidate()
