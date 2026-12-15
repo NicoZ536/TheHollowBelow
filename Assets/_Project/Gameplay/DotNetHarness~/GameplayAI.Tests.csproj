@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Runs the Unity-free domain logic of gameplay-ai (Gameplay/Runtime, AI/Runtime) and its NUnit tests on plain .NET.
+    CoreCLR cannot load Unity's real CoreModule (internal calls), so UnityEngine value types come from UnityStubs/.
+    Domain code may only use the members provided there; GameplayAI.EngineCheck.csproj compiles everything
+    (including MonoBehaviours) against the real Unity reference assemblies.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>HollowBelow.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ProjectRoot)Core/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Contracts/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)AI/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Tests/**/*.cs" />
+    <Compile Include="$(ProjectRoot)AI/Tests/**/*.cs" />
+    <Compile Include="TestMain.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="UnityStubs/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnitLite" Version="3.14.0" />
+  </ItemGroup>
+</Project>
