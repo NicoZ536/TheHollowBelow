@@ -15,7 +15,7 @@ namespace HollowBelow.Gameplay.Engine
     [RequireComponent(typeof(PlayerController))]
     public sealed class ItemInspector : MonoBehaviour
     {
-        public const int FirstPersonViewLayer = 14;
+        public const int FirstPersonViewLayer = HollowBelow.Contracts.Ids.GameLayers.FirstPersonView;
 
         [SerializeField] private float _distance = 0.45f;
         [SerializeField] private float _rotateDegreesPerInput = 1.4f;

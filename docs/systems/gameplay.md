@@ -104,7 +104,8 @@ Terminals gehören story-audio (ADR-023); deren Flags öffnen Türen über `IWor
 `CheckpointService` ist alleiniger Schreiber: `autosave` (AutosaveRequested, Story-Beats, Kapitelwechsel), `checkpoint`
 (`Flow.CheckpointReached`, vor Verfolgungen), `slot_1`…`slot_5` (Speicherpunkte; Schwer verbraucht `item.tape_reel`).
 Speichern nur ohne Bedrohung (< Searching), lebender, freier Spieler, kein Streaming; Anfragen warten bis es sicher ist.
-Mindestabstand Autosave 60/90/180 s (Story/Standard/Schwer), Beats/Kapitel/erzwungene Checkpoints ignorieren ihn.
+Laden übernimmt ausschließlich der Session-Flow (lead, G-13); der CheckpointService reagiert nur auf `LoadCompleted`
+(Todeszähler bleibt nach dem Neuladen nach einem Tod erhalten, ausstehende Saves verfallen). Mindestabstand Autosave 60/90/180 s (Story/Standard/Schwer), Beats/Kapitel/erzwungene Checkpoints ignorieren ihn.
 Formatversionierung: jede Sektion hat `SaveVersion`; `Restore` toleriert fehlende Schlüssel und unbekannte Items.
 Gespeicherte Sektionen: `player`, `player.vitals`, `player.flashlight`, `player.coupling`, `inventory`, `journal`,
 `knowledge`, `progression`, `openable.<id>`, `pickup.<id>`, `container.<id>`, `puzzle.<id>`, `horror`.
@@ -136,7 +137,7 @@ UI-Theme von rendering-performance (R-08, #63). Texte: `hud.watch.*`, `hud.toast
 Akku-Anzeige als Leuchtring an der Taschenlampe (GDD) ist ein Art-Asset und noch offen.
 
 ## 3. Öffentliche Assets (für world-environment / story-audio)
-Alle Collider interaktiver Objekte auf Layer **Interactable (10)**, Geometrie auf **WorldStatic (11)**. Stable IDs Pflicht,
+Alle Collider interaktiver Objekte auf Layer **Interactable**, Geometrie auf **WorldStatic** (Indizes ausschließlich aus `Contracts.Ids.GameLayers`). Stable IDs Pflicht,
 sobald gespeichert wird.
 
 | Komponente | Pflichtfelder | ID-Kategorie |

@@ -28,11 +28,11 @@ namespace HollowBelow.Gameplay.EditorTools
         private const string Root = "Assets/_Project/Gameplay/Sandbox";
         private const string AiData = "Assets/_Project/AI/Data";
         private const string ControlsPath = "Assets/_Project/Gameplay/Input/HollowBelowControls.inputactions";
-        private const int PlayerLayer = 8;
-        private const int EnemyLayer = 9;
-        private const int InteractableLayer = 10;
-        private const int WorldStaticLayer = 11;
-        private const int TriggersLayer = 13;
+        private const int PlayerLayer = HollowBelow.Contracts.Ids.GameLayers.Player;
+        private const int EnemyLayer = HollowBelow.Contracts.Ids.GameLayers.Enemy;
+        private const int InteractableLayer = HollowBelow.Contracts.Ids.GameLayers.Interactable;
+        private const int WorldStaticLayer = HollowBelow.Contracts.Ids.GameLayers.WorldStatic;
+        private const int TriggersLayer = HollowBelow.Contracts.Ids.GameLayers.Trigger;
 
         [MenuItem("Hollow Below/Gameplay/Create Player Rig Prefab")]
         public static GameObject CreatePlayerRigPrefab()

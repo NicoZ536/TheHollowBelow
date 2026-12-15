@@ -77,7 +77,7 @@ namespace HollowBelow.Gameplay.Engine
         private void Reset()
         {
             GetComponent<Collider>().isTrigger = true;
-            gameObject.layer = 13; // Triggers
+            gameObject.layer = HollowBelow.Contracts.Ids.GameLayers.Trigger;
         }
 
         private void OnTriggerEnter(Collider other)

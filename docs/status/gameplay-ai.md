@@ -19,6 +19,7 @@
 - #53/#58: Branch angeglichen, Test-asmdefs, `.meta` vollständig.
 - PR #93 gemergt (G-01..G-07, G-09..G-11).
 - G-12: `ContentViewRequested`/`AudioAnalysisChanged` als Contracts (keine lokalen Duplikate), Spawns über `IEnemySpawnMarkers` (getestet mit `FakeEnemySpawnMarkers`).
+- G-13: Lade-Logik entfernt (Session-Flow lädt), Todeszähler wird nach Tod + LoadCompleted übernommen; Layer über `GameLayers`.
 - G-08: HUD (Prompt mit Halte-Fortschritt, Rettungsuhr mit Vitalwerten, Item-Feedback, Speicheranzeige, ui_scale/High-Contrast).
 
 ## Blocker / benötigt von anderen
