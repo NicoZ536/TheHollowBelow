@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using HollowBelow.Contracts.Ids;
 using HollowBelow.World.Domain;
 using HollowBelow.World.Enemies;
 using HollowBelow.World.Lighting;
@@ -225,7 +226,7 @@ namespace HollowBelow.World.Editor
                 }
             }
 
-            int triggerLayer = LayerMask.NameToLayer("Trigger");
+            const int triggerLayer = GameLayers.Trigger;
             foreach (TriggerDefinition trigger in layout.Triggers)
             {
                 if (layout.TryGetRoom(trigger.RoomId, out RoomDefinition room) && room.ZoneId == zone.Id)
@@ -233,10 +234,7 @@ namespace HollowBelow.World.Editor
                     var go = Child(markers, trigger.Id);
                     float height = Math.Min(room.Height, 3f);
                     go.transform.position = new Vector3(room.Rect.CenterX, room.Floor + height * 0.5f, room.Rect.CenterZ);
-                    if (triggerLayer >= 0)
-                    {
-                        go.layer = triggerLayer;
-                    }
+                    go.layer = triggerLayer;
 
                     BoxCollider box = go.AddComponent<BoxCollider>();
                     box.isTrigger = true;
@@ -252,10 +250,7 @@ namespace HollowBelow.World.Editor
                     var go = Child(markers, checkpoint.Id);
                     float height = Math.Min(room.Height, 3f);
                     go.transform.position = new Vector3(room.Rect.CenterX, room.Floor + height * 0.5f, room.Rect.CenterZ);
-                    if (triggerLayer >= 0)
-                    {
-                        go.layer = triggerLayer;
-                    }
+                    go.layer = triggerLayer;
 
                     BoxCollider box = go.AddComponent<BoxCollider>();
                     box.isTrigger = true;
@@ -479,6 +474,7 @@ namespace HollowBelow.World.Editor
             go.transform.position = new Vector3(box.Center.X, box.Center.Y, box.Center.Z);
             go.transform.localScale = new Vector3(box.SizeX, box.SizeY, box.SizeZ);
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
+            go.layer = GameLayers.WorldStatic;
             GameObjectUtility.SetStaticEditorFlags(go,
                 StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic |
                 StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
@@ -508,6 +504,7 @@ namespace HollowBelow.World.Editor
                 : new Vector3(ramp.Width, StairwellPlanner.SlabThickness, slopeLength);
             go.GetComponent<MeshRenderer>().sharedMaterial = GetMaterial("GB_M_Stair", new Color(0.85f, 0.75f, 0.2f));
             go.GetComponent<BoxCollider>().sharedMaterial = PhysicsMaterialLibrary.Get("surface.metal_grate");
+            go.layer = GameLayers.WorldStatic;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ContributeGI);
         }
 

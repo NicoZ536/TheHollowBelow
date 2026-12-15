@@ -3,7 +3,7 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- W-11 (#98): `IEnemySpawnMarkers` mit Markern/Routen für z2, z3, z6; Greybox-Generator mit NavMeshSurface-Bake, Routen-Gizmos und Versteck-Sockeln (W-03/W-04/W-05 Generator-Reife). PR folgt.
+- W-12 (#109): Layer über GameLayers. W-11 (#98): `IEnemySpawnMarkers` mit Markern/Routen für z2, z3, z6; Greybox-Generator mit NavMeshSurface-Bake, Routen-Gizmos und Versteck-Sockeln (W-03/W-04/W-05 Generator-Reife). PR folgt.
 - PR #77 offen (W-01, W-02, W-03, W-04/W-05 Layoutdaten, W-06, W-07, W-08, W-09, W-10). Contracts 0.4.0 eingearbeitet; Lead-Review (ADR-030) umgesetzt: Harness committet, Ambience nur als Daten, PlayerRoomChanged aus Contracts, IWorldLayoutQuery registriert.
 - Layout auf ADR-020 ausgerichtet: 8 Kanon-Zonen, Ebenen −540 bis −620 m, Orte/Trigger aus `LEVEL_NARRATIVE_BEATS.md`.
 

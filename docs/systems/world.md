@@ -309,6 +309,7 @@ Assets/_Project/
 - Licht: gebacken/gemischt (ADR durch rendering), Echtzeit nur Taschenlampe + ≤ 2 Schattenlichter; Light-Probe-Gruppen je Raum, Reflection Probes in Räumen mit nassen Böden/Glas.
 - Occlusion Culling: Wände/Decken `OccluderStatic`, Props `OccludeeStatic`, Bake je Zonenszene; Türen als Portale (Occlusion Portal an Schleusen und Schutztoren).
 - Mesh-Combining nur für statische, nicht interaktive Kleinteil-Cluster derselben Materialien (z. B. Regalinhalte, Rohrbündel); GPU-Instancing für wiederholte Props (Stühle, Betten, Server-Racks, Lichterketten-Birnen).
+- Layer (W-12, `Contracts.Ids.GameLayers`, keine Layer-Strings im World-Code): Greybox-/Kit-Geometrie `WorldStatic`, Trigger-/Checkpoint-Volumen `Trigger` (setzen sich in `Awake` selbst), Schalter/Maschinen `Interactable`.
 - Collider: Box/Kapsel oder `UCX_`-Low-Poly; nie Render-Mesh als MeshCollider für Props; Wände/Böden: Box-Collider je Modul.
 
 ### 7.3 Modulares Kit (Raster laut ASSET_PIPELINE §4)
