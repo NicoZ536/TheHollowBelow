@@ -8,6 +8,7 @@ area has engine-free tests (Assets/_Project/<Area>/Tests/Domain) that no harness
 Projects using NUnitLite as console runner (OutputType Exe) are executed with `dotnet run`; others with `dotnet test`.
 """
 import glob
+import json
 import os
 import re
 import subprocess
@@ -56,13 +57,40 @@ def run(project):
     return True, f"{total} tests passed"
 
 
+def compiled_files(project):
+    """Exact Compile items as evaluated by MSBuild (handles relative paths, properties, Directory.Build.props).
+    Returns None if the SDK cannot evaluate the project (caller falls back to text matching)."""
+    result = subprocess.run(["dotnet", "msbuild", project, "-getItem:Compile", "-nologo"], cwd=ROOT,
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        return None
+    try:
+        items = json.loads(result.stdout)["Items"].get("Compile", [])
+    except (ValueError, KeyError):
+        return None
+    return {os.path.normcase(os.path.abspath(i["FullPath"])) for i in items}
+
+
 def uncovered_test_areas(projects):
-    """Areas with Tests/Domain/*.cs whose path no harness project mentions (heuristic on the csproj text)."""
-    texts = [open(os.path.join(ROOT, p), encoding="utf-8").read() for p in projects]
-    areas = set()
-    for path in glob.glob(os.path.join(ROOT, "Assets", "_Project", "*", "Tests", "Domain", "**", "*.cs"), recursive=True):
-        areas.add(os.path.relpath(path, os.path.join(ROOT, "Assets", "_Project")).split(os.sep)[0])
-    return sorted(a for a in areas if not any(f"{a}/Tests" in t for t in texts))
+    """Areas with Tests/Domain/*.cs files that no harness project compiles."""
+    covered = set()
+    fallback_texts = []
+    for p in projects:
+        files = compiled_files(p)
+        if files is None:
+            fallback_texts.append(open(os.path.join(ROOT, p), encoding="utf-8").read())
+        else:
+            covered |= files
+    uncovered = set()
+    pattern = os.path.join(ROOT, "Assets", "_Project", "*", "Tests", "Domain", "**", "*.cs")
+    for path in glob.glob(pattern, recursive=True):
+        area = os.path.relpath(path, os.path.join(ROOT, "Assets", "_Project")).split(os.sep)[0]
+        if os.path.normcase(os.path.abspath(path)) in covered:
+            continue
+        if any(f"{area}/Tests" in t for t in fallback_texts):
+            continue
+        uncovered.add(area)
+    return sorted(uncovered)
 
 
 def main():

@@ -4,7 +4,9 @@
     "references": [
         "HollowBelow.Core",
         "HollowBelow.Core.Engine",
-        "HollowBelow.Contracts"
+        "HollowBelow.Contracts",
+        "HollowBelow.Audio.Domain",
+        "HollowBelow.Story"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

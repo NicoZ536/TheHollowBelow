@@ -1,0 +1,321 @@
+# THE HOLLOW BELOW – CH01 Descent
+# Forest road, 800 m on foot through snowy spruce, fence, shaft hall, cage. Canon: STORY_BIBLE §6.1, LEVEL_NARRATIVE_BEATS CH01.
+# Jens is on Ada's phone (channel radio = phone codec on his lines). The call degrades in stages during the descent.
+# First 40 Hz hum at -300 m, beating against Ada's left-ear tinnitus (~6 kHz).
+
+@chapter CH01
+
+=== seq.ch01_forest_walk
+@context End of the forestry road, about 03:40. Ada leaves the car at a chained barrier and walks the last 800 m through snowy spruce, phone on speaker in her jacket. Movement/flashlight/recorder tutorial runs alongside; WAITs leave room to walk. Crows somewhere ahead, snow loads dropping from branches, a hunting hide, a game trail. Ada labels sounds out of habit; Jens notices.
+@channel radio
+@priority normal
+@interruptible true
+@trigger trigger.forest_car
+
+SFX sfx.env.car_door_close
+SFX sfx.env.phone_call_connect
+MUSIC exploration
+WAIT 1
+JENS sub.ch01_forest_001 (awake now, too cheerful for the hour): You parked?
+de: Parkst du?
+ADA sub.ch01_forest_002: End of the forestry road. Barrier. New chain, old padlock.
+de: Ende vom Forstweg. Schranke. Neue Kette, altes Vorhängeschloss.
+JENS sub.ch01_forest_003: Meaning?
+de: Heißt?
+ADA sub.ch01_forest_004 (dry): Someone cared enough to buy a chain. Not enough to buy a lock.
+de: Jemandem war's eine Kette wert. Ein Schloss nicht mehr.
+WAIT 2
+ADA sub.ch01_forest_005: Eight hundred metres on foot, the map says.
+de: Achthundert Meter zu Fuß, sagt die Karte.
+JENS sub.ch01_forest_006: In those boots?
+de: In den Stiefeln?
+ADA sub.ch01_forest_007: These boots have been to three exhumations.
+de: Diese Stiefel waren bei drei Exhumierungen dabei.
+WAIT 10
+SFX sfx.env.crows_distant
+ADA sub.ch01_forest_008 (listening): Crows. Ahead, left. A lot of them, for four in the morning.
+de: Krähen. Vorne links. Ziemlich viele für vier Uhr morgens.
+JENS sub.ch01_forest_009: They're crows. They don't keep office hours.
+de: Das sind Krähen. Die haben keine Bürozeiten.
+WAIT 10
+SFX sfx.env.snow_fall_branch
+ADA sub.ch01_forest_010 (quick, low, automatic): Snow off a branch. Right. Ten metres. Not a footstep.
+de: Schnee von einem Ast. Rechts. Zehn Meter. Kein Schritt.
+JENS sub.ch01_forest_011: What?
+de: Was?
+ADA sub.ch01_forest_012: Nothing. Habit.
+de: Nichts. Gewohnheit.
+JENS sub.ch01_forest_013 (a smile you can hear): You're doing the thing. The labels.
+de: Du machst wieder das Ding. Die Etiketten.
+ADA sub.ch01_forest_014: It keeps the forest in order.
+de: Damit der Wald ordentlich bleibt.
+WAIT 12
+JENS sub.ch01_forest_015 (the joke gone out of his voice): I keep thinking about the hearing.
+de: Ich muss die ganze Zeit an die Verhandlung denken.
+ADA sub.ch01_forest_016: Jens.
+de: Jens.
+JENS sub.ch01_forest_017: Third row. I was sitting right there, and I—
+de: Dritte Reihe. Ich saß direkt da, und ich –
+ADA sub.ch01_forest_018 (not unkind): Not in a forest.
+de: Nicht im Wald.
+WAIT 1.5
+JENS sub.ch01_forest_019: When, then?
+de: Wann dann?
+WAIT 1.5
+ADA sub.ch01_forest_020: When I'm back. Buy me a coffee and be sorry at me properly.
+de: Wenn ich zurück bin. Spendier mir einen Kaffee und entschuldige dich ordentlich.
+WAIT 12
+SFX sfx.env.hunting_hide_creak
+ADA sub.ch01_forest_021: There's a hunting hide. Ladder's iced. Someone left a notebook up there.
+de: Da ist ein Hochsitz. Die Leiter ist vereist. Oben liegt ein Notizbuch.
+JENS sub.ch01_forest_022: Don't climb anything icy at four in the morning.
+de: Kletter um vier Uhr früh auf nichts, was vereist ist.
+ADA sub.ch01_forest_023: Noted.
+de: Notiert.
+WAIT 12
+ADA sub.ch01_forest_024 (crouching, flashlight on the snow): Deer tracks. Crossing left to right. Running.
+de: Rehspuren. Von links nach rechts. Im Lauf.
+JENS sub.ch01_forest_025: You spooked them.
+de: Du hast sie aufgescheucht.
+ADA sub.ch01_forest_026 (slowly): They're hours old. And they're running away from the mine.
+de: Die sind Stunden alt. Und sie laufen vom Bergwerk weg.
+WAIT 2
+JENS sub.ch01_forest_027: Deer don't read maps, Ada.
+de: Rehe lesen keine Karten, Ada.
+
+=== seq.ch01_headframe_sighted
+@context Edge of the clearing. A whole tree of crows takes off at once; between the trunks the headframe of Grube Kaltbrunn appears as a black silhouette against low snow cloud. Set-piece sp_ch01_forest. Ada's breath is audible for the first time.
+@channel radio
+@priority high
+@interruptible true
+@trigger trigger.forest_clearing
+
+SFX sfx.env.crows_takeoff
+WAIT 2.5
+ADA sub.ch01_headframe_001 (breath catching, then flat): Okay. All of them, then.
+de: Okay. Dann eben alle.
+WAIT 3
+MUSIC unease
+ADA sub.ch01_headframe_002 (quiet): I can see it. The headframe. Between the trees.
+de: Ich seh es. Das Fördergerüst. Zwischen den Bäumen.
+JENS sub.ch01_headframe_003: Still standing, then.
+de: Steht also noch.
+ADA sub.ch01_headframe_004: Two wheels at the top. Neither one turning.
+de: Zwei Seilscheiben oben. Keine dreht sich.
+WAIT 1
+ADA sub.ch01_headframe_005 (dry): Good. I'd hate to be expected.
+de: Gut. Ich will hier ja nicht erwartet werden.
+WAIT 2
+JENS sub.ch01_headframe_006 (not laughing): You are expected. That's the whole trouble with your message.
+de: Du wirst erwartet. Das ist ja das Problem mit deiner Nachricht.
+
+=== seq.ch01_arrival_jens
+@context At the perimeter fence of the shaft yard. The snow turns to sleet. The phone line is starting to grain. Jens says the one thing he came on the phone to say; Ada answers with more than she meant to.
+@channel radio
+@priority high
+@interruptible true
+@trigger trigger.surface_arrival
+
+SFX sfx.env.sleet_on_hood
+ADA sub.ch01_arrival_001: I'm at the fence. It's sleeting now.
+de: Ich bin am Zaun. Jetzt kommt auch noch Schneeregen.
+JENS sub.ch01_arrival_002: Of course it is.
+de: Na klar.
+SFX sfx.player.phone_codec_grain
+JENS sub.ch01_arrival_003: You're going grainy.
+de: Du fängst schon an zu knistern.
+WAIT 2
+JENS sub.ch01_arrival_004 (carefully, the line he has been holding): You don't owe that place anything, Ada.
+de: Du schuldest diesem Ort gar nichts, Ada.
+ADA sub.ch01_arrival_005: I'm not here for the place.
+de: Ich bin nicht wegen des Ortes hier.
+JENS sub.ch01_arrival_006: Who for, then?
+de: Wegen wem dann?
+WAIT 2
+ADA sub.ch01_arrival_007 (quiet): Whoever's got my voice.
+de: Wegen dem, der meine Stimme hat.
+WAIT 1.5
+JENS sub.ch01_arrival_008: Okay. I'm staying on.
+de: Okay. Ich bleib dran.
+
+=== seq.ch01_fence
+@context The fence has been cut. Not by Ada. Three sets of identical boot prints under a week of fresh snow: an earlier, professional visit (ARBITER reconnaissance; never named). Ada reads the scene like a crime scene and starts the field recorder. Phone still on speaker.
+@channel world
+@priority normal
+@interruptible true
+@trigger trigger.surface_fence
+
+ADA sub.ch01_fence_001 (crouched, flashlight): Fence is cut. Bolt cutters. Clean bite, from the outside.
+de: Der Zaun ist aufgeschnitten. Bolzenschneider. Sauberer Schnitt, von außen.
+WAIT 1
+ADA sub.ch01_fence_002: Not me. For the record.
+de: Nicht ich. Fürs Protokoll.
+JENS sub.ch01_fence_003: Kids?
+de: Jugendliche?
+ADA sub.ch01_fence_004: Kids don't wear the same boot. Three sets. Same tread, same make. Different sizes.
+de: Jugendliche tragen nicht alle dieselben Stiefel. Drei Spuren. Gleiches Profil, gleiche Marke. Verschiedene Größen.
+WAIT 1.5
+ADA sub.ch01_fence_005: Under the new snow. A week old, give or take.
+de: Unter dem Neuschnee. Eine Woche alt, ungefähr.
+JENS sub.ch01_fence_006: Security. Checking the site.
+de: Wachdienst. Kontrollgang.
+ADA sub.ch01_fence_007: Security comes through the gate. These came through the fence.
+de: Der Wachdienst kommt durchs Tor. Die hier kamen durch den Zaun.
+WAIT 2
+JENS sub.ch01_fence_008: Write that down somewhere.
+de: Schreib dir das irgendwo auf.
+SFX sfx.player.recorder_rec
+ADA sub.ch01_fence_009: Recording.
+de: Läuft.
+
+=== seq.ch01_lift_code
+@context Cage control panel in the shaft hall. The panel is live, which it should not be. Ada keys in 4107 and, without noticing, gives the digits the same pauses as the message. The site's PA voice (SYSTEM) is a friendly, outdated synthetic woman whose clock is wrong.
+@channel world
+@priority high
+@interruptible false
+@trigger trigger.lift_panel
+
+SFX sfx.env.lift_panel_wake
+WAIT 1
+ADA sub.ch01_lift_001: Panel's live. Somebody's still paying the electricity.
+de: Das Pult hat Strom. Irgendwer zahlt hier noch die Stromrechnung.
+WAIT 2
+SFX sfx.env.keypad_press
+ADA sub.ch01_lift_002 (under her breath): Four.
+de: Vier.
+SFX sfx.env.keypad_press
+ADA sub.ch01_lift_003: One.
+de: Eins.
+SFX sfx.env.keypad_press
+ADA sub.ch01_lift_004: Zero.
+de: Null.
+SFX sfx.env.keypad_press
+ADA sub.ch01_lift_005 (hearing herself, a fraction late): Seven.
+de: Sieben.
+WAIT 1
+SFX sfx.env.lift_code_chime
+SYSTEM sub.ch01_lift_006 (bright, dated): Good evening. Please close the cage gate fully before descent.
+de: Guten Abend. Bitte schließen Sie das Gitter vollständig vor der Abfahrt.
+ADA sub.ch01_lift_007: It's morning.
+de: Es ist Morgen.
+SYSTEM sub.ch01_lift_008: Thank you.
+de: Vielen Dank.
+WAIT 1
+JENS sub.ch01_lift_009 (through the phone): Was that a person?
+de: War das ein Mensch?
+ADA sub.ch01_lift_010: A lift. Being polite.
+de: Ein Aufzug. Der höflich ist.
+SFX sfx.env.lift_gate
+
+=== seq.ch01_descent
+@context The cage descends. Playable: Ada can stand and look around; the phone signal to Jens fails in three stages. Rope singing, pressure in the ears (low-pass ride). Ada reads the painted depth markers on the shaft wall. Jens tries once more to say the thing from the forest; the line takes it. No music.
+@channel radio
+@priority critical
+@interruptible false
+@trigger trigger.lift_descent_start
+
+BEAT beat.ch01_descent
+MUSIC silence
+SFX sfx.env.lift_brake_release
+SFX sfx.env.lift_motor
+SFX sfx.env.lift_rope_sing
+WAIT 3
+JENS sub.ch01_descent_001: You're moving. I can hear it. What is that?
+de: Du fährst. Ich hör's. Was ist das?
+ADA sub.ch01_descent_002: The rope. Six hundred metres of steel, singing.
+de: Das Seil. Sechshundert Meter Stahl, der singt.
+JENS sub.ch01_descent_003: Singing badly.
+de: Singt ziemlich schief.
+WAIT 6
+ADA sub.ch01_descent_004 (reading the wall): Fifty.
+de: Fünfzig.
+SFX sfx.player.phone_codec_degrade_1
+JENS sub.ch01_descent_005 (codec smearing the consonants): Still got you. Bit crunchy.
+de: Hab dich noch. Bisschen knusprig.
+WAIT 5
+SFX sfx.player.swallow
+ADA sub.ch01_descent_006 (to herself): Ears. Swallow.
+de: Ohren. Schlucken.
+WAIT 4
+ADA sub.ch01_descent_007: A hundred.
+de: Hundert.
+SFX sfx.player.phone_codec_degrade_2
+JENS sub.ch01_descent_008 (words dropping out): Ada— you're— going under the—
+de: Ada – du bist – gleich unter dem –
+ADA sub.ch01_descent_009 (louder than she means to): I'm here. Hundred and fifty.
+de: Ich bin da. Hundertfünfzig.
+WAIT 2
+JENS sub.ch01_descent_010 (fragmented, urgent): —should've said it. Then. In court, I should've—
+de: – hätte es sagen sollen. Damals. Vor Gericht, ich hätte –
+SFX sfx.player.phone_codec_degrade_3
+ADA sub.ch01_descent_011: Jens, you're breaking up. Say again.
+de: Jens, du brichst weg. Noch mal.
+JENS sub.ch01_descent_012 (one phrase surfacing through noise): —still here, Ada, I'm—
+de: – bin noch da, Ada, ich –
+SFX sfx.player.phone_signal_lost
+WAIT 3
+ADA sub.ch01_descent_013 (to a dead line): Jens.
+de: Jens.
+WAIT 3
+ADA sub.ch01_descent_014 (very quiet): Okay.
+de: Okay.
+WAIT 8
+ADA sub.ch01_descent_015 (reading the wall): Two hundred.
+de: Zweihundert.
+
+=== seq.ch01_first_hum
+@context -300 m. Under the rope noise the 40 Hz hum fades in for the first time and beats against Ada's left-ear tinnitus. As an acoustician she knows two tones that far apart cannot beat. It beats anyway: first, quiet sign that perception here is not to be trusted. Very sparse.
+@channel inner
+@priority high
+@interruptible false
+@trigger trigger.lift_depth_300
+
+ADA sub.ch01_first_hum_001 (reading the wall): Three hundred.
+de: Dreihundert.
+SFX amb.hum.array_40hz
+WAIT 4
+ADA sub.ch01_first_hum_002 (very still): There. Under the rope.
+de: Da. Unter dem Seil.
+WAIT 2
+ADA sub.ch01_first_hum_003: Forty hertz. Same as the tape.
+de: Vierzig Hertz. Wie auf dem Band.
+SFX sfx.player.tinnitus_left
+DISTORT resonance_shift 0.25 8
+STRESS 0.2
+WAIT 3
+ADA sub.ch01_first_hum_004 (hand to her left ear): And my ear's joining in.
+de: Und mein Ohr stimmt mit ein.
+WAIT 2.5
+ADA sub.ch01_first_hum_005 (precise, a little too firm): That can't beat. They're six thousand hertz apart. It can't.
+de: Das kann gar nicht schweben. Da liegen sechstausend Hertz dazwischen. Das geht nicht.
+WAIT 4
+ADA sub.ch01_first_hum_006 (quiet): It's beating.
+de: Es schwebt.
+
+=== seq.ch01_arrival_bottom
+@context The cage brakes at the bottom landing (Level -1, staff level). The gate opens onto emergency lighting, a large hard room, salt walls, and room tone. Nothing moves. The PA voice is cheerful. Ada is alone and makes a joke so she doesn't have to say so.
+@channel world
+@priority high
+@interruptible true
+@trigger trigger.lift_arrival
+
+SFX sfx.env.lift_brake_engage
+SFX sfx.env.lift_cage_rattle
+WAIT 2
+SFX sfx.env.lift_gate
+SYSTEM sub.ch01_bottom_001 (bright, dated): Level minus one. Staff and authorised visitors only. Have a pleasant shift.
+de: Ebene minus eins. Nur für Personal und angemeldete Besucher. Angenehme Schicht.
+WAIT 1.5
+ADA sub.ch01_bottom_002: Thank you.
+de: Danke.
+WAIT 3
+ADA sub.ch01_bottom_003 (listening, professional): Room tone. Big room. Hard walls. Salt.
+de: Raumton. Großer Raum. Harte Wände. Salz.
+WAIT 2
+ADA sub.ch01_bottom_004: Emergency lighting. Nothing else running. Nothing moving.
+de: Notbeleuchtung. Sonst läuft nichts. Nichts bewegt sich.
+WAIT 3
+ADA sub.ch01_bottom_005 (dry, to the room): For someone who invited me, that's rude.
+de: Für jemanden, der mich eingeladen hat, ziemlich unhöflich.
+AUTOSAVE save.ch01_arrival_bottom
+MUSIC release

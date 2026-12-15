@@ -1,0 +1,195 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HollowBelow.Story.Domain;
+using NUnit.Framework;
+
+namespace HollowBelow.Story.Tests
+{
+    /// <summary>
+    /// Validates the shipped narrative content (Assets/_Project/Story/Content) with the same parsers the game uses:
+    /// every script parses, all ids are unique, every jump resolves, every line and document is bilingual,
+    /// every speaker is registered, and the finale script resolves endings exactly like EndingResolver.
+    /// Runs in the .NET harness and in Unity (EditMode).
+    /// </summary>
+    public class ContentValidationTests
+    {
+        private static string ContentRoot()
+        {
+            foreach (var start in new[] { TestContext.CurrentContext.TestDirectory, Directory.GetCurrentDirectory() })
+            {
+                var dir = new DirectoryInfo(start);
+                while (dir != null)
+                {
+                    string candidate = Path.Combine(dir.FullName, "Assets", "_Project", "Story", "Content");
+                    if (File.Exists(Path.Combine(candidate, "speakers.tsv"))) return candidate;
+                    dir = dir.Parent;
+                }
+            }
+            return null;
+        }
+
+        private static string Root
+        {
+            get
+            {
+                string root = ContentRoot();
+                if (root == null) Assert.Ignore("Story content folder not found from the test directory.");
+                return root;
+            }
+        }
+
+        private static string Format(IEnumerable<ScriptDiagnostic> diagnostics) =>
+            string.Join("\n", diagnostics.Where(d => d.IsError).Select(d => d.ToString()).Take(60));
+
+        internal static ScriptLibrary LoadScripts(out Dictionary<string, SpeakerInfo> speakers, List<ScriptDiagnostic> diagnostics)
+        {
+            string root = Root;
+            speakers = SpeakerRegistry.Parse(File.ReadAllText(Path.Combine(root, "speakers.tsv")), "speakers.tsv", diagnostics);
+            var library = new ScriptLibrary();
+            foreach (var file in Directory.GetFiles(Path.Combine(root, "Dialogue"), "*.hollow", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
+            {
+                library.AddText(File.ReadAllText(file), Path.GetFileName(file));
+            }
+            library.Validate(new HashSet<string>(speakers.Keys));
+            diagnostics.AddRange(library.Diagnostics);
+            return library;
+        }
+
+        [Test]
+        public void SpeakersAndScriptsAreValidAndBilingual()
+        {
+            var diagnostics = new List<ScriptDiagnostic>();
+            LoadScripts(out _, diagnostics);
+            Assert.That(diagnostics.Where(d => d.IsError), Is.Empty, Format(diagnostics));
+        }
+
+        [Test]
+        public void DocumentsAreValidBilingualAndUnique()
+        {
+            string dir = Path.Combine(Root, "Documents");
+            if (!Directory.Exists(dir)) Assert.Ignore("No documents yet.");
+            var diagnostics = new List<ScriptDiagnostic>();
+            var ids = new HashSet<string>();
+            foreach (var file in Directory.GetFiles(dir, "*.md", SearchOption.AllDirectories))
+            {
+                var doc = NarrativeDocumentParser.Parse(File.ReadAllText(file), Path.GetFileName(file), diagnostics);
+                if (!string.IsNullOrEmpty(doc.Id) && !ids.Add(doc.Id))
+                    diagnostics.Add(new ScriptDiagnostic { Source = file, Line = 1, Message = $"Duplicate document id '{doc.Id}'.", IsError = true });
+                if (!string.IsNullOrEmpty(doc.Id) && Path.GetFileNameWithoutExtension(file) != doc.Id)
+                    diagnostics.Add(new ScriptDiagnostic { Source = file, Line = 1, Message = $"File name must equal the id '{doc.Id}'.", IsError = true });
+            }
+            Assert.That(diagnostics.Where(d => d.IsError), Is.Empty, Format(diagnostics));
+        }
+
+        [Test]
+        public void LocalizationIsCompleteInBothLanguages()
+        {
+            var diagnostics = new List<ScriptDiagnostic>();
+            var library = LoadScripts(out _, diagnostics);
+            var table = new LocalizationTable();
+            table.AddScripts(library);
+            string locDir = Path.Combine(Root, "Localization");
+            if (Directory.Exists(locDir))
+            {
+                foreach (var file in Directory.GetFiles(locDir, "*.tsv")) table.AddTsv(File.ReadAllText(file), Path.GetFileName(file));
+            }
+            string docDir = Path.Combine(Root, "Documents");
+            if (Directory.Exists(docDir))
+            {
+                foreach (var file in Directory.GetFiles(docDir, "*.md", SearchOption.AllDirectories))
+                {
+                    var doc = NarrativeDocumentParser.Parse(File.ReadAllText(file), Path.GetFileName(file), null);
+                    if (!string.IsNullOrEmpty(doc.Id)) table.AddDocument(doc, Path.GetFileName(file));
+                }
+            }
+            Assert.That(table.Diagnostics, Is.Empty, Format(table.Diagnostics));
+            Assert.That(table.FindMissingTranslations(), Is.Empty);
+        }
+
+        [Test]
+        public void FinaleScriptMatchesEndingResolver()
+        {
+            var diagnostics = new List<ScriptDiagnostic>();
+            var library = LoadScripts(out _, diagnostics);
+            const string choice = "seq.ch07_choice";
+            if (!library.Sequences.ContainsKey(choice)) Assert.Ignore("Finale script not written yet.");
+
+            foreach (bool reconstructed in new[] { false, true })
+            foreach (int trust in new[] { 0, 2, 3 })
+            foreach (int evidence in new[] { 0, 3, 4, 6 })
+            {
+                var available = new StoryState();
+                available.SetFlag(EndingResolver.OrlikReconstructed, reconstructed);
+                available.SetCounter(EndingResolver.TeoTrust, trust);
+                var options = CollectChoiceOptions(library, choice, reconstructed, trust, evidence);
+                bool tellOffered = options.Any(o => o.EndsWith("tell_them", StringComparison.Ordinal));
+                Assert.That(tellOffered, Is.EqualTo(EndingResolver.IsTellThemAvailable(available)), $"tell_them offered? reconstructed={reconstructed} trust={trust}");
+
+                foreach (var optionId in options)
+                {
+                    var state = new StoryState();
+                    state.SetFlag(EndingResolver.OrlikReconstructed, reconstructed);
+                    state.SetCounter(EndingResolver.TeoTrust, trust);
+                    state.SetCounter(EndingResolver.EvidenceArbiter, evidence);
+                    var runner = new DialogueRunner(library, state);
+                    runner.Start(choice);
+                    string endingBeat = RunUntilEnding(runner, optionId);
+                    Ending expected = EndingResolver.Resolve(state);
+                    Assert.That(endingBeat, Is.EqualTo("beat.ending_" + Snake(expected)), $"option {optionId}, evidence {evidence}");
+                }
+            }
+        }
+
+        private static List<string> CollectChoiceOptions(ScriptLibrary library, string start, bool reconstructed, int trust, int evidence)
+        {
+            var state = new StoryState();
+            state.SetFlag(EndingResolver.OrlikReconstructed, reconstructed);
+            state.SetCounter(EndingResolver.TeoTrust, trust);
+            state.SetCounter(EndingResolver.EvidenceArbiter, evidence);
+            var runner = new DialogueRunner(library, state);
+            runner.Start(start);
+            for (int i = 0; i < 500; i++)
+            {
+                var action = runner.Next();
+                if (action.Type == DialogueActionType.End) break;
+                if (action.Type == DialogueActionType.Choice)
+                {
+                    // The first choice whose options set a final decision is the ending choice.
+                    var ids = action.Options.Select(o => o.Id).ToList();
+                    if (ids.Any(id => id.EndsWith("cut_hum", StringComparison.Ordinal))) return ids;
+                    runner.ChooseDefault();
+                }
+            }
+            Assert.Fail("No ending choice (options ending in cut_hum / take_center / tell_them) found from " + start);
+            return null;
+        }
+
+        private static string RunUntilEnding(DialogueRunner runner, string finalOption)
+        {
+            for (int i = 0; i < 2000; i++)
+            {
+                var action = runner.Next();
+                if (action.Type == DialogueActionType.End) break;
+                if (action.Type == DialogueActionType.Beat && action.Command.Argument.StartsWith("beat.ending_", StringComparison.Ordinal)) return action.Command.Argument;
+                if (action.Type == DialogueActionType.Choice)
+                {
+                    if (action.Options.Any(o => o.Id == finalOption)) runner.Choose(finalOption);
+                    else runner.ChooseDefault();
+                }
+            }
+            Assert.Fail("Ending sequence did not publish BEAT beat.ending_<name>.");
+            return null;
+        }
+
+        private static string Snake(Ending ending)
+        {
+            switch (ending)
+            {
+                case Ending.RoomTone: return "room_tone";
+                default: return ending.ToString().ToLowerInvariant();
+            }
+        }
+    }
+}

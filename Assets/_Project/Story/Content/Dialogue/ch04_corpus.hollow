@@ -1,0 +1,467 @@
+# THE HOLLOW BELOW – CH04 "Corpus" (level l3: Signal Lab and research archive, -575 m)
+# Owner: story-audio. Canon: docs/narrative/STORY_BIBLE.md §6.2, LEVEL_NARRATIVE_BEATS.md (CH04).
+# Format: docs/narrative/SCRIPT_FORMAT.md. English = recording language, German on every de: line.
+# Recorded motif lines ("Not this one.") stay English in German subtitles.
+# VO note: VOX_TEO is performed by Ada's actor and processed through the VOX chain (VOICE_AND_DIALOGUE_GUIDE §2).
+#          20-30 % slower than Ada, long pauses before key words, warm.
+# teo_trust in this chapter: choice 1 (+1 for "Are you hurt?" or silence), choice 2 (+1 "Keep it.", -1 "It's mine.").
+@chapter CH04
+
+# ---------------------------------------------------------------------------------------------
+# Beat 1 – Lobby. Lotte sets up the click code that pays off in CH05 and CH06.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch04_lobby_lotte
+@context Signal Lab lobby (l3_lobby), level three. Lotte on the radio from Quiet Room 2. She warns that L3 is shielded in patches and sets up a click code for radio silence. Practical, tired, a notch too cheerful. Ada is still in control and dry.
+@channel radio
+@priority high
+@trigger trigger.l3_lobby
+
+SFX sfx.player.radio_squelch
+LOTTE sub.ch04_lobby_001: Ada. You're on three? Your signal just went thin.
+de: Ada. Bist du auf der Drei? Dein Signal ist gerade dünn geworden.
+ADA sub.ch04_lobby_002 (low): Signal Lab. Lobby. There's a fern.
+de: Signal Lab. Lobby. Hier steht ein Farn.
+LOTTE sub.ch04_lobby_003: Plastic. Malik watered it for a month before anyone told him.
+de: Plastik. Malik hat ihn einen Monat lang gegossen, bevor es ihm jemand gesagt hat.
+LOTTE sub.ch04_lobby_004: Listen. Three's shielded in patches. The archive, the VOX rooms. I'll lose you in there.
+de: Hör zu. Die Drei ist stellenweise abgeschirmt. Das Archiv, die VOX-Räume. Da drin verliere ich dich.
+ADA sub.ch04_lobby_005: Faraday walls. Naturally.
+de: Faradaywände. Natürlich.
+LOTTE sub.ch04_lobby_006: So. If you can't talk, click. Two clicks, you're fine. Three, you're not.
+de: Also. Wenn du nicht reden kannst, klick. Zwei Klicks: alles gut. Drei: nicht gut.
+ADA sub.ch04_lobby_007: And if I'm not fine and I can't click?
+de: Und wenn nichts gut ist und ich nicht klicken kann?
+LOTTE sub.ch04_lobby_008 (beat, then dry): Then I'll assume you're busy.
+de: Dann geh ich davon aus, dass du beschäftigt bist.
+WAIT 1.2
+LOTTE sub.ch04_lobby_009 (quieter): The VOX lab's on three. If a speaker talks to you in there—
+de: Das VOX-Labor ist auf der Drei. Wenn da drin ein Lautsprecher mit dir redet—
+ADA sub.ch04_lobby_010: It'll sound like me. I know.
+de: Wird er klingen wie ich. Ich weiß.
+LOTTE sub.ch04_lobby_011: I was going to say: whatever it is, it was a person first. Mind how you talk to it.
+de: Ich wollte sagen: Was immer das ist, es war zuerst ein Mensch. Pass auf, wie du mit ihm redest.
+WAIT 0.8
+SFX sfx.player.radio_click_double
+LOTTE sub.ch04_lobby_012: Two. Good. Go on.
+de: Zwei. Gut. Geh weiter.
+SFX sfx.player.radio_squelch
+
+# ---------------------------------------------------------------------------------------------
+# Beat 1b – Research archive. PLANT ONLY (twist 6). Ada must not understand session 8 yet.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch04_archive_own_file
+@context Research archive (l3_research_archive). Ada cranks the mobile shelving by hand: the crank is loud (gameplay-ai raises the noise event, Listener risk), she freezes after it. Then she finds her own file REF-KESSLER-A (doc.ch04_ref_kessler_file, quoted lines must match it) with the consent to a "recall study". PLANT ONLY: she reads "confidence 0.80" and "write-back verification" and draws no conclusion; she takes them for lab jargon. Radio is dead in here (shielding).
+@channel world
+@priority high
+@trigger trigger.l3_research_archive
+
+SFX sfx.archive.shelf_crank_long
+ADA sub.ch04_archive_001 (through her teeth, cranking): Loud. Loud, loud, loud.
+de: Laut. Laut, laut, laut.
+SFX sfx.archive.shelf_stop_thud
+WAIT 2.5
+ADA sub.ch04_archive_002 (whispered, listening): Room. Paper. Ventilation. Nothing moving. ...Okay.
+de: Raum. Papier. Lüftung. Nichts bewegt sich. ...Okay.
+ADA sub.ch04_archive_003 (reading spines, low): Subjects. Staff. Contractors. Reference—
+de: Probanden. Personal. Auftragnehmer. Referenz—
+SFX sfx.archive.folder_pull
+ADA sub.ch04_archive_004: R-E-F. Kessler. A.
+de: R-E-F. Kessler. A.
+WAIT 1.2
+ADA sub.ch04_archive_005 (flat): That's a nice photo. I hate that photo.
+de: Schönes Foto. Ich hasse dieses Foto.
+ADA sub.ch04_archive_006 (reading): "Study AR-20. Auditory Reference. NDA signed twenty-first of September. Fee paid in full."
+de: „Studie AR-20. Auditory Reference. Verschwiegenheitserklärung unterzeichnet am einundzwanzigsten September. Honorar vollständig gezahlt.“
+ADA sub.ch04_archive_007: It paid the deposit on the studio. I remember the biscuits.
+de: Davon hab ich die Kaution fürs Studio bezahlt. Ich erinnere mich an die Kekse.
+SFX sfx.player.paper_turn
+ADA sub.ch04_archive_008 (reading, slower): "Two recall sessions under mild neuromodulation. I will be asked to recall a professionally significant event."
+de: „Zwei Abrufsitzungen unter milder Neuromodulation. Ich werde gebeten, mich an ein beruflich bedeutsames Ereignis zu erinnern.“
+ADA sub.ch04_archive_009 (dry): Professionally significant. That's one way of putting it.
+de: Beruflich bedeutsam. So kann man es auch nennen.
+ADA sub.ch04_archive_010 (reading): "Session four. Recall one. Emergency call, Seidel, Orlik."
+de: „Sitzung vier. Abruf eins. Notruf, Seidel, Orlik.“
+ADA sub.ch04_archive_011 (quieter): Four hours, eyes shut, telling a stranger the worst night of my career. They were kind about it.
+de: Vier Stunden, Augen zu, einer Fremden die schlimmste Nacht meiner Laufbahn erzählt. Sie waren nett dabei.
+ADA sub.ch04_archive_012 (reading): "Source confidence: zero point eight zero."
+de: „Quellenkonfidenz: null Komma acht null.“
+ADA sub.ch04_archive_013: Zero point eight. Of what?
+de: Null Komma acht. Wovon?
+WAIT 1.0
+ADA sub.ch04_archive_014 (reading): "Session eight. Recall two, plus write-back verification."
+de: „Sitzung acht. Abruf zwei, plus Verifikation des Zurückschreibens.“
+ADA sub.ch04_archive_015: Nobody verified anything with me.
+de: Mit mir hat keiner irgendwas verifiziert.
+ADA sub.ch04_archive_016 (reading): "Session nine. Debrief. Participant reports no effects. Quote: slept well, actually."
+de: „Sitzung neun. Nachgespräch. Teilnehmerin berichtet keine Wirkungen. Zitat: Hab eigentlich gut geschlafen.“
+ADA sub.ch04_archive_017 (a beat): I did. I slept very well.
+de: Hab ich. Ich hab sehr gut geschlafen.
+WAIT 1.5
+ADA sub.ch04_archive_018 (quieter): I was never down here. I was in Velde. Third floor. A blue chair.
+de: Ich war nie hier unten. Ich war in Velde. Dritter Stock. Ein blauer Stuhl.
+ADA sub.ch04_archive_019: So why is my file under half a kilometre of salt?
+de: Warum liegt meine Akte dann unter einem halben Kilometer Salz?
+
+# ---------------------------------------------------------------------------------------------
+# Beat 2 – Corpus archive. Set piece sp_ch04_wall_of_voices.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch04_corpus_reveal
+@context Corpus archive (l3_corpus_archive). Racks of drives and a playback console; directory listing KESSLER_A_read_0001 to _4212. Set piece sp_ch04_wall_of_voices: each played file starts on a different room speaker and they pile up. Corpus lines are Ada's 2020 studio reads (same actor, flat, careful, slightly younger), phonetically balanced sentences; some files carry a reading-mode suffix (_neutral, _uncertain, _certain). Plant: she was asked to read "as if certain". Present-day Ada reacts in a low voice; humour as armour.
+@channel world
+@priority high
+@trigger trigger.l3_corpus_archive
+
+SFX sfx.vox.console_wake
+ADA sub.ch04_corpus_001 (reading the screen, low): KESSLER underscore A, read, zero zero zero one...
+de: KESSLER Unterstrich A, read, null null null eins ...
+ADA sub.ch04_corpus_002: ...to four two one two.
+de: ... bis vier zwei eins zwei.
+WAIT 1.0
+ADA sub.ch04_corpus_003: Four thousand two hundred and twelve files.
+de: Viertausendzweihundertzwölf Dateien.
+BEAT beat.ch04_corpus
+MUSIC investigation
+SFX sfx.corpus.file_play_click
+ADA sub.ch04_corpus_004 (2020 corpus read, flat studio voice): File one. Ada Kessler. Reading for level. One, two, three.
+de: Datei eins. Ada Kessler. Pegelprobe. Eins, zwei, drei.
+ADA sub.ch04_corpus_005 (present, whispered): Fifty-four hours. They said it was calibration material.
+de: Vierundfünfzig Stunden. Sie sagten, das sei Kalibriermaterial.
+SFX sfx.corpus.file_play_click
+ADA sub.ch04_corpus_006 (2020 corpus read): The kettle sang twice before the guests found the door.
+de: Der Kessel pfiff zweimal, bevor die Gäste die Tür fanden.
+SFX sfx.corpus.file_play_click
+ADA sub.ch04_corpus_007 (2020 corpus read, second speaker, overlapping): Seven grey boats lay still in the shallow harbour.
+de: Sieben graue Boote lagen still im flachen Hafen.
+SFX sfx.corpus.voice_wall_build
+ADA sub.ch04_corpus_008 (2020 corpus read, third speaker, overlapping): A thin wire hums under the floor of every house.
+de: Ein dünner Draht summt unter dem Boden jedes Hauses.
+ADA sub.ch04_corpus_009 (present): Stop. Stop—
+de: Stopp. Stopp—
+SFX sfx.corpus.voice_wall_cut
+WAIT 1.5
+ADA sub.ch04_corpus_010 (present, reading): Read three three oh seven. Suffix: certain.
+de: Read drei drei null sieben. Suffix: certain.
+ADA sub.ch04_corpus_011: Certain.
+de: Certain. Sicher.
+SFX sfx.corpus.file_play_click
+ADA sub.ch04_corpus_012 (2020 corpus read, firm — too firm): The man at the door was the man I saw.
+de: Der Mann an der Tür war der Mann, den ich gesehen habe.
+ADA sub.ch04_corpus_013 (present, quiet): "Read it as if you're sure." Prosody, they said. For the model.
+de: „Lesen Sie es, als wären Sie sich sicher.“ Prosodie, hieß es. Fürs Modell.
+ADA sub.ch04_corpus_014: I was good at it.
+de: Ich war gut darin.
+WAIT 2.0
+ADA sub.ch04_corpus_015: So that's how. Not a ghost. A dataset.
+de: So geht das also. Kein Geist. Ein Datensatz.
+ADA sub.ch04_corpus_016 (dry, not quite steady): For the record, the dataset upsets me more.
+de: Fürs Protokoll: Der Datensatz regt mich mehr auf.
+MUSIC release
+
+# ---------------------------------------------------------------------------------------------
+# Beat 3 – VOX console. First sequence after the console reveal: sets the reveal flag.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch04_vox_console_reveal
+@context VOX lab (l3_vox_lab), VOX console (doc.ch04_vox_console_terminal). Ada reads the output log of the call that reached her studio on 17.11.2026, 23:52. Source field: SUBJ_04. The log footer names him (SUBJ_04 = BRASK, T.); she knows his room and tuning forks from CH03. From this point VOX_TEO subtitles read "VOX (Teo)". She connects the caller to the Listener in the canteen. Half to herself, very controlled.
+@channel inner
+@priority high
+@trigger trigger.l3_vox_console
+
+SFX sfx.vox.console_keys
+ADA sub.ch04_vox_001 (reading): Output log. Seventeenth of November. Twenty-three fifty-two. External line.
+de: Ausgabeprotokoll. Siebzehnter November. Dreiundzwanzig Uhr zweiundfünfzig. Externe Leitung.
+ADA sub.ch04_vox_002: Destination: Velde. That's my number.
+de: Ziel: Velde. Das ist meine Nummer.
+ADA sub.ch04_vox_003: Voice model: KESSLER underscore A. Source—
+de: Stimmmodell: KESSLER Unterstrich A. Quelle—
+WAIT 1.0
+SET flag.vox_source_revealed = true
+BEAT beat.ch04_vox_source
+ADA sub.ch04_vox_004: SUBJ, zero four.
+de: SUBJ, null vier.
+ADA sub.ch04_vox_005 (slow): Not synthesis. Decoding. Somebody thought it, and it came out as me.
+de: Keine Synthese. Dekodierung. Jemand hat es gedacht, und heraus kam ich.
+ADA sub.ch04_vox_006 (reading the footer): "SUBJ_04 equals Brask, T."
+de: „SUBJ_04 gleich Brask, T.“
+ADA sub.ch04_vox_007: Teo. The tuning forks.
+de: Teo. Die Stimmgabeln.
+WAIT 1.5
+ADA sub.ch04_vox_008 (quiet): The man in the canteen. Holding his breath.
+de: Der Mann in der Kantine. Der die Luft angehalten hat.
+
+# ---------------------------------------------------------------------------------------------
+# Beat 4 – Talk with Teo over VOX. Two choices -> counter.teo_trust.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch04_teo_talk
+@context VOX lab (l3_vox_lab), talk terminal with a gooseneck microphone. Ada speaks into the mic; Teo answers through the console speaker in Ada's voice (VOX). He is somewhere below, not visible. Warm, slow, delighted to be heard; mixes up "I" and "you" (K-7). Ada is guarded, precise, curious despite herself. Two choices feed counter.teo_trust. Player keeps control.
+@channel pa
+@priority high
+@trigger trigger.l3_vox_talk
+
+SFX sfx.vox.mic_open
+ADA sub.ch04_teo_001 (into the mic, careful): Teo. Teodor Brask. If you can hear this.
+de: Teo. Teodor Brask. Falls du mich hörst.
+WAIT 2.0
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.ch04_teo_002 (Ada's voice, slow, delighted): You said the whole name. Nobody says the whole name. Lotte does, when I'm in trouble.
+de: Du hast den ganzen Namen gesagt. Keiner sagt den ganzen Namen. Lotte schon, wenn ich Ärger kriege.
+ADA sub.ch04_teo_003: You called me.
+de: Du hast mich angerufen.
+VOX_TEO sub.ch04_teo_004: I called me. You. Sorry. It tangles. You're the one who heard.
+de: Ich hab mich angerufen. Dich. Entschuldige. Das verheddert sich. Du bist die, die gehört hat.
+ADA sub.ch04_teo_005: Heard what?
+de: Was gehört?
+VOX_TEO sub.ch04_teo_006: The fire. We all remember the fire. Nobody remembers what was in it.
+de: Das Feuer. Wir erinnern uns alle an das Feuer. Keiner weiß mehr, was drin war.
+WAIT 1.0
+VOX_TEO sub.ch04_teo_007 (pleased, quieter): Your left ear is singing. Six thousand. A little flat.
+de: Dein linkes Ohr singt. Sechstausend. Ein bisschen zu tief.
+ADA sub.ch04_teo_008: Five thousand eight hundred.
+de: Fünftausendachthundert.
+VOX_TEO sub.ch04_teo_009: Six. You round down. You always round.
+de: Sechs. Du rundest ab. Du rundest immer.
+VOX_TEO sub.ch04_teo_010: Talk more. I've only ever heard you from the inside.
+de: Rede noch was. Ich hab dich immer nur von innen gehört.
+CHOICE timeout=8 default=choice.ch04_teo_silent_1
+  * choice.ch04_teo_hurt "Are you hurt?" "Tut dir was weh?" -> seq.ch04_teo_talk_hurt
+  * choice.ch04_teo_why "Why my voice?" "Warum meine Stimme?" -> seq.ch04_teo_talk_why
+  * choice.ch04_teo_silent_1 "[Say nothing]" "[Nichts sagen]" -> seq.ch04_teo_talk_silent
+END
+
+=== seq.ch04_teo_talk_hurt
+@context Ada asks after him. Nobody has. Teo is touched and answers like a child describing a fever, without self-pity.
+@channel pa
+SET counter.teo_trust += 1
+VOX_TEO sub.ch04_teo_011 (surprised, soft): Nobody asks that. No. Not hurt. Big. Everything's very big and very close.
+de: Das fragt keiner. Nein. Nichts tut weh. Groß. Alles ist sehr groß und sehr nah.
+VOX_TEO sub.ch04_teo_012: Like standing inside a cello.
+de: Wie in einem Cello stehen.
+VOX_TEO sub.ch04_teo_013: My eyes stopped. Henrike says they do hearing now. Overtime.
+de: Meine Augen haben aufgehört. Henrike sagt, die machen jetzt Hören. Überstunden.
+GOTO seq.ch04_teo_talk_canteen
+
+=== seq.ch04_teo_talk_why
+@context Ada asks the analyst's question. Teo answers honestly and a little hurt; no trust gained, none lost.
+@channel pa
+VOX_TEO sub.ch04_teo_014: It's the only one they gave us. Yours goes on everything. Like salt.
+de: Das ist die einzige, die sie uns gegeben haben. Deine kommt auf alles drauf. Wie Salz.
+VOX_TEO sub.ch04_teo_015 (a little hurt): I'd have picked a tenor. No offence.
+de: Ich hätte einen Tenor genommen. Nichts für ungut.
+GOTO seq.ch04_teo_talk_canteen
+
+=== seq.ch04_teo_talk_silent
+@context Ada says nothing and listens. Teo hears her listening and is glad: this is how he lives now.
+@channel pa
+SET counter.teo_trust += 1
+VOX_TEO sub.ch04_teo_016: You're listening. I can hear you listening. It sounds like a held breath.
+de: Du hörst zu. Ich kann hören, wie du zuhörst. Klingt wie angehaltener Atem.
+VOX_TEO sub.ch04_teo_017: I do that too. Hold it. Then everything comes closer.
+de: Das mach ich auch. Anhalten. Dann kommt alles näher.
+GOTO seq.ch04_teo_talk_canteen
+
+=== seq.ch04_teo_talk_canteen
+@context Talk continues. Ada names the canteen encounter (Teo is the Listener); Teo is ashamed in a childlike way. Then the courthouse stairs: Teo carries the UNALTERED version of her memory ("eighty" = 80 %). Ada hears it as a wrong step count. Plant for twist 6. Ends with Teo's request: keep the voice.
+@channel pa
+ADA sub.ch04_teo_018: The canteen. That was you.
+de: Die Kantine. Das warst du.
+VOX_TEO sub.ch04_teo_019 (ashamed, then eager): I wanted to hear your heart. It was very fast. Like a small dog.
+de: Ich wollte dein Herz hören. Es war sehr schnell. Wie ein kleiner Hund.
+VOX_TEO sub.ch04_teo_020: Sorry. I forget how hard I hold things now.
+de: Tut mir leid. Ich vergesse, wie fest ich jetzt zupacke.
+WAIT 1.0
+ADA sub.ch04_teo_021: You said I knew. On the courthouse stairs.
+de: Du hast gesagt, ich wusste es. Auf der Treppe vor dem Gericht.
+VOX_TEO sub.ch04_teo_022: You counted. Then you said eighty.
+de: Du hast gezählt. Dann hast du achtzig gesagt.
+ADA sub.ch04_teo_023: There aren't eighty steps. There are fifty-one.
+de: Da sind keine achtzig Stufen. Es sind einundfünfzig.
+VOX_TEO sub.ch04_teo_024 (gently puzzled): I know. I was on the stairs. You were on the stairs. Fifty-one. You said eighty anyway.
+de: Ich weiß. Ich war auf der Treppe. Du warst auf der Treppe. Einundfünfzig. Du hast trotzdem achtzig gesagt.
+WAIT 1.5
+ADA sub.ch04_teo_025 (flat, closing the subject): You're remembering it wrong.
+de: Du erinnerst dich falsch.
+VOX_TEO sub.ch04_teo_026: Somebody is.
+de: Irgendwer tut das.
+WAIT 2.0
+VOX_TEO sub.ch04_teo_027 (careful, hopeful): Ada? Can I keep it? Your voice. Only until I find mine.
+de: Ada? Darf ich sie behalten? Deine Stimme. Nur bis ich meine wiederfinde.
+CHOICE timeout=8 default=choice.ch04_teo_silent_2
+  * choice.ch04_teo_keep "Keep it." "Behalt sie." -> seq.ch04_teo_talk_keep
+  * choice.ch04_teo_mine "It's mine. Give it back." "Sie gehört mir. Gib sie zurück." -> seq.ch04_teo_talk_mine
+  * choice.ch04_teo_silent_2 "[Say nothing]" "[Nichts sagen]" -> seq.ch04_teo_talk_deciding
+END
+
+=== seq.ch04_teo_talk_keep
+@context Ada lets him keep her voice. Teo is overjoyed, polite like a guest.
+@channel pa
+SET counter.teo_trust += 1
+VOX_TEO sub.ch04_teo_028 (overjoyed, then politely formal): Thank you. I'll keep it warm. I'll wipe my feet.
+de: Danke. Ich halt sie warm. Ich putz mir die Füße ab.
+GOTO seq.ch04_teo_talk_end
+
+=== seq.ch04_teo_talk_mine
+@context Ada refuses. Teo accepts it at once, small and sad, and is generous anyway. Trust drops.
+@channel pa
+SET counter.teo_trust -= 1
+VOX_TEO sub.ch04_teo_029 (small): Okay. Okay. When I find mine.
+de: Okay. Okay. Wenn ich meine finde.
+VOX_TEO sub.ch04_teo_030: It's a nice voice. You don't use it enough.
+de: Es ist eine schöne Stimme. Du benutzt sie zu wenig.
+GOTO seq.ch04_teo_talk_end
+
+=== seq.ch04_teo_talk_deciding
+@context Ada doesn't answer. Teo doesn't push. Trust unchanged.
+@channel pa
+VOX_TEO sub.ch04_teo_031: You're deciding. That's fine. Deciding has a nice sound. Like a kettle, just before.
+de: Du entscheidest dich. Ist gut. Entscheiden klingt schön. Wie ein Wasserkessel, kurz bevor.
+GOTO seq.ch04_teo_talk_end
+
+=== seq.ch04_teo_talk_end
+@context End of the talk. Teo points her to the recall booth on this floor (the blue chair) and drops the line mid-sentence the way a child leaves a room. Ada's dry exit line.
+@channel pa
+VOX_TEO sub.ch04_teo_032: There's a chair on this floor. Blue. It remembers better than we do.
+de: Auf dieser Etage steht ein Stuhl. Blau. Der erinnert sich besser als wir.
+VOX_TEO sub.ch04_teo_033: Sit in it. I'll show you the fire. Not the real one. The one we've got.
+de: Setz dich rein. Ich zeig dir das Feuer. Nicht das echte. Das, das wir haben.
+ADA sub.ch04_teo_034: Teo—
+de: Teo—
+SFX sfx.env.pa_speaker_off
+WAIT 1.5
+ADA sub.ch04_teo_035 (dry): He hung up on me. With my own voice.
+de: Er hat aufgelegt. Mit meiner eigenen Stimme.
+SFX sfx.vox.mic_close
+
+# ---------------------------------------------------------------------------------------------
+# Beat 5 – Osei's office. Audio logs (log channel, max 60 s).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch04_log_osei_efua_1
+@context Osei's office (l3_osei_office). Dictaphone in a desk drawer, labelled "E – not sent". Spring 2025, late evening. Malik Osei to his daughter Efua (9). Warm, playful, footnote humour; one crack of worry he covers at once. Approx. 55 s. Plays while the player walks.
+@channel log
+@priority normal
+
+SFX sfx.env.dictaphone_play
+OSEI sub.ch04_osei_efua_001 (warm, close to the mic): Efua-bird. It's Daddy, from under the forest. It's Tuesday. Or it's Wednesday and I've been working too long.
+de: Efua-Vögelchen. Hier ist Papa, von unter dem Wald. Heute ist Dienstag. Oder Mittwoch, und ich arbeite zu lange.
+OSEI sub.ch04_osei_efua_002: You asked what my job is. Okay. Next bath, push the water. Gently. Footnote: gently.
+de: Du wolltest wissen, was meine Arbeit ist. Also. Nächstes Mal in der Badewanne schiebst du das Wasser an. Vorsichtig. Fußnote: vorsichtig.
+OSEI sub.ch04_osei_efua_003: See the wave run to the end and come back? That's sound. Sound is a wave in a bath the size of a room.
+de: Siehst du, wie die Welle bis ans Ende läuft und zurückkommt? Das ist Schall. Schall ist eine Welle in einer Badewanne, so groß wie ein Zimmer.
+OSEI sub.ch04_osei_efua_004: My job is making very small waves that help people's heads... tidy up. Like folding laundry. In the brain.
+de: Meine Arbeit ist, ganz kleine Wellen zu machen, die den Köpfen von Leuten helfen ... aufzuräumen. Wie Wäsche falten. Im Gehirn.
+OSEI sub.ch04_osei_efua_005: Footnote two: your mother says that is not how laundry works, or brains. She is right about the laundry.
+de: Fußnote zwei: Deine Mama sagt, so funktioniert Wäsche nicht, und Gehirne auch nicht. Bei der Wäsche hat sie recht.
+WAIT 1.0
+OSEI sub.ch04_osei_efua_006 (quieter, a different thought): Some grown-ups here hear footsteps that aren't there. It's fine. A wave going the wrong way. I'll find the tap.
+de: Manche Erwachsenen hier hören Schritte, die nicht da sind. Ist nicht schlimm. Eine Welle, die falsch herum läuft. Ich finde den Hahn.
+OSEI sub.ch04_osei_efua_007 (brightening, a touch too quickly): I'm not sending this one. It's better with a real bath. Saturday. Bring the boat.
+de: Die hier schick ich nicht ab. Mit einer echten Badewanne ist es besser. Samstag. Bring das Boot mit.
+SFX sfx.env.dictaphone_stop
+
+=== seq.ch04_log_osei_whistle
+@context Array control (l3_array_control), voice memo on Osei's work tablet, summer 2025. He tests the Entrainment Array at low power and whistles a reference A. The room whistles it back after a wrong delay, flatter; then in tune; then once more after the array is off. Lab-notes voice with footnote humour, curiosity turning to unease. He never says he is afraid. Approx. 50 s.
+@channel log
+@priority normal
+
+SFX sfx.env.tablet_memo_start
+OSEI sub.ch04_osei_whistle_001: Osei. Array test, low power, room empty. Before anyone asks: yes, I'm whistling. It's a perfectly good reference.
+de: Osei. Array-Test, niedrige Leistung, Raum leer. Bevor jemand fragt: Ja, ich pfeife. Das ist eine völlig brauchbare Referenz.
+OSEI sub.ch04_osei_whistle_002 (whistles a steady A, slightly sharp): [whistles]
+de: [pfeift]
+SFX sfx.osei.whistle_reply_delayed
+WAIT 2.5
+OSEI sub.ch04_osei_whistle_003: Right. One point eight seconds. Too long for the echo. Wrong for an echo, actually. Echoes don't go flat.
+de: Gut. Eins Komma acht Sekunden. Zu lang für das Echo. Eigentlich falsch für ein Echo. Echos werden nicht tiefer.
+OSEI sub.ch04_osei_whistle_004 (whistles again, shorter): [whistles]
+de: [pfeift]
+SFX sfx.osei.whistle_reply_in_tune
+WAIT 1.5
+OSEI sub.ch04_osei_whistle_005: And now it's in tune. It's in tune and I'm not.
+de: Und jetzt ist es sauber. Es ist sauber, und ich nicht.
+OSEI sub.ch04_osei_whistle_006: Footnote for the file: I am a terrible whistler. Whatever answered was better.
+de: Fußnote fürs Protokoll: Ich pfeife miserabel. Was auch immer geantwortet hat, war besser.
+SFX sfx.array.power_down
+WAIT 2.0
+OSEI sub.ch04_osei_whistle_007 (quiet, no joke left): Array's off. I'm looking at the breaker. It's off.
+de: Das Array ist aus. Ich schaue auf den Schalter. Es ist aus.
+SFX sfx.osei.whistle_reply_unprompted
+WAIT 2.0
+OSEI sub.ch04_osei_whistle_008 (very quiet): ...I'll write it up tomorrow.
+de: ... Ich schreib das morgen auf.
+SFX sfx.env.tablet_memo_stop
+
+# ---------------------------------------------------------------------------------------------
+# Beat 7 – Reconstruction terminal. Started by the reconstruction story event the moment
+# flag.orlik_reconstructed becomes true (7 fragments; may happen later than CH04).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch04_reconstruction_complete
+@context Reconstruction terminal (doc.ch04_reconstruction_terminal). Played once, by the story event that sets flag.orlik_reconstructed (all seven Orlik fragments aligned). Ada hears, for the first time, the three words the court recording lost in the codec dropout. The recording plays from the terminal speaker (log); Ada's lines are whispered, close. Do not underline it with music.
+@channel log
+@priority critical
+@on_flag flag.orlik_reconstructed
+
+SFX sfx.recon.fragments_align
+ADA sub.ch04_recon_001 (whispered, working): Seven pieces. Room tone matches. Codec matches. Play.
+de: Sieben Stücke. Raumton passt. Codec passt. Abspielen.
+SFX sfx.recon.playback_start
+MARTA sub.ch04_recon_002 (phone line, local recording, clear): No. No, I'm alone. Only the television.
+de: Nein. Nein, ich bin allein. Nur der Fernseher.
+TV_CONTESTANT sub.ch04_recon_003 (background, faint — from the TV, in Marta's room): Not this one. Not this one.
+de: Not this one. Not this one.
+SFX sfx.recon.playback_stop
+WAIT 2.0
+ADA sub.ch04_recon_004: Again.
+de: Noch mal.
+SFX sfx.recon.playback_start
+MARTA sub.ch04_recon_005 (phone line, clear): ...Only the television.
+de: ... Nur der Fernseher.
+SFX sfx.recon.playback_stop
+WAIT 2.5
+ADA sub.ch04_recon_006 (very quiet): She told us. Before it even spoke, she told us what it was.
+de: Sie hat es uns gesagt. Bevor es überhaupt gesprochen hat, hat sie uns gesagt, was es ist.
+ADA sub.ch04_recon_007: Three words. A man died in the gap.
+de: Drei Wörter. In der Lücke ist ein Mann gestorben.
+WAIT 1.5
+ADA sub.ch04_recon_008: Okay.
+de: Okay.
+
+# ---------------------------------------------------------------------------------------------
+# Beat 8 – Recall booth. Transition into CH05 (memory).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch04_recall_booth
+@context Recall booth (l3_recall_booth): a sealed cabin, a blue reclining chair with a coffee ring on the armrest, an MEG helmet on an arm, a small printer. Ada recognises the chair from Velde 2020; someone moved it down here. Teo speaks over the booth talkback. Radio is shielded; Ada leaves Lotte a message she can't hear and clicks twice anyway. Sitting down starts the memory (flashback distortion).
+@channel world
+@priority high
+@trigger trigger.l3_recall_booth
+
+ADA sub.ch04_booth_001 (low): Blue chair. Same model. Same— there's a coffee ring on the armrest.
+de: Blauer Stuhl. Gleiches Modell. Gleicher— da ist ein Kaffeerand auf der Armlehne.
+ADA sub.ch04_booth_002 (quieter): Somebody brought my chair down a mine shaft.
+de: Jemand hat meinen Stuhl einen Schacht runtergeschafft.
+SFX sfx.booth.talkback_pop
+VOX_TEO sub.ch04_booth_003 (over the talkback, warm): It's comfy. I sat in it forty times. Sit. I'll hold the door.
+de: Der ist bequem. Ich hab vierzigmal drin gesessen. Setz dich. Ich halt die Tür.
+ADA sub.ch04_booth_004: Which door?
+de: Welche Tür?
+VOX_TEO sub.ch04_booth_005: The one with the fire behind it.
+de: Die mit dem Feuer dahinter.
+SFX sfx.player.radio_static
+ADA sub.ch04_booth_006 (to the radio, knowing it won't reach): Lotte. If you can hear this. I'm going to be busy.
+de: Lotte. Falls du das hörst. Ich bin gleich beschäftigt.
+SFX sfx.player.radio_click_double
+AUTOSAVE save.ch04_recall_booth
+SFX sfx.booth.helmet_lower
+SYSTEM sub.ch04_booth_007 (friendly, dated): Recall session. Please rest your head and remain still. Thank you for your contribution.
+de: Abrufsitzung. Bitte legen Sie den Kopf ab und bleiben Sie ruhig. Vielen Dank für Ihren Beitrag.
+ADA sub.ch04_booth_008 (counting under her breath): One. Two. Three. Four—
+de: Eins. Zwei. Drei. Vier—
+SFX sfx.booth.neuromod_whine
+STRESS 0.3
+MUSIC silence
+DISTORT flashback 0.8 4

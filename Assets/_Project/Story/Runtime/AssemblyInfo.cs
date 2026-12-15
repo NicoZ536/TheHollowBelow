@@ -4,3 +4,6 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("HollowBelow.Story.Tests")]
 [assembly: InternalsVisibleTo("HollowBelow.Story.EditModeTests")]
 [assembly: InternalsVisibleTo("HollowBelow.Story.PlayModeTests")]
+
+// The content set builder (editor only) writes the serialized content through internal setters.
+[assembly: InternalsVisibleTo("HollowBelow.Story.Editor")]

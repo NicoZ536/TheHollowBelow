@@ -1,0 +1,27 @@
+{
+    "name": "HollowBelow.Audio.Tests",
+    "rootNamespace": "HollowBelow.Audio.Tests",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Audio.Domain",
+        "HollowBelow.Story.Domain",
+        "HollowBelow.Contracts.Testing",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

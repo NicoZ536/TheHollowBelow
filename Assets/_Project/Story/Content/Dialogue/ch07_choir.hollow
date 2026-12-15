@@ -1,0 +1,333 @@
+# THE HOLLOW BELOW – CH07 "The Choir" (level l5: Resonance Chamber, -620 m)
+# Owner: story-audio. Canon: STORY_BIBLE §6.3 (CH07), §7 (endings, binding), §12.3 (verbatim), LEVEL_NARRATIVE_BEATS.md (CH07).
+# Flow: seq.ch07_approach -> (trigger) seq.ch07_saal -> choice 1 (flavour) -> seq.ch07_saal_k7 -> seq.ch07_archive_testimony
+#       -> seq.ch07_saal_measure -> choice 2 (flavour) -> seq.ch07_saal_close -> seq.ch07_choice (ending choice).
+# Ending logic mirrors EndingResolver (Story/Domain/StoryState.cs); ContentValidationTests.FinaleScriptMatchesEndingResolver keeps them in sync:
+#   "tell them" offered only if flag.orlik_reconstructed && counter.teo_trust >= 2 (otherwise seq.ch07_choice_two);
+#   cut_hum -> evidence_arbiter >= 4 ? RECORD : SILENCE; take_center -> CHOIR; tell_them -> ROOM TONE.
+# Saal's finale lines may exceed 20 words (VOICE_AND_DIALOGUE_GUIDE §1.5). Saal: exhausted body, clear mind, breath pauses,
+# never defensive, never self-pitying; she states her guilt like a measurement.
+@chapter CH07
+
+=== seq.ch07_approach
+@context Bottom of the descent ramp (l5_ramp_bottom) to the chamber mouth. The Choir is audible: voices humming 40 Hz in unison, smeared; words surface and sink. Clara's reading voice is the clearest. Lotte's voice is in it now, fully plural. The Watcher whispers close; the Hunter's keys hang still at the chamber's edge, standing guard. Ada whispers, slower than ever, and admits she can't count them. Restrained climax.
+@channel echo
+@priority critical
+@trigger trigger.l5_approach
+
+BEAT beat.ch07_choir
+MUSIC climax
+SFX sfx.choir.unison_swell_approach
+CLARA sub.ch07_approach_001 (reading voice, clearest in the hum): Once there was a house with eleven rooms, and every room was listening.
+de: Es war einmal ein Haus mit elf Zimmern, und jedes Zimmer hörte zu.
+CHOIR sub.ch07_approach_002 (staggered, murmured): Sorry. Sorry, Pavel. Sorry.
+de: Entschuldigung. Entschuldigung, Pavel. Entschuldigung.
+ADA sub.ch07_approach_003 (whispered, slow): Voices. Ahead. Eleven. Twelve— I can't count them. I can't count them.
+de: Stimmen. Vorn. Elf. Zwölf— ich kann sie nicht zählen. Ich kann sie nicht zählen.
+LOTTE sub.ch07_approach_004 (inside the hum, warm, plural): Ada. You came down. We left the light on.
+de: Ada. Du bist runtergekommen. Wir haben das Licht angelassen.
+ADA sub.ch07_approach_005: Lotte.
+de: Lotte.
+LOTTE sub.ch07_approach_006 (contented, a false memory): We ate the peaches. Sorry. We were hungry.
+de: Wir haben die Pfirsiche gegessen. Entschuldige. Wir hatten Hunger.
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.ch07_approach_007 (whispered, very near): Twenty-one fourteen. Camera eleven. Twenty-one fourteen.
+de: Einundzwanzig vierzehn. Kamera elf. Einundzwanzig vierzehn.
+SFX sfx.enemy.hunter.keys_still
+ADA sub.ch07_approach_008 (whispered): Keys. Right. Not moving. ...Standing guard.
+de: Schlüssel. Rechts. Bewegen sich nicht. ... Hält Wache.
+CLARA sub.ch07_approach_009: ...and in the middle room, a woman held all the doors shut.
+de: ... und im mittleren Zimmer hielt eine Frau alle Türen zu.
+
+# ---------------------------------------------------------------------------------------------
+# Core finale dialogue. Not interruptible, input locked.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch07_saal
+@context Resonance Chamber centre (l5_center), RT60 over 8 s. Eleven figures stand in a circle humming; Saal sits wired into the centre, 70 days in. Physically finished, mentally exact: breath pauses mid-sentence, never self-pity. Ada slower, open, letting silences stand. Part 1: TESTAMENT failed (reading is reconstruction); INSCRIPTION was Dorn's condition. Choice 1 changes flavour only.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+@trigger trigger.l5_center
+
+SFX sfx.chamber.salt_steps_to_center
+WAIT 2.0
+SAAL sub.ch07_saal_001 (tired, exact, breath between phrases): Ms Kessler. You took the ramp. Good. The lift sings at this depth.
+de: Frau Kessler. Sie haben die Rampe genommen. Gut. Der Aufzug singt in dieser Tiefe.
+ADA sub.ch07_saal_002: Dr. Saal.
+de: Dr. Saal.
+SAAL sub.ch07_saal_003: What's left of her. Sit, if you like. The salt is warm. I've had seventy days to confirm it.
+de: Was von ihr übrig ist. Setzen Sie sich, wenn Sie mögen. Das Salz ist warm. Ich hatte siebzig Tage, um das zu überprüfen.
+ADA sub.ch07_saal_004: Somebody called me. With my voice.
+de: Jemand hat mich angerufen. Mit meiner Stimme.
+SAAL sub.ch07_saal_005: Teodor. He wanted you here. They all did, in their way. What I want is smaller.
+de: Teodor. Er wollte Sie hier haben. Alle wollten das, auf ihre Art. Was ich will, ist kleiner.
+ADA sub.ch07_saal_006: Which is?
+de: Und zwar?
+SAAL sub.ch07_saal_007: That you hear this properly. Once. Then decide. You're the only one down here who still can.
+de: Dass Sie das hier richtig hören. Einmal. Dann entscheiden. Sie sind die Einzige hier unten, die das noch kann.
+WAIT 1.5
+SAAL sub.ch07_saal_008: We built a machine to read a witness. No leading questions, no lawyers, no bad lighting. Only what was there.
+de: Wir haben eine Maschine gebaut, die einen Zeugen ausliest. Keine Suggestivfragen, keine Anwälte, kein schlechtes Licht. Nur das, was da war.
+SAAL sub.ch07_saal_009: It works. It reads exactly what's there. And what's there, every single time, is a guess.
+de: Sie funktioniert. Sie liest genau, was da ist. Und was da ist, ist jedes einzelne Mal eine Vermutung.
+SAAL sub.ch07_saal_010 (breath): There is no original underneath, Ms Kessler. Remembering is rebuilding. It took us two years and a great deal of money to prove what my grandmother could have told me.
+de: Darunter gibt es kein Original, Frau Kessler. Erinnern ist Wiederaufbauen. Wir haben zwei Jahre und sehr viel Geld gebraucht, um zu beweisen, was mir meine Großmutter hätte sagen können.
+ADA sub.ch07_saal_011: So TESTAMENT failed.
+de: TESTAMENT ist also gescheitert.
+SAAL sub.ch07_saal_012: TESTAMENT succeeded. It proved itself impossible. I wrote it up. Mr Dorn read it with great interest.
+de: TESTAMENT war ein Erfolg. Es hat bewiesen, dass es unmöglich ist. Ich habe es aufgeschrieben. Herr Dorn hat es mit großem Interesse gelesen.
+SAAL sub.ch07_saal_013: If the machine can't read a memory, he said, perhaps it can write one. That was the condition. The money continued on that condition.
+de: Wenn die Maschine keine Erinnerung lesen kann, sagte er, kann sie vielleicht eine schreiben. Das war die Bedingung. Unter dieser Bedingung floss das Geld weiter.
+SAAL sub.ch07_saal_014: I told myself that if we didn't control it, someone else would. Write that down as my reason. It's accurate. It isn't good.
+de: Ich habe mir gesagt, wenn wir es nicht kontrollieren, tut es jemand anderes. Schreiben Sie das als meinen Grund auf. Er ist zutreffend. Er ist nicht gut.
+CHOICE timeout=10 default=choice.ch07_saal_silent
+  * choice.ch07_saal_how_many "How many witnesses did you make?" "Wie viele Zeugen haben Sie gemacht?" -> seq.ch07_saal_how_many
+  * choice.ch07_saal_why "Why did you let him?" "Warum haben Sie ihn gelassen?" -> seq.ch07_saal_why
+  * choice.ch07_saal_silent "[Say nothing]" "[Nichts sagen]" -> seq.ch07_saal_silence
+END
+
+=== seq.ch07_saal_how_many
+@context Choice 1, flavour: Ada asks for the count. Saal answers like a ledger.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+ADA sub.ch07_saal_015: How many witnesses did you make?
+de: Wie viele Zeugen haben Sie gemacht?
+SAAL sub.ch07_saal_016: Three who testified. Lindqvist, Arslan, Vogt. Three convictions. Every witness certain.
+de: Drei, die ausgesagt haben. Lindqvist, Arslan, Vogt. Drei Verurteilungen. Jede Zeugin, jeder Zeuge felsenfest.
+SAAL sub.ch07_saal_017: I know where all three of them are sitting tonight. I've had time to learn it.
+de: Ich weiß, wo alle drei heute Nacht sitzen. Ich hatte Zeit, es zu lernen.
+GOTO seq.ch07_saal_k7
+
+=== seq.ch07_saal_why
+@context Choice 1, flavour: Ada asks why. Saal gives her motive as a fact, not a defence (doc.ch04_saal_sister_letter: Bettina, the underpass, two witnesses, left and right). The sting: her sister had already told her the machine could never fix it.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+ADA sub.ch07_saal_018: Why did you let him?
+de: Warum haben Sie ihn gelassen?
+SAAL sub.ch07_saal_019: My sister was attacked in 1994. An underpass. One witness said he came from the left, the other from the right. So neither was believed.
+de: Meine Schwester wurde 1994 überfallen. Eine Unterführung. Ein Zeuge sagte, er kam von links, der andere, von rechts. Also glaubte man keinem.
+SAAL sub.ch07_saal_020: Bettina wrote to me three years ago. They were both right. It's a tunnel. Everything comes from both ends.
+de: Bettina hat mir vor drei Jahren geschrieben. Sie hatten beide recht. Es ist ein Tunnel. Da kommt alles von beiden Seiten.
+SAAL sub.ch07_saal_021: That's a reason, Ms Kessler. Not an excuse. I know the difference. I used to mark papers.
+de: Das ist ein Grund, Frau Kessler. Keine Entschuldigung. Ich kenne den Unterschied. Ich habe früher Arbeiten korrigiert.
+GOTO seq.ch07_saal_k7
+
+=== seq.ch07_saal_silence
+@context Choice 1, flavour: Ada says nothing and lets the silence ask. Saal recognises the technique and answers what it asks.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+WAIT 3.0
+SAAL sub.ch07_saal_022 (the ghost of a smile): You let the silence ask. I used to do that to funders. It worked on everyone but Edgar.
+de: Sie lassen die Stille fragen. Das habe ich früher bei Geldgebern gemacht. Es hat bei allen gewirkt außer bei Edgar.
+SAAL sub.ch07_saal_023: Then I'll answer what it's asking. Yes. I knew. Every day for three years, I knew.
+de: Dann beantworte ich, was sie fragt. Ja. Ich wusste es. Drei Jahre lang, jeden Tag, wusste ich es.
+GOTO seq.ch07_saal_k7
+
+=== seq.ch07_saal_k7
+@context Part 2: K-7 and Ada. Saal tells her that her memory was the stimulus, and that in session 8 it was written back into her with raised confidence. Ada clings to the memory of her certainty; Saal asks for her exact words on the stand, then plays the court tape (seq.ch07_archive_testimony).
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+SAAL sub.ch07_saal_024: For INSCRIPTION we needed a stimulus. A clear threat, a clear voice, and great certainty. Yours was the best we had.
+de: Für INSCRIPTION brauchten wir einen Stimulus. Eine klare Bedrohung, eine klare Stimme und große Gewissheit. Ihre war die beste, die wir hatten.
+ADA sub.ch07_saal_025: Session eight.
+de: Sitzung acht.
+SAAL sub.ch07_saal_026: Session four, we read it out of you. Nought point eight. Session eight, we wrote it back in. Confidence raised. To see if it would take on the source.
+de: In Sitzung vier haben wir es aus Ihnen ausgelesen. Null Komma acht. In Sitzung acht haben wir es zurückgeschrieben. Mit erhöhter Konfidenz. Um zu sehen, ob es bei der Quelle anschlägt.
+ADA sub.ch07_saal_027 (slow): The source.
+de: Die Quelle.
+SAAL sub.ch07_saal_028: You.
+de: Sie.
+WAIT 2.5
+ADA sub.ch07_saal_029: No. I was certain before. In court. I remember the stairs, I remember—
+de: Nein. Ich war mir vorher sicher. Vor Gericht. Ich erinnere mich an die Treppe, ich erinnere mich—
+SAAL sub.ch07_saal_030: What did you say on the stand? Your exact words.
+de: Was haben Sie im Zeugenstand gesagt? Ihr genauer Wortlaut.
+ADA sub.ch07_saal_031 (at once, she has said it to herself a thousand times): "It is the defendant's voice."
+de: „Es ist die Stimme des Angeklagten.“
+SAAL sub.ch07_saal_032: Courts keep their tapes longer than we kept ours. Listen.
+de: Gerichte bewahren ihre Bänder länger auf als wir unsere. Hören Sie zu.
+GOTO seq.ch07_archive_testimony
+
+=== seq.ch07_archive_testimony
+@context Inside the Saal dialogue. Saal plays the 2018 court archive recording through the chamber's VOX relay: Ada's actual testimony at the Orlik trial. Courtroom room tone, a chair creak, a younger, official, careful Ada. STORY_BIBLE §12.3 verbatim. Played once; the chamber reverb swallows the tail.
+@channel log
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.court.archive_tape_start
+WAIT 1.0
+ADA_ARCHIVE sub.ch07_archive_001 (2018, official, careful, measured): With reservations, I believe it is the defendant's voice. I would put it no higher than probable.
+de: Mit Vorbehalt halte ich es für die Stimme des Angeklagten. Höher als wahrscheinlich würde ich es nicht einstufen.
+SFX sfx.court.archive_tape_stop
+GOTO seq.ch07_saal_measure
+
+=== seq.ch07_saal_measure
+@context Part 3: Ada absorbs it (Twist 6). She doesn't break; she gets very precise. Saal states what was done and to how many, then lays out the two known consequences: cutting the Hum, or someone taking her place. Her hand shakes; choice 2 is flavour only.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+WAIT 3.0
+ADA sub.ch07_saal_033 (barely): Probable.
+de: Wahrscheinlich.
+ADA sub.ch07_saal_034: There's a note on my monitor. "Never 100." I wrote it for a woman who'd said a hundred.
+de: An meinem Monitor klebt ein Zettel. „Never 100.“ Ich hab ihn für eine Frau geschrieben, die hundert gesagt hat.
+WAIT 1.5
+ADA sub.ch07_saal_035: I said probable.
+de: Ich habe wahrscheinlich gesagt.
+SAAL sub.ch07_saal_036: You said probable. Then you sat in our chair, and we made it certain. Because certain is what copies well.
+de: Sie haben wahrscheinlich gesagt. Dann saßen Sie in unserem Stuhl, und wir haben gewiss daraus gemacht. Weil Gewissheit sich gut kopieren lässt.
+ADA sub.ch07_saal_037: And then you gave it to eleven people.
+de: Und dann haben Sie sie elf Menschen gegeben.
+SAAL sub.ch07_saal_038: Twelve, with Rasmus. He took it with no context at all. He's still looking for the man in the fire. Thirteen now, with Lotte. I'm counting. It's what I have left.
+de: Zwölf, mit Rasmus. Er hat sie ganz ohne Zusammenhang abbekommen. Er sucht immer noch den Mann im Feuer. Dreizehn jetzt, mit Lotte. Ich zähle. Das ist, was mir bleibt.
+WAIT 2.0
+SAAL sub.ch07_saal_039 (breath): If you cut the Hum, the Choir comes apart. Eleven people have been one for seventy days. Whether they survive the separation, nobody knows. Not me. I'd tell you.
+de: Wenn Sie den Hum abschalten, zerfällt der Choir. Elf Menschen sind seit siebzig Tagen einer. Ob sie die Trennung überleben, weiß niemand. Ich nicht. Ich würde es Ihnen sagen.
+SAAL sub.ch07_saal_040: If someone takes my place, they settle. The reference holds. And that someone doesn't go back up.
+de: Wenn jemand meinen Platz einnimmt, kommen sie zur Ruhe. Die Referenz hält. Und dieser Jemand fährt nicht wieder hinauf.
+SFX sfx.chamber.armrest_tremor
+SAAL sub.ch07_saal_041 (noticing her own hand, not hiding it): Excuse the hand. It's been doing that for a week.
+de: Entschuldigen Sie die Hand. Das macht sie seit einer Woche.
+CHOICE timeout=10 default=choice.ch07_saal_keep_distance
+  * choice.ch07_saal_hand "[Take her hand]" "[Ihre Hand nehmen]" -> seq.ch07_saal_hand
+  * choice.ch07_saal_keep_distance "[Stay where you are]" "[Auf Abstand bleiben]" -> seq.ch07_saal_distance
+END
+
+=== seq.ch07_saal_hand
+@context Choice 2, flavour: Ada takes Saal's hand. Saal is surprised and does not let it become sentimental.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.chamber.hand_taken
+WAIT 1.5
+SAAL sub.ch07_saal_042 (a pause, then dry): Thank you. Cold hands. It's the salt. ...No. It's me.
+de: Danke. Kalte Hände. Das ist das Salz. ... Nein. Das bin ich.
+SAAL sub.ch07_saal_043: My sister used to do this in waiting rooms. Don't read anything into it.
+de: Meine Schwester hat das in Wartezimmern immer gemacht. Interpretieren Sie nichts hinein.
+GOTO seq.ch07_saal_close
+
+=== seq.ch07_saal_distance
+@context Choice 2, flavour: Ada keeps her distance. Saal approves without irony.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+WAIT 1.5
+SAAL sub.ch07_saal_044: Sensible. You've seen what closeness does down here.
+de: Vernünftig. Sie haben gesehen, was Nähe hier unten anrichtet.
+GOTO seq.ch07_saal_close
+
+=== seq.ch07_saal_close
+@context Saal's close. She names Teo's hope (the recording, whole) without promising it, gives her one request, and hands Ada the decision. Then seq.ch07_choice.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+SAAL sub.ch07_saal_045: Teodor believes you could tell them what was really on that tape. If you had it whole. He's a piano tuner. He believes in agreement.
+de: Teodor glaubt, Sie könnten ihnen sagen, was wirklich auf diesem Band ist. Wenn Sie es vollständig hätten. Er ist Klavierstimmer. Er glaubt an Einklang.
+WAIT 1.5
+SAAL sub.ch07_saal_046: I am not asking you to forgive it. I'm asking you to measure it.
+de: Ich bitte Sie nicht, es zu vergeben. Ich bitte Sie, es zu messen.
+SAAL sub.ch07_saal_047 (breath): Then choose. I'll hold the doors until you do.
+de: Dann entscheiden Sie. Ich halte die Türen, bis Sie es tun.
+GOTO seq.ch07_choice
+
+# ---------------------------------------------------------------------------------------------
+# The ending choice. Mirrors EndingResolver exactly (see header).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch07_choice
+@context The decision (STORY_BIBLE §7.2). "Play them the call" (tell_them) is only offered if flag.orlik_reconstructed and counter.teo_trust >= 2; otherwise seq.ch07_choice_two offers two doors. If offered, Teo speaks from the VOX relay: he has the whole recording. No timeout: the ending choice waits for the player.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+BEAT beat.ch07_choice
+AUTOSAVE save.ch07_choice
+IF flag.orlik_reconstructed == false GOTO seq.ch07_choice_two
+IF counter.teo_trust < 2 GOTO seq.ch07_choice_two
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.ch07_choice_001 (from the VOX relay, close, careful): Ada. You found all of it. Every piece. I can put it through.
+de: Ada. Du hast alles gefunden. Jedes Stück. Ich kann es durchstellen.
+VOX_TEO sub.ch07_choice_002 (almost a smile): Three doors. Like the show.
+de: Drei Türen. Wie in der Show.
+CHOICE
+  * choice.ch07_cut_hum "[Cut the Hum]" "[Den Hum abschalten]" -> seq.ch07_final_cut_hum
+  * choice.ch07_take_center "[Take her place]" "[Ihren Platz einnehmen]" -> seq.ch07_final_take_center
+  * choice.ch07_tell_them "[Play them the call]" "[Ihnen den Notruf vorspielen]" -> seq.ch07_final_tell_them
+END
+
+=== seq.ch07_choice_two
+@context The decision without the third door (recording incomplete or Teo's trust too low). Two options only. Saal names it plainly; no consolation.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+ADA sub.ch07_choice_003 (under her breath): Two doors.
+de: Zwei Türen.
+SAAL sub.ch07_choice_004: There should be more than two. There aren't.
+de: Es sollten mehr als zwei sein. Sind es nicht.
+CHOICE
+  * choice.ch07_b_cut_hum "[Cut the Hum]" "[Den Hum abschalten]" -> seq.ch07_final_cut_hum
+  * choice.ch07_b_take_center "[Take her place]" "[Ihren Platz einnehmen]" -> seq.ch07_final_take_center
+END
+
+=== seq.ch07_final_cut_hum
+@context Ada chooses to cut the Hum. Sets the decision and resolves RECORD (evidence >= 4) or SILENCE, as EndingResolver.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+SET flag.final_cut_hum = true
+ADA sub.ch07_final_cut_001 (quiet, decided): Okay.
+de: Okay.
+IF counter.evidence_arbiter >= 4 GOTO seq.end_record
+GOTO seq.end_silence
+
+=== seq.ch07_final_take_center
+@context Ada chooses to take Saal's place. Resolves CHOIR.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+SET flag.final_take_center = true
+ADA sub.ch07_final_center_001 (quiet): Show me where to sit.
+de: Zeigen Sie mir, wo ich mich hinsetze.
+GOTO seq.end_choir
+
+=== seq.ch07_final_tell_them
+@context Ada chooses to play the reconstructed call into the Choir. Resolves ROOM TONE.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+SET flag.final_tell_them = true
+ADA sub.ch07_final_tell_001 (quiet, steady): Teo. Put it through.
+de: Teo. Stell es durch.
+GOTO seq.end_room_tone

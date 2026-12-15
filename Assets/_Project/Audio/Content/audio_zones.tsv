@@ -1,0 +1,22 @@
+# Acoustic zones (audiozone.* ids are placed and published by world-environment via AudioZoneChanged; docs/systems/world.md).
+# Columns: audiozone_id, reverb_preset, bed (amb.*), room_tone (amb.*), liveliness 0..1, safe_room yes/no. Empty bed/room tone = zone default.
+audiozone_id	reverb_preset	bed	room_tone	liveliness	safe_room
+audiozone.z0_studio	studio_treated	amb.z0_studio.bed	amb.z0_studio.room_tone	0.3	no
+audiozone.z1_forest	forest_snow	amb.z1_forest.bed	amb.z1_forest.room_tone	0.7	no
+audiozone.z1_headframe	shaft_vertical	amb.z1_headframe.bed	amb.z1_headframe.room_tone	0.5	no
+audiozone.z1_lift	lift_cage	amb.z1_lift.bed	amb.z1_lift.room_tone	0.2	no
+audiozone.z2_corridor	corridor_concrete	amb.z2_level1.bed	amb.z2_level1.room_tone	0.5	no
+audiozone.z2_quarters	office_small	amb.z2_level1.bed	amb.z2_level1.room_tone	0.3	no
+audiozone.z2_canteen	canteen_tiled	amb.z2_canteen.bed	amb.z2_canteen.room_tone	0.4	no
+audiozone.z3_corridor	corridor_concrete	amb.z3_clinical.bed	amb.z3_clinical.room_tone	0.4	no
+audiozone.z3_subject_room	clinical_room	amb.z3_clinical.bed	amb.z3_clinical.room_tone	0.3	no
+audiozone.z3_quiet_room	quiet_room_dead	amb.z3_quiet_room.bed	amb.z3_quiet_room.room_tone	0	yes
+audiozone.z4_lab	lab_hard	amb.z4_signal_lab.bed	amb.z4_signal_lab.room_tone	0.5	no
+audiozone.z4_server_hall	server_hall	amb.z4_signal_lab.bed	amb.z4_signal_lab.room_tone	0.6	no
+audiozone.z4_archive	archive_paper	amb.z4_archive.bed	amb.z4_archive.room_tone	0.3	no
+audiozone.z5_flat	memory_soft	amb.z5_memory_flat.bed	amb.z5_memory_flat.room_tone	0.5	no
+audiozone.z5_lab_2020	memory_soft	amb.z5_memory_lab.bed	amb.z5_memory_lab.room_tone	0.2	no
+audiozone.z5_chapel	void_blind	amb.z5_memory_chapel.bed	amb.z5_memory_chapel.room_tone	0.4	no
+audiozone.z6_maintenance	maintenance_tunnel	amb.z6_maintenance.bed	amb.z6_maintenance.room_tone	0.7	no
+audiozone.z6_gallery	salt_gallery	amb.z6_galleries.bed	amb.z6_galleries.room_tone	0.6	no
+audiozone.z7_chamber	salt_cavern_huge	amb.z7_choir.bed	amb.z7_choir.room_tone	0.3	no

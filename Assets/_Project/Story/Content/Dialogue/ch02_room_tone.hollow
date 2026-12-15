@@ -1,0 +1,380 @@
+# THE HOLLOW BELOW – CH02 Room Tone
+# Level -1 (-540 m): reception, staff quarters, kitchen, canteen, security locker. Canon: STORY_BIBLE §6.1, LEVEL_NARRATIVE_BEATS CH02.
+# Act 1: Ada's labels are reliable. First VOX from an unpowered speaker, Listener introduction (silence survives),
+# first teo_trust choice, Teo's voice messages to Lotte (recorded before the Long Tone), Lotte on the radio.
+
+@chapter CH02
+
+=== seq.ch02_reception
+@context Reception desk at the lift landing. Visitors' book open on the counter, a cardigan over the chair, a locked terminal. Ada reads the room like an evidence bag. The login hint is in doc.ch02_house_rules; Ada does not give it away.
+@channel inner
+@priority normal
+@interruptible true
+@trigger trigger.l1_reception
+
+SFX sfx.player.paper_turn
+ADA sub.ch02_reception_001: Visitors' book. Ninth of September.
+de: Besucherbuch. Neunter September.
+WAIT 1.5
+ADA sub.ch02_reception_002: Signed in. Nobody signed out.
+de: Eingetragen. Ausgetragen hat sich keiner.
+WAIT 1
+ADA sub.ch02_reception_003 (dry): Bad manners. Or a bad day.
+de: Schlechte Manieren. Oder ein schlechter Tag.
+WAIT 3
+ADA sub.ch02_reception_004 (at the chair): Cardigan. Somebody always felt the cold at this desk.
+de: Eine Strickjacke. Hier am Empfang hat wohl immer jemand gefroren.
+WAIT 3
+ADA sub.ch02_reception_005 (at the terminal): Wants a login. Of course it does.
+de: Will ein Login. Natürlich.
+
+=== seq.ch02_vending_label
+@context Corridor A. The first sound that could be something: a vending machine compressor kicking in right next to Ada. She labels it correctly. This builds the player's trust in her labels (Act 1 rule).
+@channel inner
+@priority normal
+@interruptible true
+@trigger trigger.l1_corridor_vending
+
+SFX sfx.env.vending_compressor
+STRESS 0.15
+ADA sub.ch02_vending_001 (sharp whisper): Right. Four metres. Low. Mechanical—
+de: Rechts. Vier Meter. Tief. Mechanisch –
+WAIT 1.5
+ADA sub.ch02_vending_002 (exhaling): Compressor. Vending machine. It's a vending machine, Ada.
+de: Kompressor. Getränkeautomat. Das ist ein Getränkeautomat, Ada.
+WAIT 2.5
+ADA sub.ch02_vending_003 (dry): Still keeping the drinks cold. Loyal.
+de: Kühlt immer noch die Getränke. Treue Seele.
+STRESS -0.1
+
+=== seq.ch02_kitchen_cans
+@context Canteen kitchen, pantry shelf. The tins have been worked through from one end, peaches first; one is open in the sink, syrup still tacky. Someone is alive down here and eating this week. First hint at Lotte.
+@channel inner
+@priority high
+@interruptible true
+@trigger trigger.l1_kitchen_cans
+
+WAIT 1
+ADA sub.ch02_cans_001: Shelf's been worked from the left. Peaches first. All the peaches.
+de: Das Regal wurde von links abgeräumt. Pfirsiche zuerst. Alle Pfirsiche.
+WAIT 2
+ADA sub.ch02_cans_002 (at the sink): One open. Syrup's still tacky.
+de: Eine ist offen. Der Sirup klebt noch.
+SFX mus.stinger.discovery
+WAIT 1.5
+ADA sub.ch02_cans_003 (very quiet): Somebody ate this. This week.
+de: Das hat jemand gegessen. Diese Woche.
+WAIT 2
+ADA sub.ch02_cans_004: Somebody's got a system.
+de: Da hat jemand ein System.
+
+=== seq.ch02_first_vox
+@context Corridor A. A wall speaker with a dark power LED, cable visibly dead. It speaks in Ada's voice through the VOX chain: too slow, warm, glad. The first time the player hears "Ada?" as a speaker name. Ada stops dead and argues with physics, in a whisper.
+@channel pa
+@priority high
+@interruptible false
+@trigger trigger.l1_corridor_speaker
+
+SET flag.vox_heard = true
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.ch02_first_vox_001 (Ada's voice, too slow, delighted): You came.
+de: Du bist gekommen.
+STRESS 0.3
+WAIT 2.5
+ADA sub.ch02_first_vox_002 (whispered, very precise): No hiss before it spoke. An amp hisses. That one's off.
+de: Kein Rauschen, bevor es gesprochen hat. Ein Verstärker rauscht. Der hier ist aus.
+WAIT 1.5
+VOX_TEO sub.ch02_first_vox_003 (a granular stutter on the name): You came. Ada— Ada came.
+de: Du bist gekommen. Ada – Ada ist gekommen.
+WAIT 2
+ADA sub.ch02_first_vox_004 (whispered): Okay.
+de: Okay.
+
+=== seq.ch02_listener_intro
+@context Canteen. First Listener encounter: Teo, blind, barefoot, at the serving counter, holding a ticking kitchen timer to his ear "to hear its heart". The timer rings; he crushes it. A spring rolls towards Ada; he turns, holds his breath and listens, inches from her. Teaching moment: stillness survives. Ada only whispers or is silent. No dialogue from the creature; SFX carry it.
+@channel inner
+@priority critical
+@interruptible false
+@trigger trigger.l1_canteen_listener
+
+MUSIC threat
+SFX sfx.env.kitchen_timer_tick
+SFX sfx.enemy.listener.head_tick
+WAIT 3
+SET flag.met_listener = true
+ADA sub.ch02_listener_001 (a breath, barely voiced): Okay.
+de: Okay.
+WAIT 3
+SFX sfx.env.kitchen_timer_ring
+SFX sfx.enemy.listener.grab
+SFX sfx.env.kitchen_timer_crushed
+WAIT 2
+SFX sfx.env.timer_spring_roll
+SFX sfx.enemy.listener.listen_still
+MUSIC silence
+STRESS 0.45
+WAIT 3
+ADA sub.ch02_listener_002 (whisper, almost nothing): He stopped breathing.
+de: Er hat aufgehört zu atmen.
+WAIT 1.5
+ADA sub.ch02_listener_003 (whisper): So do I.
+de: Ich auch.
+WAIT 5
+SFX sfx.enemy.listener.step_bare
+SFX sfx.enemy.listener.head_tick
+WAIT 2
+ADA sub.ch02_listener_004 (counting without voice, lips only): One. Two. Three. Four.
+de: Eins. Zwei. Drei. Vier.
+WAIT 4
+SFX sfx.enemy.listener.breath_hold_release
+SFX sfx.enemy.listener.hum_fifth
+WAIT 2
+SFX sfx.enemy.listener.knuckle_pipe
+WAIT 4
+SFX sfx.player.breath_hold_release
+ADA sub.ch02_listener_005 (whisper): He was facing me. He didn't look at me.
+de: Er stand mir genau gegenüber. Er hat mich nicht angesehen.
+WAIT 2
+ADA sub.ch02_listener_006 (whisper, filing it away): Nothing to hear. Nothing to find.
+de: Nichts zu hören. Nichts zu finden.
+STRESS -0.2
+BEAT beat.ch02_listener
+MUSIC release
+
+=== seq.ch02_canteen_speaker
+@context Canteen exit, right after the Listener has moved on. A wall speaker with a dark LED. VOX speaks Teo's inner voice in Ada's voice; he has just been listening to her from inches away and is happy about it. He mixes up "I" and "you" (K-7). First teo_trust decision; silence is a valid answer.
+@channel pa
+@priority high
+@interruptible false
+@trigger trigger.l1_canteen_exit
+
+SFX sfx.env.pa_speaker_pop
+WAIT 1
+VOX_TEO sub.ch02_canteen_001 (Ada's voice, too slow, warm): You held your breath.
+de: Du hast die Luft angehalten.
+WAIT 1.5
+VOX_TEO sub.ch02_canteen_002 (pleased): I held mine. Two rests in the same bar. That's nearly music.
+de: Ich auch. Zwei Pausen im selben Takt. Das ist fast schon Musik.
+ADA sub.ch02_canteen_003 (whispered, to herself): LED's dark. There's no power to that.
+de: Die LED ist aus. Da ist kein Strom drauf.
+VOX_TEO sub.ch02_canteen_004 (searching): You're the one who heard. On the stairs. I was— you were on the stairs.
+de: Du bist die, die gehört hat. Auf der Treppe. Ich war – du warst auf der Treppe.
+WAIT 1
+VOX_TEO sub.ch02_canteen_005 (shy): Say something. No. Don't. Yes?
+de: Sag was. Nein. Nicht. Doch?
+CHOICE timeout=6 default=choice.ch02_canteen_silent
+  * choice.ch02_canteen_who "Who's speaking?" "Wer spricht da?" -> seq.ch02_canteen_who
+  * choice.ch02_canteen_heard "I heard you." "Ich hab dich gehört." -> seq.ch02_canteen_heard
+  * choice.ch02_canteen_silent "[Say nothing]" "[Nichts sagen]" -> seq.ch02_canteen_silent
+END
+
+=== seq.ch02_canteen_who
+@context Ada asks it like an analyst. The answer is the opening of the message, and it hurts: "you always know whose voice it is" is the one thing she no longer believes. No trust gained.
+@channel pa
+@priority high
+@interruptible false
+
+ADA sub.ch02_canteen_who_001 (whispered, flat): Who's speaking?
+de: Wer spricht da?
+WAIT 2
+VOX_TEO sub.ch02_canteen_who_002 (as on the tape): It's me. It's Ada.
+de: Ich bin's. Hier ist Ada.
+VOX_TEO sub.ch02_canteen_who_003 (fond): You know that. You always know whose voice it is.
+de: Das weißt du doch. Du weißt immer, wessen Stimme es ist.
+WAIT 2
+ADA sub.ch02_canteen_who_004 (whispered): Not any more.
+de: Nicht mehr.
+# Deliberate: no trust gained (kept explicit for the teo_trust audit, see STORY_BIBLE §7.1).
+SET counter.teo_trust += 0
+GOTO seq.ch02_canteen_after
+
+=== seq.ch02_canteen_heard
+@context Ada tells him she heard him. To the Choir, Ada is "the one who heard": if she heard it, it is really there. Teo is overjoyed. Trust +1.
+@channel pa
+@priority high
+@interruptible false
+
+ADA sub.ch02_canteen_heard_001 (whispered): I heard you.
+de: Ich hab dich gehört.
+WAIT 1.5
+VOX_TEO sub.ch02_canteen_heard_002 (delighted, almost laughing): You heard. You heard!
+de: Du hast gehört. Du hast gehört!
+VOX_TEO sub.ch02_canteen_heard_003 (softer, relieved): Then it's really there.
+de: Dann ist es wirklich da.
+SET counter.teo_trust += 1
+GOTO seq.ch02_canteen_after
+
+=== seq.ch02_canteen_silent
+@context Ada says nothing (also the timeout default). Teo understands silence better than words. Trust +1.
+@channel pa
+@priority high
+@interruptible false
+
+WAIT 2
+VOX_TEO sub.ch02_canteen_silent_001 (approving, very soft): Yes. Like that.
+de: Ja. Genau so.
+VOX_TEO sub.ch02_canteen_silent_002: Quiet is where the true note lives.
+de: In der Stille wohnt der richtige Ton.
+SET counter.teo_trust += 1
+GOTO seq.ch02_canteen_after
+
+=== seq.ch02_canteen_after
+@context Shared ending of the canteen speaker choice. Teo points Ada to the security locker by the stairs (the radio, Lotte) in his own sideways way, and promises to keep "the soup" (the hum) from boiling.
+@channel pa
+@priority high
+@interruptible false
+
+WAIT 1
+VOX_TEO sub.ch02_canteen_after_001: There's a cupboard by the stairs. It talks back. Not like me.
+de: Bei der Treppe ist ein Schrank. Der antwortet. Nicht so wie ich.
+WAIT 1
+VOX_TEO sub.ch02_canteen_after_002 (cheerful, wrong): Go on. I'll keep the soup from boiling.
+de: Geh nur. Ich pass auf, dass die Suppe nicht überkocht.
+SFX sfx.env.pa_speaker_pop
+
+=== seq.ch02_log_teo_recipe
+@context Voice message from Teo to Lotte, spring 2026, saved on a dictaphone in Lotte's room (staff quarters 03). Teo's own voice: tenor, 29, quick, laughing, Norwegian-Danish lilt. He explains piano tuning as a recipe because Lotte asked him to. Warm and funny; no foreshadowing here, only a person. ~50 s.
+@channel log
+@priority normal
+@interruptible true
+
+SFX sfx.env.dictaphone_play
+WAIT 0.5
+TEO sub.ch02_log_recipe_001 (bright, fast, already laughing): Lotte! It's Teo. You said, "explain tuning like I'm hungry." So. A recipe.
+de: Lotte! Teo hier. Du hast gesagt: „Erklär mir Stimmen, als hätte ich Hunger.“ Also. Ein Rezept.
+TEO sub.ch02_log_recipe_002: Write this down. Or don't, you never do.
+de: Schreib mit. Oder lass es, machst du ja eh nie.
+TEO sub.ch02_log_recipe_003: Ingredients. One piano, a bit tired. One A, four hundred and forty. Fresh. Never frozen.
+de: Zutaten. Ein Klavier, etwas müde. Ein A, vierhundertvierzig. Frisch. Nie tiefgekühlt.
+TEO sub.ch02_log_recipe_004: The A is the salt. If the salt is wrong, everything is wrong, and nobody knows why. They just leave the table sad.
+de: Das A ist das Salz. Stimmt das Salz nicht, stimmt gar nichts, und keiner weiß, warum. Alle stehen nur traurig vom Tisch auf.
+TEO sub.ch02_log_recipe_005: Then fifths. A fifth is onion and butter. Together, mmm. Too close, they fight.
+de: Dann die Quinten. Eine Quinte ist Zwiebel und Butter. Zusammen: mmh. Zu dicht dran, und sie streiten.
+TEO sub.ch02_log_recipe_006 (demonstrating, badly): You hear it. Wah-wah-wah. That's them arguing in the pan.
+de: Das hört man. Wa-wa-wa. Das sind die zwei, wie sie sich in der Pfanne zanken.
+TEO sub.ch02_log_recipe_007: You turn the pin until the arguing is slow. Not gone! Slow. About one argument a second.
+de: Du drehst am Wirbel, bis der Streit langsam wird. Nicht weg! Langsam. Ungefähr ein Streit pro Sekunde.
+TEO sub.ch02_log_recipe_008 (proud): That's a tempered fifth. That's a marriage.
+de: Das ist eine temperierte Quinte. Das ist eine Ehe.
+TEO sub.ch02_log_recipe_009 (laughing): Benedikt says that's the saddest thing I've ever said. Benedikt is twenty-two. He knows nothing about marriage or onions.
+de: Benedikt sagt, das ist das Traurigste, was ich je gesagt hab. Benedikt ist zweiundzwanzig. Der hat keine Ahnung von der Ehe. Oder von Zwiebeln.
+TEO sub.ch02_log_recipe_010: Okay. Test on Friday. I hum, you tell me if it's burnt. Ha det, Lotte!
+de: Okay. Prüfung am Freitag. Ich summe, du sagst mir, ob's angebrannt ist. Ha det, Lotte!
+SFX sfx.env.dictaphone_stop
+
+=== seq.ch02_log_teo_fifths
+@context Second voice message from Teo to Lotte, summer 2026, late at night, same device. Still warm and funny but quieter. He hums a fifth on top of the 40 Hz hum to "give it a friend". He mentions a recurring dream of a fire that is not his and waking up apologising: plant for CH03 (Pavel) and CH05 (K-7). Keep it light; he does not know it matters. ~50 s.
+@channel log
+@priority normal
+@interruptible true
+
+SFX sfx.env.dictaphone_play
+WAIT 0.5
+TEO sub.ch02_log_fifths_001 (quieter, late, still smiling): Lotte. It's late, sorry. Can't sleep. The soup's on again.
+de: Lotte. Ist spät, sorry. Ich kann nicht schlafen. Die Suppe kocht wieder.
+TEO sub.ch02_log_fifths_002: The hum. In the walls. It's nearly an E. Forty. A sad E, a quarter-tone flat. Like milk on the last day.
+de: Das Brummen. In den Wänden. Das ist fast ein E. Vierzig. Ein trauriges E, einen Viertelton zu tief. Wie Milch am letzten Tag.
+TEO sub.ch02_log_fifths_003: Nobody else minds. Malik says it's good for us. Malik says that about kale.
+de: Außer mir stört's keinen. Malik sagt, es ist gut für uns. Das sagt Malik auch über Grünkohl.
+TEO sub.ch02_log_fifths_004: So I give it a fifth. Sixty. I hum it on top, so it has a friend.
+de: Also geb ich ihm eine Quinte. Sechzig. Ich summ sie obendrauf, damit es einen Freund hat.
+SFX sfx.env.teo_hum_fifth_log
+WAIT 3
+TEO sub.ch02_log_fifths_005 (satisfied): There. Now it's a soup that knows what it is.
+de: So. Jetzt ist es eine Suppe, die weiß, was sie ist.
+WAIT 1
+TEO sub.ch02_log_fifths_006 (slower): I had the dream again. The fire one. Not my fire. I've never had a fire.
+de: Ich hatte wieder den Traum. Den mit dem Feuer. Nicht mein Feuer. Bei mir hat's nie gebrannt.
+TEO sub.ch02_log_fifths_007: Somebody's television is much too loud. And I say sorry. I wake up saying sorry.
+de: Irgendwo läuft ein Fernseher viel zu laut. Und ich entschuldige mich. Ich wache auf und entschuldige mich.
+TEO sub.ch02_log_fifths_008 (laughing it off): Don't tell Henrike, she'll want a graph.
+de: Sag's nicht Henrike, die will gleich eine Kurve davon.
+TEO sub.ch02_log_fifths_009: Read me the next chapter tomorrow? The one with the dog. Good night, Lotte.
+de: Liest du mir morgen das nächste Kapitel vor? Das mit dem Hund. Gute Nacht, Lotte.
+SFX sfx.env.dictaphone_stop
+
+=== seq.ch02_radio_lotte
+@context Security room by the stairwell. Ada takes a handheld radio from a locker. Someone keys a mic on channel one: Lotte, day seventy in Quiet Room 2. To her, Ada's voice is the voice that has been coming out of every speaker for seventy days, so she tests her with something VOX never does. She recognises the surname. Brisk, exhausted, suspicious, gallows humour. Turning point of Act 1.
+@channel radio
+@priority critical
+@interruptible false
+@trigger trigger.l1_security_locker
+
+SFX sfx.env.locker_open
+SET flag.has_radio = true
+SFX sfx.player.radio_squelch
+SFX sfx.player.radio_static
+WAIT 4
+SFX sfx.player.radio_mic_click
+WAIT 2
+ADA sub.ch02_radio_001 (quiet, precise): Somebody keyed a mic. I heard that.
+de: Da hat jemand die Sprechtaste gedrückt. Hab ich gehört.
+WAIT 3
+LOTTE sub.ch02_radio_002 (very low, flat, exhausted): Say something.
+de: Sag was.
+ADA sub.ch02_radio_003: I'm on level minus one. Security room. Your radio was in a locker.
+de: Ich bin auf Ebene minus eins. Sicherheitsraum. Euer Funkgerät lag in einem Spind.
+WAIT 2
+LOTTE sub.ch02_radio_004 (bitter, half to herself): Oh, you bastard. Not on this one as well.
+de: Ach, du Mistkerl. Jetzt auch noch auf dem hier.
+ADA sub.ch02_radio_005: Whatever you think I am, I'm not.
+de: Was auch immer du denkst, was ich bin: Bin ich nicht.
+LOTTE sub.ch02_radio_006: You sound exactly like it.
+de: Du klingst genau wie das Ding.
+WAIT 1.5
+LOTTE sub.ch02_radio_007 (sharp, a test): What did you eat today?
+de: Was hast du heute gegessen?
+WAIT 1.5
+ADA sub.ch02_radio_008 (thrown, then honest): Half an egg sandwich. Petrol station outside Velde. I regret it.
+de: Ein halbes Eiersandwich. Tankstelle bei Velde. Ich bereue es.
+WAIT 3
+LOTTE sub.ch02_radio_009 (slowly): It never eats.
+de: Das Ding isst nie.
+WAIT 1
+LOTTE sub.ch02_radio_010: And it never regrets anything.
+de: Und es bereut auch nie was.
+WAIT 2
+LOTTE sub.ch02_radio_011: Seventy days that voice has been in every speaker down here.
+de: Seit siebzig Tagen kommt diese Stimme hier unten aus jedem Lautsprecher.
+ADA sub.ch02_radio_012 (quiet): Mine.
+de: Meine.
+LOTTE sub.ch02_radio_013: Yours. Who are you?
+de: Deine. Wer bist du?
+ADA sub.ch02_radio_014: Ada Kessler.
+de: Ada Kessler.
+WAIT 3
+LOTTE sub.ch02_radio_015 (very quiet, as if reading a label): Kessler.
+de: Kessler.
+WAIT 1.5
+LOTTE sub.ch02_radio_016: Right. Of course.
+de: Klar. Natürlich.
+WAIT 2
+LOTTE sub.ch02_radio_017 (pulling herself together): Lotte Brenner. I was the nurse.
+de: Lotte Brenner. Ich war die Krankenschwester.
+WAIT 1
+LOTTE sub.ch02_radio_018 (gallows): Am. Am the nurse. Nobody's signed me off.
+de: Bin. Bin die Krankenschwester. Mich hat keiner krankgeschrieben.
+WAIT 1.5
+LOTTE sub.ch02_radio_019 (brisk): Stairwell, end of your corridor. Down one level. I'll talk you in.
+de: Treppenhaus, Ende von deinem Gang. Eine Ebene runter. Ich lotse dich.
+LOTTE sub.ch02_radio_020: Stay on channel one. Never two.
+de: Bleib auf Kanal eins. Nie auf zwei.
+ADA sub.ch02_radio_021: What's on two?
+de: Was ist auf zwei?
+WAIT 1.5
+LOTTE sub.ch02_radio_022: Nothing you want. If you ever hear keys on it, switch off.
+de: Nichts, was du willst. Wenn du da jemals Schlüssel hörst, schalt ab.
+ADA sub.ch02_radio_023: Keys.
+de: Schlüssel.
+LOTTE sub.ch02_radio_024: Keys.
+de: Schlüssel.
+WAIT 2.5
+LOTTE sub.ch02_radio_025 (softer): Ada?
+de: Ada?
+ADA sub.ch02_radio_026: Still here.
+de: Bin noch da.
+WAIT 1.5
+LOTTE sub.ch02_radio_027 (low, deliberate, every word placed): Don't trust anything that sounds like you.
+de: Trau nichts, was so klingt wie du.
+SFX sfx.player.radio_squelch
+BEAT beat.ch02_lotte_radio
