@@ -19,18 +19,15 @@
     <Compile Include="../../../Assets/_Project/Contracts/Testing/**/*.cs" Link="Contracts/Testing/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Rendering engine-free core: Rendering/Domain is already part of HollowBelow.Pure; the pre-foundation
-         location Assets/HollowBelow/Rendering/Core is compiled here so older branches can still be checked. -->
+    <!-- Rendering engine-free code (HollowBelow.Rendering.Domain) is part of HollowBelow.Pure; detected for the define only. -->
     <ThbRenderingDomain Include="../../../Assets/_Project/Rendering/Domain/**/*.cs" />
-    <ThbRenderingLegacy Include="../../../Assets/HollowBelow/Rendering/Core/**/*.cs" />
-    <Compile Include="@(ThbRenderingLegacy)" Link="Legacy/Rendering/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <Target Name="ThbDetectSystems" BeforeTargets="CoreCompile">
-    <PropertyGroup Condition="'@(ThbRenderingDomain)' != '' Or '@(ThbRenderingLegacy)' != ''">
+    <PropertyGroup Condition="'@(ThbRenderingDomain)' != ''">
       <DefineConstants>$(DefineConstants);THB_HAS_RENDERING_CORE</DefineConstants>
     </PropertyGroup>
-    <Message Importance="high" Text="QA harness: rendering core detected" Condition="'@(ThbRenderingDomain)' != '' Or '@(ThbRenderingLegacy)' != ''" />
-    <Message Importance="high" Text="QA harness: rendering core NOT present - its acceptance tests are not compiled" Condition="'@(ThbRenderingDomain)' == '' And '@(ThbRenderingLegacy)' == ''" />
+    <Message Importance="high" Text="QA harness: rendering core detected" Condition="'@(ThbRenderingDomain)' != ''" />
+    <Message Importance="high" Text="QA harness: rendering core NOT present - its acceptance tests are not compiled" Condition="'@(ThbRenderingDomain)' == ''" />
   </Target>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

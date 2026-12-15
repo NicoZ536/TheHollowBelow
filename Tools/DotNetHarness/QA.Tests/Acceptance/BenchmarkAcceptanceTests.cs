@@ -7,7 +7,7 @@
 #if THB_HAS_RENDERING_CORE
 using System.Collections.Generic;
 using System.Linq;
-using HollowBelow.Rendering.Core;
+using HollowBelow.Rendering.Domain;
 using NUnit.Framework;
 
 namespace HollowBelow.QA.Tests.Acceptance
@@ -71,10 +71,26 @@ namespace HollowBelow.QA.Tests.Acceptance
         }
 
         [Test]
-        public void FortyFpsOnNeoPassesWithReserve()
+        public void PlanningTargetOnNeoPasses()
         {
-            var s = Summarize(GraphicsProfileId.MacBookNeoOptimized, 30, 25.0, passive: true);
+            // ~43 FPS (23 ms), inside the 22-25 ms planning budget (PERFORMANCE_REQUIREMENTS §2).
+            var s = Summarize(GraphicsProfileId.MacBookNeoOptimized, 30, 23.0, passive: true);
             Assert.That(s.passed, Is.True, string.Join("; ", s.reasons));
+        }
+
+        [Test]
+        public void PassiveHeadroomEqualsSharedPlanningTarget()
+        {
+            // The Neo calibration must not accept more than the shared planning target (FrameBudget.PlanningTargetMs).
+            var c = new RecommendationCriteria { passivelyCooled = true };
+            Assert.That(c.Headroom * (1000.0 / 30.0), Is.LessThanOrEqualTo(HollowBelow.Contracts.Performance.FrameBudget.PlanningTargetMs + 0.05));
+        }
+
+        [Test]
+        public void JustAboveThePlanningTargetIsRejectedOnNeo()
+        {
+            var s = Summarize(GraphicsProfileId.MacBookNeoOptimized, 30, 26.0, passive: true);
+            Assert.That(s.passed, Is.False, "p95 above 25 ms leaves too little reserve for throttling");
         }
 
         [Test]
@@ -142,6 +158,51 @@ namespace HollowBelow.QA.Tests.Acceptance
             Assert.That(rec.profile, Is.EqualTo(GraphicsProfileId.Medium));
             Assert.That(rec.anyProfilePassed, Is.True);
             Assert.That(rec.fallbackOrder, Does.Contain(GraphicsProfileId.Low));
+        }
+
+        [Test]
+        public void FailedValidationOnNeoStillHasFurtherReductionSteps()
+        {
+            // Requirement: if 30 FPS is not reached, the system must reduce further (issue #57).
+            var failing = Summarize(GraphicsProfileId.MacBookNeoOptimized, 30, 45.0, passive: true);
+            var rec = BenchmarkRecommender.Recommend(new[] { failing }, HardwareClass.MacBookNeo);
+            var plan = BenchmarkRecommender.ValidationPlan(rec);
+            Assert.That(plan.Count, Is.GreaterThanOrEqualTo(2), "only the failed profile itself would be validated");
+            Assert.That(plan[0].IsBaseline, Is.True);
+            int previous = -1;
+            for (int i = 1; i < plan.Count; i++)
+            {
+                if (plan[i].IsBaseline) continue;
+                Assert.That(plan[i].ladderLevel, Is.GreaterThan(previous), "reduction steps must get strictly cheaper");
+                previous = plan[i].ladderLevel;
+                Assert.That(BenchmarkRecommender.SettingsFor(plan[i]), Is.Not.Null);
+            }
+            Assert.That(previous, Is.GreaterThan(-1), "no pre-reduced ladder level in the validation plan");
+        }
+
+        [Test]
+        public void AdaptiveControllerReportsTargetUnreachableHonestlyAndRecovers()
+        {
+            var ladder = new QualityLadder(BuiltInProfiles.Create(GraphicsProfileId.MacBookNeoOptimized));
+            var ctrl = new AdaptiveQualityController(ladder, 1000.0 / 30.0);
+            bool? lastEvent = null;
+            ctrl.TargetUnreachableChanged += (value, reason) => lastEvent = value;
+            double t = 0;
+            for (int i = 0; i < 60 * 30 && !ctrl.TargetUnreachable; i++)
+            {
+                t += 0.060;                                   // 60 ms frames: far above budget at every level
+                ctrl.AddSample(new FrameSample(t, 60, 20, 58));
+            }
+            Assert.That(ctrl.TargetUnreachable, Is.True, "never reported that 30 FPS cannot be reached");
+            Assert.That(ctrl.TargetUnreachableReason, Is.Not.Empty);
+            Assert.That(lastEvent, Is.True);
+            for (int i = 0; i < 600 && ctrl.TargetUnreachable; i++)
+            {
+                t += 0.015;
+                ctrl.AddSample(new FrameSample(t, 15, 8, 12));
+            }
+            Assert.That(ctrl.TargetUnreachable, Is.False, "the warning must clear once the target is met again");
+            Assert.That(lastEvent, Is.False);
         }
 
         [Test]
