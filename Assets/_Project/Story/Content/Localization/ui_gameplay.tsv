@@ -1,0 +1,114 @@
+key	en	de
+# Gameplay/world UI strings (texts maintained by story-audio, keys owned by gameplay-ai/world; ARCHITECTURE §5.6).
+# Checked by ContentValidationTests.EveryKeyLiteralInCodeHasATableEntry. Interaction prompts are verbs; blocked reasons are short facts.
+# --- HUD
+hud.toast.item_added	Picked up:	Aufgenommen:
+hud.toast.item_used	Used:	Benutzt:
+hud.toast.saved	Progress saved	Spielstand gespeichert
+hud.watch.condition_stable	Stable	Stabil
+hud.watch.condition_injured	Injured	Verletzt
+hud.watch.condition_critical	Critical	Kritisch
+hud.watch.injury_bleeding	Bleeding	Blutung
+hud.watch.injury_burn	Burn	Verbrennung
+hud.watch.injury_concussion	Concussion	Gehirnerschütterung
+hud.watch.injury_fracture	Fracture	Knochenbruch
+# --- Interaction prompts
+ui.interact.open_door	Open door	Tür öffnen
+ui.interact.close_door	Close door	Tür schließen
+ui.interact.open_drawer	Open drawer	Schublade öffnen
+ui.interact.close_drawer	Close drawer	Schublade schließen
+ui.interact.unlock	Unlock	Aufschließen
+ui.interact.force_open	Force open	Aufbrechen
+ui.interact.hide	Hide	Verstecken
+ui.interact.leave_hiding	Leave hiding place	Versteck verlassen
+ui.interact.pick_up	Pick up	Aufheben
+ui.interact.search	Search	Durchsuchen
+ui.interact.search_body	Search the body	Leiche durchsuchen
+ui.interact.take_remaining	Take the rest	Rest nehmen
+ui.interact.inspect	Inspect	Untersuchen
+ui.interact.read	Read	Lesen
+ui.interact.listen	Listen	Anhören
+ui.interact.sit	Sit down	Hinsetzen
+ui.interact.stand_up	Stand up	Aufstehen
+ui.interact.save_game	Save progress	Spielstand speichern
+ui.interact.operate_switch	Operate switch	Schalter bedienen
+ui.interact.switch_on	Switch on	Einschalten
+ui.interact.switch_off	Switch off	Ausschalten
+ui.interact.main_breaker	Throw main breaker	Hauptschalter umlegen
+ui.interact.start_generator	Start generator	Generator starten
+ui.interact.insert_fuse	Insert fuse	Sicherung einsetzen
+ui.interact.remove_fuse	Remove fuse	Sicherung entfernen
+ui.interact.hotwire	Hotwire	Kurzschließen
+ui.interact.swipe_card	Swipe keycard	Schlüsselkarte durchziehen
+ui.interact.keypad_digit_0	Press 0	0 drücken
+ui.interact.keypad_digit_1	Press 1	1 drücken
+ui.interact.keypad_digit_2	Press 2	2 drücken
+ui.interact.keypad_digit_3	Press 3	3 drücken
+ui.interact.keypad_digit_4	Press 4	4 drücken
+ui.interact.keypad_digit_5	Press 5	5 drücken
+ui.interact.keypad_digit_6	Press 6	6 drücken
+ui.interact.keypad_digit_7	Press 7	7 drücken
+ui.interact.keypad_digit_8	Press 8	8 drücken
+ui.interact.keypad_digit_9	Press 9	9 drücken
+ui.interact.keypad_clear	Clear	Löschen
+ui.interact.keypad_enter	Enter	Bestätigen
+ui.interact.tape_filter	Change filter	Filter wechseln
+ui.interact.tape_speed	Change speed	Geschwindigkeit ändern
+ui.interact.tape_reverse	Reverse tape	Band rückwärts
+ui.interact.tape_mark	Mark position	Stelle markieren
+# --- Blocked reasons
+ui.interact.blocked.locked	Locked	Abgeschlossen
+ui.interact.blocked.jammed	Jammed	Klemmt
+ui.interact.blocked.barricaded	Barricaded from the other side	Von der anderen Seite verbarrikadiert
+ui.interact.blocked.sealed	Sealed	Versiegelt
+ui.interact.blocked.no_power	No power	Kein Strom
+ui.interact.blocked.need_fuse	A fuse is missing	Es fehlt eine Sicherung
+ui.interact.blocked.generator_cooling	Generator is cooling down	Generator kühlt ab
+ui.interact.blocked.keypad_locked	Keypad locked	Tastenfeld gesperrt
+ui.interact.blocked.inventory_full	No room left	Kein Platz mehr
+ui.interact.blocked.save_item	Needs a blank tape reel	Braucht eine leere Tonbandspule
+ui.interact.blocked.save_threat	Not now. Something is close.	Nicht jetzt. Etwas ist nah.
+ui.interact.blocked.unknown_procedure	I don't know the switching order yet	Ich kenne die Schaltreihenfolge noch nicht
+# --- Items (item.<id>.name / item.<id>.desc)
+item.battery.name	Battery	Batterie
+item.battery.desc	A 9-volt block, half the label torn off. Enough for the flashlight or the recorder.	Ein 9-Volt-Block, das Etikett halb abgerissen. Reicht für die Lampe oder den Rekorder.
+item.bandage.name	Bandage	Verband
+item.bandage.desc	Sterile gauze, Site K stores. Stops bleeding.	Sterile Mullbinde aus dem Lager von Site K. Stillt Blutungen.
+item.medkit.name	First aid kit	Verbandskasten
+item.medkit.desc	A complete kit, still sealed. Treats serious injuries.	Ein vollständiger Kasten, noch verplombt. Versorgt schwere Verletzungen.
+item.painkillers.name	Painkillers	Schmerztabletten
+item.painkillers.desc	Ibuprofen, 400 mg. The blister is two tablets short.	Ibuprofen, 400 mg. Im Blister fehlen zwei Tabletten.
+item.splint.name	Splint	Schiene
+item.splint.desc	Aluminium splint with foam padding. For a broken bone.	Aluminiumschiene mit Schaumpolster. Für einen Knochenbruch.
+item.sedative.name	Sedative	Beruhigungsmittel
+item.sedative.desc	Diazepam from the nurse station. Slows the heart. Quiets the hum a little.	Diazepam aus dem Schwesternzimmer. Beruhigt das Herz. Dämpft das Brummen ein wenig.
+item.fuse.name	Fuse	Sicherung
+item.fuse.desc	Ceramic cartridge fuse, 63 A. Fits the old distribution boards.	Keramische Patronensicherung, 63 A. Passt in die alten Verteilerkästen.
+item.gear_assembly.name	Gear assembly	Zahnradsatz
+item.gear_assembly.desc	Brass gears on a shaft, greased. Part of a larger mechanism.	Messingzahnräder auf einer Welle, gefettet. Teil eines größeren Mechanismus.
+item.copper_wire.name	Copper wire	Kupferdraht
+item.copper_wire.desc	A coil of insulated copper wire. Good enough to bridge a contact.	Eine Rolle isolierter Kupferdraht. Reicht, um einen Kontakt zu überbrücken.
+item.screwdriver.name	Screwdriver	Schraubendreher
+item.screwdriver.desc	Flat-head, insulated handle. Opens panels and covers.	Schlitz, isolierter Griff. Öffnet Abdeckungen und Verkleidungen.
+item.crowbar.name	Crowbar	Brechstange
+item.crowbar.desc	Heavy and loud. Opens what was meant to stay shut.	Schwer und laut. Öffnet, was zu bleiben sollte.
+item.wire_cutter.name	Wire cutter	Seitenschneider
+item.wire_cutter.desc	Cuts cable ties, fences and wires that should not be live.	Schneidet Kabelbinder, Zäune und Leitungen, die keinen Strom führen sollten.
+item.tape_reel.name	Blank tape reel	Leere Tonbandspule
+item.tape_reel.desc	Quarter-inch tape, unused. On harder settings the save terminal needs one.	Viertelzoll-Band, unbenutzt. Auf höheren Schwierigkeitsgraden braucht das Speicherterminal eine.
+item.glass_bottle.name	Glass bottle	Glasflasche
+item.glass_bottle.desc	Empty. Thrown, it shatters loudly somewhere else.	Leer. Geworfen zerspringt sie laut an einer anderen Stelle.
+item.keycard_l1.name	Keycard (level 1)	Schlüsselkarte (Stufe 1)
+item.keycard_l1.desc	Aldane Institute, access level 1. The photo has been scratched out.	Aldane-Institut, Zugangsstufe 1. Das Foto ist zerkratzt.
+item.keycard_l2.name	Keycard (level 2)	Schlüsselkarte (Stufe 2)
+item.keycard_l2.desc	Aldane Institute, access level 2, clinical wing.	Aldane-Institut, Zugangsstufe 2, klinischer Trakt.
+item.keycard_l3.name	Keycard (level 3)	Schlüsselkarte (Stufe 3)
+item.keycard_l3.desc	Aldane Institute, access level 3, research. Hardly worn.	Aldane-Institut, Zugangsstufe 3, Forschung. Kaum benutzt.
+item.flashlight.name	Flashlight	Taschenlampe
+item.flashlight.desc	Rubber-coated torch. The beam flickers when the hum is strong.	Gummierte Stablampe. Der Strahl flackert, wenn das Brummen stark ist.
+item.quiet_cap.name	Quiet Cap	Quiet Cap
+item.quiet_cap.desc	Staff headset that shields against the ultrasound. It was Malik Osei's. Slows the coupling, but muffles everything else too.	Schutzheadset des Personals gegen den Ultraschall. Es gehörte Malik Osei. Bremst die Kopplung, dämpft aber auch alles andere.
+item.field_recorder.name	Field recorder	Feldrekorder
+item.field_recorder.desc	Ada's own recorder. Records what is really there, never what only she hears.	Adas eigener Rekorder. Nimmt auf, was wirklich da ist, nie das, was nur sie hört.
+item.radio.name	Radio	Funkgerät
+item.radio.desc	From a security locker. Two channels. Channel 2 picks up other radios nearby.	Aus einem Sicherheitsspind. Zwei Kanäle. Kanal 2 empfängt andere Funkgeräte in der Nähe.
