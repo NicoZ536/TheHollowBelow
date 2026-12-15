@@ -28,11 +28,11 @@ namespace HollowBelow.Gameplay.EditorTools
         private const string Root = "Assets/_Project/Gameplay/Sandbox";
         private const string AiData = "Assets/_Project/AI/Data";
         private const string ControlsPath = "Assets/_Project/Gameplay/Input/HollowBelowControls.inputactions";
-        private const int PlayerLayer = 8;
-        private const int EnemyLayer = 9;
-        private const int InteractableLayer = 10;
-        private const int WorldStaticLayer = 11;
-        private const int TriggersLayer = 13;
+        private const int PlayerLayer = HollowBelow.Contracts.Ids.GameLayers.Player;
+        private const int EnemyLayer = HollowBelow.Contracts.Ids.GameLayers.Enemy;
+        private const int InteractableLayer = HollowBelow.Contracts.Ids.GameLayers.Interactable;
+        private const int WorldStaticLayer = HollowBelow.Contracts.Ids.GameLayers.WorldStatic;
+        private const int TriggersLayer = HollowBelow.Contracts.Ids.GameLayers.Trigger;
 
         [MenuItem("Hollow Below/Gameplay/Create Player Rig Prefab")]
         public static GameObject CreatePlayerRigPrefab()
@@ -141,13 +141,34 @@ namespace HollowBelow.Gameplay.EditorTools
             hudGo.transform.SetParent(rig.transform, false);
             UIDocument document = hudGo.AddComponent<UIDocument>();
             document.panelSettings = HudPanelSettings();
+            // ThemedDocument (rendering-performance, docs/systems/ui.md §2) applies ui scale/contrast/CVD classes.
+            // Added by type name: gameplay assemblies must not reference HollowBelow.UI.
+            System.Type themed = System.Type.GetType("HollowBelow.UI.ThemedDocument, HollowBelow.UI");
+            if (themed != null)
+            {
+                hudGo.AddComponent(themed);
+            }
+            else
+            {
+                Debug.LogWarning("[Gameplay] HollowBelow.UI.ThemedDocument not found; the HUD will not follow ui scale/contrast settings.");
+            }
+
             hudGo.AddComponent<GameplayHud>();
             return rig;
         }
 
-        /// <summary>Greybox panel settings for the HUD; uses the project's runtime theme if one exists (R-08 provides the final one).</summary>
+        /// <summary>
+        /// The shared reference panel settings of the UI theme (R-08) when generated (Hollow Below → UI → Generate Theme Assets);
+        /// otherwise greybox settings that use HollowBelowTheme.tss (or any runtime theme) so text renders.
+        /// </summary>
         private static PanelSettings HudPanelSettings()
         {
+            var shared = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/_Project/UI/Theme/HB_PanelSettings.asset");
+            if (shared != null)
+            {
+                return shared;
+            }
+
             string path = Root + "/GB_HudPanelSettings.asset";
             var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
             if (settings != null)
@@ -159,10 +180,16 @@ namespace HollowBelow.Gameplay.EditorTools
             settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             settings.referenceResolution = new Vector2Int(1920, 1080);
             settings.match = 0.5f;
-            string[] themes = AssetDatabase.FindAssets("t:ThemeStyleSheet");
-            if (themes.Length > 0)
+            var theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/_Project/UI/Theme/HollowBelowTheme.tss");
+            string[] themes = theme == null ? AssetDatabase.FindAssets("t:ThemeStyleSheet") : System.Array.Empty<string>();
+            if (theme == null && themes.Length > 0)
             {
-                settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(AssetDatabase.GUIDToAssetPath(themes[0]));
+                theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(AssetDatabase.GUIDToAssetPath(themes[0]));
+            }
+
+            if (theme != null)
+            {
+                settings.themeStyleSheet = theme;
             }
             else
             {
