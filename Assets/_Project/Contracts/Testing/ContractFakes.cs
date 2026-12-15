@@ -462,4 +462,41 @@ namespace HollowBelow.Contracts.Testing
 
         public bool IsSolved(string puzzleId) => puzzleId != null && _solved.TryGetValue(puzzleId, out bool solved) && solved;
     }
+
+    public sealed class FakeWorldLayout : IWorldLayoutQuery
+    {
+        private static readonly string[] None = Array.Empty<string>();
+        private readonly Dictionary<string, (string[] Items, string[] Flags, string[] Grids)> _locks =
+            new Dictionary<string, (string[], string[], string[])>(StringComparer.Ordinal);
+
+        public string RoomAtAnyPosition { get; set; } = string.Empty;
+
+        public string ZoneAtAnyPosition { get; set; } = string.Empty;
+
+        public void AddLock(string connectionId, string[] items = null, string[] flags = null, string[] grids = null) =>
+            _locks[connectionId] = (items ?? None, flags ?? None, grids ?? None);
+
+        public bool TryGetLock(string connectionId, out IReadOnlyList<string> requiredItemIds, out IReadOnlyList<string> requiredFlagIds, out IReadOnlyList<string> requiredGridIds)
+        {
+            if (connectionId != null && _locks.TryGetValue(connectionId, out var l))
+            {
+                requiredItemIds = l.Items;
+                requiredFlagIds = l.Flags;
+                requiredGridIds = l.Grids;
+                return true;
+            }
+
+            requiredItemIds = None;
+            requiredFlagIds = None;
+            requiredGridIds = None;
+            return false;
+        }
+
+        public bool TryGetRoomAt(Vector3 position, out string roomId, out string zoneId)
+        {
+            roomId = RoomAtAnyPosition;
+            zoneId = ZoneAtAnyPosition;
+            return roomId.Length > 0;
+        }
+    }
 }
