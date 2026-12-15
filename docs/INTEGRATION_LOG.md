@@ -28,6 +28,18 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Zyklus 2d: Lead-Fehler in `.gitignore` behoben
+- **Befund (über Rückmeldung world-environment und QA-Issues #59/#80):** `.gitignore` ignorierte `*.csproj` mit Ausnahme nur für
+  `Tools/**`. Harness-Projekte unter `Assets/**/DotNetHarness~/` (Konvention aus AGENT_PROTOCOL §8) wurden dadurch **still nicht
+  committet**. Folge: world-environment (PR #77) und vermutlich story-audio erschienen ohne Harness, die CI war rot, obwohl
+  die Sessions die Harnesses angelegt hatten. gameplay-ai war nicht betroffen, weil sein Projekt vor der Foundation committet wurde.
+- **Fix:** Ausnahme `!Assets/**/DotNetHarness~/**/*.csproj` (+ `.sln`). Sessions müssen ihr Harness-Projekt nach dem Merge
+  von main einmal `git add`-en.
+- **QA:** Branch `agent/qa-integration` @ c203f9b ist vollständig grün (ownership 0, meta 0, Harnesses grün). QA stellt den PR
+  erst nach ausdrücklicher Zustimmung des Projektinhabers (Arbeitsregel der Session) → Entscheidung beim Nutzer.
+
+---
+
 ## 2026-12-15 – Zyklus 2c: world-environment liefert (PR #77), Contracts 0.4.0
 - **PR #78** (Contracts 0.3.0, ADR-029) gemergt.
 - **world-environment PR #77:** `FacilityLayout.json` mit 8 Kanon-Zonen, 81 Räumen und 87 Verbindungen, validierende Domain
