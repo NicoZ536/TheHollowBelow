@@ -115,7 +115,11 @@ namespace HollowBelow.Audio
                 PlayReal(CreatureVoiceRules.HoldReleaseCue(archetype), c.Follow);
             }
 
-            if (!string.IsNullOrEmpty(c.Settings.EnterCue)) PlayReal(c.Settings.EnterCue, c.Follow);
+            if (!string.IsNullOrEmpty(c.Settings.EnterCue))
+            {
+                PlayReal(c.Settings.EnterCue, c.Follow);
+                _horror.NoticeSound(false);
+            }
             if (evt.Previous != evt.Current && c.Follow != null)
             {
                 SoundCaptions.Publish(_events, _cues, CreatureVoiceRules.CaptionFor(archetype, c.State), c.Follow.position, false);

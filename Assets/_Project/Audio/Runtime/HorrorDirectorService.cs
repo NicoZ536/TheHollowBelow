@@ -5,6 +5,7 @@ using HollowBelow.Contracts.Story;
 using HollowBelow.Core.Events;
 using HollowBelow.Core.Services;
 using HollowBelow.Core.Ticking;
+using HollowBelow.Story;
 using UnityEngine;
 
 namespace HollowBelow.Audio
@@ -24,6 +25,8 @@ namespace HollowBelow.Audio
         private readonly AmbienceDirector _ambience;
         private readonly IRandomSource _random = new SystemRandomSource();
         private readonly HorrorDirector _director;
+        private readonly SoundLabelPolicy _labels;
+        private readonly AmbienceCoupling _coupling;
         private readonly Func<string, bool> _hasFlag;
         private IStoryState _story;
         private IDisposable _tick;
@@ -37,6 +40,8 @@ namespace HollowBelow.Audio
             _cues = cues;
             _ambience = ambience;
             _director = new HorrorDirector(HorrorCatalog.CreateDefault(), _random);
+            _labels = new SoundLabelPolicy(_random);
+            _coupling = new AmbienceCoupling(ambience);
             _hasFlag = HasFlag;
         }
 
@@ -52,8 +57,19 @@ namespace HollowBelow.Audio
             if (_services.TryResolve(out ITickScheduler scheduler)) _tick = scheduler.Register(this, TickPhase.LateUpdate, 130, 0.1f);
         }
 
+        /// <summary>
+        /// A noticeable sound happened (real creature cue or phantom): Ada may whisper a label – reliable or not depending on
+        /// coupling (SoundLabelPolicy). Played by Story as bark pool ada_label_correct / ada_label_unsure.
+        /// </summary>
+        public void NoticeSound(bool phantom)
+        {
+            string pool = _labels.Choose(_coupling, phantom, _ambience.Threat >= ThreatTier.Searching);
+            if (pool != null) _events.Publish(new CreatureBarkRequested(pool, null));
+        }
+
         public void Tick(float deltaTime)
         {
+            _labels.Update(deltaTime);
             if (!_cues.TryGetListener(out Vector3 listener, out Vector3 forward)) return;
             float speed = deltaTime > 0f ? (listener - _lastListener).magnitude / deltaTime : 0f;
             bool moving = speed > 0.5f;
@@ -62,6 +78,7 @@ namespace HollowBelow.Audio
             var decision = _director.Update(new HorrorContext
             {
                 Phase = _ambience.Phase,
+                Threat = _ambience.Threat,
                 PhaseIntensity = _ambience.PhaseIntensity,
                 Tension = _ambience.Tension,
                 // Coupling (ADR-021) is the diegetic cause of phantoms; below CouplingThresholds.PhantomsBegin they stay rare.
@@ -71,7 +88,7 @@ namespace HollowBelow.Audio
                 InSafeRoom = _ambience.InSafeRoom,
                 PlayerMoving = moving,
                 // ADR-025: from ThreatLevel.Searching on, no new phantoms (real danger stays readable).
-                Suppressed = _suppressCount > 0 || _ambience.Threat >= ThreatTier.Searching,
+                Suppressed = _suppressCount > 0,
                 HasFlag = _hasFlag
             }, deltaTime);
             if (!decision.HasValue) return;
@@ -122,7 +139,20 @@ namespace HollowBelow.Audio
             if (_cues.Play(AudioCueRequest.At(spec.AudioEventId, position), spec.Kind == HorrorEventKind.Phantom).IsValid)
             {
                 SoundCaptions.Publish(_events, _cues, spec.CaptionKey, position, true);
+                if (spec.Escalation >= 2) NoticeSound(spec.Kind == HorrorEventKind.Phantom);
             }
         }
+    }
+
+    /// <summary>Reads the authoritative coupling as forwarded by CouplingChanged (AmbienceDirector caches it).</summary>
+    internal sealed class AmbienceCoupling : ICouplingReading
+    {
+        private readonly AmbienceDirector _ambience;
+
+        public AmbienceCoupling(AmbienceDirector ambience) { _ambience = ambience; }
+
+        public float Coupling01 => _ambience.Coupling;
+
+        public bool IsDampened => _ambience.Dampened;
     }
 }

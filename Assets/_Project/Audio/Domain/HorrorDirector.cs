@@ -64,6 +64,8 @@ namespace HollowBelow.Audio.Domain
         public PacingPhase Phase;
         /// <summary>Intensity of the current phase 0..1.</summary>
         public float PhaseIntensity;
+        /// <summary>Highest AI alert state toward the player (ThreatLevelChanged).</summary>
+        public ThreatTier Threat;
         public float Tension;
         /// <summary>0..1: max(player stress, zone choir influence). GDD §6.4: phantom sounds from stress ≥ 0.7.</summary>
         public float Susceptibility;
@@ -189,6 +191,8 @@ namespace HollowBelow.Audio.Domain
         {
             if (context.Suppressed || context.ChaseActive || context.InSafeRoom || context.CriticalDialogueActive) return false;
             if (MaxEscalation(context) == 0) return false;
+            // ADR-025 fairness: from ThreatLevel.Searching on, real danger must stay readable – no new phantoms.
+            if (context.Threat >= ThreatTier.Searching) return false;
             if (_lull > 0f || _sinceLast < MinGapSeconds) return false;
             return true;
         }
