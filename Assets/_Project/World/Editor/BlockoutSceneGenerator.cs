@@ -20,7 +20,7 @@ namespace HollowBelow.World.Editor
     /// Generates one greybox scene per streaming zone ("GB_{prefix}.unity" in Levels/Greybox) from FacilityLayout.json:
     /// floors/walls/ceilings with door openings, switchback stairs, door frames + sockets, shaft markers, spawn points,
     /// story trigger volumes, checkpoint volumes, enemy markers with patrol routes, hide sockets, a NavMeshSurface,
-    /// PM_ surface physics materials, reverb zones and a first lighting pass from the lighting profiles.
+    /// PM_ surface physics materials, optional EditorOnly reverb preview (off by default, #116) and a first lighting pass from the lighting profiles.
     /// Everything generated is greybox (GB_ prefix on scenes and materials, ASSET_PIPELINE §3) and is replaced by the zone's
     /// art scene "{prefix}". Re-running overwrites only GB_ scenes; art scenes are never touched.
     /// </summary>
@@ -148,6 +148,33 @@ namespace HollowBelow.World.Editor
             }
 
             return baked;
+        }
+
+        private const string PreviewReverbPref = "HollowBelow.World.PreviewReverb";
+        private const string PreviewReverbMenu = "Hollow Below/World/Preview Reverb In Greybox (editor only)";
+
+        /// <summary>
+        /// Off by default (#116): room acoustics belong to story-audio (AmbienceDirector blends presets on AudioZoneChanged).
+        /// When on, generated scenes get EditorOnly-tagged AudioReverbZones for listening tests; they never ship in builds.
+        /// </summary>
+        public static bool PreviewReverb
+        {
+            get => EditorPrefs.GetBool(PreviewReverbPref, false);
+            set => EditorPrefs.SetBool(PreviewReverbPref, value);
+        }
+
+        [MenuItem(PreviewReverbMenu, priority = 125)]
+        public static void TogglePreviewReverb()
+        {
+            PreviewReverb = !PreviewReverb;
+            Debug.Log("[World] Greybox reverb preview " + (PreviewReverb ? "ON (EditorOnly)" : "OFF") + "; regenerate scenes to apply.");
+        }
+
+        [MenuItem(PreviewReverbMenu, true)]
+        public static bool TogglePreviewReverbValidate()
+        {
+            Menu.SetChecked(PreviewReverbMenu, PreviewReverb);
+            return true;
         }
 
         [MenuItem("Hollow Below/World/Add World Scenes To Build Settings", priority = 120)]
@@ -323,13 +350,18 @@ namespace HollowBelow.World.Editor
                 BuildRoomLights(zone, room, profile, lights);
             }
 
-            var reverb = Child(audio, "Reverb " + room.Id);
-            reverb.transform.position = new Vector3(room.Rect.CenterX, room.Floor + Math.Min(room.Height, 3f) * 0.5f, room.Rect.CenterZ);
-            AudioReverbZone zoneReverb = reverb.AddComponent<AudioReverbZone>();
-            float radius = Math.Max(room.Rect.Width, room.Rect.Depth) * 0.5f;
-            zoneReverb.reverbPreset = ReverbFor(room);
-            zoneReverb.minDistance = radius * 0.7f;
-            zoneReverb.maxDistance = radius + 2f;
+            if (PreviewReverb)
+            {
+                // Editor preview only (#116): in the game story-audio applies room acoustics per audiozone.* (ADR-030).
+                var reverb = Child(audio, "GB_PreviewReverb " + room.Id);
+                reverb.tag = "EditorOnly";
+                reverb.transform.position = new Vector3(room.Rect.CenterX, room.Floor + Math.Min(room.Height, 3f) * 0.5f, room.Rect.CenterZ);
+                AudioReverbZone zoneReverb = reverb.AddComponent<AudioReverbZone>();
+                float radius = Math.Max(room.Rect.Width, room.Rect.Depth) * 0.5f;
+                zoneReverb.reverbPreset = ReverbFor(room);
+                zoneReverb.minDistance = radius * 0.7f;
+                zoneReverb.maxDistance = radius + 2f;
+            }
         }
 
         private static void BuildRoomLights(ZoneDefinition zone, RoomDefinition room, LightingProfileDefinition profile, GameObject lights)

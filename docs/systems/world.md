@@ -250,7 +250,7 @@ Kanal laut AGENT_PROTOCOL: GitHub-Issues. Die folgenden Punkte gehen als Issues 
 
 ### 6.4 Audio-Zonen und Ambience (story-audio)
 - **Ambience spielt ausschließlich story-audio (ADR-030).** world liefert nur Daten: Zonen-Ambience (§2, Feld `ambience` der Zone) und Raum-Ambience für markante Räume (Feld `ambience` des Raums, unten). story-audio liest sie aus dieser Doku bzw. reagiert auf `ZoneStateChanged`, `PlayerRoomChanged`, `AudioZoneChanged`.
-- Raumakustik: `AudioReverbZone` je Raum mit Preset aus dem Raumtyp (Generator, `ReverbFor`); story-audio kann Presets/Mixer-Snapshots je `audiozone.*` überschreiben.
+- Raumakustik gehört story-audio: der `AmbienceDirector` blendet bei `AudioZoneChanged` auf das kalibrierte Preset je `audiozone.*`. Der Greybox-Generator setzt **keine** `AudioReverbZone`s mehr (#116); nur mit dem Editor-Schalter *Preview Reverb In Greybox* entstehen `EditorOnly`-markierte Vorschau-Zonen, die nicht in Builds gelangen.
 - Audio-Zonen-IDs: §5b. Hum: `IHumField` (§5a).
 
 | Raum | Raum-Ambience (zusätzlich zur Zonen-Ambience) |
@@ -326,7 +326,7 @@ LODGroup ab 2.000 Dreiecken, 50 % je Stufe, Cull ≤ 2 % (Kleinteile 4 %); Texel
 5. Karten neu erzeugen: `python3 "Assets/_Project/World/Tools~/render_layout_map.py"`.
 6. Art-Szene `{prefix}` ersetzt die Greybox schrittweise; *Audit Open Scenes Against Layout* vor jedem PR.
 
-Der Generator erzeugt (idempotent: Szenen werden am selben Pfad überschrieben, GUIDs bleiben; Materialien und `PM_` werden wiederverwendet): `NavMeshSurface` mit gebackenem NavMesh (`NavMesh_GB_Z*.asset` neben der Szene), `PatrolRouteMarker` je Route, `HideSocket`s in Räumen mit Tag `hiding` (Einbauort für die Versteck-Prefabs von gameplay-ai), Böden/Decken/Wände mit Türöffnungen, begehbare Zwischenpodest-Treppen, farbcodierte Türrahmen (grün offen, rot verschlossen, orange Einweg) mit `DoorSocket`, Schacht-/Aufzugsmarker, `SpawnPoint`s, `StoryTriggerVolume`s, `AudioReverbZone`s, Lichter aus den Lichtprofilen (`PoweredLightGroup`, `FaultyLight`). Alles trägt `GB_` und ist **keine** fertige Grafik.
+Der Generator erzeugt (idempotent: Szenen werden am selben Pfad überschrieben, GUIDs bleiben; Materialien und `PM_` werden wiederverwendet): `NavMeshSurface` mit gebackenem NavMesh (`NavMesh_GB_Z*.asset` neben der Szene), `PatrolRouteMarker` je Route, `HideSocket`s in Räumen mit Tag `hiding` (Einbauort für die Versteck-Prefabs von gameplay-ai), Böden/Decken/Wände mit Türöffnungen, begehbare Zwischenpodest-Treppen, farbcodierte Türrahmen (grün offen, rot verschlossen, orange Einweg) mit `DoorSocket`, Schacht-/Aufzugsmarker, `SpawnPoint`s, `StoryTriggerVolume`s, optional `EditorOnly`-Hallvorschau (Standard aus, #116), Lichter aus den Lichtprofilen (`PoweredLightGroup`, `FaultyLight`). Alles trägt `GB_` und ist **keine** fertige Grafik.
 
 ## 8. Asset-Liste je Zone (W-07)
 
