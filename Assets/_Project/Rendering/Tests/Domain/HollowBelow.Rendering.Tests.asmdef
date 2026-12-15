@@ -4,6 +4,8 @@
     "references": [
         "HollowBelow.Core",
         "HollowBelow.Rendering.Domain",
+        "HollowBelow.Contracts",
+        "HollowBelow.Contracts.Testing",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

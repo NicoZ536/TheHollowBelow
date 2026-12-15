@@ -26,6 +26,8 @@ if [ ! -d "$CACHE/graphics/.git" ]; then
 fi
 
 INC="$HERE/inc/Packages"
+# The scratch copy contains package asmdefs; remove it on exit so repo checks never see it.
+trap 'rm -rf "$HERE/inc"' EXIT
 rm -rf "$HERE/inc" && mkdir -p "$INC/com.unity.render-pipelines.core/Runtime" "$INC/com.unity.render-pipelines.universal"
 G="$CACHE/graphics/Packages"
 cp -r "$G/com.unity.render-pipelines.core/ShaderLibrary" "$INC/com.unity.render-pipelines.core/"
@@ -73,6 +75,9 @@ run() {
 run "$R/Shaders/VolumetricBeam.shader"
 run "$R/Shaders/VolumetricFog.shader"
 run "$R/Shaders/VolumetricFog.shader" "_MAIN_LIGHT_SHADOWS_CASCADE"
+run "$R/Shaders/Perception.shader"
+run "$R/Shaders/Perception.shader" "_HB_PERCEPTION_HQ"
+run "$R/Shaders/Perception.shader" "_HB_PERCEPTION_LQ"
 run "$R/Calibration/Shaders/BenchmarkParticle.shader"
 W="$R/Shaders/WeatheredLit.shader"
 run "$W"

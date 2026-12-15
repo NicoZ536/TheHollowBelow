@@ -56,7 +56,7 @@ Partikel/Decals; Kameras erhalten AA/SSAO-Renderer beim nächsten Rendern (`Came
 | `IPerformanceMonitor` | genutzt (GPU/CPU-Zeiten für die adaptive Qualität) |
 | `ISettingsService` + `SettingKeys` (Contracts 0.5.0) | gelesen: `gfx.quality_tier`, `gfx.auto_quality`, `gfx.render_scale`, `gfx.upscaler`, `gfx.frame_rate_cap`, `gfx.vsync`, `gfx.brightness`, `gfx.film_grain`, `gfx.motion_blur`, `gfx.custom_enabled` + `gfx.shadow_quality`/`ssao`/`volumetrics`/`contact_shadows`/`texture_quality`/`particles`, `a11y.reduce_motion`; geschrieben (Kalibrierung): `gfx.quality_tier`, `gfx.auto_quality`, `gfx.calibration_fingerprint`; reagiert auf `SettingChanged` |
 | `GameStateChanged` | Adaptive Messung nur in `Playing`/`Cutscene`; Laden/Menüs/Pause leeren die Fenster |
-| `PerceptionDistortionRequested`, `CouplingChanged` | R-05, noch nicht umgesetzt |
+| `PerceptionDistortionRequested`, `CouplingChanged` | **empfangen** (`PerceptionEffectsService`, R-05, siehe §5 „Wahrnehmungseffekte“); `ICouplingState` optional für den Startwert; liest `a11y.distortion_intensity`, `a11y.reduce_flashing`, `a11y.reduce_motion` |
 
 **Tier ↔ Profil:** Die Contracts kennen 4 Tiers. Intern gibt es 6 Profile: **MacBook Neo Optimized** ist das, worauf
 Tier Medium auf MacBook-Neo-Hardware aufgelöst wird (PERFORMANCE_REQUIREMENTS §4 „Medium (Neo)“); auf anderer Hardware
@@ -189,6 +189,43 @@ Schmutz (Kavitäten, Verdeckung, Oberseiten), Rost (nur Metall, ab Kanten/Kavit�
 aufsteigende Feuchte (Band über der Wasserlinie), Nässe (poröse Abdunklung, Smoothness), Pfützen (glatte Normalen, Wasser-F0).
 Global gesteuert über `WeatheringController`, pro Material über `_Weathering`, `_DirtAmount`, `_RustAmount`, `_StreakAmount`, `_Porosity`.
 
+### Wahrnehmungseffekte (R-05)
+
+`PerceptionEffectsService` (Runtime) empfängt `PerceptionDistortionRequested` und `CouplingChanged`; die Logik liegt engine-frei in
+`PerceptionEffectMixer` (Domain, getestet in `PerceptionTests`). Eine Anfrage ersetzt die vorige derselben Art; Dauer 0 = bis eine
+Anfrage mit Intensität 0 kommt. Hüllkurven (Ein-/Ausblendzeiten je Art) verhindern harte Sprünge. Sichtbar nur in `Playing`/`Cutscene`;
+`Paused` blendet aus und friert Timer ein, `MainMenu`/`Loading`/`GameOver` löschen alle Anfragen.
+
+| `DistortionKind` | Umsetzung | Weg |
+|---|---|---|
+| `TunnelVision` | fast schwarze, weiche Vignette (0,55), Herzschlag-Puls ≤ 1,5 Hz | Volume (Prio 1100) |
+| `ResonanceShift` | Chromatic Aberration 0,65 + atmende Lens Distortion (−0,28, 0,35 Hz) | Volume (Prio 1101) |
+| `Concussion` | Disc-Blur (5/9/13 Taps je Effektqualität) + versetztes Doppelbild, langsam schwankend | Fullscreen-Pass |
+| `Flashback` | Sättigung −65, Kontrast −12, warmer Filter, weiche Vignette | Volume (Prio 1102) |
+| `RealityGlitch` | horizontale Bandverschiebung, RGB-Split, Flackern (nur abdunkelnd, max. −8 %) | Fullscreen-Pass |
+
+**Kopplung** (`CouplingThresholds`): < 0,5 keine Bildeffekte · 0,5–0,75 Resonanz steigt (smoothstep) auf 0,45 · ab 0,75 Resonanz
+0,45→0,8, Tunnelblick bis 0,3 und kurze Glitch-Impulse (0,18 s, alle 6–14 s, deterministischer Zufall). Stärke je Kanal =
+max(Anfrage, Kopplung). Die Story-Untergrenze (`StoryFloor01`) wirkt über den publizierten Kopplungswert.
+
+**Barrierefreiheit (getestet):**
+- `a11y.distortion_intensity` skaliert alle Effekte linear; 0 schaltet alles ab.
+- `a11y.reduce_motion`: keine Lens Distortion, keine Bandverschiebung, kein schwankendes Doppelbild (statisch, halbiert), kein Vignetten-Puls.
+  Farbsplit und Unschärfe bleiben (keine Bewegung).
+- `a11y.reduce_flashing`: kein Flackern, keine Kopplungs-Impulse, kein Vignetten-Puls, Glitch-Muster wechselt höchstens 2×/s
+  (WCAG 2.3.1: < 3 Blitze/s). Auch ohne die Option bleibt der Vignetten-Puls ≤ 1,5 Hz und das Flackern rein abdunkelnd.
+
+**GPU-Kosten (Analyse, nicht gemessen):** Ohne aktiven Effekt 0 – die Volumes sind deaktiviert, der Fullscreen-Pass wird nicht
+eingereiht. Vignette/CA/Lens Distortion laufen im URP-Uber-Post-Shader mit (CA: +2 Samples/Pixel, Lens Distortion: nur UV-Mathematik).
+Der Fullscreen-Pass (nur Concussion/RealityGlitch) kostet eine zusätzliche Kopie der Kamerafarbe in Renderauflösung und im
+schlechtesten Fall (Concussion + Glitch gleichzeitig, Qualität Medium) 9 Blur- + 2 Split- + 1 Doppelbild-Sample je Pixel
+(Low 5+3, High 13+3). Beim MacBook-Neo-Profil wird in Renderauflösung (nicht 2408×1506) gerechnet. Die Zeit in ms muss auf
+Zielhardware gemessen werden (#89/H-03); der Effekt ist zeitlich begrenzt und fällt nicht in die Dauerlast.
+
+**Voraussetzung Build:** Die Volume-Profile entstehen zur Laufzeit. URP darf die Post-Processing-Varianten (`_CHROMATIC_ABERRATION`,
+`_DISTORTION`) deshalb nicht als „unbenutzt“ strippen – „Strip Unused Post Processing Variants“ in den URP Global Settings muss aus
+bleiben (Prüfpunkt in #89).
+
 ## 6. Visuelles Profil (für alle Sessions verbindlich)
 
 Default-Volume `HB_VisualProfile` (vom Generator): ACES; Post Exposure +0,35, Kontrast +10, Sättigung −14, leicht kühler
@@ -231,7 +268,7 @@ Lichter **ohne** `ManagedLight`/`HeroLight` werden vom Budget nicht verwaltet (k
 
 `Hollow Below ▸ Rendering ▸ Generate Pipeline Assets` (idempotent) erzeugt unter `Rendering/Data/`:
 `Generated/HB_URP_<Profil>.asset` (5 Templates mit Tier-Schattenauflösungen), 4 Renderer `HB_Renderer_AO{High,Medium,Low,Off}`
-(Forward+, Depth Priming aus, SSAO-Variante, Decals, Contact Shadows, Volumetric Fog), `HB_VisualProfile.asset`,
+(Forward+, Depth Priming aus, SSAO-Variante, Decals, Contact Shadows, Volumetric Fog, Perception), `HB_VisualProfile.asset`,
 Shared Materials, `HB_WeatheringNoise.asset`, `Resources/HollowBelowRenderingConfig.asset`; setzt GraphicsSettings-Default
 und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead) werden nicht angefasst.
 
@@ -246,10 +283,10 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 
 | Prüfung | Ergebnis (Stand dieses Branches) |
 |---|---|
-| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj`) | 84/84 grün |
+| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj` gegen lead-Assembly `HollowBelow.Pure` + `Contracts/Testing`) | 110/110 grün |
 | `Tools/DotNetHarness` (lead) kompiliert `Rendering/Domain` (netstandard2.1, Warnings = Errors) | grün |
 | `DotNetHarness~/UnityCompileCheck` – Runtime/Calibration/Performance + echte Core/Contracts gegen UnityEngine-Referenzen + URP-17.3-Signatur-Stubs | grün bis auf 6 erwartete Unity-6-API-Lücken der 2021er-Referenzen |
-| `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 31/31 Pass/Varianten ok |
+| `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 34/34 Pass/Varianten ok |
 | Unity-Editor-Kompilierung, EditMode/PlayMode in Unity | **nicht ausgeführt** (kein Editor in der Cloud; H-01/H-03) |
 
 ## 11. Bekannte Einschränkungen
@@ -258,6 +295,9 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 - Helligkeit (`gfx.brightness`) ersetzt bei ≠ 1 die Post Exposure der Level-Volumes (Volume-Overrides addieren nicht).
 - Volumetrik: Zusatzlichter ohne Schattenabtastung (Sichtlinien-Fade statt Schattenkarte).
 - Contact Shadows nur in WeatheredLit-Materialien (nicht in URP/Lit).
+- Wahrnehmungseffekte: Aussehen, Ausblendverhalten und Fullscreen-Pass (u. a. mit MSAA-Zielen) in Unity ungeprüft; Werte sind
+  Startwerte für die Abstimmung mit story-audio. Mehrere Volume-Effekte auf derselben Eigenschaft (z. B. Vignette von Tunnelblick
+  und Flashback) werden von URP nach Priorität gewichtet überblendet, nicht addiert.
 - Frame Timing Stats setzt jetzt der `ProjectSettingsGuard` (lead, #88); ohne sie arbeitet die adaptive Qualität mit Frame-Zeiten (Fallback).
 - Forward+ (ADR-003) ist nicht gegen Deferred+ gemessen (R-02, braucht Hardware).
 - Windows: ADR-031 – macOS/Metal/MacBook Neo bleibt Referenz, Windows x64/D3D12 ist Zweitplattform ab M2 (L-11, #99). Der Rendering-Code ist API-neutral; Windows-Build-Ziel und Guard folgen vom Lead.

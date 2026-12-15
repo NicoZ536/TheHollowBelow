@@ -151,6 +151,9 @@ namespace HollowBelow.Rendering.Editor
             var fog = GetOrAddFeature<VolumetricFogFeature>(data, "HB Volumetric Fog");
             if (fog.settings.shader == null) fog.settings.shader = Shader.Find("Hidden/HollowBelow/VolumetricFog");
             EditorUtility.SetDirty(fog);
+            var perception = GetOrAddFeature<PerceptionFeature>(data, "HB Perception");
+            if (perception.shader == null) perception.shader = Shader.Find(PerceptionFeature.ShaderName);
+            EditorUtility.SetDirty(perception);
 
             UpdateFeatureMap(data);
             EditorUtility.SetDirty(data);
