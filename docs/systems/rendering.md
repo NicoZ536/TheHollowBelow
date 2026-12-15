@@ -196,7 +196,8 @@ getestet in `LightingTests`. Prefabs erzeugt **Hollow Below ▸ Rendering ▸ Ge
 `Rendering/Prefabs/LightProfiles/LP_<Art>.prefab` (idempotent, GUIDs bleiben). Aufbau: Wurzel = Montagepunkt → Kind „Light“ mit
 `Light` + `ManagedLight` (Taschenlampe: `HeroLight`) + ggf. `VolumetricLight`/`VolumetricBeam`. Decken- und Tischleuchten zeigen
 nach unten, alle anderen entlang +Z der Wurzel. world-environment platziert **nur** diese Prefabs; Farbe, Intensität, Strom an/aus
-und Flackern bleiben World-Daten (`PoweredLightGroup`, `FaultyLight`).
+und Flackern bleiben World-Daten (`PoweredLightGroup`, `FaultyLight`). Die Intensität eines World-Profils ist ein **relativer Faktor** auf die
+Prefab-Intensität (1 = Prefab-Wert), z. B. `LP_CeilingFluorescent` 6, `LP_HighBay` 18, `LP_Practical` 3, `LP_Floodlight` 40.
 
 | Prefab | Form | Reichweite / Winkel | Schatten | Prio | Volumetrik | Verwendung |
 |---|---|---|---|---|---|---|
@@ -238,7 +239,7 @@ die world/gameplay direkt in `Light.enabled`/`Light.intensity` schreiben, bei je
 (Strom aus bleibt aus; die Budget-Abblendung wird darauf multipliziert). Die Slot-Vergabe nutzt die Gameplay-Intensität, damit
 Flackern die Schatten nicht hin- und herspringen lässt.
 
-**Taschenlampe (für gameplay-ai, Prefab `LP_Flashlight`):** Spot 55° (innen 45 % = 24,75°), 18 m, 5600 K, Intensität 3,2,
+**Taschenlampe (für gameplay-ai, Prefab `LP_Flashlight`):** Spot 55° (innen 45 % = 24,75°), 18 m, 5600 K, Intensität 30 (URP-Einheiten, quadratische Abnahme),
 weiche Schatten immer an (Tile = `heroShadowResolution` des Profils, Soft-Qualität je Profil), Near Plane 0,08 m, Contact Shadows
 und Volumetrik-Priorität über `HeroLight`. Montage relativ zur Kamera: 0,18 m rechts, 0,12 m unten, 0,25 m vor
 (`FlashlightSpec`) – vermeidet frontales Flachlicht. Akku: nicht unter 15 % Intensität dimmen, dann ausschalten; höchstens
@@ -342,6 +343,9 @@ Lichter **ohne** `ManagedLight`/`HeroLight` werden vom Budget nicht verwaltet (k
 Shared Materials, `HB_WeatheringNoise.asset`, `Resources/HollowBelowRenderingConfig.asset`; setzt GraphicsSettings-Default
 und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead) werden nicht angefasst.
 `Hollow Below ▸ Rendering ▸ Generate LightProfile Prefabs` erzeugt die 14 `LP_*`-Prefabs aus `LightFixtureCatalog`.
+Zusätzlich legt der Pipeline-Wizard zwei Evaluations-Renderer an (Index 4 `HB_Renderer_EvalForwardPlus`, 5
+`HB_Renderer_EvalDeferredPlus`, Features wie SSAO Medium), die nur die R-02-Messung wählt (`QualityService.SetRendererOverride`).
+R-02-Messplan, Korridorszene und Entscheidungsregeln: `docs/perf-reports/rendering-r02-plan.md`.
 
 ## 9. Performance
 
@@ -354,7 +358,7 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 
 | Prüfung | Ergebnis (Stand dieses Branches) |
 |---|---|
-| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj` gegen lead-Assembly `HollowBelow.Pure` + `Contracts/Testing`) | 126/126 grün |
+| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj` gegen lead-Assembly `HollowBelow.Pure` + `Contracts/Testing`) | 137/137 grün |
 | `Tools/DotNetHarness` (lead) kompiliert `Rendering/Domain` (netstandard2.1, Warnings = Errors) | grün |
 | `DotNetHarness~/UnityCompileCheck` – Runtime/Calibration/Performance + echte Core/Contracts gegen UnityEngine-Referenzen + URP-17.3-Signatur-Stubs | grün bis auf 6 erwartete Unity-6-API-Lücken der 2021er-Referenzen |
 | `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 34/34 Pass/Varianten ok |

@@ -31,13 +31,15 @@ namespace HollowBelow.Rendering.Calibration
         /// <summary>True when the project shader HollowBelow/WeatheredLit was found (otherwise URP/Lit is used).</summary>
         public bool UsesWeatheredLit { get; private set; }
 
-        public BenchmarkAssets(int seed)
+        /// <param name="forceUrpLit">Use URP/Lit even when WeatheredLit exists (R-02: WeatheredLit has no GBuffer pass yet,
+        /// so a Forward+/Deferred+ comparison must use a shader both paths can draw).</param>
+        public BenchmarkAssets(int seed, bool forceUrpLit = false)
         {
             m_Random = new System.Random(seed);
             Cube = Own(BuildCube());
             Cylinder = Own(BuildCylinder(16));
 
-            var lit = Shader.Find(WeatheredLitMaterial.ShaderName);
+            var lit = forceUrpLit ? null : Shader.Find(WeatheredLitMaterial.ShaderName);
             UsesWeatheredLit = lit != null;
             if (lit == null) lit = Shader.Find("Universal Render Pipeline/Lit");
 

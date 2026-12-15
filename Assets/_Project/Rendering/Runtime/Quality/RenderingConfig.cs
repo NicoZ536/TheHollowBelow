@@ -26,6 +26,10 @@ namespace HollowBelow.Rendering
         [Tooltip("Renderer index (in each template's renderer list) per SSAO quality. Index order: High, Medium, Low, Off.")]
         public int[] rendererIndexByAmbientOcclusion = { 0, 1, 2, 3 };
 
+        [Tooltip("R-02 evaluation renderers (index in each template's list): Forward+ and Deferred+ with identical features. Never chosen by quality.")]
+        public int evaluationRendererForwardPlus = 4;
+        public int evaluationRendererDeferredPlus = 5;
+
         [Header("Adaptive quality")]
         [Tooltip("Controller tuning. The defaults favour stability over reaction speed (docs/systems/performance.md).")]
         public AdaptiveConfig adaptive = new AdaptiveConfig();

@@ -58,7 +58,10 @@ namespace HollowBelow.Rendering.Domain
         public float innerFraction = 0.45f;
         /// <summary>Default colour temperature (K) when the world profile gives no colour.</summary>
         public float colorTemperature;
-        /// <summary>Default intensity (URP units, linear) when the world profile gives none.</summary>
+        /// <summary>
+        /// Authored intensity (URP units, inverse-square falloff). World profile intensities are relative factors on top
+        /// (1 = this value), so profiles stay comparable across fixtures.
+        /// </summary>
         public float intensity;
         public ShadowPolicy shadows;
         /// <summary>ManagedLight priority 0–5 (shadow slots and budget order).</summary>
@@ -85,46 +88,46 @@ namespace HollowBelow.Rendering.Domain
         static readonly LightFixtureSpec[] s_All =
         {
             new LightFixtureSpec { kind = LightFixtureKind.CeilingFluorescent, pointsDown = true, shape = FixtureShape.Spot, range = 6f, outerAngle = 130f, innerFraction = 0.35f,
-                colorTemperature = 4500f, intensity = 1.6f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 1f, volumetric = 0.4f,
+                colorTemperature = 4500f, intensity = 6f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 1f, volumetric = 0.4f,
                 usage = "Fluorescent tubes (corridors, labs, clinic, UV). Ceiling mounted, pointing down." },
             new LightFixtureSpec { kind = LightFixtureKind.CeilingPanel, pointsDown = true, shape = FixtureShape.Spot, range = 7f, outerAngle = 150f, innerFraction = 0.3f,
-                colorTemperature = 5500f, intensity = 1.3f, shadows = ShadowPolicy.Never, priority = 0.8f, volumetric = 0.3f,
+                colorTemperature = 5500f, intensity = 5f, shadows = ShadowPolicy.Never, priority = 0.8f, volumetric = 0.3f,
                 usage = "Large ceiling panels (daylight ceiling, observation cells). Soft, no realtime shadows." },
             new LightFixtureSpec { kind = LightFixtureKind.HighBay, pointsDown = true, shape = FixtureShape.Spot, range = 14f, outerAngle = 100f,
-                colorTemperature = 2000f, intensity = 2.4f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 1.5f, volumetric = 1f, beam = true,
+                colorTemperature = 2000f, intensity = 18f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 1.5f, volumetric = 1f, beam = true,
                 shadowNearPlane = 0.3f, usage = "High-bay lamps (sodium/industrial) in tall halls." },
             new LightFixtureSpec { kind = LightFixtureKind.Practical, shape = FixtureShape.Point, range = 4f,
-                colorTemperature = 2700f, intensity = 0.9f, shadows = ShadowPolicy.Never, priority = 0.7f, volumetric = 0.5f,
+                colorTemperature = 2700f, intensity = 3f, shadows = ShadowPolicy.Never, priority = 0.7f, volumetric = 0.5f,
                 usage = "Bulbs, candles, battery lanterns, string-light bulbs, night lights." },
             new LightFixtureSpec { kind = LightFixtureKind.DeskLamp, pointsDown = true, shape = FixtureShape.Spot, range = 3f, outerAngle = 85f,
-                colorTemperature = 3000f, intensity = 0.8f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 1.2f, volumetric = 0.2f,
+                colorTemperature = 3000f, intensity = 3f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 1.2f, volumetric = 0.2f,
                 usage = "Desk/banker lamps: small pools of light with shadows of desk objects." },
             new LightFixtureSpec { kind = LightFixtureKind.EmergencyLight, shape = FixtureShape.Point, range = 3.5f,
-                colorTemperature = 1800f, intensity = 0.6f, shadows = ShadowPolicy.Never, priority = 0.6f, volumetric = 0.4f,
+                colorTemperature = 1800f, intensity = 1.5f, shadows = ShadowPolicy.Never, priority = 0.6f, volumetric = 0.4f,
                 usage = "Emergency lights, exit signs, status LEDs (colour from the world profile, e.g. red/green)." },
             new LightFixtureSpec { kind = LightFixtureKind.ScreenGlow, shape = FixtureShape.Spot, range = 3f, outerAngle = 120f, innerFraction = 0.2f,
-                colorTemperature = 7500f, intensity = 0.6f, shadows = ShadowPolicy.Never, priority = 0.5f, volumetric = 0.2f,
+                colorTemperature = 7500f, intensity = 1.5f, shadows = ShadowPolicy.Never, priority = 0.5f, volumetric = 0.2f,
                 usage = "Monitors, TVs, large screens - in front of the screen, pointing outwards." },
             new LightFixtureSpec { kind = LightFixtureKind.Floodlight, shape = FixtureShape.Spot, range = 25f, outerAngle = 50f,
-                colorTemperature = 5000f, intensity = 2.8f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 3f, volumetric = 1.2f, beam = true,
+                colorTemperature = 5000f, intensity = 40f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 3f, volumetric = 1.2f, beam = true,
                 shadowNearPlane = 0.5f, usage = "Security/flood lights (exterior, airlocks). Hard, long shadows." },
             new LightFixtureSpec { kind = LightFixtureKind.WindowLight, shape = FixtureShape.Spot, range = 10f, outerAngle = 60f,
-                colorTemperature = 9000f, intensity = 0.4f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 2f, volumetric = 1f, beam = true,
+                colorTemperature = 9000f, intensity = 4f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 2f, volumetric = 1f, beam = true,
                 shadowNearPlane = 0.3f, usage = "Moon/street light through windows and skylights; place outside the opening (window-frame shadows)." },
             new LightFixtureSpec { kind = LightFixtureKind.ExamLamp, pointsDown = true, shape = FixtureShape.Spot, range = 4f, outerAngle = 40f, innerFraction = 0.6f,
-                colorTemperature = 4800f, intensity = 2f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 2.5f, volumetric = 0.6f, beam = true,
+                colorTemperature = 4800f, intensity = 12f, shadows = ShadowPolicy.WhenBudgetAllows, priority = 2.5f, volumetric = 0.6f, beam = true,
                 usage = "Directed examination/work lamps as a room's only light source." },
             new LightFixtureSpec { kind = LightFixtureKind.FireGlow, shape = FixtureShape.Point, range = 8f,
-                colorTemperature = 1900f, intensity = 1.6f, shadows = ShadowPolicy.Never, priority = 1.5f, volumetric = 1f,
+                colorTemperature = 1900f, intensity = 8f, shadows = ShadowPolicy.Never, priority = 1.5f, volumetric = 1f,
                 usage = "Fire glow (memory sequences). Flicker via world (FaultyLight)." },
             new LightFixtureSpec { kind = LightFixtureKind.ElectricArc, shape = FixtureShape.Point, range = 9f,
-                colorTemperature = 8000f, intensity = 1.5f, shadows = ShadowPolicy.Never, priority = 2f, volumetric = 0.8f,
+                colorTemperature = 8000f, intensity = 10f, shadows = ShadowPolicy.Never, priority = 2f, volumetric = 0.8f,
                 usage = "Arcs of broken switchgear. Bursts via world (FaultyLight, honours reduce_flashing)." },
             new LightFixtureSpec { kind = LightFixtureKind.Strobe, shape = FixtureShape.Spot, range = 8f, outerAngle = 120f,
-                colorTemperature = 1800f, intensity = 1.2f, shadows = ShadowPolicy.Never, priority = 1.5f, volumetric = 0.8f,
+                colorTemperature = 1800f, intensity = 8f, shadows = ShadowPolicy.Never, priority = 1.5f, volumetric = 0.8f,
                 usage = "Beacon/strobe at airlocks. Timing via world; slow pulsing with reduce_flashing." },
             new LightFixtureSpec { kind = LightFixtureKind.Flashlight, shape = FixtureShape.Spot, range = 18f, outerAngle = 55f, innerFraction = 0.45f,
-                colorTemperature = 5600f, intensity = 3.2f, shadows = ShadowPolicy.Always, priority = 5f, allowCulling = false, volumetric = 1f,
+                colorTemperature = 5600f, intensity = 30f, shadows = ShadowPolicy.Always, priority = 5f, allowCulling = false, volumetric = 1f,
                 shadowNearPlane = 0.08f, usage = "The player's flashlight (gameplay-ai) - the only hero light, see FlashlightSpec." },
         };
 

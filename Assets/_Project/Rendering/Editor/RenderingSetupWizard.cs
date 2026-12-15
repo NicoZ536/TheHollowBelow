@@ -55,9 +55,13 @@ namespace HollowBelow.Rendering.Editor
             EnsureFolder(Generated);
             EnsureFolder(ResourcesDir);
 
-            var renderers = new UniversalRendererData[s_RendererNames.Length];
-            for (int i = 0; i < renderers.Length; i++)
-                renderers[i] = CreateOrUpdateRenderer(s_RendererNames[i], i);
+            // 0–3: quality renderers (SSAO High/Medium/Low/Off, Forward+). 4–5: R-02 evaluation renderers with identical
+            // features (SSAO Medium) in Forward+ and Deferred+ – selected only by the render-path evaluation.
+            var renderers = new UniversalRendererData[s_RendererNames.Length + 2];
+            for (int i = 0; i < s_RendererNames.Length; i++)
+                renderers[i] = CreateOrUpdateRenderer(s_RendererNames[i], i, RenderingMode.ForwardPlus);
+            renderers[4] = CreateOrUpdateRenderer("HB_Renderer_EvalForwardPlus", 1, RenderingMode.ForwardPlus);
+            renderers[5] = CreateOrUpdateRenderer("HB_Renderer_EvalDeferredPlus", 1, RenderingMode.DeferredPlus);
 
             var visualProfile = CreateOrUpdateVisualProfile();
             var templates = new UniversalRenderPipelineAsset[5];
@@ -101,7 +105,7 @@ namespace HollowBelow.Rendering.Editor
 
         // ------------------------------------------------------------------ renderers
 
-        static UniversalRendererData CreateOrUpdateRenderer(string name, int aoSlot)
+        static UniversalRendererData CreateOrUpdateRenderer(string name, int aoSlot, RenderingMode mode)
         {
             string path = Generated + "/" + name + ".asset";
             var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
@@ -111,7 +115,7 @@ namespace HollowBelow.Rendering.Editor
                 data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(PostProcessDataPath);
                 AssetDatabase.CreateAsset(data, path);
             }
-            data.renderingMode = RenderingMode.ForwardPlus;
+            data.renderingMode = mode;
             // Contact shadows read _CameraDepthTexture during the opaque pass: no depth priming.
             data.depthPrimingMode = DepthPrimingMode.Disabled;
             if (data.postProcessData == null)
@@ -388,6 +392,8 @@ namespace HollowBelow.Rendering.Editor
             config.pipelineTemplates = templates;
             config.pipelineTemplate = templates[(int)GraphicsProfileId.Medium];
             config.rendererIndexByAmbientOcclusion = new[] { 0, 1, 2, 3 };
+            config.evaluationRendererForwardPlus = 4;
+            config.evaluationRendererDeferredPlus = 5;
             config.weatheringNoiseMap = noise;
             foreach (var m in materials)
                 if (m != null && m.shader != null && m.shader.name == "HollowBelow/VolumetricBeam") config.volumetricBeamMaterial = m;
