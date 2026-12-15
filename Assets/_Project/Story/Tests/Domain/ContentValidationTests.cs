@@ -40,6 +40,18 @@ namespace HollowBelow.Story.Tests
             }
         }
 
+        /// <summary>Own tables plus tables other sessions maintain (UI shell, #135); same list as StoryContentSetBuilder.</summary>
+        private static IEnumerable<string> LocalizationFiles()
+        {
+            string own = Path.Combine(Root, "Localization");
+            string shared = Path.GetFullPath(Path.Combine(Root, "..", "..", "UI", "Localization"));
+            foreach (var dir in new[] { own, shared })
+            {
+                if (!Directory.Exists(dir)) continue;
+                foreach (var file in Directory.GetFiles(dir, "*.tsv").OrderBy(f => f, StringComparer.Ordinal)) yield return file;
+            }
+        }
+
         private static string Format(IEnumerable<ScriptDiagnostic> diagnostics) =>
             string.Join("\n", diagnostics.Where(d => d.IsError).Select(d => d.ToString()).Take(60));
 
@@ -83,7 +95,8 @@ namespace HollowBelow.Story.Tests
             Assert.That(diagnostics.Where(d => d.IsError), Is.Empty, Format(diagnostics));
         }
 
-        // Key literals shown to the player: "ui.x", "hud.x", "cap.x" (a literal ending in '_' is a prefix, e.g. keypad digits).
+        // Key literals shown to the player: "ui.x", "hud.x", "cap.x". A literal ending in '_' or '.' is a prefix
+        // (keypad digits "ui.interact.keypad_digit_", option values "ui.option.<setting>."): at least one key must start with it.
         private static readonly System.Text.RegularExpressions.Regex KeyLiteral =
             new System.Text.RegularExpressions.Regex("\"((?:ui|hud|cap)\\.[a-z0-9_.]+)\"");
 
@@ -99,7 +112,7 @@ namespace HollowBelow.Story.Tests
         public void EveryKeyLiteralInCodeHasATableEntry()
         {
             var keys = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var file in Directory.GetFiles(Path.Combine(Root, "Localization"), "*.tsv"))
+            foreach (var file in LocalizationFiles())
             {
                 foreach (var line in File.ReadAllLines(file))
                 {
@@ -125,9 +138,12 @@ namespace HollowBelow.Story.Tests
                     if (line.StartsWith("//", StringComparison.Ordinal) || line.StartsWith("*", StringComparison.Ordinal)) continue;
                     foreach (System.Text.RegularExpressions.Match m in KeyLiteral.Matches(line))
                     {
-                        literals++;
                         string key = m.Groups[1].Value;
-                        bool ok = key.EndsWith("_", StringComparison.Ordinal)
+                        // ui.* keys always have an area segment (ui.story.x, ui.shell.x); two-segment "ui.x" literals are
+                        // other identifiers such as input-lock reasons ("ui.shell").
+                        if (key.StartsWith("ui.", StringComparison.Ordinal) && key.TrimEnd('.').Split('.').Length < 3) continue;
+                        literals++;
+                        bool ok = key.EndsWith("_", StringComparison.Ordinal) || key.EndsWith(".", StringComparison.Ordinal)
                             ? keys.Any(k => k.StartsWith(key, StringComparison.Ordinal))
                             : keys.Contains(key);
                         if (!ok) missing.Add(key + "  (" + relative + ")");
@@ -155,11 +171,7 @@ namespace HollowBelow.Story.Tests
             var library = LoadScripts(out _, diagnostics);
             var table = new LocalizationTable();
             table.AddScripts(library);
-            string locDir = Path.Combine(Root, "Localization");
-            if (Directory.Exists(locDir))
-            {
-                foreach (var file in Directory.GetFiles(locDir, "*.tsv")) table.AddTsv(File.ReadAllText(file), Path.GetFileName(file));
-            }
+            foreach (var file in LocalizationFiles()) table.AddTsv(File.ReadAllText(file), Path.GetFileName(file));
             string docDir = Path.Combine(Root, "Documents");
             if (Directory.Exists(docDir))
             {
