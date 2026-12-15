@@ -17,6 +17,8 @@ namespace HollowBelow.Rendering
             var quality = new QualityService(registry, context.IsHeadless);
             registry.Register<IQualityService>(quality);
             registry.Register(quality);
+            // Receiver of PerceptionDistortionRequested / CouplingChanged (R-05). Concrete type only: no contract API.
+            registry.Register(new PerceptionEffectsService(registry, context.IsHeadless));
         }
     }
 }

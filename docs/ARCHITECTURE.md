@@ -1,6 +1,6 @@
 # THE HOLLOW BELOW – Technische Architektur
 
-> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.6.0**.
+> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.7.0**.
 > Änderungen an diesem Dokument nur durch den Lead; Vorschläge per Issue mit Label `interface-change` oder `architecture`.
 
 ## 1. Leitprinzipien
@@ -260,7 +260,9 @@ Konstanten in `Contracts/Runtime/Ids/CanonIds.cs` (Zonen, Kapitel, Gegner, Unter
 | `puzzle.` | gameplay-ai | `puzzle.z4_vox_patchbay` |
 | `door.`, `pickup.`, `hide.` | gameplay-ai (Komponente), ID vergibt world beim Platzieren | `door.z3_quiet_room_2` |
 | `surface.` | lead (Liste in `SurfaceIds`), Zuweisung world-environment | `surface.salt` |
-| Setting-Keys | lead (`SettingKeys`) | `a11y.reduce_flashing` |
+| Setting-Keys (`gfx.`, `audio.`, `ctrl.`, `loc.`, `a11y.`, `game.`, `app.`) | lead (`SettingKeys`) | `a11y.reduce_flashing`, `app.content_warning_acknowledged` |
+
+Lokalisierungs-Keys (`ui.*`, `hud.*`, `item.*.name` …) und Setting-Keys teilen sich **keine** Präfixe; story-audios Abdeckungstest prüft alle Text-Key-Literale.
 
 ### 5.5 Kapitel ↔ Zonen (ADR-020)
 | Kapitel | Zone | Gegner-Einführung |
@@ -292,6 +294,7 @@ Konstanten in `Contracts/Runtime/Ids/CanonIds.cs` (Zonen, Kapitel, Gegner, Unter
 | Ambience (Zone/Raum) | story-audio (S-05, ADR-030) | world liefert Ambience-IDs als Daten |
 | Laufzeit-Frame-Statistik | rendering-performance (`IPerformanceMonitor`) | QA konsumiert; QA-Offline-Analyse (Python) bleibt bei QA |
 | Grafik-Einstellungen speichern | Core `ISettingsService` + `SettingKeys` | keine eigene Persistenz in Sessions |
+| Zeitskala (`Time.timeScale`) | Core (`TimeScalePolicy`, angewendet in `GameBootstrap` bei `GameStateChanged`; #134) | Pause = `IGameStateService.TryTransition(Paused)`; niemand sonst schreibt `Time.timeScale` |
 | JSON | Core `MiniJson` | keine Kopien in Sessions |
 
 ## 6. Spielzustand und Session-Flow
@@ -354,6 +357,7 @@ keine Tests deaktivieren, um CI grün zu bekommen.
 | 0.2.0 | 2026-12-15 | Story-Kanon (ADR-020): `Coupling` (ICouplingState, CouplingChanged, CouplingThresholds), `World.IHumField`/`HumIntensityChanged`/`AudioZoneChanged`, `Ids` (ZoneIds, ChapterIds, EnemyIds, SurfaceIds), `Story.ChapterChanged`, `Flow` (SaveSlots, CheckpointReached), `Puzzles` (IPuzzleQuery, PuzzleSolved), `Inventory.EquipmentUsed`, `Perception.NearestEnemyChanged`; Fakes FakeCouplingState, FakeHumField, FakePuzzles | nein (additiv) |
 | 0.3.0 | 2026-12-15 | `Perception.EnemyBehaviourState`, `EnemyStateChanged`, `TensionPhase`, `TensionPhaseChanged` (ADR-029) | nein (additiv) |
 | 0.4.0 | 2026-12-15 | `World.PlayerRoomChanged`, `World.IWorldLayoutQuery` + `FakeWorldLayout` (ADR-030, #76) | nein (additiv) |
+| 0.7.0 | 2026-12-15 | `SettingKeys.ContentWarningAcknowledged` = `app.content_warning_acknowledged` (#134; neue Setting-Kategorie `app.`) | nein (additiv) |
 | 0.6.0 | 2026-12-15 | `Flow.ISessionFlow`, `SessionFlowFailed`, `SessionFlowDefaults` (L-04); `Ids.GameLayers` (Layer-Indizes/-Namen, Kollisionsregel, L-05) | nein (additiv) |
 | 0.5.0 | 2026-12-15 | `Story.ContentViewRequested`, `Puzzles.AudioAnalysisChanged` (#92), `World.IEnemySpawnMarkers`/`EnemySpawnMarker` + Fake, 9 neue `gfx.*`-SettingKeys (#87) | nein (additiv) |
 

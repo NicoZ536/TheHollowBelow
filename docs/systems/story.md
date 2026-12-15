@@ -162,9 +162,13 @@ Diese Namen sind **stabil** (Änderung nur mit Eintrag in `docs/INTEGRATION_LOG.
 
 **Tabellen:** `ui_story.tsv` (Story-UI), `captions.tsv` (Geräusch-Untertitel), `ui_gameplay.tsv` (HUD `hud.*`,
 Interaktions-Prompts `ui.interact.*`, Gegenstände `item.<id>.name/.desc`; Keys gehören gameplay-ai/world, die Texte pflegt
-story-audio). Der Test `EveryKeyLiteralInCodeHasATableEntry` durchsucht alle `*.cs`/`*.uxml` unter `Assets/_Project`
+story-audio). Zusätzlich lädt das Content-Set **ohne Kopie** alle Tabellen aus `Assets/_Project/UI/Localization/`
+(`ui_shell.tsv`, generiert von rendering-performance, Keys `ui.shell.*`, `ui.option.*`; #135); Textänderungen daran gehen
+per Issue an rendering. Der Test `EveryKeyLiteralInCodeHasATableEntry` durchsucht alle `*.cs`/`*.uxml` unter `Assets/_Project`
 (außer Tests) nach `"ui.*"`, `"hud.*"`, `"cap.*"` und `const string … = "item.*"` und schlägt bei fehlenden Einträgen fehl;
-ein Literal mit `_` am Ende gilt als Präfix (z. B. `ui.interact.keypad_digit_`). Neue Keys anderer Sessions: Issue an
+ein Literal mit `_` oder `.` am Ende gilt als Präfix (z. B. `ui.interact.keypad_digit_`, `ui.option.<setting>.`);
+zweiteilige `"ui.x"`-Literale sind keine Text-Keys (z. B. Input-Lock-Grund `"ui.shell"`) und werden übersprungen.
+Setting-Keys verwenden nie das Präfix `ui.` (Contracts 0.7.0). Neue Keys anderer Sessions: Issue an
 story-audio oder Zeile per PR-Vorschlag.
 
 ## 8. Untertitel und Geräusch-Untertitel

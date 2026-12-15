@@ -17,7 +17,7 @@ Weiterführend (im eigenen Bereich, von Unity ignoriert):
 | `HollowBelow.World.Domain` | `World/Domain/` | Engine-frei: Parser, Validator, Progressions-Solver, Zonen-Graph, Streaming-Planer, Treppenplaner, Greybox-Geometrie, Flackermuster |
 | `HollowBelow.World` | `World/Runtime/` | Unity-Schicht: Services (Streaming, Strom, Hum-Feld, Spawns, Layout-Abfrage, Trigger-Gedächtnis, Flicker-Treiber) und Komponenten |
 | `HollowBelow.World.Editor` | `World/Editor/` | Greybox-Generator, Layout-Validierung, Szenen-Audit, Build-Settings-Helfer |
-| Tests | `World/Tests/Domain` (Unity + .NET-Harness), `World/Tests/EditMode` (Unity) | 62 Domain- und 20 Service-Tests |
+| Tests | `World/Tests/Domain` (Unity + .NET-Harness), `World/Tests/EditMode` (Unity) | 67 Domain- und 20 Service-Tests |
 | Harness | `World/Tests/DotNetHarness~/WorldDomainTests.csproj` | `dotnet test` außerhalb Unity, von `Tools/ci/run_harnesses.py` gefunden |
 
 **Abweichung von ARCHITECTURE §10.11 – entschieden in ADR-030 (akzeptiert):** Statt je Zone einer `ZoneDefinition`-ScriptableObject-Instanz liegen die Zonendaten (ID, Szene, Nachbarn implizit über Verbindungen, Ambience-ID, Speicherbudget) in `FacilityLayout.json`. Grund: Cloud-Sessions können keine `.asset`-Instanzen zuverlässig erzeugen, die JSON-Datei ist diff- und reviewbar und wird vollständig automatisch validiert.
@@ -70,7 +70,8 @@ Koordinaten: Schachtachse im Ursprung, Ebenen −540 / −560 / −575 / −600 
                 "type": "security_door", "lock": { "flags": ["flag.lotte_met"] }, "reverse": "same", "tags": ["critical"] }],
   "powerGrids": [{ "id": "grid.lab_main", "initiallyPowered": false }],
   "lightingProfiles": [{ "id": "lighting.quiet_room", "powered": { "color": "#F2EEE6", "intensity": 0.9, "flicker": "none" },
-                "unpowered": { "color": "#F2EEE6", "intensity": 0.6, "flicker": "none" }, "fog": 0.0, "behavior": "quiet_room" }],
+                "unpowered": { "color": "#F2EEE6", "intensity": 0.6, "flicker": "none" }, "fog": 0.0, "behavior": "quiet_room",
+                "fixture": "CeilingPanel" }],
   "spawns":  [{ "id": "spawn.z3_watcher_2", "room": "room.z3_subject_corridor", "kind": "enemy", "archetype": "enemy.watcher",
                 "position": [80, -560, 32], "yaw": 270, "route": "route.z3_subject_wing" }],
   "routes":  [{ "id": "route.z3_subject_wing", "zone": "zone.z3_clinical", "loop": false, "points": [[51, -560, 34], [60, -560, 32], [78, -560, 32], [102, -560, 32]] }],
@@ -275,10 +276,13 @@ Kanal laut AGENT_PROTOCOL: GitHub-Issues. Die folgenden Punkte gehen als Issues 
 | `room.z6_pump_station` | `amb.z6_pump_running` |
 | `room.z7_center` | `amb.z7_choir_circle` |
 
-### 6.5 Beleuchtungszonen (rendering-performance)
-- rendering besitzt Technik (URP-Asset, LightProfile-Prefabs, Post, Volumes-Profile); world platziert nur erlaubte Lichttypen.
-- Lichtprofile im Layout (`lightingProfiles`, 38 Stück) definieren Farbe/Intensität/Flackern mit und ohne Strom, Nebeldichte und Sonderverhalten. Bitte an rendering: Mapping Profil → LightProfile-Prefab + lokales Volume (Nebel) bestätigen; `RoomMarker.FogDensity` liefert den Wert je Raum.
-- Budgetregeln §8.
+### 6.5 Beleuchtung (rendering-performance, Lichtrichtlinie #123, W-13 #130)
+- **Nur LightProfile-Prefabs:** Jedes Lichtprofil im Layout nennt sein Prefab (`fixture`, z. B. `CeilingFluorescent` → `Rendering/Prefabs/LightProfiles/LP_CeilingFluorescent.prefab`) und optional ein zweites (`fixtureSecondary`: Notlicht bei Netz aus, bzw. Akzentlicht in Zonen ohne Netz). Die Zuordnung spiegelt `Rendering/Domain/Lighting/LightingProfileMap.cs`; rendering prüft die Übereinstimmung per Test. Profile ohne `fixture` sind **ambient-only** (`lighting.dark`, `lighting.exterior_sleet_night`, `lighting.sourceless`): keine platzierten Lichter.
+- **Relative Intensität:** `Light.intensity = Prefab-Intensität × Profil-intensity`. Die Profilwerte (0,25–3,0) sind Faktoren, keine absoluten URP-Werte.
+- **Platzierung** (`RoomLightingPlanner`, engine-frei): je Raum höchstens 4 Hauptleuchten im Raster (Abstand je Fixture: Leuchtstoff 12 m, Panel/Hallenstrahler 14 m, Fluter 20 m, sonst 10 m), plus ein Not-/Akzentlicht. Farbe, Flackern (`FaultyLight`) und Strom (`PoweredLightGroup`) bleiben world.
+- **Regeln** (`WorldLightingRules`, gespiegelt aus Renderings `LightingRules`, im Validator und in Domain-Tests): max. 2 schattenfähige Leuchten pro Raum (weitere Instanzen werden auf „keine Schatten“ gesetzt), max. 16 gleichzeitig aktive Echtzeitlichter in einem Raum plus den Räumen hinter seinen Öffnungen (Haupt- und Notlicht zählen bei Netz-Zonen nicht doppelt), nur bekannte Fixture-Arten.
+- **Nebel:** je Raum ein lokales Volume (Box-Collider über den Raum, Blend 1 m) mit `HollowBelowFog`, `density` = `fog` des Profils (Quiet Rooms 0), plus je Zonenszene ein globales Basis-Volume (kleinste Raumdichte der Zone). Profile werden je Dichte geteilt (`Environment/Greybox/Fog/GB_VP_Fog_<dichte>.asset`). `HollowBelowFog` gehört rendering; der Generator sucht den Typ per Namen (keine Assembly-Referenz auf rendering).
+- Fehlen die `LP_`-Prefabs noch (rendering-Menü *Generate LightProfile Prefabs*, #89), setzt der Generator schattenlose `GB_FallbackLight`s mit derselben relativen Intensität und meldet die fehlenden Prefabs.
 
 ### 6.6 Contract-Entscheidungen (ADR-030, Contracts 0.4.0)
 - `PlayerRoomChanged` liegt in `HollowBelow.Contracts.World`; world publiziert ihn.

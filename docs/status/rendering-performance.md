@@ -3,39 +3,51 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- PR #90 gemergt (#51 erledigt). R-09 (#97) umgesetzt: neue `gfx.*`-Keys (Contracts 0.5.0) angebunden, PR offen.
-- Nächste Aufgaben laut Lead: R-08 UI-Theme (#63), dann R-05, R-06.
+- PR #90, #103 (R-09) und #113 (nur R-08) gemergt. **Neuer PR:** R-05 (inkl. `PlayerVitalsChanged`), R-07, R-02 (Werkzeuge).
+- **UI-Shell R-06 + R-10** liegt fertig auf `claude/cool-meitner-02fju3` (nicht in diesem PR): ihre `ui.shell.*`/`ui.option.*`-Keys
+  brauchen zuerst Einträge in den Tabellen von story-audio (#135, Story-Test S-12). Danach Folge-PR.
+- Keine Messwerte vorhanden (weder Unity noch MacBook Neo in der Cloud-Session).
 
 ## Erledigt
-- **#51:** zweite Wurzel `Assets/HollowBelow/` aufgelöst → `Assets/_Project/Rendering/{Domain,Runtime,Calibration,Editor,Shaders,Tests,Data}`,
-  `Assets/_Project/Performance/Runtime`; `Docs/Rendering` → `docs/systems/rendering.md`, `performance.md`; `Tools/ShaderCheck`,
-  `Tools/UnityCompileCheck`, `Tools/RenderingCoreTests` → `Rendering/DotNetHarness~/`; `.meta` erzeugt; PlayerPrefs entfernt
-  (nur `ISettingsService` + `SettingKeys`); kein `Find*`/`Camera.main`/Singleton-Service mehr.
-- **R-01:** Generator *Hollow Below/Rendering/Generate Pipeline Assets* (5 Profil-Templates mit Tier-Schattenauflösungen, 4 SSAO-Renderer,
-  Decals, Contact Shadows, Volumetric Fog, visuelles Profil, Config, GraphicsSettings/QualitySettings-Zuordnung, idempotent);
-  Tier-Werte per Test gegen PERFORMANCE_REQUIREMENTS §4 geprüft.
-- **R-03:** `QualityService` (IQualityService, QualityTierChanged, SettingChanged/GameStateChanged), Tier↔Profil (MacBook Neo Optimized =
-  Tier Medium auf Neo), adaptive Qualität mit Hysterese/Haltezeiten/gelernten Kosten/Anti-Oszillation, **Signal „Ziel unerreichbar“** (#57),
-  Kalibrierungs-Benchmark mit **Validierungsplan inkl. weiterer Neo-Reduktionsstufen** (#57), kein Soak (ADR-028).
-- **R-09 (#97):** Custom-Profil (`gfx.custom_enabled` + Einzelwerte), Motion Blur (`gfx.motion_blur`, von `a11y.reduce_motion` übersteuert), Kalibrierungs-Fingerabdruck (`gfx.calibration_fingerprint`); `TODO(interface-change #87)` entfernt; Tests `ComposerTests.Custom_*`, `MotionBlur_*`, `CalibrationFingerprint_*`.
-- **R-04:** `PerformanceMonitor` (IPerformanceMonitor, FrameTimingManager + ProfilerRecorder, 120-Frame-Fenster über Core `FrameTimeStatistics` (ADR-028), 0 B GC), F3-Overlay nur Development.
-- Prüfungen: Rendering-Harness 84/84, Lead-Harness 106/106, Meta 0 Fehler, Assemblies 0 Fehler, Unity-Compile-Check (Stubs) grün bis auf
-  6 erwartete Unity-6-API-Lücken, Shader-Check 31/31.
+- **#51:** zweite Wurzel aufgelöst, Struktur `Assets/_Project/Rendering|Performance|UI`, Harnesses unter `DotNetHarness~`.
+- **R-01:** Pipeline-Generator (5 Profil-Templates, 4 SSAO-Renderer + 2 Evaluations-Renderer, Decals, Contact Shadows, Volumetric Fog,
+  Perception, visuelles Profil, Config, Graphics-/QualitySettings), Tier-Werte gegen PERFORMANCE_REQUIREMENTS §4 getestet.
+- **R-03:** `QualityService`, Tier↔Profil, adaptive Qualität, „Ziel unerreichbar“, Kalibrierungs-Benchmark mit Validierungsplan.
+- **R-04:** `PerformanceMonitor` (0 B GC), F3-Overlay (Development).
+- **R-09 (#97):** Custom-Profil, Motion Blur, Kalibrierungs-Fingerabdruck.
+- **R-08 (#63, PR #113):** UI-Theme: Tokens (generiert), Komponentenklassen, Hochkontrast + Protan/Deutan/Tritan-Varianten (WCAG-Kontrast
+  und CVD-Unterscheidbarkeit getestet), UI-Skalierung, `UiThemeService`, `ThemedDocument`; `docs/systems/ui.md`.
+- **R-05 (#17, PR #113):** `PerceptionEffectMixer` (alle `DistortionKind`, Kopplungsstufen, a11y-Regeln, allokationsfrei),
+  `PerceptionEffectsService` (3 Volumes), `PerceptionFeature` + Shader (Blur/Doppelbild/Glitch), GPU-Kosten analysiert (rendering.md §5).
+- **R-07 (#19, PR #113):** `LightFixtureCatalog` (14 `LP_*`-Prefabs), `LightingRules` (Slots je Tier, Punktlicht = 3 Slots, Raumlimits),
+  `FlashlightSpec`, Mapping aller 38 World-Lichtprofile (Test gegen `FacilityLayout.json`), Prefab-Generator, `HollowBelowFog`-Volume,
+  `ManagedLight` übernimmt direkte Schreibzugriffe von world. Übergaben #123 (world), #124 (gameplay).
+- **R-02 (#14, Werkzeuge in PR #113):** Versuchsplan/Entscheidungsregeln/ADR-Entwurf (engine-frei, getestet), Korridorszene 8/16/32 Lichter,
+  Runner (Menü + `-hb-r02 -hb-quit`), Messplan `docs/perf-reports/rendering-r02-plan.md`. Befund: WeatheredLit hat keinen GBuffer-Pass.
+- **R-06 (#18, Folge-PR):** UI-Shell: Warnung, Hauptmenü, Pause, Optionen (aus `SettingKeys.All` generiert, alle Keys bedienbar – getestet),
+  Laden, Bestätigungen, Gamepad-/Tastatur-Navigation, Input-Lock, Cursor, `timeScale` in Pause; Texte EN/DE + `ui_shell.tsv`.
+- Prüfungen (Stand PR #113): Rendering-Harness 137/137, UI-Harness 24/24, alle 8 Harness-Projekte grün, Meta/Assemblies/Layout/Ownership
+  0 Fehler, Offline-Compile-Check (Runtime/Calibration/Performance/UI) grün bis auf gelistete Unity-6-API-Lücken, Shader-Check 34/34.
 
 ## Offen
-- R-02 (Forward+ vs. Deferred+, FSR1 vs. STP) – braucht MacBook-Neo-Messung.
-- R-05 Wahrnehmungseffekte, R-06 UI-Shell, R-07 LightProfile-Prefabs, R-08 UI-Theme – nicht begonnen.
+- **R-02:** Messung auf dem MacBook Neo (#129) → danach ADR-003-Vorschlag mit Werten an lead.
+- **R-06:** PlayMode-Test für den Menüfluss, sobald Unity-CI verfügbar ist; Bildschirmleser-Ausgabe; Warnung nur beim ersten Start (#134).
+- Editor-Code (Wizard, Generatoren) ist nicht offline kompilierbar (keine UnityEditor-Referenzen) – erste Prüfung im Editor (#89).
 
 ## Blocker / benötigt von anderen
-- Erledigt durch lead: Setting-Keys (#87, Contracts 0.5.0), Frame Timing Stats im Guard und ADR-031 Windows als Zweitplattform ab M2 (#88).
-- **qa-integration:** QA-Akzeptanztests auf neuen Namespace `HollowBelow.Rendering.Domain` umstellen (Pfad `Rendering/Domain`).
+- **lead:** #134 (Setting-Key `ui.content_warning_acknowledged`, Zuständigkeit Pause/`timeScale` in ARCHITECTURE §5.6).
+- **story-audio:** #135 (`ui_shell.tsv` übernehmen, Inhaltswarnung prüfen).
+- **world-environment:** #123 (LP_-Prefabs platzieren, Profilintensität als Faktor, `HollowBelowFog` je Raum).
+- **gameplay-ai:** #124 (Taschenlampe `LP_Flashlight`).
+- **qa-integration:** QA-Akzeptanztests auf Namespace `HollowBelow.Rendering.Domain` (Pfad `Rendering/Domain`).
 
 ## Benötigte Mensch-Schritte
-- Siehe #89 (Anleitung).
-- Unity 6.3: Projekt öffnen, Konsole prüfen, *Hollow Below/Rendering/Generate Pipeline Assets* ausführen, generierte Assets committen.
-- MacBook Neo: Release-Build, *Run Calibration (Full)*, Ordner `calibration/<Zeitstempel>` übergeben (Neo-Profil kalibrieren).
+- #89: Generatoren im Editor ausführen (Pipeline-Assets, LightProfile-Prefabs, Theme-Assets), „Strip Unused Post Processing Variants“ aus,
+  Sichtprüfung der Shell, Kalibrierung auf dem MacBook Neo.
+- #129: R-02-Messung (Release-Build, `open "<Spiel>.app" --args -hb-r02 -hb-quit`).
 
 ## Übergabe-Notizen
-- Öffentliche Komponenten: `HeroLight` (Taschenlampe), `ManagedLight` (jede Echtzeitlampe; Gameplay nutzt `GameplayEnabled/Intensity`),
-  `VolumetricLight`, `VolumetricBeam`, `ParticleQualityScaler`, `DecalQualityScaler`, `WeatheringController` (eine pro Zone),
-  Shader `HollowBelow/WeatheredLit` – Details `docs/systems/rendering.md` §7.
+- Öffentliche Komponenten/Assets: `HeroLight`, `ManagedLight`, `VolumetricLight`, `VolumetricBeam`, `ParticleQualityScaler`,
+  `DecalQualityScaler`, `WeatheringController`, `LP_*`-Prefabs, Volume-Komponente `HollowBelowFog`, Shader `HollowBelow/WeatheredLit`
+  (rendering.md §7); UI: `HollowBelowTheme.tss`, `HB_PanelSettings`, `ThemedDocument`, `hb-*`-Klassen (ui.md §2).
+- Wahrnehmungseffekte: nur über `PerceptionDistortionRequested`/`CouplingChanged` auslösen (rendering.md §5).

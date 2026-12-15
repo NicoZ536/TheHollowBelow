@@ -705,7 +705,15 @@ namespace HollowBelow.World.Domain
     public sealed class LightingProfileDefinition
     {
         public LightingProfileDefinition(string id, LightSpec powered, LightSpec unpowered, float fogDensity, string behavior, string description)
+            : this(id, powered, unpowered, fogDensity, behavior, description, string.Empty, string.Empty)
         {
+        }
+
+        public LightingProfileDefinition(
+            string id, LightSpec powered, LightSpec unpowered, float fogDensity, string behavior, string description, string fixture, string fixtureSecondary)
+        {
+            Fixture = fixture ?? string.Empty;
+            FixtureSecondary = fixtureSecondary ?? string.Empty;
             Id = id;
             Powered = powered;
             Unpowered = unpowered;
@@ -728,6 +736,17 @@ namespace HollowBelow.World.Domain
         public string Behavior { get; }
 
         public string Description { get; }
+
+        /// <summary>
+        /// LightProfile prefab kind of rendering-performance ("CeilingFluorescent" → LP_CeilingFluorescent.prefab), empty for
+        /// ambient-only profiles (no placed light). Mirrors Rendering's LightingProfileMap; rendering tests the consistency.
+        /// </summary>
+        public string Fixture { get; }
+
+        /// <summary>Optional second prefab: emergency light while the zone grid is down, or an accent in zones without grid.</summary>
+        public string FixtureSecondary { get; }
+
+        public bool IsAmbientOnly => Fixture.Length == 0;
     }
 
     /// <summary>Static conversions and constants for <see cref="ConnectionType"/>.</summary>

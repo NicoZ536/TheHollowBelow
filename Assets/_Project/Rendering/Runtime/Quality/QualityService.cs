@@ -129,9 +129,24 @@ namespace HollowBelow.Rendering
             ApplyEffective(m_Override);
         }
 
+        /// <summary>
+        /// Evaluation only (R-02): forces a renderer of the active template on all base cameras, e.g.
+        /// <see cref="RenderingConfig.evaluationRendererDeferredPlus"/>. -1 restores the quality-driven choice.
+        /// Returns false if the template has no renderer at that index.
+        /// </summary>
+        public bool SetRendererOverride(int index)
+        {
+            if (m_Applier == null) return false;
+            if (index >= 0 && !m_Applier.HasRenderer(index)) return false;
+            m_Applier.RendererOverride = index;
+            m_Cameras?.Invalidate();
+            return true;
+        }
+
         public void EndOverride()
         {
             m_Override = null;
+            if (m_Applier != null) m_Applier.RendererOverride = -1;
             Rebuild();
         }
 

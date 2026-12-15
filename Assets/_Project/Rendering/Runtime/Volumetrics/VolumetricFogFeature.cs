@@ -51,9 +51,39 @@ namespace HollowBelow.Rendering
             [Range(0f, 1f)] public float noiseStrength = 0.45f;
             public float noiseScale = 0.35f;
             public Vector3 windVelocity = new Vector3(0.05f, 0.02f, 0.03f);
+
+            /// <summary>Copies <paramref name="source"/>, then applies the overridden parameters of <paramref name="volume"/>.</summary>
+            internal void CopyFrom(FogSettings source, HollowBelowFog volume)
+            {
+                shader = source.shader;
+                passEvent = source.passEvent;
+                maxDistance = source.maxDistance;
+                density = source.density;
+                baseHeight = source.baseHeight;
+                heightFalloff = source.heightFalloff;
+                anisotropy = source.anisotropy;
+                albedo = source.albedo;
+                ambient = source.ambient;
+                mainLightStrength = source.mainLightStrength;
+                additionalLightStrength = source.additionalLightStrength;
+                noise = source.noise;
+                noiseStrength = source.noiseStrength;
+                noiseScale = source.noiseScale;
+                windVelocity = source.windVelocity;
+                if (volume == null) return;
+                if (volume.density.overrideState) density = volume.density.value;
+                if (volume.baseHeight.overrideState) baseHeight = volume.baseHeight.value;
+                if (volume.heightFalloff.overrideState) heightFalloff = volume.heightFalloff.value;
+                if (volume.anisotropy.overrideState) anisotropy = volume.anisotropy.value;
+                if (volume.albedo.overrideState) albedo = volume.albedo.value;
+                if (volume.ambient.overrideState) ambient = volume.ambient.value;
+            }
         }
 
         public FogSettings settings = new FogSettings();
+
+        /// <summary>Feature settings with the overrides of the current camera's <see cref="HollowBelowFog"/> volume applied.</summary>
+        readonly FogSettings m_Effective = new FogSettings();
 
         Material m_Material;
         FogPass m_Pass;
@@ -70,11 +100,14 @@ namespace HollowBelow.Rendering
             var type = renderingData.cameraData.cameraType;
             if (type == CameraType.Preview || type == CameraType.Reflection) return;
 
+            m_Effective.CopyFrom(settings, VolumeManager.instance.stack.GetComponent<HollowBelowFog>());
+            if (m_Effective.density <= 0f) return; // fog-free area (e.g. Quiet Rooms): no passes, no cost
+
             if (m_Material == null) m_Material = CoreUtils.CreateEngineMaterial(settings.shader);
             if (m_Material == null) return;
 
             m_Pass.renderPassEvent = settings.passEvent;
-            m_Pass.Setup(m_Material, settings, quality);
+            m_Pass.Setup(m_Material, m_Effective, quality);
             renderer.EnqueuePass(m_Pass);
         }
 

@@ -78,6 +78,7 @@ namespace HollowBelow.Rendering
                 var m = all[i];
                 var l = m.Light;
                 if (l == null) continue;
+                m.SyncExternalWrites();
                 if (l.type == LightType.Directional)
                 {
                     if (m.AuthoredShadows != LightShadows.None) SetShadows(l, m.AdditionalData, shadowMode, softQuality);
@@ -90,7 +91,7 @@ namespace HollowBelow.Rendering
                 m_Candidates.Add(Score(hero, null, camPos, hero));
             m_Candidates.Sort(ByScoreDescending.Instance);
 
-            int dynamicCount = 0, shadowCount = 0;
+            int dynamicCount = 0, shadowCount = 0, shadowSlots = 0;
             for (int i = 0; i < m_Candidates.Count; i++)
             {
                 var c = m_Candidates[i];
@@ -110,11 +111,13 @@ namespace HollowBelow.Rendering
                 dynamicCount++;
 
                 bool authoredShadows = c.managed == null || c.managed.AuthoredShadows != LightShadows.None;
-                bool allowShadows = isHero || (c.managed != null && c.managed.allowShadows && authoredShadows);
-                if (allowShadows && shadowCount < s.maxShadowedAdditionalLights && (c.visible || isHero))
+                var policy = c.managed != null && c.managed.allowShadows && authoredShadows ? ShadowPolicy.WhenBudgetAllows : ShadowPolicy.Never;
+                var shape = c.light.type == LightType.Point ? FixtureShape.Point : FixtureShape.Spot;
+                if ((c.visible || isHero) && LightingRules.CanCastShadow(shape, policy, isHero, shadowSlots, s.maxShadowedAdditionalLights))
                 {
                     SetShadows(c.light, c.managed != null ? c.managed.AdditionalData : null, shadowMode, softQuality);
                     shadowCount++;
+                    shadowSlots += LightingRules.ShadowSlotCost(shape);
                 }
                 else if (c.light.shadows != LightShadows.None)
                 {
@@ -133,7 +136,9 @@ namespace HollowBelow.Rendering
             bool visible = GeometryUtility.TestPlanesAABB(m_Planes, bounds);
             float priority = managed != null ? managed.priority : 1f;
             float proximity = l.range / Mathf.Max(1f, d);
-            float score = l == hero ? float.MaxValue : priority * Mathf.Max(0.01f, l.intensity) * proximity * (visible ? 1f : 0.2f);
+            // Gameplay intensity, not the applied one: flicker and budget fades must not reshuffle slots every pass.
+            float intensity = managed != null ? managed.GameplayIntensity : l.intensity;
+            float score = l == hero ? float.MaxValue : priority * Mathf.Max(0.01f, intensity) * proximity * (visible ? 1f : 0.2f);
             return new Candidate { light = l, managed = managed, score = score, distance = d, visible = visible };
         }
 

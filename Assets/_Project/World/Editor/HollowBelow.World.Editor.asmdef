@@ -6,7 +6,8 @@
         "HollowBelow.Contracts",
         "HollowBelow.World.Domain",
         "HollowBelow.World",
-        "Unity.AI.Navigation"
+        "Unity.AI.Navigation",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
         "Editor"
