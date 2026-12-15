@@ -4,6 +4,18 @@ Owner: Session 6 (QA & Integration). Neueste Zyklen oben. Prozess: `docs/qa/INTE
 
 ---
 
+## Integrationszyklus 5 – 2026-12-15 14:28 UTC
+
+Bericht: [`cycles/2026-12-15T1428Z.md`](cycles/2026-12-15T1428Z.md). **Erstmals alle CI- und QA-Prüfungen auf dem Gesamtstand grün** (main + QA): meta, asmdefs, layout, ownership 0, `run_harnesses.py` 7/7 mit 564 Tests (Gameplay/AI 123 + Contract-Parität 6, Rendering 78, Story/Audio 120, World 53, QA 78, Core/Contracts 106), QA-Integrations-Check 0, Unity-Compile-Check (UnityEngine-2021.3-Referenzen) OK.
+
+Alle Feature-Branches (rendering, story-audio, world, gameplay-ai) sind über PRs #90, #91 u. a. auf `main`. Geschlossen nach Nachtest: #57 (Benchmark-Anforderungen Rendering erfüllt), #79, #80. Offen: #84 (BM-07 Story-Trigger).
+
+Neue QA-Akzeptanztests gegen das Kalibrierungs-System: weitere Reduktion nach fehlgeschlagener Validierung auf dem Neo (`ValidationPlan`), ehrliches Signal „Ziel unerreichbar“ inklusive Erholung, Neo-Reserve = Planungsziel 25 ms. Ein bestehender QA-Test (40 FPS auf Neo) war gegen die Spezifikation zu großzügig und wurde auf das Planungsziel (≤ 25 ms P95) korrigiert.
+
+**Was weiterhin nicht geprüft ist:** Kompilierung im Unity-Editor 6.3, EditMode/PlayMode-Tests, Player-Builds (keine Lizenz-Secrets), jede Messung auf dem MacBook Neo, Szenen (werden laut world-environment erst im Editor per Greybox-Generator erzeugt, #75 human-required). **Das Spiel ist damit weiterhin nicht nachweislich startbar.**
+
+---
+
 ## Integrationszyklus 4 – 2026-12-15 14:05 UTC
 
 Vollständiger Bericht (Q-07, Prüfungen wie CI): [`cycles/2026-12-15T1405Z.md`](cycles/2026-12-15T1405Z.md). **Spiel weiterhin nicht startbar**, kein Unity-Lauf.

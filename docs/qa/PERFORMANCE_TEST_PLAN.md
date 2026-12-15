@@ -106,16 +106,16 @@ Jeder abgenommene Lauf wird mit Commit-Hash als Baseline unter `docs/perf-report
 4. Auflösung/Profil im Log-Header prüfen (`screen`, `quality_level`, `graphics_profile`).
 5. Auswertung mit `perf_analyze.py`; Bericht + JSON ablegen; Ergebnis in `docs/qa/QA_REPORT.md` eintragen.
 
-## 6. Validierung des automatischen Grafik-Benchmarks
+## 6. Validierung des automatischen Grafik-Benchmarks (Kalibrierung, Owner rendering-performance, ADR-028)
 | Anforderung | Prüfung | Status |
 |---|---|---|
-| Gerät erkennen, soweit zuverlässig | Akzeptanztests `MacBookNeoIsDetectedAndTreatedAsPassivelyCooled`, `UnknownHardwareIsNotMisdetectedAsMacBookNeo`; auf echtem Neo: `device_model`/`cpu` im Bericht prüfen | Logik getestet, Gerät ungeprüft |
-| Hardware analysieren | Benchmark-Bericht enthält CPU, GPU, Speicher, Display | Logik vorhanden, Unity-Erfassung fehlt |
-| Benchmark durchführen | Unity-Benchmark-Runner | **fehlt** |
-| Profil empfehlen | Akzeptanztests (Reserve, Fallback-Reihenfolge, kalte Läufe) | getestet (reine Logik) |
-| Validierungstest | `ValidationPassed`-Tests; Ablauf im Runner | Entscheidung getestet, Ablauf **fehlt** |
-| Weitere Reduktion bei < 30 FPS | Nach fehlgeschlagener Validierung muss der Ablauf weiter reduzieren und erneut validieren | **offen** (Neo hat leere Fallback-Liste) |
-| Ehrliche Anzeige, keine 30-FPS-Garantie | Akzeptanztests `RecommendationTextNeverPromisesGuaranteedFrameRate`, `WhenNothingPassesTheRecommendationSaysSoHonestly`; UI-Text prüfen | Logik getestet, UI **fehlt** |
-| Einstellungen speichern | über `SettingsService` (Core) | **fehlt** |
-| Manuelle Anpassung | Profil/Einzelwerte änderbar, sofort wirksam, persistiert | **fehlt** |
-| QA-Gegenmessung | Empfohlenes Profil 10-min-Soak auf Neo: Benchmark-Prognose vs. QA-Messung (Abweichung Durchschnitts-FPS ≤ 10 %) | offen (Hardware) |
+| Gerät erkennen, soweit zuverlässig | Akzeptanztests Neo-Erkennung, iPhone ≠ Neo | getestet (Harness); Gerät ungeprüft |
+| Hardware analysieren | Bericht enthält CPU, GPU, Speicher, Display | Logik getestet; Unity-Erfassung ungeprüft |
+| Benchmark durchführen | Unity-Kalibrierungs-Runner (`Rendering/Calibration`) | implementiert, ungeprüft in Unity |
+| Profil empfehlen | Akzeptanztests Reserve, Fallback-Reihenfolge, kalte Läufe; Neo-Reserve = 25 ms Planungsziel | getestet (Harness) |
+| Validierungstest | `ValidationPassed`, `SummarizeValidation` | Entscheidung getestet; Ablauf ungeprüft in Unity |
+| Weitere Reduktion bei < 30 FPS | `ValidationPlan`: auch auf dem Neo streng günstigere Ladder-Stufen | getestet (Harness) |
+| Ehrliche Anzeige, keine 30-FPS-Garantie | Texte ohne Garantie, Thermik-Hinweis; `TargetUnreachable` + Grund, löscht sich bei Erholung | Logik getestet; UI ungeprüft |
+| Einstellungen speichern | über `ISettingsService` (kein PlayerPrefs mehr) | implementiert, ungeprüft in Unity |
+| Manuelle Anpassung | `IQualityService.SetTier`, Auto-Qualität abschaltbar | implementiert, ungeprüft in Unity |
+| QA-Gegenmessung | Empfohlenes Profil: 10-min-Soak auf dem Neo, Prognose vs. QA-Messung (Abweichung Durchschnitts-FPS ≤ 10 %) | offen (Hardware) |
