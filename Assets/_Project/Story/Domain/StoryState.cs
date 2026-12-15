@@ -187,34 +187,41 @@ namespace HollowBelow.Story.Domain
         }
     }
 
-    /// <summary>The three endings of GDD §3.4.</summary>
+    /// <summary>The four endings (docs/narrative/STORY_BIBLE.md §7).</summary>
     public enum Ending
     {
-        /// <summary>A "Remember" – default decision at the core.</summary>
-        Remember,
-        /// <summary>B "Forget" – Adrian connects himself to the array.</summary>
-        Forget,
-        /// <summary>C "Let go" – hidden: all 12 engram shards and the tuner never used against Echo-Lena.</summary>
-        LetGo
+        /// <summary>Ada cuts the hum without enough evidence: nobody believes her.</summary>
+        Silence,
+        /// <summary>Ada cuts the hum and brings Osei's evidence to the surface.</summary>
+        Record,
+        /// <summary>Ada takes Saal's place at the centre of the Choir.</summary>
+        Choir,
+        /// <summary>True ending: Ada plays the reconstructed call into the Choir.</summary>
+        RoomTone
     }
 
-    /// <summary>Ending resolution exactly as GDD §3.4. The finale script implements the same logic; a test keeps both in sync.</summary>
+    /// <summary>Ending resolution exactly as STORY_BIBLE §7.2. The finale script implements the same logic; a test keeps both in sync.</summary>
     public static class EndingResolver
     {
-        public const string EngramShards = "counter.engram_shards";
-        public const string TunerUsedOnEchoLena = "flag.tuner_used_on_echo_lena";
-        public const string ChoseForget = "flag.final_choice_forget";
-        public const string ChoseLetGo = "flag.final_choice_let_go";
-        public const int RequiredShards = 12;
+        public const string EvidenceArbiter = "counter.evidence_arbiter";
+        public const string OrlikTapes = "counter.orlik_tapes";
+        public const string OrlikReconstructed = "flag.orlik_reconstructed";
+        public const string TeoTrust = "counter.teo_trust";
+        public const string ChoseCutHum = "flag.final_cut_hum";
+        public const string ChoseTakeCenter = "flag.final_take_center";
+        public const string ChoseTellThem = "flag.final_tell_them";
+        public const int EvidenceThreshold = 4;
+        public const int TeoTrustThreshold = 2;
+        public const int OrlikTapeCount = 7;
 
-        public static bool IsLetGoAvailable(StoryState state) =>
-            state.GetCounter(EngramShards) >= RequiredShards && !state.GetFlag(TunerUsedOnEchoLena);
+        public static bool IsTellThemAvailable(StoryState state) =>
+            state.GetFlag(OrlikReconstructed) && state.GetCounter(TeoTrust) >= TeoTrustThreshold;
 
         public static Ending Resolve(StoryState state)
         {
-            if (state.GetFlag(ChoseForget)) return Ending.Forget;
-            if (state.GetFlag(ChoseLetGo) && IsLetGoAvailable(state)) return Ending.LetGo;
-            return Ending.Remember;
+            if (state.GetFlag(ChoseTakeCenter)) return Ending.Choir;
+            if (state.GetFlag(ChoseTellThem) && IsTellThemAvailable(state)) return Ending.RoomTone;
+            return state.GetCounter(EvidenceArbiter) >= EvidenceThreshold ? Ending.Record : Ending.Silence;
         }
     }
 }

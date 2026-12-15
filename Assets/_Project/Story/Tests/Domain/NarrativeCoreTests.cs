@@ -272,6 +272,25 @@ A sub.q_001: ...
         }
     }
 
+    public class EndingResolverTests
+    {
+        [TestCase("take", 6, true, 3, Ending.Choir)]
+        [TestCase("cut", 4, false, 0, Ending.Record)]
+        [TestCase("cut", 3, true, 3, Ending.Silence)]
+        [TestCase("tell", 0, true, 2, Ending.RoomTone)]
+        [TestCase("tell", 5, true, 1, Ending.Record)]
+        [TestCase("tell", 0, false, 3, Ending.Silence)]
+        public void Resolution(string choice, int evidence, bool reconstructed, int trust, Ending expected)
+        {
+            var state = new StoryState();
+            state.SetFlag(choice == "take" ? EndingResolver.ChoseTakeCenter : choice == "tell" ? EndingResolver.ChoseTellThem : EndingResolver.ChoseCutHum, true);
+            state.SetCounter(EndingResolver.EvidenceArbiter, evidence);
+            state.SetFlag(EndingResolver.OrlikReconstructed, reconstructed);
+            state.SetCounter(EndingResolver.TeoTrust, trust);
+            Assert.That(EndingResolver.Resolve(state), Is.EqualTo(expected));
+        }
+    }
+
     public class SubtitleFormatterTests
     {
         [Test]
