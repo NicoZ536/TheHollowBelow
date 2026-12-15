@@ -153,6 +153,20 @@ namespace HollowBelow.AI.Brain
 
         public event Action<EnemyBrain, EnemyStateId, EnemyStateId> StateChanged;
 
+        /// <summary>When true the AI director time-slices perception (<see cref="RunPerception"/>) instead of the brain itself.</summary>
+        public bool ExternalPerceptionScheduling { get; set; }
+
+        /// <summary>Seconds since the senses last ran.</summary>
+        public float PerceptionAge => _perceptionTimer;
+
+        /// <summary>Runs the senses now, integrating over the time since the last run.</summary>
+        public void RunPerception()
+        {
+            float dt = Math.Max(_perceptionTimer, 0.001f);
+            _perceptionTimer = 0f;
+            Perceive(dt);
+        }
+
         // ---------------------------------------------------------------- commands (story, director, engine)
 
         /// <summary>Queues a heard noise (from the event bus); processed on the next perception tick.</summary>
@@ -234,11 +248,9 @@ namespace HollowBelow.AI.Brain
             }
 
             _perceptionTimer += deltaTime;
-            if (_perceptionTimer >= PerceptionInterval)
+            if (!ExternalPerceptionScheduling && _perceptionTimer >= PerceptionInterval)
             {
-                float dt = _perceptionTimer;
-                _perceptionTimer = 0f;
-                Perceive(dt);
+                RunPerception();
             }
 
             Awareness.Tick(deltaTime);
