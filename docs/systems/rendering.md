@@ -189,6 +189,74 @@ Schmutz (Kavitäten, Verdeckung, Oberseiten), Rost (nur Metall, ab Kanten/Kavit�
 aufsteigende Feuchte (Band über der Wasserlinie), Nässe (poröse Abdunklung, Smoothness), Pfützen (glatte Normalen, Wasser-F0).
 Global gesteuert über `WeatheringController`, pro Material über `_Weathering`, `_DirtAmount`, `_RustAmount`, `_StreakAmount`, `_Porosity`.
 
+### Lichtrichtlinien und LightProfile-Prefabs (R-07)
+
+Quelle aller Werte: `Rendering/Domain/Lighting/LightFixtures.cs` (`LightFixtureCatalog`, `LightingRules`, `FlashlightSpec`),
+getestet in `LightingTests`. Prefabs erzeugt **Hollow Below ▸ Rendering ▸ Generate LightProfile Prefabs** nach
+`Rendering/Prefabs/LightProfiles/LP_<Art>.prefab` (idempotent, GUIDs bleiben). Aufbau: Wurzel = Montagepunkt → Kind „Light“ mit
+`Light` + `ManagedLight` (Taschenlampe: `HeroLight`) + ggf. `VolumetricLight`/`VolumetricBeam`. Decken- und Tischleuchten zeigen
+nach unten, alle anderen entlang +Z der Wurzel. world-environment platziert **nur** diese Prefabs; Farbe, Intensität, Strom an/aus
+und Flackern bleiben World-Daten (`PoweredLightGroup`, `FaultyLight`).
+
+| Prefab | Form | Reichweite / Winkel | Schatten | Prio | Volumetrik | Verwendung |
+|---|---|---|---|---|---|---|
+| `LP_CeilingFluorescent` | Spot ↓ | 6 m / 130° | wenn Budget frei | 1 | 0,4 | Leuchtstoffröhren (Flure, Labor, Klinik, UV) |
+| `LP_CeilingPanel` | Spot ↓ | 7 m / 150° | nie | 0,8 | 0,3 | Flächige Deckenpaneele, Beobachtungszellen |
+| `LP_HighBay` | Spot ↓ | 14 m / 100° | wenn Budget frei | 1,5 | 1,0 + Kegel | Hallenstrahler (Natrium/Industrie) |
+| `LP_Practical` | Punkt | 4 m | nie | 0,7 | 0,5 | Glühbirnen, Kerzen, Laternen, Lichterketten, Nachtlichter |
+| `LP_DeskLamp` | Spot ↓ | 3 m / 85° | wenn Budget frei | 1,2 | 0,2 | Schreibtisch-/Bankerlampen |
+| `LP_EmergencyLight` | Punkt | 3,5 m | nie | 0,6 | 0,4 | Notlicht, Fluchtwegzeichen, Status-LEDs |
+| `LP_ScreenGlow` | Spot | 3 m / 120° | nie | 0,5 | 0,2 | Monitore, Fernseher, Großbildschirme |
+| `LP_Floodlight` | Spot | 25 m / 50° | wenn Budget frei | 3 | 1,2 + Kegel | Sicherheits-/Flutlicht, Tor-Natriumlampe |
+| `LP_WindowLight` | Spot | 10 m / 60° | wenn Budget frei | 2 | 1,0 + Kegel | Mond-/Straßenlicht durch Fenster (außen vor der Öffnung) |
+| `LP_ExamLamp` | Spot ↓ | 4 m / 40° | wenn Budget frei | 2,5 | 0,6 + Kegel | Untersuchungs-/Arbeitslampe |
+| `LP_FireGlow` | Punkt | 8 m | nie | 1,5 | 1,0 | Feuerschein (Erinnerungen) |
+| `LP_ElectricArc` | Punkt | 9 m | nie | 2 | 0,8 | Lichtbögen |
+| `LP_Strobe` | Spot | 8 m / 120° | nie | 1,5 | 0,8 | Blitz-/Rundumleuchte |
+| `LP_Flashlight` | Spot | 18 m / 55° | immer (Hero) | 5 | 1,0 | **nur** Taschenlampe des Spielers |
+
+**Regeln je Tier** (Schatten-Slots = `maxShadowedAdditionalLights`; die Taschenlampe belegt immer den ersten Slot):
+
+| Profil | Schattenslots | Schattige Spots neben der Taschenlampe | Punktlicht-Schatten | Tile Taschenlampe / andere |
+|---|---|---|---|---|
+| Low | 1 | 0 | nein | 512 / 256 px |
+| MacBook Neo Optimized, Medium | 2 | 1 | nein | 1024 / 512 px |
+| High | 3 | 2 | nein | 2048 / 1024 px |
+| Ultra | 5 | 4 | ja (1 Punktlicht = 3 Slots) | 2048 / 1024 px |
+
+- Ein Punktlicht-Schatten rendert 6 Würfelseiten und kostet daher 3 Slots → platzierte Punktlichter sind **immer schattenlos**
+  (sonst gäbe es Schatten nur auf Ultra). Schatten nur mit Spots.
+- Pro Raum höchstens **2** schattenfähige Leuchten (ARCHITECTURE §10.8) und höchstens **16** gleichzeitig sichtbare Echtzeitlichter
+  (PERFORMANCE_REQUIREMENTS §6) – prüfbar mit `LightingRules.ValidateRoom`. Weitere Leuchten: `LP_CeilingPanel`/`LP_Practical`
+  oder gebacken.
+- Lichter **ohne** Raumwirkung (einzelne LEDs, entfernte Birnen einer Lichterkette) sind nur Emission, kein Light.
+- Welches Licht den Schatten bekommt, entscheidet das Budget (alle 0,2 s) nach Priorität × Intensität × Nähe × Sichtbarkeit.
+- `a11y.reduce_flashing`: Flackern/Blitzen setzt world um (`FaultyLight`), Prefabs bringen kein eigenes Flackern mit.
+
+**Externe Schreibzugriffe:** Andere Sessions referenzieren die Rendering-Assembly nicht. `ManagedLight` übernimmt deshalb Werte,
+die world/gameplay direkt in `Light.enabled`/`Light.intensity` schreiben, bei jedem Budget-Durchlauf als Gameplay-Zustand
+(Strom aus bleibt aus; die Budget-Abblendung wird darauf multipliziert). Die Slot-Vergabe nutzt die Gameplay-Intensität, damit
+Flackern die Schatten nicht hin- und herspringen lässt.
+
+**Taschenlampe (für gameplay-ai, Prefab `LP_Flashlight`):** Spot 55° (innen 45 % = 24,75°), 18 m, 5600 K, Intensität 3,2,
+weiche Schatten immer an (Tile = `heroShadowResolution` des Profils, Soft-Qualität je Profil), Near Plane 0,08 m, Contact Shadows
+und Volumetrik-Priorität über `HeroLight`. Montage relativ zur Kamera: 0,18 m rechts, 0,12 m unten, 0,25 m vor
+(`FlashlightSpec`) – vermeidet frontales Flachlicht. Akku: nicht unter 15 % Intensität dimmen, dann ausschalten; höchstens
+3 Umschaltungen pro Sekunde (Photosensitivität). Ein-/Ausschalten, Akku und Zielen besitzt gameplay-ai.
+
+**Zuordnung der World-Lichtprofile** (`LightingProfileMap`, Test prüft Vollständigkeit gegen `FacilityLayout.json`): z. B.
+`fluorescent_*`, `uv_germicidal`, `motion_sensor`, `resonance_pulse` → `LP_CeilingFluorescent`; `sodium_industrial` → `LP_HighBay`
+(+ `LP_EmergencyLight` ohne Strom); `security_flood`, `exterior_*flood*`, `exterior_sodium_gate` → `LP_Floodlight`;
+`dirty_window_moon`, `dirty_skylight`, `streetlight_window` → `LP_WindowLight`; `monitor_glow`, `tv_static_glow`, `array_waveform` →
+`LP_ScreenGlow`; `dark`, `exterior_sleet_night`, `sourceless` → **kein Licht** (Proben, Nebel-Volume, Taschenlampe).
+
+### Nebel je Raum – `HollowBelowFog` (Volume-Override)
+
+Lokale URP-Volumes (Box Collider + Blend Distance) mit der Komponente **Hollow Below/Fog** steuern den volumetrischen Nebel:
+`density` (Extinktion 1/m) = `fog` des Lichtprofils bzw. `RoomMarker.FogDensity`, optional Höhe, Falloff, Anisotropie,
+Albedo, Ambient. Nicht überschriebene Werte kommen aus dem Renderer-Feature. **Dichte 0 überspringt die Nebel-Passes**
+(Quiet Rooms kosten nichts). Damit Übergänge sauber blenden, sollte jede Zonenszene ein globales Volume mit der Basisdichte haben.
+
 ### Wahrnehmungseffekte (R-05)
 
 `PerceptionEffectsService` (Runtime) empfängt `PerceptionDistortionRequested` und `CouplingChanged`; die Logik liegt engine-frei in
@@ -252,13 +320,15 @@ Andere Sessions dürfen diese Komponenten auf ihren Prefabs/in ihren Szenen verw
 | Komponente | Verwendung | Vertrag |
 |---|---|---|
 | `HeroLight` | Taschenlampe (gameplay-ai) | Immer im Budget, erster Schatten-Slot, Contact Shadows, Volumetrik-Priorität |
-| `ManagedLight` | Jede Echtzeit-Lampe (Bestandteil der LightProfile-Prefabs, R-07) | Gameplay/World schreiben **nie** `Light.enabled/intensity` direkt, sondern `GameplayEnabled`/`GameplayIntensity`; `priority` 0–5 |
+| `ManagedLight` | Jede Echtzeit-Lampe (Bestandteil der LightProfile-Prefabs) | Direkte Schreibzugriffe auf `Light.enabled/intensity` werden als Gameplay-Zustand übernommen (§5 Lichtrichtlinien); `priority` 0–5 |
 | `VolumetricLight` | Lichter, die im Nebel streuen | `intensityMultiplier`, `rangeFraction`, `occlusionMask` |
 | `VolumetricBeam` | Sichtbarer Lichtkegel (Spot) | – |
 | `ParticleQualityScaler` | Jedes Ambient-/VFX-Partikelsystem | `minimumScale`/`maximumScale` |
 | `DecalQualityScaler` | Jeder Decal Projector | – |
 | `WeatheringController` | Eine pro Zonen-Szene (world-environment) | Nässe, Wasserlinie, Feuchteband, Pfützen, Multiplikatoren |
 | Shader `HollowBelow/WeatheredLit` | Standard-Umgebungsmaterial | Mask-Map-Workflow; per Code erzeugte Materialien: `WeatheredLitMaterial.UpdateKeywords` |
+| `LP_*`-Prefabs (`Rendering/Prefabs/LightProfiles/`) | **Einzige** erlaubte Lichter für world-environment; `LP_Flashlight` für gameplay-ai | §5 Lichtrichtlinien |
+| Volume-Komponente `HollowBelowFog` | Lokaler Nebel je Raum (world-environment) | `density` = Raum-Nebelwert, 0 = kein Nebel |
 | `CalibrationScene` (`BenchmarkScene.Build`) | QA darf sie bis zu echten Zonen nutzen (ADR-028) | – |
 
 Lichter **ohne** `ManagedLight`/`HeroLight` werden vom Budget nicht verwaltet (keine Szenensuche) – deshalb gehört
@@ -271,6 +341,7 @@ Lichter **ohne** `ManagedLight`/`HeroLight` werden vom Budget nicht verwaltet (k
 (Forward+, Depth Priming aus, SSAO-Variante, Decals, Contact Shadows, Volumetric Fog, Perception), `HB_VisualProfile.asset`,
 Shared Materials, `HB_WeatheringNoise.asset`, `Resources/HollowBelowRenderingConfig.asset`; setzt GraphicsSettings-Default
 und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead) werden nicht angefasst.
+`Hollow Below ▸ Rendering ▸ Generate LightProfile Prefabs` erzeugt die 14 `LP_*`-Prefabs aus `LightFixtureCatalog`.
 
 ## 9. Performance
 
@@ -283,7 +354,7 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 
 | Prüfung | Ergebnis (Stand dieses Branches) |
 |---|---|
-| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj` gegen lead-Assembly `HollowBelow.Pure` + `Contracts/Testing`) | 110/110 grün |
+| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj` gegen lead-Assembly `HollowBelow.Pure` + `Contracts/Testing`) | 126/126 grün |
 | `Tools/DotNetHarness` (lead) kompiliert `Rendering/Domain` (netstandard2.1, Warnings = Errors) | grün |
 | `DotNetHarness~/UnityCompileCheck` – Runtime/Calibration/Performance + echte Core/Contracts gegen UnityEngine-Referenzen + URP-17.3-Signatur-Stubs | grün bis auf 6 erwartete Unity-6-API-Lücken der 2021er-Referenzen |
 | `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 34/34 Pass/Varianten ok |
@@ -294,6 +365,8 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 - Keine Messwerte – weder in Unity noch auf dem MacBook Neo.
 - Helligkeit (`gfx.brightness`) ersetzt bei ≠ 1 die Post Exposure der Level-Volumes (Volume-Overrides addieren nicht).
 - Volumetrik: Zusatzlichter ohne Schattenabtastung (Sichtlinien-Fade statt Schattenkarte).
+- Editor-Code (Wizard, Prefab-Generator) ist nicht im Offline-Compile-Check (keine UnityEditor-Referenzen); `LP_*`-Prefabs
+  existieren erst nach dem Generatorlauf im Editor (#89).
 - Contact Shadows nur in WeatheredLit-Materialien (nicht in URP/Lit).
 - Wahrnehmungseffekte: Aussehen, Ausblendverhalten und Fullscreen-Pass (u. a. mit MSAA-Zielen) in Unity ungeprüft; Werte sind
   Startwerte für die Abstimmung mit story-audio. Mehrere Volume-Effekte auf derselben Eigenschaft (z. B. Vignette von Tunnelblick

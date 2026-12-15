@@ -20,15 +20,20 @@ namespace UnityEngine.Rendering
     public abstract class VolumeParameter { public bool overrideState; }
     public class VolumeParameter<T> : VolumeParameter { public T value; public virtual void Override(T x) { } }
     public class BoolParameter : VolumeParameter<bool> { }
-    public class FloatParameter : VolumeParameter<float> { }
+    public class FloatParameter : VolumeParameter<float> { public FloatParameter() { } public FloatParameter(float value, bool overrideState = false) { } }
     public class MinFloatParameter : VolumeParameter<float> { }
-    public class ClampedFloatParameter : VolumeParameter<float> { }
+    public class ClampedFloatParameter : VolumeParameter<float> { public ClampedFloatParameter() { } public ClampedFloatParameter(float value, float min, float max, bool overrideState = false) { } }
     public class ClampedIntParameter : VolumeParameter<int> { }
-    public class ColorParameter : VolumeParameter<Color> { }
+    public class ColorParameter : VolumeParameter<Color> { public ColorParameter() { } public ColorParameter(Color value, bool overrideState = false) { } public ColorParameter(Color value, bool hdr, bool showAlpha, bool showEyeDropper, bool overrideState = false) { } }
     public class Vector4Parameter : VolumeParameter<Vector4> { }
     public sealed class VolumeProfile : ScriptableObject { public T Add<T>(bool overrides = false) where T : VolumeComponent => null; public bool TryGet<T>(out T c) where T : VolumeComponent { c = null; return false; } }
     public class Volume : MonoBehaviour { public bool isGlobal; public float priority; public float weight; public VolumeProfile sharedProfile; }
     public enum DepthBits { None = 0, Depth8 = 8, Depth16 = 16, Depth24 = 24, Depth32 = 32 }
+    public class VolumeComponentMenu : Attribute { public VolumeComponentMenu(string menu) { } }
+    // Engine attribute (UnityEngine.CoreModule since 2023.3), absent from the 2021 reference assemblies.
+    [AttributeUsage(AttributeTargets.Class)] public class SupportedOnRenderPipelineAttribute : Attribute { public SupportedOnRenderPipelineAttribute(params Type[] renderPipeline) { } }
+    public sealed class VolumeStack { public T GetComponent<T>() where T : VolumeComponent => null; }
+    public sealed class VolumeManager { public static VolumeManager instance => null; public VolumeStack stack { get; set; } }
     public class Vector2Parameter : VolumeParameter<Vector2> { }
 }
 
