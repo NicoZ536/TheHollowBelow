@@ -13,8 +13,8 @@ namespace HollowBelow.Gameplay.Player
         /// <summary>Below this charge the light starts to flicker and dims.</summary>
         public float LowChargeThreshold = 0.15f;
 
-        /// <summary>Intensity at zero charge just before it dies (relative).</summary>
-        public float MinimumDimIntensity = 0.35f;
+        /// <summary>The light never dims below this fraction while it has charge; at zero charge it goes off (rendering spec #124).</summary>
+        public float MinimumDimIntensity = 0.15f;
 
         public float FlickerFrequency = 9f;
     }
@@ -35,6 +35,12 @@ namespace HollowBelow.Gameplay.Player
     /// <summary>
     /// Battery-powered flashlight: drain, low-battery dimming and flicker, horror interference, forced outages.
     /// Output <see cref="Intensity01"/> drives the engine light; AI perception reads <see cref="IsEmittingLight"/>.
+    /// Photosensitivity (rendering spec #124, a11y.reduce_flashing): while lit the intensity never drops below
+    /// <see cref="FlashlightConfig.MinimumDimIntensity"/>; automatic on/off changes (flicker drop-outs, interference,
+    /// scripted outages) are limited to <see cref="MaxTogglesPerSecond"/> in any one-second window; with
+    /// <see cref="ReduceFlashing"/> flicker and interference only dim instead of switching off. Player switching counts
+    /// towards the same limit (rapid key mashing is caught up once the window allows, at most one second later); only the
+    /// battery running empty switches off immediately.
     /// </summary>
     public sealed class FlashlightModel : ISaveable
     {
@@ -47,6 +53,9 @@ namespace HollowBelow.Gameplay.Player
         private float _interferenceDuration;
         private float _interferenceStrength;
         private float _forcedOffTimer;
+        private readonly float[] _toggleTimes = { -10f, -10f, -10f };
+        private int _toggleIndex;
+        private bool _lit;
 
         public FlashlightModel(FlashlightConfig config, IDifficultyService difficulty)
         {
@@ -67,7 +76,30 @@ namespace HollowBelow.Gameplay.Player
         /// <summary>Final light intensity multiplier 0..1 for this frame.</summary>
         public float Intensity01 { get; private set; }
 
-        public bool IsEmittingLight => IsOn && Intensity01 > 0.2f;
+        public bool IsEmittingLight => IsOn && Intensity01 > 0.1f;
+
+        public const int MaxTogglesPerSecond = 3;
+
+        /// <summary>a11y.reduce_flashing: flicker/interference dim the light instead of switching it off.</summary>
+        public bool ReduceFlashing { get; set; }
+
+        /// <summary>Visible on/off transitions in the last second (for tests and debug overlays).</summary>
+        public int TogglesInLastSecond
+        {
+            get
+            {
+                int n = 0;
+                foreach (float t in _toggleTimes)
+                {
+                    if (_time - t < 1f)
+                    {
+                        n++;
+                    }
+                }
+
+                return n;
+            }
+        }
 
         public string SaveKey => SaveSectionKey;
 
@@ -128,7 +160,7 @@ namespace HollowBelow.Gameplay.Player
                 Charge01 = MathX.Max(0f, Charge01 - deltaTime * drainMult / MathX.Max(1f, _config.BatteryLifeSeconds));
             }
 
-            Intensity01 = ComputeIntensity();
+            Intensity01 = ResolveVisibleIntensity();
         }
 
         public void Capture(ISaveWriter writer)
@@ -145,45 +177,81 @@ namespace HollowBelow.Gameplay.Player
             Charge01 = MathX.Clamp01(reader.GetFloat("charge", 1f));
             _interferenceTimer = 0f;
             _forcedOffTimer = 0f;
-            Intensity01 = ComputeIntensity();
+            _lit = IsOn && IsAvailable && Charge01 > 0f;
+            Intensity01 = _lit ? SteadyIntensity() : 0f;
         }
 
-        private float ComputeIntensity()
+        /// <summary>Applies the photosensitivity rules to the wanted state (see class summary).</summary>
+        private float ResolveVisibleIntensity()
         {
-            if (!IsOn || !IsAvailable || Charge01 <= 0f || _forcedOffTimer > 0f)
+            bool powered = IsOn && IsAvailable && Charge01 > 0f;
+            bool wantLit = powered && !HasDropout();
+            if (wantLit != _lit)
             {
-                return 0f;
+                if (!powered || CanToggle())
+                {
+                    _lit = wantLit;
+                    _toggleTimes[_toggleIndex] = _time;
+                    _toggleIndex = (_toggleIndex + 1) % _toggleTimes.Length;
+                }
             }
 
-            float intensity = 1f;
+            return _lit && powered ? SteadyIntensity() : 0f;
+        }
+
+        private bool CanToggle() => TogglesInLastSecond < MaxTogglesPerSecond;
+
+        /// <summary>Momentary blackouts: scripted outage always; flicker/interference only without reduce flashing.</summary>
+        private bool HasDropout()
+        {
+            if (_forcedOffTimer > 0f)
+            {
+                return true;
+            }
+
+            if (ReduceFlashing)
+            {
+                return false;
+            }
+
             if (Charge01 < _config.LowChargeThreshold)
             {
                 float low = Charge01 / _config.LowChargeThreshold; // 1 -> 0
-                intensity = MathX.Lerp(_config.MinimumDimIntensity, 1f, low);
-
-                // Sporadic drop-outs that become more frequent as the battery dies.
-                float n = MathX.PerlinNoise(_time * _config.FlickerFrequency, 0.37f);
-                if (n < (1f - low) * 0.6f)
+                if (MathX.PerlinNoise(_time * _config.FlickerFrequency, 0.37f) < (1f - low) * 0.6f)
                 {
-                    intensity *= 0.15f;
+                    return true;
                 }
             }
 
             if (_interferenceTimer > 0f)
             {
-                float n = MathX.PerlinNoise(_time * _config.FlickerFrequency * 2.3f, 7.7f);
                 float fade = MathX.Clamp01(_interferenceTimer / MathX.Max(0.01f, _interferenceDuration * 0.25f));
-                if (n < 0.55f * _interferenceStrength * fade)
+                if (MathX.PerlinNoise(_time * _config.FlickerFrequency * 2.3f, 7.7f) < 0.55f * _interferenceStrength * fade)
                 {
-                    intensity *= 0.05f;
-                }
-                else
-                {
-                    intensity *= MathX.Lerp(1f, n, _interferenceStrength * 0.5f);
+                    return true;
                 }
             }
 
-            return MathX.Clamp01(intensity);
+            return false;
+        }
+
+        /// <summary>Lit intensity: dims with a low battery and wavers under interference, never below the floor.</summary>
+        private float SteadyIntensity()
+        {
+            float floor = MathX.Clamp01(_config.MinimumDimIntensity);
+            float intensity = 1f;
+            if (Charge01 < _config.LowChargeThreshold)
+            {
+                intensity = MathX.Lerp(floor, 1f, Charge01 / _config.LowChargeThreshold);
+            }
+
+            if (_interferenceTimer > 0f)
+            {
+                float n = MathX.PerlinNoise(_time * _config.FlickerFrequency * 2.3f, 7.7f);
+                intensity *= MathX.Lerp(1f, n, _interferenceStrength * 0.5f);
+            }
+
+            return MathX.Clamp(intensity, floor, 1f);
         }
     }
 }

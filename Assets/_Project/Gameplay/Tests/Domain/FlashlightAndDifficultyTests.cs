@@ -52,6 +52,124 @@ namespace HollowBelow.Gameplay.Tests
         }
 
         [Test]
+        public void LitIntensityNeverDropsBelowFifteenPercentThenGoesOff()
+        {
+            var light = new FlashlightModel(new FlashlightConfig { BatteryLifeSeconds = 100f }, null) { ReduceFlashing = true };
+            light.SetOn(true);
+            float min = 1f;
+            for (int i = 0; i < 10500; i++)
+            {
+                light.Tick(0.01f);
+                if (light.Charge01 > 0f)
+                {
+                    Assert.That(light.Intensity01, Is.GreaterThanOrEqualTo(0.15f), "lit with charge left");
+                    min = System.Math.Min(min, light.Intensity01);
+                }
+            }
+
+            Assert.That(min, Is.EqualTo(0.15f).Within(0.01f), "dims down to the floor");
+            Assert.That(light.IsDepleted, Is.True);
+            Assert.That(light.Intensity01, Is.Zero, "then off");
+        }
+
+        [Test]
+        public void AutomaticFlickerNeverExceedsThreeTogglesPerSecond()
+        {
+            var light = new FlashlightModel(new FlashlightConfig { BatteryLifeSeconds = 100f, FlickerFrequency = 40f }, null);
+            light.SetOn(true);
+            for (int i = 0; i < 9000; i++)
+            {
+                light.Tick(0.01f); // drain into the flicker range
+            }
+
+            light.ApplyInterference(10f, 1f);
+            var transitions = new System.Collections.Generic.List<float>();
+            bool lit = light.Intensity01 > 0f;
+            float time = 0f;
+            for (int i = 0; i < 600; i++)
+            {
+                light.Tick(0.01f);
+                time += 0.01f;
+                bool now = light.Intensity01 > 0f;
+                if (now != lit)
+                {
+                    transitions.Add(time);
+                    lit = now;
+                }
+
+                if (now)
+                {
+                    Assert.That(light.Intensity01, Is.GreaterThanOrEqualTo(0.15f));
+                }
+            }
+
+            Assert.That(transitions.Count, Is.GreaterThan(3), "it does flicker");
+            for (int i = 3; i < transitions.Count; i++)
+            {
+                Assert.That(transitions[i] - transitions[i - 3], Is.GreaterThanOrEqualTo(0.999f), "max 3 toggles in any second");
+            }
+        }
+
+        [Test]
+        public void ReduceFlashingTurnsFlickerIntoDimmingAndPlayerMashingIsRateLimited()
+        {
+            var light = new FlashlightModel(new FlashlightConfig { BatteryLifeSeconds = 100f, FlickerFrequency = 40f }, null) { ReduceFlashing = true };
+            light.SetOn(true);
+            for (int i = 0; i < 9000; i++)
+            {
+                light.Tick(0.01f);
+            }
+
+            light.ApplyInterference(5f, 1f);
+            for (int i = 0; i < 300; i++)
+            {
+                light.Tick(0.01f);
+                Assert.That(light.Intensity01, Is.GreaterThan(0f), "no blackouts with reduce flashing");
+            }
+
+            for (int i = 0; i < 400; i++)
+            {
+                light.Tick(0.01f); // let the window empty
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                light.Toggle();
+                light.Tick(0.01f);
+            }
+
+            Assert.That(light.IsOn, Is.True, "four presses -> wanted on");
+            Assert.That(light.TogglesInLastSecond, Is.EqualTo(3), "only three visible switches in the window");
+            Assert.That(light.Intensity01, Is.Zero, "fourth switch is held back");
+            for (int i = 0; i < 100; i++)
+            {
+                light.Tick(0.01f);
+            }
+
+            Assert.That(light.Intensity01, Is.GreaterThan(0f), "caught up within a second");
+        }
+
+        [Test]
+        public void EmptyBatterySwitchesOffImmediatelyEvenWhenTheWindowIsFull()
+        {
+            var light = new FlashlightModel(new FlashlightConfig { BatteryLifeSeconds = 1f }, null) { ReduceFlashing = true };
+            light.Toggle();
+            light.Tick(0.01f);
+            light.Toggle();
+            light.Tick(0.01f);
+            light.Toggle();
+            light.Tick(0.01f);
+            Assert.That(light.TogglesInLastSecond, Is.EqualTo(3));
+            for (int i = 0; i < 100 && !light.IsDepleted; i++)
+            {
+                light.Tick(0.01f);
+            }
+
+            Assert.That(light.IsDepleted, Is.True);
+            Assert.That(light.Intensity01, Is.Zero);
+        }
+
+        [Test]
         public void ForcedOutageDarkensEvenWhenOn()
         {
             var light = new FlashlightModel(null, null);

@@ -27,6 +27,8 @@ namespace HollowBelow.Gameplay.EditorTools
     {
         private const string Root = "Assets/_Project/Gameplay/Sandbox";
         private const string AiData = "Assets/_Project/AI/Data";
+        /// <summary>Rendering's light profile (#124); generated in the editor via Hollow Below > Rendering > Generate LightProfile Prefabs.</summary>
+        private const string FlashlightProfilePath = "Assets/_Project/Rendering/Prefabs/LightProfiles/LP_Flashlight.prefab";
         private const string ControlsPath = "Assets/_Project/Gameplay/Input/HollowBelowControls.inputactions";
         private const int PlayerLayer = HollowBelow.Contracts.Ids.GameLayers.Player;
         private const int EnemyLayer = HollowBelow.Contracts.Ids.GameLayers.Enemy;
@@ -110,15 +112,7 @@ namespace HollowBelow.Gameplay.EditorTools
             cam.fieldOfView = 70f;
             camGo.AddComponent<AudioListener>();
 
-            var flashGo = new GameObject("Flashlight");
-            flashGo.transform.SetParent(rig.transform, false);
-            Light spot = flashGo.AddComponent<Light>();
-            spot.type = LightType.Spot;
-            spot.range = 22f;
-            spot.spotAngle = 48f;
-            spot.innerSpotAngle = 22f;
-            spot.shadows = LightShadows.Soft;
-            spot.enabled = false;
+            GameObject flashGo = CreateFlashlight(rig.transform, out Light spot);
             FlashlightController flashlight = flashGo.AddComponent<FlashlightController>();
             SetRef(flashlight, "_light", spot);
             SetRef(flashlight, "_follow", camGo.transform);
@@ -483,6 +477,50 @@ namespace HollowBelow.Gameplay.EditorTools
             int slash = path.LastIndexOf('/');
             EnsureFolder(path.Substring(0, slash));
             AssetDatabase.CreateFolder(path.Substring(0, slash), path.Substring(slash + 1));
+        }
+
+        /// <summary>
+        /// Player flashlight: nested instance of rendering's LP_Flashlight when it exists (loaded by path, no code
+        /// dependency), otherwise a spot light with the same spec values (55°/24.75°, 18 m, 5600 K, 3.2, soft shadows,
+        /// near plane 0.08 m). The mount offset relative to the camera is applied by FlashlightController.
+        /// </summary>
+        private static GameObject CreateFlashlight(Transform parent, out Light spot)
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<GameObject>(FlashlightProfilePath);
+            if (profile != null)
+            {
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(profile, parent);
+                instance.name = "Flashlight";
+                spot = instance.GetComponentInChildren<Light>(true);
+                if (spot != null)
+                {
+                    spot.enabled = false;
+                    return instance;
+                }
+
+                Debug.LogWarning($"[GameplaySandbox] {FlashlightProfilePath} has no Light; using the built-in spec light.");
+                Object.DestroyImmediate(instance);
+            }
+            else
+            {
+                Debug.Log($"[GameplaySandbox] {FlashlightProfilePath} not generated yet; using the built-in spec light.");
+            }
+
+            var go = new GameObject("Flashlight");
+            go.transform.SetParent(parent, false);
+            spot = go.AddComponent<Light>();
+            spot.type = LightType.Spot;
+            spot.range = 18f;
+            spot.spotAngle = 55f;
+            spot.innerSpotAngle = 24.75f;
+            spot.intensity = 3.2f;
+            spot.useColorTemperature = true;
+            spot.colorTemperature = 5600f;
+            spot.color = Color.white;
+            spot.shadows = LightShadows.Soft;
+            spot.shadowNearPlane = 0.08f;
+            spot.enabled = false;
+            return go;
         }
 
         private static void SetRef(Object target, string field, Object value)
