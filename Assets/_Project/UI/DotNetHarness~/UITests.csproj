@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Session harness for UI/Domain (rendering-performance, ADR-026). Unity ignores this folder. -->
+  <!-- Session harness for UI/Domain (rendering-performance, ADR-026): UI tests against the lead's Pure assembly
+       (Core, Contracts, all <Area>/Domain) – the options tests check the real SettingKeys.All. Unity ignores this folder. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>9.0</LangVersion>
@@ -10,13 +11,14 @@
     <NoWarn>CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Core/Runtime/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="../Domain/**/*.cs" Link="Domain/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../Tests/Domain/**/*.cs" Link="Tests/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../Tools/DotNetHarness/HollowBelow.Pure.csproj" />
   </ItemGroup>
 </Project>

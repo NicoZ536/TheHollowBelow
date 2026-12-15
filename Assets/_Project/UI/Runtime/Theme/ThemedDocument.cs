@@ -31,5 +31,13 @@ namespace HollowBelow.UI
         }
 
         void OnDisable() => m_Service?.Unregister(this);
+
+        /// <summary>For documents created while the bootstrap is still initializing (Game.IsReady false).</summary>
+        internal void Bind(UiThemeService service)
+        {
+            if (service == null || m_Service == service) return;
+            m_Service = service;
+            if (isActiveAndEnabled) m_Service.Register(this);
+        }
     }
 }

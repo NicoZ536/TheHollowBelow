@@ -10,6 +10,8 @@ namespace HollowBelow.UI
         public void Install(IServiceRegistry registry, InstallContext context)
         {
             registry.Register(new UiThemeService(registry));
+            // Menu shell (R-06). Concrete type only: other sessions use ISessionFlow/settings, never the shell.
+            registry.Register(new UiShellService(registry, context.IsHeadless));
         }
     }
 }
