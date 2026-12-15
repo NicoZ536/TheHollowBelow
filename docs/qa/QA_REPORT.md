@@ -4,6 +4,20 @@ Owner: Session 6 (QA & Integration). Neueste Zyklen oben. Prozess: `docs/qa/INTE
 
 ---
 
+## Integrationszyklus 6 – 2026-12-15 15:10 UTC
+
+Bericht: [`cycles/2026-12-15T1509Z.md`](cycles/2026-12-15T1509Z.md). Alle CI- und QA-Prüfungen grün auf main + QA (main inkl. Contracts 0.5.0, ADR-031; rendering @ aa78b1c ebenfalls grün).
+
+Neu: **29 QA-Fehlerfalltests** gegen die gelieferten Systeme (Auftrag §3), alle grün:
+- Speicherstand beschädigt (`SaveFaultTests`, 14): alle Kopien kaputt → kontrollierter Fehlschlag mit Grund, laufender Spielstand bleibt; nur Primärkopie kaputt → Backup; Teilnehmer wirft → andere werden geladen; ungültige Slot-IDs abgewiesen.
+- Tür ohne gültigen Schlüssel (`DoorFaultTests`, 6): bleibt zu und verschlossen, falscher Schlüssel wird nicht verbraucht, kein Absturz ohne Inventar, entsperrter Zustand übersteht Speichern/Laden.
+- Gegner verliert Ziel (`EnemyAiFaultTests`, 4): Ziel verschwindet bei Levelwechsel → Gegner beruhigt sich ohne Exception und erkennt den Spieler nach Rückkehr wieder; unerreichbare letzte Position blockiert nicht.
+- Levelwechsel während eines Events (`StoryEventFaultTests`, 5): Abbruch bei offener Wahl wendet keinen Zweig an, späte Wahl wirkungslos, Speichern mitten im Event verlustfrei.
+
+Kein Fehler in den Systemen gefunden. Einschränkung: alles auf Domain-Ebene (engine-frei); die Unity-Laufzeitschicht (Trigger, Szenenwechsel, NavMesh) ist ungeprüft.
+
+---
+
 ## Integrationszyklus 5 – 2026-12-15 14:28 UTC
 
 Bericht: [`cycles/2026-12-15T1428Z.md`](cycles/2026-12-15T1428Z.md). **Erstmals alle CI- und QA-Prüfungen auf dem Gesamtstand grün** (main + QA): meta, asmdefs, layout, ownership 0, `run_harnesses.py` 7/7 mit 564 Tests (Gameplay/AI 123 + Contract-Parität 6, Rendering 78, Story/Audio 120, World 53, QA 78, Core/Contracts 106), QA-Integrations-Check 0, Unity-Compile-Check (UnityEngine-2021.3-Referenzen) OK.
