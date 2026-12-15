@@ -186,6 +186,69 @@ namespace HollowBelow.Rendering.Core
             return rec;
         }
 
+        /// <summary>
+        /// Evaluates the short validation run, which – unlike the measurement runs – uses the
+        /// profile's real frame cap / vSync. With GPU timings the work-time headroom is checked
+        /// (slightly relaxed, the run is short and already warm); without them, missed vblanks are
+        /// counted because the capped frame time itself carries no headroom information.
+        /// </summary>
+        public static ProfileSummary SummarizeValidation(GraphicsProfileId profile, double targetFps, BenchmarkRunResult run, RecommendationCriteria criteria)
+        {
+            if (criteria == null) throw new ArgumentNullException(nameof(criteria));
+            var summary = new ProfileSummary { profile = profile, targetFps = targetFps, budgetMs = 1000.0 / targetFps };
+            if (run == null || run.frame.FrameCount == 0)
+            {
+                summary.reasons.Add("validation produced no data");
+                return summary;
+            }
+            summary.runCount = 1;
+            summary.medianAverageFps = run.frame.AverageFps;
+            summary.worstOnePercentLowFps = run.frame.OnePercentLowFps;
+            summary.maxSpikesPerMinute = run.frame.SpikesPerMinute;
+            summary.peakMemoryMB = PeakMemory(run);
+
+            bool pass = true;
+            bool hasWorkTiming = run.gpuTimingAvailable && run.gpu.FrameCount > 0;
+            if (hasWorkTiming)
+            {
+                summary.workP95Ms = LimitingWorkP95(run);
+                summary.workP95Ratio = summary.workP95Ms / summary.budgetMs;
+                double limit = Math.Min(0.95, criteria.Headroom + 0.07);
+                if (summary.workP95Ratio > limit)
+                {
+                    pass = false;
+                    summary.reasons.Add(string.Format(CultureInfo.InvariantCulture, "validation p95 work {0:P0} of budget > {1:P0}", summary.workP95Ratio, limit));
+                }
+            }
+            else
+            {
+                summary.workP95Ms = run.frame.P95Ms;
+                summary.workP95Ratio = summary.workP95Ms / summary.budgetMs;
+            }
+            // Frame pacing: with a frame cap / vSync, frame times are quantised to presentation
+            // slots, so a "1 % low" figure mostly counts single missed vblanks. The honest pacing
+            // metric is the share of frames that missed their slot.
+            double missed = run.frame.OverBudgetRatio;
+            if (missed > 0.02)
+            {
+                pass = false;
+                summary.reasons.Add(string.Format(CultureInfo.InvariantCulture, "{0:P1} frames missed the {1:F1} ms slot (max 2 %)", missed, summary.budgetMs));
+            }
+            if (summary.maxSpikesPerMinute > criteria.maxSpikesPerMinute)
+            {
+                pass = false;
+                summary.reasons.Add(string.Format(CultureInfo.InvariantCulture, "validation {0:F1} spikes/min", summary.maxSpikesPerMinute));
+            }
+            if (criteria.memoryBudgetMB > 0 && summary.peakMemoryMB > criteria.memoryBudgetMB)
+            {
+                pass = false;
+                summary.reasons.Add(string.Format(CultureInfo.InvariantCulture, "validation peak memory {0:F0} MB > {1:F0} MB", summary.peakMemoryMB, criteria.memoryBudgetMB));
+            }
+            summary.passed = pass;
+            if (pass) summary.reasons.Add("validation passed");
+            return summary;
+        }
+
         /// <summary>Validation run decision: true when the recommended profile can be kept.</summary>
         public static bool ValidationPassed(ProfileSummary validation, out string reason)
         {

@@ -136,6 +136,38 @@ namespace HollowBelow.Rendering.Tests
             StringAssert.Contains("Recommendation:** High", md);
         }
 
+        [Test]
+        public void Validation_WithoutGpuTiming_CountsMissedVBlanks()
+        {
+            const double slot = 1000.0 / 30.0;
+            var good = new List<double>();
+            var bad = new List<double>();
+            for (int i = 0; i < 900; i++)
+            {
+                good.Add(i % 200 == 0 ? slot * 1.5 : slot);   // 0.5 % missed
+                bad.Add(i % 20 == 0 ? slot * 1.5 : slot);     // 5 % missed
+            }
+            var criteria = new RecommendationCriteria { passivelyCooled = true };
+            var goodRun = new BenchmarkRunResult { profile = GraphicsProfileId.MacBookNeoOptimized, frame = FrameStatistics.Compute(good, slot) };
+            var badRun = new BenchmarkRunResult { profile = GraphicsProfileId.MacBookNeoOptimized, frame = FrameStatistics.Compute(bad, slot) };
+            Assert.IsTrue(BenchmarkRecommender.SummarizeValidation(GraphicsProfileId.MacBookNeoOptimized, 30, goodRun, criteria).passed);
+            var badSummary = BenchmarkRecommender.SummarizeValidation(GraphicsProfileId.MacBookNeoOptimized, 30, badRun, criteria);
+            Assert.IsFalse(badSummary.passed);
+            string reason;
+            Assert.IsFalse(BenchmarkRecommender.ValidationPassed(badSummary, out reason));
+            StringAssert.Contains("missed", reason);
+        }
+
+        [Test]
+        public void Validation_WithGpuTiming_UsesRelaxedHeadroom()
+        {
+            // 84 % of budget: fails the 78 % measurement limit, passes the relaxed 85 % validation limit (passive cooling).
+            var run = Run(GraphicsProfileId.MacBookNeoOptimized, 28.1);
+            var criteria = new RecommendationCriteria { passivelyCooled = true };
+            Assert.IsFalse(BenchmarkRecommender.Summarize(GraphicsProfileId.MacBookNeoOptimized, 30, new[] { run }, criteria).passed);
+            Assert.IsTrue(BenchmarkRecommender.SummarizeValidation(GraphicsProfileId.MacBookNeoOptimized, 30, run, criteria).passed);
+        }
+
         // ------------------------------------------------------------- hardware
 
         [Test]
