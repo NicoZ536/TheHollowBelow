@@ -43,6 +43,9 @@ namespace HollowBelow.Rendering
         [Tooltip("Default material for VolumetricBeam components (shader HollowBelow/VolumetricBeam).")]
         public Material volumetricBeamMaterial;
 
+        [Tooltip("Materials that keep shader_feature variants alive for materials created at runtime (benchmark). Filled by the setup wizard.")]
+        public Material[] shaderVariantKeepAlive;
+
         public static RenderingConfig Load()
         {
             var config = Resources.Load<RenderingConfig>(ResourceName);

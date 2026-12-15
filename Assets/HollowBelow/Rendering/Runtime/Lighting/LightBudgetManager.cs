@@ -75,7 +75,7 @@ namespace HollowBelow.Rendering
             foreach (var l in lights)
             {
                 if (l.type != LightType.Spot && l.type != LightType.Point && l.type != LightType.Directional) continue;
-                if (l.lightmapBakeType == LightmapBakeType.Baked) continue;
+                if (IsFullyBaked(l)) continue;
                 m_Lights.Add(l);
                 if (!m_AuthoredShadows.ContainsKey(l)) m_AuthoredShadows[l] = l.shadows;
             }
@@ -84,12 +84,22 @@ namespace HollowBelow.Rendering
             foreach (var m in ManagedLight.s_All)
             {
                 var l = m.Light;
-                if (l != null && !m_Lights.Contains(l) && l.lightmapBakeType != LightmapBakeType.Baked)
+                if (l != null && !m_Lights.Contains(l) && !IsFullyBaked(l))
                 {
                     m_Lights.Add(l);
                     if (!m_AuthoredShadows.ContainsKey(l)) m_AuthoredShadows[l] = l.shadows;
                 }
             }
+        }
+
+        /// <summary>
+        /// Baked-only lights contribute nothing at runtime. (Light.lightmapBakeType is editor-only;
+        /// players must use the baking output.)
+        /// </summary>
+        static bool IsFullyBaked(Light l)
+        {
+            var output = l.bakingOutput;
+            return output.isBaked && output.lightmapBakeType == LightmapBakeType.Baked;
         }
 
         void Evaluate(Camera cam, GraphicsSettingsData s, float dt)
