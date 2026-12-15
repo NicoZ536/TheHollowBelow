@@ -3,6 +3,7 @@ using HollowBelow.Contracts.Coupling;
 using HollowBelow.Contracts.Flow;
 using HollowBelow.Contracts.Perception;
 using HollowBelow.Contracts.Puzzles;
+using HollowBelow.Contracts.Story;
 using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.Testing;
 using HollowBelow.Contracts.World;
@@ -137,6 +138,32 @@ namespace HollowBelow.Contracts.Tests
             Assert.That(flags, Is.Empty);
             Assert.That(grids, Is.EqualTo(new[] { "grid.z3_main" }));
             Assert.That(layout.TryGetLock("door.unknown", out _, out _, out _), Is.False);
+        }
+    
+        [Test]
+        public void ContentAndAnalysisEvents_NormalizeInput()
+        {
+            var view = new ContentViewRequested(null, ContentKind.Recording, null);
+            Assert.That(view.ContentId, Is.Empty);
+            Assert.That(view.SourceItemId, Is.Empty);
+            var analysis = new AudioAnalysisChanged("puzzle.z4_tape", "vo.osei_01", 0.5f, AudioFilterBand.Notch, true, 2f);
+            Assert.That(analysis.Clarity01, Is.EqualTo(1f));
+        }
+    
+        [Test]
+        public void FakeEnemySpawnMarkers_FiltersByZone()
+        {
+            var markers = new FakeEnemySpawnMarkers();
+            markers.Add(new EnemySpawnMarker("spawn.z2_listener_1", EnemyIds.Listener, ZoneIds.Level1, new Vector3(1f, 0f, 2f), Quaternion.identity, "route.z2_canteen"));
+            markers.Add(new EnemySpawnMarker("spawn.z3_watcher_1", EnemyIds.Watcher, ZoneIds.Clinical, new Vector3(0f, 0f, 0f), Quaternion.identity, null));
+            markers.AddRoute("route.z2_canteen", new Vector3(0f, 0f, 0f), new Vector3(5f, 0f, 0f));
+            var found = new List<EnemySpawnMarker>();
+            var route = new List<Vector3>();
+
+            Assert.That(markers.GetMarkers(ZoneIds.Level1, found), Is.EqualTo(1));
+            Assert.That(found[0].ArchetypeId, Is.EqualTo(EnemyIds.Listener));
+            Assert.That(markers.GetPatrolRoute(found[0].PatrolRouteId, route), Is.EqualTo(2));
+            Assert.That(markers.GetPatrolRoute("route.unknown", route), Is.EqualTo(0));
         }
     }
 }

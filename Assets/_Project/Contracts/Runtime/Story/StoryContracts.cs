@@ -77,4 +77,31 @@ namespace HollowBelow.Contracts.Story
 
         public string ChapterId { get; }
     }
+
+    public enum ContentKind
+    {
+        Document = 0,
+        Recording = 1
+    }
+
+    /// <summary>
+    /// Published by gameplay-ai when the player opens a document/recording (journal, world pickup, item "read/play").
+    /// story-audio shows the reader view or plays the recording (#92). Content ids: "doc.*" / "vo.*".
+    /// </summary>
+    public readonly struct ContentViewRequested
+    {
+        public ContentViewRequested(string contentId, ContentKind kind, string sourceItemId)
+        {
+            ContentId = contentId ?? string.Empty;
+            Kind = kind;
+            SourceItemId = sourceItemId ?? string.Empty;
+        }
+
+        public string ContentId { get; }
+
+        public ContentKind Kind { get; }
+
+        /// <summary>Inventory item that triggered the view; empty when opened from the world.</summary>
+        public string SourceItemId { get; }
+    }
 }

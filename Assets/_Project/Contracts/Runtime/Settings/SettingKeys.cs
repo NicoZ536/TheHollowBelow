@@ -65,6 +65,15 @@ namespace HollowBelow.Contracts.Settings
         public const string Brightness = "gfx.brightness";                  // float 0.5..1.5 (display calibration)
         public const string FilmGrain = "gfx.film_grain";                   // bool
         public const string FieldOfView = "gfx.field_of_view";              // float 60..100 (owner of behaviour: gameplay-ai camera)
+        public const string MotionBlur = "gfx.motion_blur";                 // bool (also forced off by a11y.reduce_motion)
+        public const string CustomEnabled = "gfx.custom_enabled";           // bool: per-feature values below override the tier
+        public const string ShadowQuality = "gfx.shadow_quality";           // int 0..3 Low..Ultra
+        public const string Ssao = "gfx.ssao";                              // int 0..3 Off, Low, Medium, High
+        public const string Volumetrics = "gfx.volumetrics";                // int 0..3 Off, Low, Medium, High
+        public const string ContactShadows = "gfx.contact_shadows";         // bool
+        public const string TextureQuality = "gfx.texture_quality";         // int 0..2 (mip limit / streaming budget)
+        public const string Particles = "gfx.particles";                    // int 0..2 (50/100/150 %)
+        public const string CalibrationFingerprint = "gfx.calibration_fingerprint"; // string: hardware fingerprint of last calibration
 
         // ---- Audio (owner: story-audio) ----
         public const string MasterVolume = "audio.master_volume";
@@ -117,6 +126,15 @@ namespace HollowBelow.Contracts.Settings
             Float(Brightness, 1f, 0.5f, 1.5f, "rendering-performance"),
             Bool(FilmGrain, true, "rendering-performance"),
             Float(FieldOfView, 70f, 60f, 100f, "gameplay-ai"),
+            Bool(MotionBlur, false, "rendering-performance"),
+            Bool(CustomEnabled, false, "rendering-performance"),
+            Int(ShadowQuality, 1, 0, 3, "rendering-performance"),
+            Int(Ssao, 1, 0, 3, "rendering-performance"),
+            Int(Volumetrics, 1, 0, 3, "rendering-performance"),
+            Bool(ContactShadows, true, "rendering-performance"),
+            Int(TextureQuality, 1, 0, 2, "rendering-performance"),
+            Int(Particles, 1, 0, 2, "rendering-performance"),
+            Str(CalibrationFingerprint, string.Empty, "rendering-performance"),
 
             Float(MasterVolume, 1f, 0f, 1f, "story-audio"),
             Float(MusicVolume, 0.8f, 0f, 1f, "story-audio"),

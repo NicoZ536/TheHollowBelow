@@ -25,7 +25,7 @@ Jede Entscheidung – technisch, gestalterisch, inhaltlich – wird gegen diese 
 | Punkt | Festlegung |
 |-------|-----------|
 | Referenzgerät | **Apple MacBook Neo** – A18 Pro (6-Core CPU, 5-Core GPU), 8 GB Unified Memory, 13" Display 2408×1506 |
-| Plattform | macOS, nativ Apple Silicon (arm64), Grafik-API ausschließlich **Metal** |
+| Plattform | **Referenz:** macOS, nativ Apple Silicon (arm64), Metal. **Zweitplattform ab M2:** Windows x64, Direct3D 12 (ADR-031) |
 | Engine | **Unity 6.3 LTS (6000.3.30f1)** + **Universal Render Pipeline (URP 17.3)**. HDRP ist ausgeschlossen. |
 | Verbindliches Ziel | **≥ 30 FPS** (≤ 33,3 ms/Frame) in allen Spielsituationen auf dem MacBook Neo, Quality-Tier „Medium“ |
 | Planungsziel | 40–45 FPS (≈ 22–25 ms) in normalen Situationen als Reserve |
@@ -69,7 +69,7 @@ Jede Entscheidung – technisch, gestalterisch, inhaltlich – wird gegen diese 
 | Barrierefreiheit | GDD §10 |
 
 Was **nicht** im Umfang ist: Multiplayer, Online-Funktionen, Telemetrie, Mikrotransaktionen, Schusswaffen, prozedurale
-Level, VR, andere Plattformen als macOS (Windows-Build ist technisch möglich, aber kein Ziel).
+Level, VR, Konsolen und mobile Plattformen. Windows ist Zweitplattform ab M2 (ADR-031).
 
 ## 7. Arbeitsrealität und Ehrlichkeitsregel
 
