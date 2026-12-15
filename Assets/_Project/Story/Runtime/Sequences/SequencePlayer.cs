@@ -811,7 +811,11 @@ namespace HollowBelow.Story
 
         private void OnSequenceEntered(DialogueSequence sequence)
         {
-            _state?.MarkPlayed(sequence.Id);
+            // Bark pool members are never "once only": do not fill the save with their played flags.
+            if (sequence.Get("pool") == null)
+            {
+                _state?.MarkPlayed(sequence.Id);
+            }
             if (sequence.LocksInput && _inputLockToken == null)
             {
                 if (_inputLock == null)

@@ -14,6 +14,8 @@ namespace HollowBelow.Story
     /// "story" through <see cref="ISaveService"/> and publishes <see cref="StoryFlagChanged"/> for every flag change
     /// (script SET, document effects, other systems, and differences after loading a save).
     /// Played sequences are tracked as flags "flag.played.&lt;name&gt;" ("seq.ch02_canteen" → "flag.played.ch02_canteen").
+    /// Also owns the current chapter (<c>Contracts.Ids.ChapterIds</c>, saved in the same section under key "chapter") and
+    /// publishes <see cref="ChapterChanged"/>.
     /// </summary>
     public sealed class StoryStateService : IStoryState, ISaveable, IInitializable, IDisposable
     {
@@ -21,6 +23,7 @@ namespace HollowBelow.Story
         public const string PlayedFlagPrefix = "flag.played.";
 
         private const string SequencePrefix = "seq.";
+        private const string ChapterKey = "chapter";
 
         private readonly IServiceRegistry _services;
         private readonly IEventBus _eventBus;
@@ -29,6 +32,7 @@ namespace HollowBelow.Story
         private readonly List<string> _changedBuffer = new List<string>();
         private ISaveService _saveService;
         private bool _restoring;
+        private string _chapterId = string.Empty;
 
         public StoryStateService(IServiceRegistry services, IEventBus eventBus)
         {
@@ -44,6 +48,9 @@ namespace HollowBelow.Story
         public string SaveKey => StoryState.SectionKey;
 
         public int SaveVersion => StoryState.CurrentVersion;
+
+        /// <summary>Current chapter id ("chapter.*"), empty before the first chapter started.</summary>
+        public string CurrentChapterId => _chapterId;
 
         public void Initialize()
         {
@@ -168,7 +175,38 @@ namespace HollowBelow.Story
             }
         }
 
-        public void Capture(ISaveWriter writer) => State.Capture(writer);
+        /// <summary>
+        /// Sets the current chapter and publishes <see cref="ChapterChanged"/> when it differs. Invalid ids are rejected.
+        /// Normally driven by <see cref="StoryDirector"/> from the @chapter metadata of started sequences.
+        /// </summary>
+        public bool SetChapter(string chapterId)
+        {
+            if (!HollowScriptParser.IsId(chapterId, "chapter"))
+            {
+                Log.Error(StoryLog.Channel, "SetChapter: invalid chapter id '" + chapterId + "'.");
+                return false;
+            }
+
+            if (string.Equals(_chapterId, chapterId, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            string previous = _chapterId;
+            _chapterId = chapterId;
+            Log.Info(StoryLog.Channel, "Chapter " + chapterId + " started.");
+            _eventBus.Publish(new ChapterChanged(previous, chapterId));
+            return true;
+        }
+
+        public void Capture(ISaveWriter writer)
+        {
+            State.Capture(writer);
+            if (_chapterId.Length > 0)
+            {
+                writer.WriteString(ChapterKey, _chapterId);
+            }
+        }
 
         /// <summary>Restores the domain state and publishes <see cref="StoryFlagChanged"/> for every flag that differs afterwards.</summary>
         public void Restore(ISaveReader reader)
@@ -215,6 +253,19 @@ namespace HollowBelow.Story
 
             _changedBuffer.Clear();
             _flagsBeforeRestore.Clear();
+
+            string chapter = string.Empty;
+            if (reader != null && reader.Version > 0 && reader.TryGetString(ChapterKey, out string stored) && HollowScriptParser.IsId(stored, "chapter"))
+            {
+                chapter = stored;
+            }
+
+            if (!string.Equals(chapter, _chapterId, StringComparison.Ordinal))
+            {
+                string previous = _chapterId;
+                _chapterId = chapter;
+                _eventBus.Publish(new ChapterChanged(previous, chapter));
+            }
         }
 
         private void OnFlagChanged(string flagId, bool value)

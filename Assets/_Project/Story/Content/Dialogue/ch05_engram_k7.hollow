@@ -1,0 +1,387 @@
+# THE HOLLOW BELOW – CH05 "Engram K-7" (memory: Lindenstrasse 14 / Aldane lab 2020 / Teo's chapel; return to l3)
+# Owner: story-audio. Canon: STORY_BIBLE §6.2 (CH05), §12.1 and §12.4 (verbatim), LEVEL_NARRATIVE_BEATS.md (CH05).
+# Also holds the seven Orlik fragments (seq.orlik_fragment_1..7), which together give the full §12.1 call in order.
+# Motif rule (VOICE_AND_DIALOGUE_GUIDE §4): quoted recordings stay "Not this one." in German; spoken live -> "Der nicht."
+# Memory channel: MARTA and the TV sound as if in the room; DISPATCHER keeps the phone-handset colour.
+@chapter CH05
+
+# ---------------------------------------------------------------------------------------------
+# Beat 1 – The burning flat. Ada's (court) version of the call: dropout present, voice in the hallway.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch05_fire_call
+@context K-7 memory, Lindenstrasse 14, second floor, 09.11.2017, 21:13. Ada stands in Marta Seidel's burning flat; the call plays live around her. Text is STORY_BIBLE §12.1 verbatim, but this is Ada's contaminated copy: the codec dropout swallows "Only the television." (only "...vision" survives) and the contestant's "Not this one." comes from the HALLWAY behind Ada, close, like a man, not from the TV in the living room. Player can walk. Continues into seq.ch05_fire_ada.
+@channel memory
+@priority critical
+@interruptible false
+@trigger trigger.mem_fire_enter
+
+MUSIC silence
+SFX sfx.k7.fire_flat_establish
+SFX sfx.k7.tv_quiz_audience_swell
+WAIT 2.0
+DISPATCHER sub.ch05_fire_call_001 (phone handset, calm, routine): Emergency services, what's the address?
+de: Notrufzentrale, wie lautet die Adresse?
+MARTA sub.ch05_fire_call_002 (71, frightened, polite): Lindenstrasse fourteen, second floor. There's smoke, it's — it's in the bedroom. I think it's the blanket.
+de: Lindenstraße vierzehn, zweiter Stock. Da ist Rauch, er ist — er ist im Schlafzimmer. Ich glaube, es ist die Decke.
+DISPATCHER sub.ch05_fire_call_003: Can you leave the flat?
+de: Können Sie die Wohnung verlassen?
+MARTA sub.ch05_fire_call_004: The door is warm. I don't want to open — is it right to open it?
+de: Die Tür ist warm. Ich will nicht aufmachen — ist es richtig, sie aufzumachen?
+DISPATCHER sub.ch05_fire_call_005: Don't open it. Go to a window. Is anyone else with you?
+de: Nicht öffnen. Gehen Sie an ein Fenster. Ist noch jemand bei Ihnen?
+MARTA sub.ch05_fire_call_006: No. No, I'm alone.
+de: Nein. Nein, ich bin allein.
+SFX sfx.k7.codec_dropout
+MARTA sub.ch05_fire_call_007 (inside the codec dropout, only the tail survives): [unintelligible] …vision
+de: [unverständlich] …vision
+TV_CONTESTANT sub.ch05_fire_call_008 (NOT from the TV: from the hallway behind Ada, close, a man's weight in it): Not this one. Not this one.
+de: Not this one. Not this one.
+TV_HOST sub.ch05_fire_call_009 (from the TV in the living room, mono, cheerful): Not that one? Well, the audience seems to think—
+de: Die nicht? Tja, das Publikum scheint zu meinen—
+SFX sfx.k7.tv_studio_laughter
+MARTA sub.ch05_fire_call_010 (coughing): I'm sorry, I can't— it's very loud.
+de: Entschuldigung, ich kann nicht— es ist sehr laut.
+DISPATCHER sub.ch05_fire_call_011: The fire service is two minutes away, Marta. Stay on the line with me.
+de: Die Feuerwehr ist in zwei Minuten da, Marta. Bleiben Sie bei mir am Telefon.
+MARTA sub.ch05_fire_call_012: I'm sorry. I'm so sorry about the noise.
+de: Entschuldigung. Es tut mir so leid wegen des Lärms.
+GOTO seq.ch05_fire_ada
+
+=== seq.ch05_fire_ada
+@context Same memory, right after the call. Ada's own reaction: whispered, protocol voice, then failing. She has played this call hundreds of times but never stood in it. She knows the floor plan by heart and the voice is in the wrong place. First "wrong label" moment of the act.
+@channel inner
+@priority high
+@interruptible false
+
+ADA sub.ch05_fire_ada_001 (whispered): Television. Living room. Four metres. Left.
+de: Fernseher. Wohnzimmer. Vier Meter. Links.
+ADA sub.ch05_fire_ada_002: Voice. Hallway. Behind me. Two metres. Male.
+de: Stimme. Flur. Hinter mir. Zwei Meter. Männlich.
+ADA sub.ch05_fire_ada_003 (faster, correcting): No. The set's in the living room. I've seen the floor plan. Forty times.
+de: Nein. Der Apparat steht im Wohnzimmer. Ich kenne den Grundriss. Vierzigmal gesehen.
+ADA sub.ch05_fire_ada_004: So why is it in the hallway.
+de: Warum ist es dann im Flur.
+WAIT 1.5
+ADA sub.ch05_fire_ada_005 (to Marta, who can't hear her): Don't apologise. You never stop apologising.
+de: Entschuldigen Sie sich nicht. Sie hören nie auf, sich zu entschuldigen.
+WAIT 1.0
+ADA sub.ch05_fire_ada_006 (quiet): I was never in this flat. I've been here every night for nine years.
+de: Ich war nie in dieser Wohnung. Ich war jede Nacht hier, neun Jahre lang.
+STRESS 0.2
+
+# ---------------------------------------------------------------------------------------------
+# Beat 2 – The voice wanders. Contaminated memory; the voice becomes "his" voice.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch05_fire_hallway
+@context Ada follows the voice into the hallway. With each repetition it moves one door further away and drops in pitch, roughening from a quiz contestant towards the man she "identified". At the end of the hallway: three identical doors (Doors of Fortune), the quiz jingle slowed and detuned. The last "Not this one." comes from right behind her in her own voice: Teo inside K-7, guiding. The middle door leads to the lab 2020.
+@channel memory
+@priority critical
+@interruptible false
+@trigger trigger.mem_fire_hallway
+
+SFX sfx.k7.voice_moves_away
+TV_CONTESTANT sub.ch05_hallway_001 (further down the hallway, a little lower, rougher): Not this one.
+de: Not this one.
+ADA sub.ch05_hallway_002 (whispered): Moving. Away. Door to door.
+de: Bewegt sich. Weg. Von Tür zu Tür.
+TV_CONTESTANT sub.ch05_hallway_003 (behind a door, lower again, almost another man): Not this one.
+de: Not this one.
+ADA sub.ch05_hallway_004 (whispered, fast): Formant's dropping. That's not his voice. It's turning into his voice.
+de: Der Formant sinkt. Das ist nicht seine Stimme. Es wird gerade seine Stimme.
+ADA sub.ch05_hallway_005 (barely): That's the version I gave them.
+de: Das ist die Version, die ich ihnen gegeben habe.
+SFX mus.motif.doors_jingle_slowed
+ADA sub.ch05_hallway_006 (dry, breath not steady): Three doors. Of course there are three doors.
+de: Drei Türen. Natürlich sind es drei Türen.
+WAIT 2.0
+VOX_TEO sub.ch05_hallway_007 (Ada's voice, right behind her, gentle): Not this one.
+de: Der nicht.
+ADA sub.ch05_hallway_008 (whispered, turning): Teo?
+de: Teo?
+VOX_TEO sub.ch05_hallway_009: Not that one either. The middle one. The middle's where they kept you.
+de: Die auch nicht. Die mittlere. In der mittleren haben sie dich aufbewahrt.
+SFX sfx.k7.door_open_into_lab
+DISTORT reality_glitch 0.5 3
+
+# ---------------------------------------------------------------------------------------------
+# Beat 3 – Lab 2020, session 8. Contains STORY_BIBLE §12.4 verbatim.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch05_lab_2020
+@context Memory: Aldane lab, Velde, 23.11.2020, session 8. Ada (2020) sits in the blue chair under the MEG helmet: polite, a bit nervous, describing the call with her eyes closed. Saal and Osei behind glass. The talkback is OFF for the key exchange (§12.4 verbatim): 2020-Ada never heard it; present Ada hears it now. Present Ada's lines are whispered. She concludes they USED her memory; she does not yet grasp they CHANGED it. 2020-Ada's last line shows the write taking (raised certainty); present Ada hears only agreement. Do not signal the irony in performance.
+@channel memory
+@priority critical
+@interruptible false
+@trigger trigger.mem_lab_enter
+
+SFX sfx.lab2020.hvac_hush
+SFX sfx.lab2020.talkback_on
+SAAL sub.ch05_lab_001 (over the talkback, warm, unhurried): Whenever you're ready, Ms Kessler. From wherever it starts for you.
+de: Wann immer Sie so weit sind, Frau Kessler. Von da, wo es für Sie anfängt.
+ADA sub.ch05_lab_002 (2020, in the chair, polite, a little nervous): Is it all right if I close my eyes? It's easier with my eyes closed.
+de: Ist es in Ordnung, wenn ich die Augen zumache? Mit geschlossenen Augen geht es leichter.
+SAAL sub.ch05_lab_003: Of course.
+de: Natürlich.
+ADA sub.ch05_lab_004 (2020): It starts with the stairs. Sorry. No, that's after. It starts with the call.
+de: Es fängt mit der Treppe an. Entschuldigung. Nein, das kommt danach. Es fängt mit dem Anruf an.
+ADA sub.ch05_lab_005 (present, whispered): I remember saying that. I never heard what they said back.
+de: Ich weiß noch, dass ich das gesagt habe. Was sie darauf gesagt haben, hab ich nie gehört.
+SFX sfx.lab2020.talkback_off
+OSEI sub.ch05_lab_006 (behind glass, low, professional): Trace is clean. K-7's stable.
+de: Spur ist sauber. K-7 ist stabil.
+SAAL sub.ch05_lab_007 (behind glass): Raise confidence on the K-7 trace. Let's see if it takes on the source.
+de: Konfidenz auf der K-7-Spur erhöhen. Mal sehen, ob es bei der Quelle anschlägt.
+OSEI sub.ch05_lab_008: Henrike, she didn't consent to a write.
+de: Henrike, sie hat keinem Schreibvorgang zugestimmt.
+SAAL sub.ch05_lab_009: She consented to a recall study. Recall is a write, Malik. Every time.
+de: Sie hat einer Abrufstudie zugestimmt. Abrufen ist Schreiben, Malik. Jedes Mal.
+BEAT beat.ch05_k7
+WAIT 1.5
+ADA sub.ch05_lab_010 (present, whispered): Talkback was off. I couldn't hear this. I'm hearing it now.
+de: Die Gegensprechanlage war aus. Ich konnte das nicht hören. Jetzt höre ich es.
+ADA sub.ch05_lab_011 (present): Raise confidence. On a trace. Like a gain knob.
+de: Konfidenz erhöhen. Auf einer Spur. Wie an einem Gain-Regler.
+SFX sfx.lab2020.neuromod_whine
+ADA sub.ch05_lab_012 (2020, eyes closed, puzzled): Sorry — did somebody say my name?
+de: Entschuldigung — hat jemand meinen Namen gesagt?
+SFX sfx.lab2020.talkback_on
+SAAL sub.ch05_lab_013 (kind): Just the equipment. Again, please. From the beginning.
+de: Nur die Geräte. Noch einmal, bitte. Von vorn.
+ADA sub.ch05_lab_014 (2020, steadier now, a firmness she doesn't notice): The voice in the background is his. I'm sure of that. I've always been sure of that.
+de: Die Stimme im Hintergrund ist seine. Da bin ich mir sicher. Da war ich mir immer sicher.
+ADA sub.ch05_lab_015 (present, whispered, simply agreeing): Yes. I was.
+de: Ja. War ich.
+WAIT 1.5
+ADA sub.ch05_lab_016 (present): They took it. My worst night. They took it and made a test tone out of it.
+de: Sie haben sie genommen. Meine schlimmste Nacht. Sie haben sie genommen und einen Testton daraus gemacht.
+ADA sub.ch05_lab_017: "Takes on the source." Which source?
+de: „Ob es bei der Quelle anschlägt.“ Welche Quelle?
+SFX sfx.k7.memory_dissolve
+DISTORT flashback 0.5 3
+
+# ---------------------------------------------------------------------------------------------
+# Beat 4 – Teo's chapel. Black screen, navigation by ear (set piece sp_ch05_chapel_blind).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch05_chapel_teo
+@context Teo's memory: a village chapel, an evening in 2021, before Aldane changed him. SCREEN STAYS BLACK for the whole section (sp_ch05_chapel_blind). The player walks by ear to the piano. Fixed landmarks: the repeated wrong A at the piano (gameplay repeats the one-shot sfx.chapel.piano_a_wrong every few seconds until the piano trigger), pews creaking along the aisle, a ticking radiator on the left wall. Teo, in his OWN voice (tenor, 29, quick, laughing, Norwegian-Danish lilt), talks to whoever is in the chapel with him; inside K-7 that is Ada. Warm, funny, never eerie. WAITs give the player room to walk.
+@channel memory
+@priority high
+@interruptible false
+@trigger trigger.mem_chapel_enter
+
+MUSIC silence
+SFX sfx.chapel.door_close_stone
+SFX sfx.chapel.piano_a_wrong
+WAIT 2.0
+TEO sub.ch05_chapel_001 (across the chapel, at the piano, cheerful): Don't put the lights on. Honestly. You hear better in the dark. Everybody does.
+de: Mach kein Licht. Ehrlich. Im Dunkeln hört man besser. Alle.
+TEO sub.ch05_chapel_002: Follow the A. It's the wrong one. Wrong notes are the easiest to find.
+de: Geh dem A nach. Das ist das falsche. Falsche Töne findet man am leichtesten.
+SFX sfx.chapel.piano_a_wrong
+WAIT 4.0
+SFX sfx.chapel.pew_creak
+TEO sub.ch05_chapel_003 (laughing): That's the pews. They creak in E flat. All of them. I think it's a Lutheran thing.
+de: Das sind die Bänke. Die knarren in Es. Alle. Ich glaube, das ist was Lutherisches.
+WAIT 4.0
+SFX sfx.chapel.radiator_tick
+TEO sub.ch05_chapel_004: Radiator's on your left. Ticks like an old man counting coins. Keep him on your left.
+de: Die Heizung ist links von dir. Tickt wie ein alter Mann, der Münzen zählt. Lass ihn links liegen.
+SFX sfx.chapel.piano_a_wrong
+WAIT 5.0
+SFX sfx.chapel.piano_fifth_beating
+TEO sub.ch05_chapel_005: Hear the wobble? Wah, wah, wah. That's two strings arguing.
+de: Hörst du das Wabern? Wa, wa, wa. Da streiten sich zwei Saiten.
+TEO sub.ch05_chapel_006: I don't make them stop. I make them argue slower. Then slower. Then they're friends.
+de: Ich bring sie nicht zum Schweigen. Ich bring sie dazu, langsamer zu streiten. Noch langsamer. Dann sind sie Freunde.
+SFX sfx.chapel.piano_a_wrong
+WAIT 5.0
+TEO sub.ch05_chapel_007 (closer now): Warmer. You're getting warmer. Is that a cooking word or a game word? Both. Good.
+de: Wärmer. Du wirst wärmer. Ist das ein Kochwort oder ein Spielwort? Beides. Gut.
+
+=== seq.ch05_chapel_piano
+@context Still black. The player reaches the piano. Teo tunes the last string; the beating slows to nothing. The silence after it is the point: room tone, "two things exactly where they are". Seeds the ROOM TONE ending. Ada speaks once, calm, the only unguarded moment in the chapter.
+@channel memory
+@priority high
+@interruptible false
+@trigger trigger.mem_chapel_piano
+
+SFX sfx.chapel.tuning_hammer_turn
+TEO sub.ch05_chapel_008 (right beside her, concentrating): Shh. Last one. This is the good bit.
+de: Pst. Die letzte. Jetzt kommt das Schöne.
+SFX sfx.chapel.beating_slows_to_unison
+WAIT 4.0
+TEO sub.ch05_chapel_009 (almost whispering): There. Hear that?
+de: Da. Hörst du das?
+WAIT 2.0
+ADA sub.ch05_chapel_010 (quiet, unguarded): Nothing.
+de: Nichts.
+TEO sub.ch05_chapel_011 (as if he heard her, delighted): People say nothing. It isn't nothing. It's the room. Being a room.
+de: Die Leute sagen nichts. Es ist nicht nichts. Das ist der Raum. Wie er einfach Raum ist.
+TEO sub.ch05_chapel_012: Two things, exactly where they are. Best sound there is.
+de: Zwei Dinge, genau da, wo sie sind. Das schönste Geräusch, das es gibt.
+WAIT 2.0
+TEO sub.ch05_chapel_013 (easy): You can put the lights on now. Or don't. I'd stay like this.
+de: Du kannst jetzt Licht machen. Oder nicht. Ich würde so bleiben.
+WAIT 2.0
+SFX sfx.k7.memory_dissolve
+DISTORT flashback 0.6 3
+
+# ---------------------------------------------------------------------------------------------
+# Beat 5 – Back in the recall booth. From here on Ada's labels are sometimes wrong.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch05_return
+@context Back in the recall booth (l3_recall_booth). Ada comes out of the memory shaking but functional. The booth printer pushes out the K-7 stimulus sheet (doc.ch05_k7_stimulus_sheet). She understands they USED her memory on eleven people; she still believes her certainty was her own. Teo over the talkback, gentle and darkly funny without knowing it. One phantom: her label is wrong for the first time and she knows it. Lotte follows on the radio (seq.ch05_return_lotte).
+@channel world
+@priority high
+@trigger trigger.l3_recall_return
+
+SFX sfx.booth.helmet_lift
+ADA sub.ch05_return_001 (breathing, counting): Four. Five. Six. ...Okay.
+de: Vier. Fünf. Sechs. ... Okay.
+SFX sfx.booth.printer_feed
+ADA sub.ch05_return_002 (reading the printout): Stimulus sheet K-7. Source: REF-KESSLER-A. Session four.
+de: Stimulusblatt K-7. Quelle: REF-KESSLER-A. Sitzung vier.
+ADA sub.ch05_return_003: Recipients: zero one to eleven.
+de: Empfänger: null eins bis elf.
+WAIT 1.5
+ADA sub.ch05_return_004 (quiet): They're not dreaming about a fire. They're dreaming my fire.
+de: Die träumen nicht von irgendeinem Feuer. Die träumen mein Feuer.
+ADA sub.ch05_return_005: Eleven people apologising to Pavel. With my sorry.
+de: Elf Menschen entschuldigen sich bei Pavel. Mit meiner Entschuldigung.
+SFX sfx.booth.talkback_pop
+VOX_TEO sub.ch05_return_006 (soft): Now you know where I got the stairs.
+de: Jetzt weißt du, wo ich die Treppe herhabe.
+ADA sub.ch05_return_007: You've been living in my worst night.
+de: Du hast in meiner schlimmsten Nacht gewohnt.
+VOX_TEO sub.ch05_return_008 (sincere, trying to comfort): It's not so bad. There's a quiz show.
+de: Ist gar nicht so schlimm. Da läuft eine Quizshow.
+WAIT 2.0
+SFX sfx.phantom.footsteps_behind_close
+ADA sub.ch05_return_009 (whispered, sharp): Footsteps. Behind. Three metres—
+de: Schritte. Hinten. Drei Meter—
+WAIT 1.5
+ADA sub.ch05_return_010 (quieter): No. Nothing behind. ...Nothing.
+de: Nein. Hinten ist nichts. ... Nichts.
+ADA sub.ch05_return_011 (dry, not amused): Wonderful. Now I'm doing it.
+de: Wunderbar. Jetzt fang ich auch damit an.
+AUTOSAVE save.ch05_return
+GOTO seq.ch05_return_lotte
+
+=== seq.ch05_return_lotte
+@context Directly after seq.ch05_return. Lotte breaks through on channel 1 (the booth's shielding is open again). Pays off the CH04 click code. Lotte hears that Ada has been crying and lets her lie about it. Points her down to level four.
+@channel radio
+@priority high
+
+SFX sfx.player.radio_squelch
+LOTTE sub.ch05_return_012 (through static): —da? Ada. Forty minutes of nothing. Two clicks if—
+de: —da? Ada. Vierzig Minuten gar nichts. Zwei Klicks, wenn—
+ADA sub.ch05_return_013: I'm here. I was busy.
+de: Ich bin da. Ich war beschäftigt.
+LOTTE sub.ch05_return_014: You sound like you've been crying.
+de: Du klingst, als hättest du geweint.
+ADA sub.ch05_return_015: Dust.
+de: Staub.
+LOTTE sub.ch05_return_016 (a beat; letting it go): On a sealed level. Course. Come down to four when you can. There's a door I can't open from here.
+de: Auf einer versiegelten Ebene. Klar. Komm runter auf die Vier, wenn du kannst. Da ist eine Tür, die ich von hier aus nicht aufkriege.
+SFX sfx.player.radio_squelch
+
+# ---------------------------------------------------------------------------------------------
+# Orlik fragments 1–7 (pickup.orlik_tape_1..7). Local dispatcher log, 09.11.2017, 21:13:40–21:15:02.
+# Together, in order, they are the complete STORY_BIBLE §12.1 call. Each fragment 4–8 s.
+# Fragment 5 begins exactly where the court copy dropped out: "Only the television." is CLEAR here.
+# Audio: vo.orlik_fragment_<n> may be cut from one master take of the full call (same take as RECON).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.orlik_fragment_1
+@context Orlik fragment 1 of 7 (pickup.orlik_tape_1, l1_canteen, Lotte's dictaphone). 00:00–00:05 of the local log. Narrowband phone line, tape hiss, a fridge-like hum of the old dispatch room. About 5 s.
+@channel log
+@priority normal
+@repeat true
+
+SFX sfx.orlik.tape_in
+DISPATCHER sub.orlik_f1_001 (phone line, calm): Emergency services, what's the address?
+de: Notrufzentrale, wie lautet die Adresse?
+MARTA sub.orlik_f1_002 (frightened, polite): Lindenstrasse fourteen, second floor.
+de: Lindenstraße vierzehn, zweiter Stock.
+SFX sfx.orlik.tape_out
+
+=== seq.orlik_fragment_2
+@context Orlik fragment 2 of 7 (pickup.orlik_tape_2, l1_reception, microcassette). Continues Marta's first answer. About 5 s.
+@channel log
+@priority normal
+@repeat true
+
+SFX sfx.orlik.tape_in
+MARTA sub.orlik_f2_001 (rising, breath short): There's smoke, it's — it's in the bedroom. I think it's the blanket.
+de: Da ist Rauch, er ist — er ist im Schlafzimmer. Ich glaube, es ist die Decke.
+SFX sfx.orlik.tape_out
+
+=== seq.orlik_fragment_3
+@context Orlik fragment 3 of 7 (pickup.orlik_tape_3, S11, Benedikt's walkman). About 6 s.
+@channel log
+@priority normal
+@repeat true
+
+SFX sfx.orlik.tape_in
+DISPATCHER sub.orlik_f3_001 (phone line): Can you leave the flat?
+de: Können Sie die Wohnung verlassen?
+MARTA sub.orlik_f3_002 (hesitant, asking permission): The door is warm. I don't want to open — is it right to open it?
+de: Die Tür ist warm. Ich will nicht aufmachen — ist es richtig, sie aufzumachen?
+SFX sfx.orlik.tape_out
+
+=== seq.orlik_fragment_4
+@context Orlik fragment 4 of 7 (pickup.orlik_tape_4, l2_treatment, recall USB). Ends exactly where the court copy's codec dropout began. About 6 s.
+@channel log
+@priority normal
+@repeat true
+
+SFX sfx.orlik.tape_in
+DISPATCHER sub.orlik_f4_001 (phone line, firm and kind): Don't open it. Go to a window. Is anyone else with you?
+de: Nicht öffnen. Gehen Sie an ein Fenster. Ist noch jemand bei Ihnen?
+MARTA sub.orlik_f4_002: No. No, I'm alone.
+de: Nein. Nein, ich bin allein.
+SFX sfx.orlik.tape_out
+
+=== seq.orlik_fragment_5
+@context Orlik fragment 5 of 7 (pickup.orlik_tape_5, l3_server_hall, spare drive). The 1.8 s the court copy lost, then the TV. CLEAR, no dropout on this local recording: "Only the television." must be fully intelligible. The contestant is faint and clearly comes from the TV in Marta's room (same acoustic as the quiz bed). About 5 s.
+@channel log
+@priority normal
+@repeat true
+
+SFX sfx.orlik.tape_in
+MARTA sub.orlik_f5_001 (clear, plain, almost apologetic): Only the television.
+de: Nur der Fernseher.
+TV_CONTESTANT sub.orlik_f5_002 (background, faint, TV speaker): Not this one. Not this one.
+de: Not this one. Not this one.
+SFX sfx.orlik.tape_out
+
+=== seq.orlik_fragment_6
+@context Orlik fragment 6 of 7 (pickup.orlik_tape_6, l4_security_post, Rasmus Tell's spare handset memory). Quiz host and audience laughter, then Marta coughing. About 7 s.
+@channel log
+@priority normal
+@repeat true
+
+SFX sfx.orlik.tape_in
+TV_HOST sub.orlik_f6_001 (background, TV speaker, cheerful): Not that one? Well, the audience seems to think—
+de: Die nicht? Tja, das Publikum scheint zu meinen—
+SFX sfx.k7.tv_studio_laughter
+MARTA sub.orlik_f6_002 (coughing): I'm sorry, I can't— it's very loud.
+de: Entschuldigung, ich kann nicht— es ist sehr laut.
+SFX sfx.orlik.tape_out
+
+=== seq.orlik_fragment_7
+@context Orlik fragment 7 of 7 (pickup.orlik_tape_7, l4_brine_pool, cassette in a waterproof bag). End of the call. Slight water damage: a soft warble on the tape, words intact. About 7 s.
+@channel log
+@priority normal
+@repeat true
+
+SFX sfx.orlik.tape_in_warbled
+DISPATCHER sub.orlik_f7_001 (phone line, steady): The fire service is two minutes away, Marta. Stay on the line with me.
+de: Die Feuerwehr ist in zwei Minuten da, Marta. Bleiben Sie bei mir am Telefon.
+MARTA sub.orlik_f7_002 (small): I'm sorry. I'm so sorry about the noise.
+de: Entschuldigung. Es tut mir so leid wegen des Lärms.
+SFX sfx.orlik.tape_out
