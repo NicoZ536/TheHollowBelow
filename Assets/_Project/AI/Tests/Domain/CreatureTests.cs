@@ -1,8 +1,8 @@
 using HollowBelow.AI.Brain;
 using HollowBelow.AI.Creatures;
-using HollowBelow.Contracts.Perception;
 using NUnit.Framework;
-using UnityEngine;
+
+using HollowBelow.Gameplay;
 
 namespace HollowBelow.AI.Tests
 {
@@ -11,8 +11,8 @@ namespace HollowBelow.AI.Tests
         [Test]
         public void ListenerIsBlindToASilentLitPlayer()
         {
-            var s = new AIScenario(CreatureProfile.DefaultListener(), Vector3.zero, Vector3.forward);
-            s.Player.SetPosition(new Vector3(0, 0, 4));
+            var s = new AIScenario(CreatureProfile.DefaultListener(), Vec3.zero, Vec3.forward);
+            s.Player.SetPosition(new Vec3(0, 0, 4));
             s.Player.Signature.FlashlightOn = true;
             s.Player.Signature.FlashlightIntensity01 = 1f;
             s.Run(5f);
@@ -22,12 +22,12 @@ namespace HollowBelow.AI.Tests
         [Test]
         public void ListenerFreezesToListenBeforeMovingToASound()
         {
-            var s = new AIScenario(CreatureProfile.DefaultListener(), Vector3.zero, Vector3.forward);
-            s.Player.SetPosition(new Vector3(40, 0, 40));
-            s.Noise(new Vector3(0, 0, 9), 7f);
+            var s = new AIScenario(CreatureProfile.DefaultListener(), Vec3.zero, Vec3.forward);
+            s.Player.SetPosition(new Vec3(40, 0, 40));
+            s.Noise(new Vec3(0, 0, 9), 7f);
             s.Run(0.9f);
             Assert.That(((ListenerBehaviour)s.Brain.Behaviour).IsListening, Is.True);
-            Assert.That(s.Agent.Position, Is.EqualTo(Vector3.zero), "frozen while listening");
+            Assert.That(s.Agent.Position, Is.EqualTo(Vec3.zero), "frozen while listening");
             s.Run(6f);
             Assert.That(s.Agent.Position.z, Is.GreaterThan(2f), "then creeps towards the sound");
         }
@@ -35,13 +35,13 @@ namespace HollowBelow.AI.Tests
         [Test]
         public void ListenerDoesNotAttackAFrozenPlayerButLungesAtNoiseNearby()
         {
-            var s = new AIScenario(CreatureProfile.DefaultListener(), Vector3.zero, Vector3.forward);
-            s.Player.SetPosition(new Vector3(0, 0, 2.2f));
+            var s = new AIScenario(CreatureProfile.DefaultListener(), Vec3.zero, Vec3.forward);
+            s.Player.SetPosition(new Vec3(0, 0, 2.2f));
             s.Brain.Awareness.ForceDetect(s.Player.Signature.Position, 0f);
             s.Run(4f);
             Assert.That(s.Player.Vitals.Health, Is.EqualTo(100f), "silent player is not attacked");
 
-            s.Player.SetPosition(new Vector3(0, 0, 2.5f));
+            s.Player.SetPosition(new Vec3(0, 0, 2.5f));
             float hit = s.RunUntil(() => s.Player.Vitals.Health < 100f, 4f, () => s.Noise(s.Player.Signature.Position, 7f));
             Assert.That(hit, Is.GreaterThan(0f), "noisy player gets grabbed");
         }
@@ -49,43 +49,43 @@ namespace HollowBelow.AI.Tests
         [Test]
         public void ListenerChaseCollapsesWhenSoundsStop()
         {
-            var s = new AIScenario(CreatureProfile.DefaultListener(), Vector3.zero, Vector3.forward);
-            s.Player.SetPosition(new Vector3(0, 0, 3.5f));
-            s.Noise(new Vector3(0, 0, 3.5f), 16f, NoiseCategory.Sprint);
+            var s = new AIScenario(CreatureProfile.DefaultListener(), Vec3.zero, Vec3.forward);
+            s.Player.SetPosition(new Vec3(0, 0, 3.5f));
+            s.Noise(new Vec3(0, 0, 3.5f), 16f, NoiseKind.Sprint);
             s.Run(0.2f);
             Assert.That(s.Brain.State, Is.EqualTo(EnemyStateId.Chase).Or.EqualTo(EnemyStateId.Attack));
-            s.Player.SetPosition(new Vector3(30, 0, 30));
+            s.Player.SetPosition(new Vec3(30, 0, 30));
             Assert.That(s.RunUntil(() => s.Brain.State == EnemyStateId.Search, 8f), Is.GreaterThan(0f));
         }
 
         [Test]
         public void WatcherFreezesWhileObservedAndMovesWhenUnobserved()
         {
-            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vector3(0, 0, 12), Vector3.back);
+            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vec3(0, 0, 12), Vec3.back);
             s.World.Ambient = 0.6f; // lit corridor: the player can see it
-            s.Player.SetPosition(Vector3.zero);
-            s.Player.Look(Vector3.forward);
-            s.Brain.Awareness.ForceDetect(Vector3.zero, 0f);
+            s.Player.SetPosition(Vec3.zero);
+            s.Player.Look(Vec3.forward);
+            s.Brain.Awareness.ForceDetect(Vec3.zero, 0f);
             s.Run(0.3f);
-            Vector3 start = s.Agent.Position;
+            Vec3 start = s.Agent.Position;
             s.Run(4f);
             Assert.That(((WatcherBehaviour)s.Brain.Behaviour).IsFrozen, Is.True);
-            Assert.That(Vector3.Distance(start, s.Agent.Position), Is.LessThan(0.01f), "statue while watched");
+            Assert.That(Vec3.Distance(start, s.Agent.Position), Is.LessThan(0.01f), "statue while watched");
             Assert.That(s.StressReceived, Is.GreaterThan(0f), "being watched is stressful");
 
-            s.Player.Look(Vector3.back);
+            s.Player.Look(Vec3.back);
             s.Run(3f);
-            Assert.That(Vector3.Distance(start, s.Agent.Position), Is.GreaterThan(1f), "moves when unobserved");
+            Assert.That(Vec3.Distance(start, s.Agent.Position), Is.GreaterThan(1f), "moves when unobserved");
         }
 
         [Test]
         public void WatcherAttacksOnlyFromBehindThenRetreats()
         {
-            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vector3(0, 0, -10), Vector3.forward, new[] { new Vector3(0, 0, -30) });
+            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vec3(0, 0, -10), Vec3.forward, new[] { new Vec3(0, 0, -30) });
             s.World.Ambient = 0.6f;
-            s.Player.SetPosition(Vector3.zero);
-            s.Player.Look(Vector3.forward); // back turned to the watcher
-            s.Brain.Awareness.ForceDetect(Vector3.zero, 0f);
+            s.Player.SetPosition(Vec3.zero);
+            s.Player.Look(Vec3.forward); // back turned to the watcher
+            s.Brain.Awareness.ForceDetect(Vec3.zero, 0f);
             float hit = s.RunUntil(() => s.Player.Vitals.Health < 100f, 20f);
             Assert.That(hit, Is.GreaterThan(0f), "attacked from behind");
             Assert.That(s.RunUntil(() => s.Brain.State == EnemyStateId.Retreat, 3f), Is.GreaterThan(0f));
@@ -94,11 +94,11 @@ namespace HollowBelow.AI.Tests
         [Test]
         public void WatcherNeverAttacksWhileLookedAt()
         {
-            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vector3(0, 0, 1.2f), Vector3.back);
+            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vec3(0, 0, 1.2f), Vec3.back);
             s.World.Ambient = 0.6f;
-            s.Player.SetPosition(Vector3.zero);
-            s.Player.Look(Vector3.forward);
-            s.Brain.Awareness.ForceDetect(Vector3.zero, 0f);
+            s.Player.SetPosition(Vec3.zero);
+            s.Player.Look(Vec3.forward);
+            s.Brain.Awareness.ForceDetect(Vec3.zero, 0f);
             s.Run(6f);
             Assert.That(s.Player.Vitals.Health, Is.EqualTo(100f));
         }
@@ -106,15 +106,15 @@ namespace HollowBelow.AI.Tests
         [Test]
         public void WatcherRetreatsFromSustainedFlashlight()
         {
-            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vector3(0, 0, 8), Vector3.back, new[] { new Vector3(0, 0, 40) });
-            s.Player.SetPosition(Vector3.zero);
-            s.Player.Look(Vector3.forward);
+            var s = new AIScenario(CreatureProfile.DefaultWatcher(), new Vec3(0, 0, 8), Vec3.back, new[] { new Vec3(0, 0, 40) });
+            s.Player.SetPosition(Vec3.zero);
+            s.Player.Look(Vec3.forward);
             s.Player.Signature.FlashlightOn = true;
             s.Player.Signature.FlashlightIntensity01 = 1f;
-            s.Brain.Awareness.ForceDetect(Vector3.zero, 0f);
+            s.Brain.Awareness.ForceDetect(Vec3.zero, 0f);
             s.Run(6f);
             Assert.That(s.Brain.RetreatRequested || s.Brain.State == EnemyStateId.Retreat, Is.True);
-            s.Player.Look(Vector3.back);
+            s.Player.Look(Vec3.back);
             s.Run(3f);
             Assert.That(s.Agent.Position.z, Is.GreaterThan(9f), "withdraws once the player looks away");
         }
@@ -125,10 +125,10 @@ namespace HollowBelow.AI.Tests
             int stalked = 0;
             for (int seed = 1; seed <= 12; seed++)
             {
-                var s = new AIScenario(CreatureProfile.DefaultHunter(), Vector3.zero, Vector3.forward, null, seed);
+                var s = new AIScenario(CreatureProfile.DefaultHunter(), Vec3.zero, Vec3.forward, null, seed);
                 s.World.Ambient = 1f;
-                s.Player.SetPosition(new Vector3(0, 0, 20));
-                s.Player.Look(Vector3.forward);
+                s.Player.SetPosition(new Vec3(0, 0, 20));
+                s.Player.Look(Vec3.forward);
                 if (s.RunUntil(() => s.Brain.State == EnemyStateId.Stalk, 8f) > 0f)
                 {
                     stalked++;

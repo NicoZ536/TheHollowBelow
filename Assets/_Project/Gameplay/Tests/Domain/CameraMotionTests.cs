@@ -1,6 +1,5 @@
 using HollowBelow.Gameplay.Player;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace HollowBelow.Gameplay.Tests
 {
@@ -17,7 +16,7 @@ namespace HollowBelow.Gameplay.Tests
             {
                 movement.Tick(input, MovementEnvironment.GroundedDefault(movement.LocalVelocity.magnitude), Dt, out _, out _);
                 CameraOffset o = bob.Evaluate(movement, movement.LocalVelocity.magnitude, true, comfort, Dt);
-                max = Mathf.Max(max, Mathf.Abs(o.Position.y));
+                max = MathX.Max(max, MathX.Abs(o.Position.y));
             }
 
             return max;
@@ -26,8 +25,8 @@ namespace HollowBelow.Gameplay.Tests
         [Test]
         public void HeadBobIsSubtleAndScalesWithGait()
         {
-            float walk = MaxBob(CameraComfort.Default, new MovementInput { Move = Vector2.up });
-            float sprint = MaxBob(CameraComfort.Default, new MovementInput { Move = Vector2.up, SprintHeld = true });
+            float walk = MaxBob(CameraComfort.Default, new MovementInput { Move = Vec2.up });
+            float sprint = MaxBob(CameraComfort.Default, new MovementInput { Move = Vec2.up, SprintHeld = true });
             Assert.That(walk, Is.GreaterThan(0.005f).And.LessThan(0.04f));
             Assert.That(sprint, Is.GreaterThan(walk).And.LessThan(0.07f));
         }
@@ -35,7 +34,7 @@ namespace HollowBelow.Gameplay.Tests
         [Test]
         public void HeadBobCanBeDisabledOrReduced()
         {
-            var input = new MovementInput { Move = Vector2.up };
+            var input = new MovementInput { Move = Vec2.up };
             float full = MaxBob(CameraComfort.Default, input);
             float reduced = MaxBob(new CameraComfort { HeadBobEnabled = true, ReduceMotion = true, ShakeScale = 1f }, input);
             float off = MaxBob(new CameraComfort { HeadBobEnabled = false, ShakeScale = 1f }, input);
@@ -57,7 +56,7 @@ namespace HollowBelow.Gameplay.Tests
             for (int i = 0; i < 30; i++)
             {
                 CameraOffset o = impulses.Evaluate(CameraComfort.Default, Dt);
-                max = Mathf.Max(max, Mathf.Abs(o.EulerDegrees.x), Mathf.Abs(o.EulerDegrees.z));
+                max = MathX.Max(max, MathX.Abs(o.EulerDegrees.x), MathX.Abs(o.EulerDegrees.z));
             }
 
             Assert.That(max, Is.LessThanOrEqualTo(impulses.MaxAngleDegrees));
@@ -82,17 +81,17 @@ namespace HollowBelow.Gameplay.Tests
         public void LookClampsPitchInvertsAndRespectsYawConstraint()
         {
             var look = new LookModel();
-            look.Apply(new Vector2(0f, -500f));
+            look.Apply(new Vec2(0f, -500f));
             Assert.That(look.Pitch, Is.EqualTo(look.MaxPitch));
             look.InvertY = true;
-            look.Apply(new Vector2(0f, -10f));
+            look.Apply(new Vec2(0f, -10f));
             Assert.That(look.Pitch, Is.EqualTo(look.MaxPitch - 10f).Within(1e-3f));
 
             look.SetRotation(90f, 0f);
             look.ConstrainYaw(90f, 30f);
-            look.Apply(new Vector2(100f, 0f));
+            look.Apply(new Vec2(100f, 0f));
             Assert.That(look.Yaw, Is.EqualTo(120f).Within(1e-3f));
-            look.Apply(new Vector2(-200f, 0f));
+            look.Apply(new Vec2(-200f, 0f));
             Assert.That(look.Yaw, Is.EqualTo(60f).Within(1e-3f));
         }
     }

@@ -1,6 +1,5 @@
 using HollowBelow.Gameplay.Player;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace HollowBelow.Gameplay.Tests
 {
@@ -10,7 +9,7 @@ namespace HollowBelow.Gameplay.Tests
 
         private static void Run(PlayerMovementModel model, MovementInput input, float seconds, System.Action<FootstepInfo> onStep = null, bool grounded = true, bool canStand = true)
         {
-            int frames = Mathf.RoundToInt(seconds / Dt);
+            int frames = MathX.RoundToInt(seconds / Dt);
             for (int i = 0; i < frames; i++)
             {
                 var env = MovementEnvironment.GroundedDefault(model.LocalVelocity.magnitude);
@@ -28,7 +27,7 @@ namespace HollowBelow.Gameplay.Tests
         public void WalkingReachesWalkSpeedWithAcceleration()
         {
             var model = new PlayerMovementModel(new MovementConfig());
-            var input = new MovementInput { Move = new Vector2(0f, 1f) };
+            var input = new MovementInput { Move = new Vec2(0f, 1f) };
             Run(model, input, 0.05f);
             Assert.That(model.LocalVelocity.y, Is.LessThan(model.Config.WalkSpeed), "accelerates instead of snapping");
             Run(model, input, 1f);
@@ -40,9 +39,9 @@ namespace HollowBelow.Gameplay.Tests
         public void BackwardsAndStrafingAreSlowerThanForward()
         {
             var model = new PlayerMovementModel(new MovementConfig());
-            Run(model, new MovementInput { Move = new Vector2(0f, -1f) }, 1.5f);
+            Run(model, new MovementInput { Move = new Vec2(0f, -1f) }, 1.5f);
             float back = model.LocalVelocity.magnitude;
-            Run(model, new MovementInput { Move = new Vector2(1f, 0f) }, 1.5f);
+            Run(model, new MovementInput { Move = new Vec2(1f, 0f) }, 1.5f);
             float strafe = model.LocalVelocity.magnitude;
             Assert.That(back, Is.LessThan(strafe));
             Assert.That(strafe, Is.LessThan(model.Config.WalkSpeed));
@@ -52,7 +51,7 @@ namespace HollowBelow.Gameplay.Tests
         public void SprintDrainsStaminaUntilExhaustedThenRecovers()
         {
             var model = new PlayerMovementModel(new MovementConfig());
-            var sprint = new MovementInput { Move = new Vector2(0f, 1f), SprintHeld = true };
+            var sprint = new MovementInput { Move = new Vec2(0f, 1f), SprintHeld = true };
             Run(model, sprint, 1f);
             Assert.That(model.Gait, Is.EqualTo(MovementGait.Sprint));
             Run(model, sprint, 12f);
@@ -67,7 +66,7 @@ namespace HollowBelow.Gameplay.Tests
         public void SprintIsOnlyPossibleWhenMovingForward()
         {
             var model = new PlayerMovementModel(new MovementConfig());
-            Run(model, new MovementInput { Move = new Vector2(0f, -1f), SprintHeld = true }, 1f);
+            Run(model, new MovementInput { Move = new Vec2(0f, -1f), SprintHeld = true }, 1f);
             Assert.That(model.Gait, Is.Not.EqualTo(MovementGait.Sprint));
         }
 
@@ -103,14 +102,14 @@ namespace HollowBelow.Gameplay.Tests
                 var model = new PlayerMovementModel(new MovementConfig());
                 float max = 0f;
                 int steps = 0;
-                Run(model, input, 4f, s => { max = Mathf.Max(max, s.NoiseRadius); steps++; });
+                Run(model, input, 4f, s => { max = MathX.Max(max, s.NoiseRadius); steps++; });
                 Assert.That(steps, Is.GreaterThan(2));
                 return max;
             }
 
-            float sneak = Max(new MovementInput { Move = Vector2.up, SneakHeld = true });
-            float walk = Max(new MovementInput { Move = Vector2.up });
-            float sprint = Max(new MovementInput { Move = Vector2.up, SprintHeld = true });
+            float sneak = Max(new MovementInput { Move = Vec2.up, SneakHeld = true });
+            float walk = Max(new MovementInput { Move = Vec2.up });
+            float sprint = Max(new MovementInput { Move = Vec2.up, SprintHeld = true });
             Assert.That(sneak, Is.LessThan(walk));
             Assert.That(walk, Is.LessThan(sprint));
         }
@@ -129,7 +128,7 @@ namespace HollowBelow.Gameplay.Tests
         {
             var model = new PlayerMovementModel(new MovementConfig());
             var feet = new System.Collections.Generic.List<bool>();
-            Run(model, new MovementInput { Move = Vector2.up }, 3f, s => feet.Add(s.LeftFoot));
+            Run(model, new MovementInput { Move = Vec2.up }, 3f, s => feet.Add(s.LeftFoot));
             for (int i = 1; i < feet.Count; i++)
             {
                 Assert.That(feet[i], Is.Not.EqualTo(feet[i - 1]));
@@ -157,7 +156,7 @@ namespace HollowBelow.Gameplay.Tests
             {
                 Impairment = new MovementImpairment { SpeedMultiplier = 0.7f, CanSprint = false, CanJump = false, Limp01 = 1f, StaminaRegenMultiplier = 1f }
             };
-            Run(model, new MovementInput { Move = Vector2.up, SprintHeld = true }, 2f);
+            Run(model, new MovementInput { Move = Vec2.up, SprintHeld = true }, 2f);
             Assert.That(model.Gait, Is.EqualTo(MovementGait.Walk));
             Assert.That(model.LocalVelocity.y, Is.EqualTo(model.Config.WalkSpeed * 0.7f).Within(0.02f));
         }
@@ -178,11 +177,11 @@ namespace HollowBelow.Gameplay.Tests
         public void SprintToggleEndsWhenPlayerStops()
         {
             var model = new PlayerMovementModel(new MovementConfig()) { SprintToggleMode = true };
-            Run(model, new MovementInput { Move = Vector2.up, SprintPressed = true }, Dt);
-            Run(model, new MovementInput { Move = Vector2.up }, 1f);
+            Run(model, new MovementInput { Move = Vec2.up, SprintPressed = true }, Dt);
+            Run(model, new MovementInput { Move = Vec2.up }, 1f);
             Assert.That(model.Gait, Is.EqualTo(MovementGait.Sprint));
             Run(model, new MovementInput(), 0.2f);
-            Run(model, new MovementInput { Move = Vector2.up }, 0.5f);
+            Run(model, new MovementInput { Move = Vec2.up }, 0.5f);
             Assert.That(model.Gait, Is.EqualTo(MovementGait.Walk));
         }
     }

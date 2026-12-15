@@ -1,10 +1,8 @@
-using HollowBelow.Contracts.Inventory;
 using HollowBelow.Core.Events;
 using HollowBelow.Gameplay.Items;
 using HollowBelow.Gameplay.Player;
 using HollowBelow.Gameplay.Player.Vitals;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace HollowBelow.Gameplay.Tests
 {
@@ -44,12 +42,12 @@ namespace HollowBelow.Gameplay.Tests
         public void ChangesArePublished()
         {
             var bus = new EventBus();
-            using var rec = new EventRecorder<InventoryChanged>(bus);
+            using var rec = new EventRecorder<ItemsChanged>(bus);
             var inv = new Inventory(Catalog(), bus);
             inv.TryAdd(ItemIds.Fuse, 2);
             inv.TryConsume(ItemIds.Fuse);
             Assert.That(rec.Events.Count, Is.EqualTo(2));
-            Assert.That(rec.Last.Kind, Is.EqualTo(InventoryChangeKind.Used));
+            Assert.That(rec.Last.Kind, Is.EqualTo(ItemChangeKind.Used));
             Assert.That(rec.Last.NewCount, Is.EqualTo(1));
         }
 
@@ -90,7 +88,7 @@ namespace HollowBelow.Gameplay.Tests
             inv.TryAdd(ItemIds.Medkit);
             Assert.That(use.TryUse(ItemIds.Medkit), Is.EqualTo(ItemUseResult.NoEffect));
             Assert.That(inv.HasItem(ItemIds.Medkit), Is.True);
-            vitals.ApplyDamage(new HollowBelow.Contracts.Health.DamageInfo(50f, HollowBelow.Contracts.Health.DamageType.Blunt, Vector3.zero, Vector3.zero, 0));
+            vitals.ApplyDamage(new DamageSpec(50f, DamageKind.Blunt, Vec3.zero, Vec3.zero, 0));
             Assert.That(use.TryUse(ItemIds.Medkit), Is.EqualTo(ItemUseResult.Used));
             Assert.That(inv.HasItem(ItemIds.Medkit), Is.False);
             Assert.That(vitals.Health, Is.GreaterThan(90f));

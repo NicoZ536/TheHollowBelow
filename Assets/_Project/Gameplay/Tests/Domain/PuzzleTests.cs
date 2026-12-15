@@ -1,4 +1,3 @@
-using HollowBelow.Contracts.Story;
 using HollowBelow.Core.Events;
 using HollowBelow.Gameplay.Documents;
 using HollowBelow.Gameplay.Doors;
@@ -6,11 +5,10 @@ using HollowBelow.Gameplay.Items;
 using HollowBelow.Gameplay.Progression;
 using HollowBelow.Gameplay.Puzzles;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace HollowBelow.Gameplay.Tests
 {
-    public sealed class FakeStoryState : IStoryState
+    public sealed class FakeStoryState : IFlagPort
     {
         private readonly System.Collections.Generic.Dictionary<string, bool> _flags = new System.Collections.Generic.Dictionary<string, bool>();
         private readonly System.Collections.Generic.Dictionary<string, int> _counters = new System.Collections.Generic.Dictionary<string, int>();
@@ -54,7 +52,7 @@ namespace HollowBelow.Gameplay.Tests
         [Test]
         public void FuseBoxRequiresAllFusesThenPowersGridAndUnlocksDoor()
         {
-            var door = new OpenableModel("door.z4_generator", OpenableKind.Door, Vector3.zero, null) { Lock = OpenableLock.Sealed };
+            var door = new OpenableModel("door.z4_generator", OpenableKind.Door, Vec3.zero, null) { Lock = OpenableLock.Sealed };
             _openables.Register(door);
             var outcome = new PuzzleOutcome();
             outcome.PowerGridsOn.Add("grid.z4_main");
@@ -163,7 +161,7 @@ namespace HollowBelow.Gameplay.Tests
         public void TerminalLoginClearanceAndObjective()
         {
             var journal = new DocumentJournal(_bus);
-            var door = new OpenableModel("door.archive", OpenableKind.Door, Vector3.zero, null) { Lock = OpenableLock.Sealed };
+            var door = new OpenableModel("door.archive", OpenableKind.Door, Vec3.zero, null) { Lock = OpenableLock.Sealed };
             _openables.Register(door);
             var unlock = new TerminalEntry { Id = "release_archive", RequiredClearance = 2, IsObjective = true };
             unlock.Effects.UnlockOpenables.Add("door.archive");
@@ -275,7 +273,7 @@ namespace HollowBelow.Gameplay.Tests
             outcome.StoryTriggers.Add("trigger.fuse_done");
             var box = new FuseBoxPuzzle("puzzle.fb", new[] { FuseSlotState.Good }, outcome);
             _registry.Register(box);
-            using var triggers = new EventRecorder<StoryTriggerActivated>(_bus);
+            using var triggers = new EventRecorder<StoryTriggerRaised>(_bus);
             box.ThrowMainBreaker();
             var copy = new FuseBoxPuzzle("puzzle.fb", new[] { FuseSlotState.Empty }, outcome);
             _registry.Register(copy);

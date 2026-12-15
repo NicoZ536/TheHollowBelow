@@ -1,4 +1,3 @@
-using HollowBelow.Contracts.Settings;
 using HollowBelow.Core.Events;
 using HollowBelow.Core.Save;
 using HollowBelow.Core.Settings;
@@ -72,7 +71,7 @@ namespace HollowBelow.Gameplay.Tests
             var difficulty = new DifficultyService(bus, settings);
             using var changes = new EventRecorder<DifficultyChanged>(bus);
             Assert.That(difficulty.Current.Level, Is.EqualTo(DifficultyLevel.Standard));
-            settings.SetInt(SettingKeys.Difficulty, 2);
+            settings.SetInt(DifficultyService.DefaultSettingKey, 2);
             Assert.That(difficulty.Current.Level, Is.EqualTo(DifficultyLevel.Hard));
             Assert.That(changes.Events.Count, Is.EqualTo(1));
             Assert.That(difficulty.Current.ManualSaveRequiresItem, Is.True);

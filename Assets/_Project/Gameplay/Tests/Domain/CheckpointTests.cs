@@ -1,7 +1,4 @@
 using System;
-using HollowBelow.Contracts.Health;
-using HollowBelow.Contracts.Perception;
-using HollowBelow.Contracts.Story;
 using HollowBelow.Core.Events;
 using HollowBelow.Core.Save;
 using HollowBelow.Gameplay.Items;
@@ -51,12 +48,12 @@ namespace HollowBelow.Gameplay.Tests
         [Test]
         public void AutosaveWaitsUntilThreatIsGone()
         {
-            _bus.Publish(new ThreatLevelChanged(ThreatLevel.None, ThreatLevel.Hunting));
-            _bus.Publish(new AutosaveRequested("test"));
+            _bus.Publish(new ThreatTierChanged(ThreatTier.None, ThreatTier.Hunting));
+            _checkpoints.RequestAutosave("test", false);
             _checkpoints.Tick(1f);
             Assert.That(_saves.GetSlotIds(), Is.Empty);
             Assert.That(_checkpoints.HasPendingAutosave, Is.True);
-            _bus.Publish(new ThreatLevelChanged(ThreatLevel.Hunting, ThreatLevel.Suspicious));
+            _bus.Publish(new ThreatTierChanged(ThreatTier.Hunting, ThreatTier.Suspicious));
             _checkpoints.Tick(1f);
             Assert.That(_saves.GetSlotIds(), Does.Contain(CheckpointService.AutosaveSlotA));
         }
@@ -78,8 +75,8 @@ namespace HollowBelow.Gameplay.Tests
         {
             _checkpoints.RequestAutosave("a", false);
             _checkpoints.Tick(0.1f);
-            _bus.Publish(new StoryBeatReached("beat.act1_distress_call"));
-            _bus.Publish(new StoryBeatReached("beat.act1_distress_call"));
+            _checkpoints.OnStoryBeat("beat.act1_distress_call");
+            _checkpoints.OnStoryBeat("beat.act1_distress_call");
             _checkpoints.Tick(0.1f);
             Assert.That(_saves.GetSlotIds().Count, Is.EqualTo(2), "beats ignore the interval");
             Assert.That(_progress.ReachedBeats.Count, Is.EqualTo(1));
@@ -93,7 +90,7 @@ namespace HollowBelow.Gameplay.Tests
             _checkpoints.Tick(1f);
             Assert.That(_saves.GetSlotIds(), Is.Empty);
             _safety.CanSaveNow = true;
-            _bus.Publish(new PlayerDied(DamageType.Bite, 1));
+            _bus.Publish(new PlayerKilled(DamageKind.Bite, 1));
             _checkpoints.Tick(1f);
             Assert.That(_saves.GetSlotIds(), Is.Empty, "pending save dropped on death");
             Assert.That(_progress.Deaths, Is.EqualTo(1));
@@ -110,7 +107,7 @@ namespace HollowBelow.Gameplay.Tests
             inv.TryAdd(ItemIds.TapeReel, 2);
             Assert.That(_checkpoints.ManualSave(1, "savepoint.z1_office", inv), Is.EqualTo(ManualSaveResult.Saved));
             Assert.That(inv.GetCount(ItemIds.TapeReel), Is.EqualTo(1));
-            _bus.Publish(new ThreatLevelChanged(ThreatLevel.None, ThreatLevel.Searching));
+            _bus.Publish(new ThreatTierChanged(ThreatTier.None, ThreatTier.Searching));
             Assert.That(_checkpoints.ManualSave(2, "savepoint.z1_office", inv), Is.EqualTo(ManualSaveResult.UnsafeThreat));
             Assert.That(_checkpoints.ManualSave(0, "x", inv), Is.EqualTo(ManualSaveResult.InvalidSlot));
         }
@@ -121,14 +118,14 @@ namespace HollowBelow.Gameplay.Tests
             _checkpoints.RequestAutosave("early", true);
             _checkpoints.Tick(1f);
             _now = _now.AddMinutes(5);
-            _bus.Publish(new StoryBeatReached("beat.act1_elevator"));
+            _checkpoints.OnStoryBeat("beat.act1_elevator");
             _checkpoints.Tick(1f);
             _now = _now.AddMinutes(5);
             Assert.That(_checkpoints.ManualSave(3, "savepoint.a", null), Is.EqualTo(ManualSaveResult.Saved));
             Assert.That(_checkpoints.FindLatestSlot(), Is.EqualTo("manual_3"));
 
-            _bus.Publish(new PlayerDied(DamageType.Bite, 1));
-            _bus.Publish(new PlayerDied(DamageType.Bite, 1));
+            _bus.Publish(new PlayerKilled(DamageKind.Bite, 1));
+            _bus.Publish(new PlayerKilled(DamageKind.Bite, 1));
             Assert.That(_checkpoints.ReloadLatest(), Is.True);
             Assert.That(_progress.Deaths, Is.EqualTo(2));
             Assert.That(_progress.HasReachedBeat("beat.act1_elevator"), Is.True);

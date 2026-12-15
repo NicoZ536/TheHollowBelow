@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using HollowBelow.Contracts.Interaction;
 using HollowBelow.Core.Events;
 using HollowBelow.Gameplay.Documents;
 using HollowBelow.Gameplay.Items;
@@ -50,7 +49,7 @@ namespace HollowBelow.Gameplay.Tests
             body.AddContent(ItemIds.Bandage, 1);
             body.AddContent(ItemIds.Battery, 2);
             body.AddContent(ItemIds.KeycardLevel2, 1);
-            Assert.That(body.TryGetPrompt(out InteractionPrompt prompt) && prompt.HoldSeconds > 1f, Is.True);
+            Assert.That(body.TryGetPrompt(out PromptInfo prompt) && prompt.HoldSeconds > 1f, Is.True);
 
             var taken = new List<string>();
             body.Search(inv, taken, out bool first);
@@ -73,10 +72,10 @@ namespace HollowBelow.Gameplay.Tests
             var inv = new Inventory(catalog, null, capacity: 1);
             inv.TryAdd(ItemIds.Medkit);
             var pickup = new PickupModel(ItemIds.Fuse, 1);
-            Assert.That(pickup.TryGetPrompt(inv, out InteractionPrompt p) && p.IsBlocked, Is.True);
-            Assert.That(pickup.TryCollect(inv), Is.EqualTo(InteractionResult.Blocked));
+            Assert.That(pickup.TryGetPrompt(inv, out PromptInfo p) && p.IsBlocked, Is.True);
+            Assert.That(pickup.TryCollect(inv), Is.EqualTo(InteractOutcome.Blocked));
             inv.TryRemove(ItemIds.Medkit);
-            Assert.That(pickup.TryCollect(inv), Is.EqualTo(InteractionResult.Success));
+            Assert.That(pickup.TryCollect(inv), Is.EqualTo(InteractOutcome.Success));
             Assert.That(pickup.IsCollected, Is.True);
         }
     }
