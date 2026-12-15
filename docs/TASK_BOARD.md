@@ -20,7 +20,7 @@
 | lead-architecture | auf main | ja | L-01, L-02, L-07, L-08, L-10 | H-01 (Unity-Verifikation) | L-06 Integration, L-04 Session-Flow |
 | rendering-performance | 4 Commits, alles unter `Assets/HollowBelow/` | **nein** | – (R-01/R-03/R-04 weit, Kalibrierungs-Benchmark, Shader-/Compile-Checks) | **eigene Strukturfehler:** doppelter Assembly-Name, zweite Wurzel (61 Dateien), 74 fehlende .meta | **#51** (Merge-Blocker), dann R-04/R-03, R-08 |
 | gameplay-ai | 6 Commits, main gemergt, Domain-Assemblies | ja | – (G-02–G-05, G-07 inkl. Listener/Watcher/Hunter weit; 101 Tests) | – | PR nach main, dann G-09 Kopplung, G-11 |
-| world-environment | nichts gepusht | – | – | **Risiko: Arbeit nur lokal** | #54 pushen, W-08 Hum-Feld (P0) |
+| world-environment | PR #77: FacilityLayout (8 Zonen, 81 Räume), Streaming, Strom, Trigger, Greybox-Generator | nein (mergt konfliktfrei) | – (W-01/W-02/W-06/W-07 weit) | PR #77: Harness fehlt (CI rot), doppelte Ambience entfernen, Contracts 0.4.0 übernehmen | PR #77 fertigstellen, dann W-08 Hum-Feld (P0) |
 | story-audio | 2 Commits auf `agent/story-audio`, main gemergt, Kanon in docs/narrative | ja | Story-Bibel (ADR-020) | fehlendes Harness-Projekt (#59) – 96 Tests laufen in keiner CI | Harness, PR nach main, S-02/S-04/S-09/S-10 |
 | qa-integration | 5 Commits, main gemergt; 70 Tests | ja | – (Q-01/Q-03 weit, Zyklus-2-Bericht) | 2 versehentlich geänderte Lead-Dateien zurücknehmen | PR nach main, Q-07, Q-03 nach ADR-028 |
 | human | – | – | – | – | **H-01 Unity-Erststart**, H-03 CI-Lizenz, H-04 Entscheidungen inkl. OPEN-06 Story-Kanon |
@@ -32,7 +32,7 @@ zweite Wurzel `Assets/HollowBelow/`, 74 fehlende `.meta`.
 
 ## Schnittstellen-Status (Interface-Gate, ADR-027)
 
-Alle für M0/M1 nötigen sessionsübergreifenden Abhängigkeiten sind seit **Contracts 0.2.0** definiert – keine Aufgabe ist
+Alle für M0/M1 nötigen sessionsübergreifenden Abhängigkeiten sind seit **Contracts 0.4.0** definiert (0.3.0: Gegnerzustände, Spannungsphase – ADR-029; 0.4.0: Räume, Layout-Abfrage – ADR-030) – keine Aufgabe ist
 interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe ruht bis zum Vertrag.
 
 | Abhängigkeit | Vertrag | Liefert → Nutzt |
@@ -45,6 +45,9 @@ interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe r
 | Feldrekorder / Funk | `EquipmentUsed` | gameplay (Input) → story |
 | Raumakustik | `AudioZoneChanged` | world → story |
 | Gegnernähe (Hunter-Funk, Musik) | `NearestEnemyChanged` | gameplay → story, rendering |
+| Gegnerzustände (Atem/Vokalisation) | `EnemyStateChanged` | gameplay → story |
+| Spannungsphase (einziger Taktgeber) | `TensionPhaseChanged` | gameplay → story, rendering |
+| Räume, Schlossdaten | `PlayerRoomChanged`, `IWorldLayoutQuery` | world → gameplay, story, QA |
 | UI-Stil | R-08 UI-Theme (öffentliches Asset) | rendering → gameplay (HUD), story (Untertitel/Terminals) – Struktur darf vorher entstehen |
 
 ## Sofort startbar (Abhängigkeiten erfüllt)
@@ -52,7 +55,7 @@ interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe r
 - **lead-architecture:** L-04 [#4](https://github.com/NicoZ536/TheHollowBelow/issues/4) (P1)
 - **rendering-performance:** R-08 [#63](https://github.com/NicoZ536/TheHollowBelow/issues/63) (P1)
 - **gameplay-ai:** G-01 [#20](https://github.com/NicoZ536/TheHollowBelow/issues/20) (P0), G-09 [#64](https://github.com/NicoZ536/TheHollowBelow/issues/64) (P0)
-- **world-environment:** W-02 [#29](https://github.com/NicoZ536/TheHollowBelow/issues/29) (P0), W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) (P1), W-07 [#34](https://github.com/NicoZ536/TheHollowBelow/issues/34) (P2), W-08 [#67](https://github.com/NicoZ536/TheHollowBelow/issues/67) (P0)
+- **world-environment:** W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) (P1), W-08 [#67](https://github.com/NicoZ536/TheHollowBelow/issues/67) (P0)
 - **story-audio:** S-03 [#37](https://github.com/NicoZ536/TheHollowBelow/issues/37) (P0), S-08 [#42](https://github.com/NicoZ536/TheHollowBelow/issues/42) (P2)
 - **qa-integration:** Q-06 [#48](https://github.com/NicoZ536/TheHollowBelow/issues/48) (P2), Q-07 [#71](https://github.com/NicoZ536/TheHollowBelow/issues/71) (P1)
 - **human:** H-01 [#8](https://github.com/NicoZ536/TheHollowBelow/issues/8) (P0), H-02 [#9](https://github.com/NicoZ536/TheHollowBelow/issues/9) (P1), H-03 [#10](https://github.com/NicoZ536/TheHollowBelow/issues/10) (P0), H-04 [#11](https://github.com/NicoZ536/TheHollowBelow/issues/11) (P1)
@@ -109,15 +112,15 @@ interface-gesperrt. Neue Abhängigkeiten → `interface-change`-Issue, Aufgabe r
 
 | ID | Issue | Prio | Aufgabe | Abhängig von | Status | Notiz |
 |----|-------|------|---------|--------------|--------|-------|
-| W-01 | [#28](https://github.com/NicoZ536/TheHollowBelow/issues/28) | P0 | Zonen-Framework und Level-Streaming | – | 🔧 in Arbeit (Branch) | Generator/Geometrie-Tests lokal (48 grün), nicht gepusht |
-| W-02 | [#29](https://github.com/NicoZ536/TheHollowBelow/issues/29) | P0 | Spawnpunkte, Stromnetz, Story-Trigger | – | 🟢 startbar |  |
+| W-01 | [#28](https://github.com/NicoZ536/TheHollowBelow/issues/28) | P0 | Zonen-Framework und Level-Streaming | – | 🔧 in Arbeit (Branch) | PR #77 (FacilityLayout.json statt ZoneDefinition-SO, ADR-030) |
+| W-02 | [#29](https://github.com/NicoZ536/TheHollowBelow/issues/29) | P0 | Spawnpunkte, Stromnetz, Story-Trigger | – | 🔧 in Arbeit (Branch) | PR #77 |
 | W-08 | [#67](https://github.com/NicoZ536/TheHollowBelow/issues/67) | P0 | IHumField: Hum- und Quiet-Room-Volumen | – | 🟢 startbar |  |
 | W-03 | [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) | P1 | Modular-Kit-Spezifikation und datengetriebener Level-Builder | – | 🟢 startbar |  |
 | W-04 | [#31](https://github.com/NicoZ536/TheHollowBelow/issues/31) | P1 | Greybox CH00–CH02: z0_studio, z1_headframe (Wald), z2_level1 | W-01 [#28](https://github.com/NicoZ536/TheHollowBelow/issues/28), W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) | ⏳ wartet auf Abhängigkeit |  |
-| W-06 | [#33](https://github.com/NicoZ536/TheHollowBelow/issues/33) | P1 | Welt-Licht-Controller (Strom, Flackern, Photosensitivität) | W-02 [#29](https://github.com/NicoZ536/TheHollowBelow/issues/29), R-07 [#19](https://github.com/NicoZ536/TheHollowBelow/issues/19) | ⏳ wartet auf Abhängigkeit |  |
+| W-06 | [#33](https://github.com/NicoZ536/TheHollowBelow/issues/33) | P1 | Welt-Licht-Controller (Strom, Flackern, Photosensitivität) | W-02 [#29](https://github.com/NicoZ536/TheHollowBelow/issues/29), R-07 [#19](https://github.com/NicoZ536/TheHollowBelow/issues/19) | 🔧 in Arbeit (Branch) | PR #77 (photosensitiv-sichere Flackermuster) |
 | W-09 | [#68](https://github.com/NicoZ536/TheHollowBelow/issues/68) | P1 | Trigger und Flächen: Checkpoints, Audio-Zonen, Physik-Materialien | W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30) | ⏳ wartet auf Abhängigkeit |  |
 | W-05 | [#32](https://github.com/NicoZ536/TheHollowBelow/issues/32) | P2 | Greybox CH03: z3_clinical inkl. Quiet Rooms | W-03 [#30](https://github.com/NicoZ536/TheHollowBelow/issues/30), W-08 [#67](https://github.com/NicoZ536/TheHollowBelow/issues/67) | ⏳ wartet auf Abhängigkeit |  |
-| W-07 | [#34](https://github.com/NicoZ536/TheHollowBelow/issues/34) | P2 | Environment-Art-Plan je Zone | – | 🟢 startbar |  |
+| W-07 | [#34](https://github.com/NicoZ536/TheHollowBelow/issues/34) | P2 | Environment-Art-Plan je Zone | – | 🔧 in Arbeit (Branch) | PR #77 (Asset-Liste in docs/systems/world.md) |
 | W-10 | [#73](https://github.com/NicoZ536/TheHollowBelow/issues/73) | P2 | Benchmark-Kamerapfade | W-04 [#31](https://github.com/NicoZ536/TheHollowBelow/issues/31) | ⏳ wartet auf Abhängigkeit |  |
 
 ### Story & Audio (`story-audio`, Label `agent:story-audio`)

@@ -205,6 +205,33 @@ eine `FrameStatistics`-Klasse gebaut.
   `IPerformanceMonitor` (rendering) nutzt sie ebenfalls.
 - Persistenz von Grafik-Einstellungen nur über `ISettingsService` + `SettingKeys` (kein PlayerPrefs).
 
+### ADR-029 – Spannungsmodell bei gameplay-ai, Horror-Ausführung bei story-audio; Gegnerzustände als Contract
+**Status:** Akzeptiert (Zyklus 2b; ergänzt ADR-025)
+**Kontext:** gameplay-ai baut laut Auftrag ein Spannungsmodell (Ruhe/Aufbau/Höhepunkt/Erholung) mit Event-Scheduling.
+story-audio hat einen HorrorDirector mit eigenem TensionModel. Das wären zwei Taktgeber. story-audio braucht außerdem
+Gegnerzustände, um Atem und Stimme zustandsabhängig und ortbar zu machen.
+**Entscheidung:**
+- **Einziger Taktgeber:** das Spannungsmodell von gameplay-ai publiziert `TensionPhaseChanged` (Calm/BuildUp/Peak/Relief + Intensität).
+- **HorrorDirector (story-audio)** entscheidet Auswahl, Zeitpunkt innerhalb des Phasenbudgets und Platzierung der Phantom- und
+  Mehrdeutigkeits-Ereignisse und führt sie aus. gameplay-ai plant **keine** Horror-Audio-Ereignisse (kein `HorrorEventFired`).
+  Das TensionModel von story-audio wird nicht als zweite Wahrheit betrieben.
+- **Gegnerzustände:** `EnemyStateChanged` (Instanz-ID, Archetyp, Zustand, Follow-Transform) wandert aus `HollowBelow.AI.Brain` in
+  die Contracts (Werte identisch mit `EnemyStateId`, zusätzlich `Listen`). story-audio treibt daraus Atem und Vokalisation.
+  gameplay-ai spielt Fortbewegungsgeräusche (Schritte, Schlüsselbund, Schlagstock) über `IAudioCueService`.
+- **Zonen-Granularität:** Die Zonen-IDs aus Contracts 0.2.0 bleiben verbindlich (Kapitel-Ebene). Braucht world-environment für
+  das Streaming feinere Teilzonen (z. B. Wald und Schacht getrennt, Archiv getrennt), beantragt es zusätzliche IDs per
+  `interface-change`. Der Vorschlag von story-audio wird dabei als Vorlage genutzt.
+
+### ADR-030 – FacilityLayout.json als einzige Layoutquelle; Raum-Ereignisse
+**Status:** Akzeptiert (Issue #76)
+**Entscheidung:** `Resources/World/FacilityLayout.json` (Owner world-environment) ersetzt die in ARCHITECTURE §10.11 geplanten
+`ZoneDefinition`-ScriptableObjects. Begründung: von Cloud-Sessions pflegbar, in Diffs reviewbar und vollständig automatisch
+validiert. Ein optionaler SO-Wrapper für Inspector-Arbeit ist erlaubt. Schlossdaten von Verbindungen existieren nur dort.
+gameplay-ai liest sie über `IWorldLayoutQuery` (Contracts 0.4.0). `PlayerRoomChanged` (Raum + Zone) kommt zusätzlich zu
+`AudioZoneChanged`; Akustikzonen können mehrere Räume umfassen.
+**Abgrenzung Ambience:** Zonen- und Raum-Ambience spielt ausschließlich story-audio (S-05). Der `ZoneAmbienceDirector` von
+world-environment wird nicht registriert. world-environment liefert die Ambience-IDs je Zone als Daten.
+
 ---
 
 ## Offene Entscheidungen (Nutzer)
