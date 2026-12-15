@@ -4,6 +4,7 @@ using HollowBelow.Core.Logging;
 using HollowBelow.Core.Services;
 using HollowBelow.World.Bootstrap;
 using HollowBelow.World.Domain;
+using HollowBelow.World.Enemies;
 using HollowBelow.World.Hum;
 using HollowBelow.World.Lighting;
 using HollowBelow.World.Power;
@@ -18,7 +19,7 @@ namespace HollowBelow.World.Bootstrap
 {
     /// <summary>
     /// Registers the world-environment services. Contracts: <see cref="ILevelStreamingService"/>, <see cref="ISpawnPointRegistry"/>,
-    /// <see cref="IPowerGridService"/>, <see cref="IHumField"/>, <see cref="IWorldLayoutQuery"/>. Additional world services (resolvable by concrete type): <see cref="FacilityLayout"/>,
+    /// <see cref="IPowerGridService"/>, <see cref="IHumField"/>, <see cref="IWorldLayoutQuery"/>, <see cref="IEnemySpawnMarkers"/>. Additional world services (resolvable by concrete type): <see cref="FacilityLayout"/>,
     /// <see cref="TriggerMemory"/>, <see cref="FlickerDriver"/>.
     /// </summary>
     public sealed class WorldInstaller : IServiceInstaller
@@ -31,6 +32,7 @@ namespace HollowBelow.World.Bootstrap
             FacilityLayout layout = LoadLayout();
             registry.Register(layout);
             registry.Register<IWorldLayoutQuery>(new WorldLayoutQuery(layout));
+            registry.Register<IEnemySpawnMarkers>(new EnemySpawnMarkerService(layout));
 
             var power = new PowerGridService(layout, context.EventBus, registry);
             registry.Register<IPowerGridService>(power);

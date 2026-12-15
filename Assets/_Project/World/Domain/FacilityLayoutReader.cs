@@ -91,6 +91,9 @@ namespace HollowBelow.World.Domain
                 GetString(o, "behavior", p, false),
                 GetString(o, "description", p, false))));
 
+            var routes = new List<PatrolRouteDefinition>();
+            ForEachObject(root, "routes", (o, p) => routes.Add(ReadRoute(o, p)));
+
             var checkpoints = new List<CheckpointDefinition>();
             ForEachObject(root, "checkpoints", (o, p) => checkpoints.Add(new CheckpointDefinition(
                 GetString(o, "id", p), GetString(o, "room", p), o.TryGetValue("forceSave", out object force) && force is bool b && b)));
@@ -106,7 +109,8 @@ namespace HollowBelow.World.Domain
                 spawns,
                 triggers,
                 lighting,
-                checkpoints);
+                checkpoints,
+                routes);
         }
 
         private static LightSpec ReadLightSpec(Dictionary<string, object> o, string path)
@@ -270,7 +274,28 @@ namespace HollowBelow.World.Domain
                 x,
                 y,
                 z,
-                (float)GetNumber(o, "yaw", path, 0));
+                (float)GetNumber(o, "yaw", path, 0),
+                GetString(o, "route", path, false));
+        }
+
+        private static PatrolRouteDefinition ReadRoute(Dictionary<string, object> o, string path)
+        {
+            List<object> list = AsArray(Get(o, "points", path), path + ".points");
+            var points = new WorldPoint[list.Count];
+            for (int i = 0; i < list.Count; i++)
+            {
+                string p = path + ".points[" + i + "]";
+                List<object> xyz = AsArray(list[i], p);
+                if (xyz.Count != 3)
+                {
+                    throw new LayoutFormatException(p, "expected [x, y, z]");
+                }
+
+                points[i] = new WorldPoint((float)AsNumber(xyz[0], p), (float)AsNumber(xyz[1], p), (float)AsNumber(xyz[2], p));
+            }
+
+            bool loop = o.TryGetValue("loop", out object loopValue) && loopValue is bool b && b;
+            return new PatrolRouteDefinition(GetString(o, "id", path), GetString(o, "zone", path), loop, points);
         }
 
         private static Requirement ReadRequirement(object value, string path)
