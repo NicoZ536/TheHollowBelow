@@ -325,7 +325,19 @@ namespace HollowBelow.Story
             if (ShouldInterrupt(request.Priority))
             {
                 Log.Debug(StoryLog.Channel, "Sequence '" + request.Sequence.Id + "' interrupts '" + _root.Id + "'.");
-                Finish(true);
+
+                // Requests raised by StorySequenceEnded handlers must not start in between: defer them.
+                bool wasBusy = _busy;
+                _busy = true;
+                try
+                {
+                    Finish(true);
+                }
+                finally
+                {
+                    _busy = wasBusy;
+                }
+
                 Start(request);
                 return true;
             }
@@ -414,7 +426,15 @@ namespace HollowBelow.Story
                 _busy = false;
             }
 
-            _eventBus.Publish(new StorySequenceStarted(request.Sequence.Id, request.Sequence.Channel, request.Priority));
+            _busy = true;
+            try
+            {
+                _eventBus.Publish(new StorySequenceStarted(request.Sequence.Id, request.Sequence.Channel, request.Priority));
+            }
+            finally
+            {
+                _busy = false;
+            }
         }
 
         private void RunActions()

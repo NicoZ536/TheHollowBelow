@@ -51,6 +51,7 @@ namespace HollowBelow.Story
         private string[] _timerTexts = Array.Empty<string>();
         private Action _focusDocumentAction;
         private Action _focusFirstChoiceAction;
+        private bool _setupDone;
 
         private ILocalizationService _localization;
         private ISettingsService _settings;
@@ -116,12 +117,22 @@ namespace HollowBelow.Story
 
         private void OnEnable()
         {
+            _setupDone = false;
+            TrySetup();
+        }
+
+        /// <summary>
+        /// Resolves services, builds the tree and subscribes. Retried from Update while the UIDocument has no root yet
+        /// (component enable order on instantiation is not guaranteed).
+        /// </summary>
+        private void TrySetup()
+        {
             if (_document == null)
             {
                 _document = GetComponent<UIDocument>();
             }
 
-            if (_document == null || _document.rootVisualElement == null)
+            if (_document == null)
             {
                 Log.Error(StoryLog.Channel, "StoryOverlay needs a UIDocument with PanelSettings.");
                 enabled = false;
@@ -135,6 +146,12 @@ namespace HollowBelow.Story
                 return;
             }
 
+            VisualElement root = _document.rootVisualElement;
+            if (root == null)
+            {
+                return;
+            }
+
             Game.Services.TryResolve(out _localization);
             Game.Services.TryResolve(out _settings);
             Game.Services.TryResolve(out _player);
@@ -143,7 +160,7 @@ namespace HollowBelow.Story
             _focusDocumentAction = _focusDocumentAction ?? FocusDocumentButton;
             _focusFirstChoiceAction = _focusFirstChoiceAction ?? FocusFirstChoice;
 
-            BuildTree(_document.rootVisualElement);
+            BuildTree(root);
             ReadSettings();
             ApplySettings();
             RefreshStaticTexts();
@@ -159,10 +176,13 @@ namespace HollowBelow.Story
                 _subscriptions.Add(_eventBus.Subscribe<SettingChanged>(OnSettingChanged));
                 _subscriptions.Add(_eventBus.Subscribe<LanguageChanged>(OnLanguageChanged));
             }
+
+            _setupDone = true;
         }
 
         private void OnDisable()
         {
+            _setupDone = false;
             for (int i = 0; i < _subscriptions.Count; i++)
             {
                 _subscriptions[i].Dispose();
@@ -184,9 +204,13 @@ namespace HollowBelow.Story
 
         private void Update()
         {
-            if (_container == null)
+            if (!_setupDone)
             {
-                return;
+                TrySetup();
+                if (!_setupDone)
+                {
+                    return;
+                }
             }
 
             if (_hasSubtitle && _subtitleTimed)

@@ -28,13 +28,13 @@ namespace HollowBelow.Story
         private string _firstTimeEffect = string.Empty;
 
         [SerializeField, Tooltip("Tape that is taken along: prompt 'Take recording', object disappears after pickup.")]
-        private bool _consumeOnPickup;
+        private bool _consumeOnPickup = false;
 
         [SerializeField, Tooltip("Object hidden after pickup (Consume On Pickup). Empty = this GameObject (then it cannot reappear after loading an older save without a scene reload).")]
-        private GameObject _hideTarget;
+        private GameObject _hideTarget = null;
 
         [SerializeField, Tooltip("Optional source for 3D playback; empty = 2D (log channel).")]
-        private Transform _audioAnchor;
+        private Transform _audioAnchor = null;
 
         [SerializeField, Tooltip("Optional interactable id for story triggers; empty = the sequence id.")]
         private string _interactableId = string.Empty;
