@@ -1,0 +1,20 @@
+{
+    "name": "HollowBelow.Rendering",
+    "rootNamespace": "HollowBelow.Rendering",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Core.Engine",
+        "HollowBelow.Contracts",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Runs the engine-free world tests (Assets/_Project/World/Tests/Domain) outside Unity against HollowBelow.Pure
+    (Core + Contracts + every <Area>/Domain, including HollowBelow.World.Domain). Owner: world-environment.
+    Local: dotnet test "Assets/_Project/World/Tests/DotNetHarness~/WorldDomainTests.csproj"
+    CI: discovered by Tools/ci/run_harnesses.py (pattern Assets/**/DotNetHarness~/**/*Tests.csproj).
+    The same test files run inside Unity as EditMode tests (assembly HollowBelow.World.Tests).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>HollowBelow.World.Tests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Domain/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../../Tools/DotNetHarness/HollowBelow.Pure.csproj" />
+  </ItemGroup>
+</Project>

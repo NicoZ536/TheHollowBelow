@@ -1,0 +1,19 @@
+{
+    "name": "HollowBelow.Story",
+    "rootNamespace": "HollowBelow.Story",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Core.Engine",
+        "HollowBelow.Contracts",
+        "HollowBelow.Story.Domain"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

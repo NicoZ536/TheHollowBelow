@@ -1,0 +1,20 @@
+{
+    "name": "HollowBelow.Audio",
+    "rootNamespace": "HollowBelow.Audio",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Core.Engine",
+        "HollowBelow.Contracts",
+        "HollowBelow.Audio.Domain",
+        "HollowBelow.Story"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

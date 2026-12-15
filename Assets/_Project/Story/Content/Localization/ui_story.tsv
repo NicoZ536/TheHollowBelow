@@ -1,0 +1,14 @@
+key	en	de
+# Story UI strings (story-audio). Keys: ui.story.*, cap.* (sound captions), see docs/systems/story.md.
+ui.story.choice_timer	Say nothing in {0}s	Schweigen in {0} s
+ui.story.document_close	Close	Schließen
+ui.story.document_next_page	Next page	Nächste Seite
+ui.story.document_prev_page	Previous page	Vorherige Seite
+ui.story.archive_title	Archive	Archiv
+ui.story.archive_documents	Documents	Dokumente
+ui.story.archive_logs	Recordings	Aufnahmen
+ui.story.interact_read	Read	Lesen
+ui.story.interact_listen	Listen	Anhören
+ui.story.interact_pick_tape	Take recording	Aufnahme nehmen
+ui.story.log_playing	Playing recording	Aufnahme läuft
+ui.story.missing_text	[missing text]	[Text fehlt]

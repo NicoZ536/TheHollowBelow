@@ -1,0 +1,387 @@
+# THE HOLLOW BELOW – Endings and epilogue modifiers
+# Owner: story-audio. Canon: STORY_BIBLE §7.3 (four endings) and §7.4 (epilogue modifiers), binding.
+# Entry points (from seq.ch07_final_*): seq.end_silence, seq.end_record, seq.end_choir, seq.end_room_tone.
+# Each publishes its BEAT beat.ending_<name> first (ContentValidationTests.FinaleScriptMatchesEndingResolver).
+# Epilogue modifiers:
+#   flag.orlik_reconstructed in SILENCE        -> seq.ep_studio_reconstruction replaces the unplayed answering machine.
+#   RECORD                                      -> seq.ep_news_collage (always).
+#   ROOM TONE + counter.evidence_arbiter >= 4   -> seq.ep_news_collage in the credits.
+#   flag.hanna_letter_opened in RECORD/ROOM TONE -> seq.ep_hanna_reply; Ada's reply is the last voice-over line.
+# Motif rule: quoted recordings stay "Not this one."; spoken live -> "Der nicht."
+@chapter EP
+
+# =============================================================================================
+# SILENCE – Ada cuts the Hum without evidence. Nobody believes her.
+# =============================================================================================
+
+=== seq.end_silence
+@context Ending SILENCE (§7.3). Resonance Chamber. Ada pulls the array main breaker. The Hum falls away into real silence for the first time in the game; the eleven figures sink to the salt. Teo whispers once more, with her voice, through a speaker that has no power. Then the long ride up. No music.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+BEAT beat.ending_silence
+MUSIC silence
+SFX sfx.array.main_breaker_pull
+SFX sfx.hum.collapse_to_silence
+WAIT 3.0
+SFX sfx.choir.figures_sink
+WAIT 3.0
+SFX sfx.player.heartbeat
+SFX sfx.player.tinnitus_left
+WAIT 2.0
+SFX sfx.env.pa_speaker_pop_dead
+VOX_TEO sub.end_silence_001 (from a dead speaker, faint, impossible, content): It's very quiet. I can hear where everything is.
+de: Es ist ganz still. Ich höre, wo alles ist.
+ADA sub.end_silence_002 (whispered): Teo?
+de: Teo?
+WAIT 5.0
+SFX sfx.env.lift_cage_ascent_long
+WAIT 4.0
+GOTO seq.end_silence_surface
+
+=== seq.end_silence_surface
+@context Days later, Velde. Phone call with Jens (phone codec on the radio channel). A recovery team went down and reports flooding; there is no evidence; she is the analyst who got Orlik wrong. Jens believes her personally and can do nothing with it, and both of them know he said the same thing in 2019.
+@channel radio
+@priority high
+@interruptible false
+
+SFX sfx.player.phone_codec_grain
+JENS sub.end_silence_003 (tired, a lighter clicks): They went down with a team. They say everything below four hundred is flooded.
+de: Die sind mit einem Team runter. Die sagen, unter vierhundert steht alles unter Wasser.
+ADA sub.end_silence_004: It isn't.
+de: Tut es nicht.
+JENS sub.end_silence_005: I know. I mean— I believe you. I just can't do anything with believing you.
+de: Ich weiß. Ich mein— ich glaub dir. Ich kann nur nichts damit anfangen, dass ich dir glaube.
+ADA sub.end_silence_006: You said that last time.
+de: Das hast du letztes Mal auch gesagt.
+WAIT 1.5
+JENS sub.end_silence_007 (quiet): Yeah. ...Yeah, I did.
+de: Ja. ... Ja, hab ich.
+JENS sub.end_silence_008: There's a trespass charge. That one I'll make go away. That I can do.
+de: Da ist eine Anzeige wegen Hausfriedensbruch. Die lass ich verschwinden. Das kann ich.
+SFX sfx.env.phone_hangup
+GOTO seq.end_silence_studio
+
+=== seq.end_silence_studio
+@context Last image of SILENCE. Ada's studio in Velde, night. The answering machine light blinks: one new message. She sits down and does not play it. If she reconstructed the Orlik call (flag.orlik_reconstructed), seq.ep_studio_reconstruction replaces this beat. Otherwise: nothing but her tinnitus. No line; the silence is the line.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.env.studio_door_close
+SFX sfx.studio.answering_machine_blink
+IF flag.orlik_reconstructed == true GOTO seq.ep_studio_reconstruction
+WAIT 3.0
+SFX sfx.studio.chair_sit
+WAIT 4.0
+SFX sfx.player.tinnitus_left
+WAIT 8.0
+
+=== seq.ep_studio_reconstruction
+@context Epilogue modifier for SILENCE with flag.orlik_reconstructed: instead of the answering machine, Ada plays the reconstructed recording on her studio monitors, the stretch the court copy lost. Same takes as seq.orlik_fragment_4/5 (re-use the VO files). The answering machine keeps blinking, unplayed. Her tinnitus last.
+@channel log
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.player.recorder_play
+MARTA sub.ep_studio_recon_001 (phone line, local recording, clear): No. No, I'm alone. Only the television.
+de: Nein. Nein, ich bin allein. Nur der Fernseher.
+TV_CONTESTANT sub.ep_studio_recon_002 (background, faint, from the TV, exactly where it should be): Not this one. Not this one.
+de: Not this one. Not this one.
+SFX sfx.player.recorder_stop
+WAIT 3.0
+ADA sub.ep_studio_recon_003 (quietly, to the empty studio): Only the television.
+de: Nur der Fernseher.
+SFX sfx.studio.answering_machine_blink
+WAIT 3.0
+SFX sfx.player.tinnitus_left
+WAIT 8.0
+
+# =============================================================================================
+# RECORD – as SILENCE, but Osei's evidence goes up with her.
+# =============================================================================================
+
+=== seq.end_record
+@context Ending RECORD (§7.3). As SILENCE in the chamber, but Ada carries Osei's evidence (his files, his dictaphones for Efua) in her bag. The Hum falls, the figures sink; Teo's last whisper through a dead speaker is about Malik's voice in her bag. Ascent, then the epilogue as an audio collage (seq.ep_news_collage).
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+BEAT beat.ending_record
+MUSIC silence
+SFX sfx.array.main_breaker_pull
+SFX sfx.hum.collapse_to_silence
+WAIT 3.0
+SFX sfx.choir.figures_sink
+WAIT 3.0
+SFX sfx.player.tinnitus_left
+SFX sfx.player.bag_strap_shift
+ADA sub.end_record_001 (whispered, a hand on the bag): Files. Dictaphones. Footnotes.
+de: Akten. Diktiergeräte. Fußnoten.
+SFX sfx.env.pa_speaker_pop_dead
+VOX_TEO sub.end_record_002 (from a dead speaker, faint): You've got Malik's voice in your bag. Look after it. It's a good one.
+de: Du hast Maliks Stimme in deiner Tasche. Pass auf sie auf. Das ist eine gute.
+WAIT 4.0
+SFX sfx.env.lift_cage_ascent_long
+WAIT 4.0
+GOTO seq.ep_news_collage
+
+# =============================================================================================
+# CHOIR – Ada takes Saal's place. The circle closes.
+# =============================================================================================
+
+=== seq.end_choir
+@context Ending CHOIR (§7.3). Ada walks into the centre and takes Saal's place. Saal's last instruction is practical. As Ada connects, the subjects calm and the Hum turns into a chord instead of a tone. Ada's own pronouns slide from "I" to "we", mirroring Lotte in CH06. Then the final image elsewhere: seq.end_choir_call.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+BEAT beat.ending_choir
+SFX sfx.chamber.salt_steps_to_center
+SAAL sub.end_choir_001 (breath, practical to the last): Sit. The contacts are cold, then they aren't. Pick one voice and stay with it. Don't answer all of them at once.
+de: Setzen Sie sich. Die Kontakte sind kalt, dann nicht mehr. Suchen Sie sich eine Stimme aus und bleiben Sie bei ihr. Antworten Sie nicht allen auf einmal.
+ADA sub.end_choir_002: Which voice?
+de: Welche Stimme?
+SAAL sub.end_choir_003 (the faintest smile): Yours, ideally.
+de: Am besten Ihre.
+SFX sfx.chamber.electrode_contact
+SFX sfx.hum.resolve_to_chord
+MUSIC climax
+WAIT 3.0
+VOX_TEO sub.end_choir_004 (wondering, delighted): Oh. That's a chord. Ada, that's a chord.
+de: Oh. Das ist ein Akkord. Ada, das ist ein Akkord.
+LOTTE sub.end_choir_005 (inside the hum, warm): There you are.
+de: Da bist du ja.
+CHOIR sub.end_choir_006 (unison, calm, eleven voices and one more): There you are.
+de: Da bist du ja.
+ADA sub.end_choir_007 (slow, open, the edges going): I can hear all of you. I can— we can hear everyone.
+de: Ich kann euch alle hören. Ich kann— wir können alle hören.
+WAIT 4.0
+MUSIC release
+GOTO seq.end_choir_call
+
+=== seq.end_choir_call
+@context Final image of CHOIR. Weeks later, a stranger's studio somewhere (never shown who). An answering machine records a new call. The voice is Ada's through VOX: slow and warm the way Teo's was, and certain. The "Never 100" woman says "certain". The answering-machine beep opens and closes it (motif).
+@channel log
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.env.answering_machine_beep
+WAIT 1.0
+ADA sub.end_choir_call_001 (through VOX, slow, warm, certain): Hello. You don't know me. I know you. You're already listening to this twice.
+de: Hallo. Sie kennen mich nicht. Ich kenne Sie. Sie hören sich das schon zum zweiten Mal an.
+ADA sub.end_choir_call_002: Someone has to tell us what's real. I'm certain it's you.
+de: Jemand muss uns sagen, was echt ist. Ich bin mir sicher, dass Sie das sind.
+ADA sub.end_choir_call_003: Kaltbrunn. The lift. Four. One. Zero. Seven.
+de: Kaltbrunn. Der Aufzug. Vier. Eins. Null. Sieben.
+WAIT 1.5
+ADA sub.end_choir_call_004 (very soft): Come down. We'll play you what you heard.
+de: Kommen Sie runter. Wir spielen Ihnen vor, was Sie gehört haben.
+WAIT 2.0
+SFX sfx.env.answering_machine_beep
+
+# =============================================================================================
+# ROOM TONE – the true ending. Ada plays the reconstructed call into the Choir.
+# =============================================================================================
+
+=== seq.end_room_tone
+@context Ending ROOM TONE (§7.3), true ending. At the VOX relay. Teo routes the reconstructed original call into the Array so the whole Choir hears it. Reversal of the motif "you always listen twice": once is enough. Then seq.end_room_tone_call.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+BEAT beat.ending_room_tone
+MUSIC silence
+SFX sfx.vox.relay_patch
+VOX_TEO sub.end_room_tone_001 (from the relay, hushed): Everyone's listening. Shall I play it twice? You always listen twice.
+de: Alle hören zu. Soll ich es zweimal spielen? Du hörst immer zweimal.
+ADA sub.end_room_tone_002: Once. Once is enough.
+de: Einmal. Einmal reicht.
+WAIT 1.5
+GOTO seq.end_room_tone_call
+
+=== seq.end_room_tone_call
+@context The reconstructed local dispatcher recording, played over the chamber transducers to everyone at once (STORY_BIBLE §12.1 verbatim, complete, no dropout). The television is where it belongs; "Not this one." is plainly a quiz contestant, small and far, with studio laughter after it. Huge chamber reverb, but every word intelligible. Same takes as the Orlik fragments.
+@channel pa
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.vox.relay_playback_start
+DISPATCHER sub.end_room_tone_call_001 (phone line, calm): Emergency services, what's the address?
+de: Notrufzentrale, wie lautet die Adresse?
+MARTA sub.end_room_tone_call_002 (frightened, polite): Lindenstrasse fourteen, second floor. There's smoke, it's — it's in the bedroom. I think it's the blanket.
+de: Lindenstraße vierzehn, zweiter Stock. Da ist Rauch, er ist — er ist im Schlafzimmer. Ich glaube, es ist die Decke.
+DISPATCHER sub.end_room_tone_call_003: Can you leave the flat?
+de: Können Sie die Wohnung verlassen?
+MARTA sub.end_room_tone_call_004: The door is warm. I don't want to open — is it right to open it?
+de: Die Tür ist warm. Ich will nicht aufmachen — ist es richtig, sie aufzumachen?
+DISPATCHER sub.end_room_tone_call_005: Don't open it. Go to a window. Is anyone else with you?
+de: Nicht öffnen. Gehen Sie an ein Fenster. Ist noch jemand bei Ihnen?
+MARTA sub.end_room_tone_call_006 (clear, plain): No. No, I'm alone. Only the television.
+de: Nein. Nein, ich bin allein. Nur der Fernseher.
+TV_CONTESTANT sub.end_room_tone_call_007 (background, faint, from the TV): Not this one. Not this one.
+de: Not this one. Not this one.
+TV_HOST sub.end_room_tone_call_008 (background, TV): Not that one? Well, the audience seems to think—
+de: Die nicht? Tja, das Publikum scheint zu meinen—
+SFX sfx.k7.tv_studio_laughter
+MARTA sub.end_room_tone_call_009 (coughing): I'm sorry, I can't— it's very loud.
+de: Entschuldigung, ich kann nicht— es ist sehr laut.
+DISPATCHER sub.end_room_tone_call_010: The fire service is two minutes away, Marta. Stay on the line with me.
+de: Die Feuerwehr ist in zwei Minuten da, Marta. Bleiben Sie bei mir am Telefon.
+MARTA sub.end_room_tone_call_011: I'm sorry. I'm so sorry about the noise.
+de: Entschuldigung. Es tut mir so leid wegen des Lärms.
+SFX sfx.vox.relay_playback_stop
+GOTO seq.end_room_tone_release
+
+=== seq.end_room_tone_release
+@context The release. Eleven people hear what is really on the recording: a television, a quiz show, an old woman. No man. The shared threat prediction dissolves, voice by voice. Tell drops the baton and answers like a policeman on a radio. Teo breathes out and, for the first time live, speaks in his own voice. Lotte's voice separates from the Hum and says "I" again. Saal dies calmly as the Choir lets her go. Lotte is physically at the edge of the circle (she walked down after CH06).
+@channel echo
+@priority critical
+@interruptible false
+@lock_input true
+
+WAIT 3.0
+CLARA sub.end_room_tone_release_001 (reading voice, puzzled, then sure): It's a television.
+de: Das ist ein Fernseher.
+CHOIR sub.end_room_tone_release_002 (one voice, then three, then all, falling out of unison): Only the television.
+de: Nur der Fernseher.
+SFX sfx.hum.unison_breaks_apart
+SFX sfx.enemy.hunter.baton_drop_salt
+TELL sub.end_room_tone_release_003 (hoarse, but whole; his own radio voice): ...Copy.
+de: ... Verstanden.
+SFX sfx.enemy.listener.breath_hold_release
+TEO sub.end_room_tone_release_004 (his own tenor, first time live, very small): Oh.
+de: Oh.
+LOTTE sub.end_room_tone_release_005 (her own voice, separating from the hum, confused): Ada? We're— I. I'm here.
+de: Ada? Wir— ich. Ich bin hier.
+LOTTE sub.end_room_tone_release_006 (a breath, then gallows humour returning): I'm starving.
+de: Ich hab einen Mordshunger.
+WAIT 2.0
+SAAL sub.end_room_tone_release_007 (very quiet, as the hum lets her go): There's the original, Ms Kessler. Keep it somewhere safe.
+de: Da ist das Original, Frau Kessler. Bewahren Sie es gut auf.
+SFX sfx.chamber.saal_last_breath
+WAIT 3.0
+ADA sub.end_room_tone_release_008 (quiet): Henrike.
+de: Henrike.
+WAIT 2.0
+ADA sub.end_room_tone_release_009 (gently, practical): Teo. Hand on my shoulder. Lotte, take his other arm. Thirty steps to the lift.
+de: Teo. Hand auf meine Schulter. Lotte, nimm seinen anderen Arm. Dreißig Schritte bis zum Aufzug.
+TEO sub.end_room_tone_release_010 (own voice, a crack of a laugh): Twenty-nine. You round up.
+de: Neunundzwanzig. Du rundest auf.
+GOTO seq.end_room_tone_lift
+
+=== seq.end_room_tone_lift
+@context Final scene of ROOM TONE: the main cage, rising from level one to the surface. Ada, Teo, Lotte. Lotte finds her own memory again (she never ate the last peaches, contradicting the Choir's version in CH07). Teo hears his own voice. Then they stop talking: silence, then room tone, an empty space being only empty. Then the epilogue modifiers.
+@channel world
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.env.lift_gate
+SFX sfx.env.lift_motor
+WAIT 3.0
+LOTTE sub.end_room_tone_lift_001 (hoarse, herself): Day seventy-one. I still never ate those peaches.
+de: Tag einundsiebzig. Die Pfirsiche hab ich immer noch nicht gegessen.
+TEO sub.end_room_tone_lift_002 (hesitant, hearing himself): Is that— that's me? That's my voice.
+de: Ist das— bin das ich? Das ist meine Stimme.
+ADA sub.end_room_tone_lift_003: That's you. Tenor. A bit flat.
+de: Das bist du. Tenor. Ein bisschen zu tief.
+TEO sub.end_room_tone_lift_004 (laughing, cracked): Rude.
+de: Frech.
+WAIT 6.0
+SFX sfx.env.lift_rope_sing
+WAIT 4.0
+TEO sub.end_room_tone_lift_005 (quiet): Hear that?
+de: Hörst du das?
+WAIT 2.0
+ADA sub.end_room_tone_lift_006 (quiet, and you can hear she's smiling): Room tone.
+de: Raumton.
+SFX sfx.lift.cage_room_tone_empty
+WAIT 10.0
+IF counter.evidence_arbiter >= 4 GOTO seq.ep_news_collage
+IF flag.hanna_letter_opened == true GOTO seq.ep_hanna_reply
+
+# =============================================================================================
+# Epilogue modifiers
+# =============================================================================================
+
+=== seq.ep_news_collage
+@context Epilogue audio collage (RECORD always; ROOM TONE credits when counter.evidence_arbiter >= 4). Radio and TV news snippets across months (different newsreaders, different rooms), then a parliamentary committee hearing. Ada testifies; Osei's documents carry the facts, she carries only her honesty. Ends on her closing line, exact. If Hanna's letter was opened, Ada's reply follows as the final voice-over (seq.ep_hanna_reply).
+@channel log
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.news.radio_ident
+NEWS sub.ep_news_001: Documents from a sealed research site near Velde point to a state programme codenamed Arbiter.
+de: Dokumente aus einer versiegelten Forschungsanlage bei Velde verweisen auf ein staatliches Programm mit dem Codenamen Arbiter.
+SFX sfx.news.tv_sting
+NEWS sub.ep_news_002 (another newsreader, weeks later): Prosecutors have applied for retrials in three cases: Lindqvist, Arslan and Vogt.
+de: Die Staatsanwaltschaft hat in drei Verfahren die Wiederaufnahme beantragt: Lindqvist, Arslan und Vogt.
+NEWS sub.ep_news_003: Recovery teams have reached the lowest level at Kaltbrunn. The ministry has not said what they found.
+de: Bergungsteams haben in Kaltbrunn die unterste Ebene erreicht. Was sie dort gefunden haben, sagt das Ministerium nicht.
+NEWS sub.ep_news_004: Edgar Dorn, an official named in the documents, has been suspended. Through his lawyer, he said he had only ever tried to be useful.
+de: Edgar Dorn, ein in den Dokumenten genannter Beamter, ist suspendiert. Über seinen Anwalt ließ er erklären, er habe immer nur nützlich sein wollen.
+SFX sfx.committee.room_settle
+CHAIR sub.ep_news_005 (formal, not unkind): Ms Kessler. In 2018 you told a court you recognised a voice. The court relied on you.
+de: Frau Kessler. 2018 haben Sie vor Gericht ausgesagt, eine Stimme erkannt zu haben. Das Gericht hat sich auf Sie verlassen.
+CHAIR sub.ep_news_006: Why should this committee rely on what you heard at Kaltbrunn?
+de: Warum sollte sich dieser Ausschuss auf das verlassen, was Sie in Kaltbrunn gehört haben?
+ADA sub.ep_news_007: It shouldn't. Rely on the documents. Dr. Osei wrote them very carefully. With footnotes.
+de: Sollte er nicht. Verlassen Sie sich auf die Dokumente. Dr. Osei hat sie sehr sorgfältig geschrieben. Mit Fußnoten.
+SFX sfx.committee.small_laugh
+CHAIR sub.ep_news_008: Then what are you here to tell us?
+de: Was wollen Sie uns dann sagen?
+WAIT 2.0
+ADA sub.ep_news_009 (steady, slow): I don't know what I heard. That is what I am here to say.
+de: Ich weiß nicht, was ich gehört habe. Das ist es, was ich hier zu sagen habe.
+WAIT 3.0
+IF flag.hanna_letter_opened == true GOTO seq.ep_hanna_reply
+
+=== seq.ep_hanna_reply
+@context Epilogue modifier (flag.hanna_letter_opened; RECORD and ROOM TONE). Ada re-reads Hanna Orlik's letter (doc.ch00_hanna_letter; the lines are quoted from it and must stay in sync): Hanna's voice, 30, calm, no reproach in it, which is worse. Then Ada's reply (seq.ep_hanna_reply_letter) is the last voice-over of the game.
+@channel memory
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.player.paper_turn
+HANNA sub.ep_hanna_001 (calm, plain): Ms Kessler. You don't know me. I'm Pavel Orlik's daughter.
+de: Frau Kessler. Sie kennen mich nicht. Ich bin die Tochter von Pavel Orlik.
+HANNA sub.ep_hanna_002: I listened to the tape twice, and then I couldn't stop. I think that is what happened to you, too.
+de: Ich habe mir das Band zweimal angehört, und dann konnte ich nicht mehr aufhören. Ich glaube, so ist es Ihnen auch gegangen.
+HANNA sub.ep_hanna_003: I don't want an apology. I would like to know what you heard.
+de: Ich will keine Entschuldigung. Ich möchte wissen, was Sie gehört haben.
+HANNA sub.ep_hanna_004: Not what you said in court. What you actually heard, the first time, before anyone told you what it was.
+de: Nicht, was Sie vor Gericht gesagt haben. Was Sie wirklich gehört haben, beim ersten Mal, bevor Ihnen irgendjemand gesagt hat, was es ist.
+GOTO seq.ep_hanna_reply_letter
+
+=== seq.ep_hanna_reply_letter
+@context Ada's reply to Hanna, read as she writes it (inner: close, dry, slow, plain). No apology formula; facts, in order, the way she'd write a report, until the last line. Works in RECORD and ROOM TONE. Her last line answers the message that started the game ("It wasn't him."). It is the final voice-over line.
+@channel inner
+@priority critical
+@interruptible false
+@lock_input true
+
+SFX sfx.studio.pen_on_paper
+ADA sub.ep_hanna_reply_001 (writing, slow, plain): Dear Ms Orlik. You asked what I heard. It took me nine years and a salt mine to listen properly.
+de: Liebe Frau Orlik. Sie haben gefragt, was ich gehört habe. Ich habe neun Jahre und ein Salzbergwerk gebraucht, um richtig hinzuhören.
+ADA sub.ep_hanna_reply_002: I heard a woman apologising for the noise. A dispatcher being kind. A quiz show. A man choosing a door.
+de: Ich habe eine Frau gehört, die sich für den Lärm entschuldigt. Einen Disponenten, der freundlich ist. Eine Quizshow. Einen Mann, der eine Tür wählt.
+ADA sub.ep_hanna_reply_003: I heard your father because I expected a man. Later, I was made surer of it than I ever was.
+de: Ich habe Ihren Vater gehört, weil ich einen Mann erwartet habe. Später hat man mich sicherer gemacht, als ich es je war.
+ADA sub.ep_hanna_reply_004: That isn't an excuse. It's what happened. I'm writing it down so nobody can round it up again.
+de: Das ist keine Entschuldigung. Es ist, was passiert ist. Ich schreibe es auf, damit es niemand wieder aufrunden kann.
+WAIT 1.5
+ADA sub.ep_hanna_reply_005 (the last line, very simple): It wasn't him.
+de: Er war es nicht.
+WAIT 4.0

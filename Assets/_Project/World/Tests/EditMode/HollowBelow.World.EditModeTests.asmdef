@@ -1,0 +1,29 @@
+{
+    "name": "HollowBelow.World.EditModeTests",
+    "rootNamespace": "HollowBelow.World.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "HollowBelow.Core",
+        "HollowBelow.Contracts",
+        "HollowBelow.Contracts.Testing",
+        "HollowBelow.World.Domain",
+        "HollowBelow.World",
+        "HollowBelow.World.Tests"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

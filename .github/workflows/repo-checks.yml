@@ -1,0 +1,52 @@
+# Owner: lead-architecture. Fast checks that run without a Unity license (ADR-005, ADR-009).
+name: repo-checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  structure:
+    name: Structure (metas, assemblies, ownership)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unity .meta files
+        run: python3 Tools/meta/unity_meta.py check
+      - name: Assembly dependency rules
+        run: python3 Tools/ci/check_repo.py asmdefs
+      - name: Project layout (single root, no case collisions)
+        run: python3 Tools/ci/check_repo.py layout
+      - name: File ownership (agent branches)
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 Tools/ci/check_repo.py ownership "$HEAD_REF" "origin/$BASE_REF"
+
+  pure-tests:
+    name: Engine-free C# (compile + NUnit, all harnesses)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build and test every harness project (netstandard2.1 / C# 9 like Unity 6)
+        run: python3 Tools/ci/run_harnesses.py

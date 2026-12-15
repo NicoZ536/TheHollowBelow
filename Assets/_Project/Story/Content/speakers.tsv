@@ -1,0 +1,24 @@
+id	display_en	display_de	color	revealed_en	revealed_de	reveal_flag
+ADA	Ada	Ada	#E8E2D0			
+ADA_ARCHIVE	Ada (2018)	Ada (2018)	#C9C2AE			
+VOX_TEO	Ada?	Ada?	#B8D4E0	VOX (Teo)	VOX (Teo)	flag.vox_source_revealed
+TEO	Teo	Teo	#9EC9D9			
+LOTTE	Lotte	Lotte	#E6B8A2			
+SAAL	Dr. Saal	Dr. Saal	#D8D8F0			
+OSEI	Dr. Osei	Dr. Osei	#E0CF9A			
+TELL	Tell	Tell	#C8A0A0			
+HUNTER	???	???	#B07070			
+INES	Ines	Ines	#BFD9B8			
+WATCHER	???	???	#8FAF88			
+JENS	Jens	Jens	#D0C090			
+DORN	Dorn	Dorn	#A8A8A8			
+MARTA	Marta Seidel	Marta Seidel	#E0C8C8			
+DISPATCHER	Dispatcher	Leitstelle	#C0C0C0			
+TV_HOST	TV	Fernseher	#F0E0A0			
+TV_CONTESTANT	TV	Fernseher	#F0E0A0			
+SYSTEM	Site K	Standort K	#A0C0C0			
+CLARA	Clara	Clara	#D8C0E0			
+CHOIR	Voices	Stimmen	#C0B0D0			
+HANNA	Hanna Orlik	Hanna Orlik	#E0D0B0			
+NEWS	News	Nachrichten	#C0C0C0			
+CHAIR	Committee Chair	Ausschussvorsitz	#C0C0C0			

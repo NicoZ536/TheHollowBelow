@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the lead-owned engine-free NUnit tests (Core, Contracts) that Unity also runs as EditMode tests.
+       Sessions run their own domain tests with their own harness project (see AGENT_PROTOCOL §8); CI runs all of them. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>HollowBelow.Pure.Tests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_Project/Core/Tests/Domain/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/Contracts/Tests/Domain/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/Contracts/Testing/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HollowBelow.Pure.csproj" />
+  </ItemGroup>
+</Project>
