@@ -44,15 +44,15 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 |----|------|---------|--------------|--------|
 | W-01 | P0 | Zonen-Framework und Level-Streaming | – | erledigt |
 | W-02 | P0 | Spawnpunkte, Stromnetz, Story-Trigger | – | erledigt |
-| W-03 | P1 | Modular-Kit-Spezifikation und datengetriebener Level-Builder | – | offen |
-| W-04 | P1 | Greybox CH00–CH02: z0_studio, z1_headframe (Wald), z2_level1 | W-01, W-03 | offen |
-| W-05 | P2 | Greybox CH03: z3_clinical inkl. Quiet Rooms | W-03, W-08 | offen |
+| W-03 | P1 | Modular-Kit-Spezifikation und datengetriebener Level-Builder | – | erledigt |
+| W-04 | P1 | Greybox CH00–CH02: z0_studio, z1_headframe (Wald), z2_level1 | W-01, W-03 | in Arbeit |
+| W-05 | P2 | Greybox CH03: z3_clinical inkl. Quiet Rooms | W-03, W-08 | in Arbeit |
 | W-06 | P1 | Welt-Licht-Controller (Strom, Flackern, Photosensitivität) | W-02, R-07 | erledigt |
 | W-07 | P2 | Environment-Art-Plan je Zone | – | erledigt |
 | W-08 | P0 | IHumField: Hum- und Quiet-Room-Volumen | – | erledigt |
 | W-09 | P1 | Trigger und Flächen: Checkpoints, Audio-Zonen, Physik-Materialien | W-03 | erledigt |
 | W-10 | P2 | Benchmark-Kamerapfade | W-04 | erledigt |
-| W-11 | P1 | IEnemySpawnMarkers implementieren | – | offen |
+| W-11 | P1 | IEnemySpawnMarkers implementieren | – | erledigt |
 | W-12 | P2 | Layer-Konstanten aus Contracts verwenden | – | offen |
 
 ## Lieferform

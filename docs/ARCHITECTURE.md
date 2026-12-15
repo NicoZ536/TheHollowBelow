@@ -32,7 +32,7 @@
 | Level-Streaming | Additive Szenen über `SceneManager.LoadSceneAsync`; Addressables vorerst nicht | ADR-011 |
 | Speicherformat | Eigenes versioniertes JSON (`MiniJson`, `SaveJsonCodec`) | ADR-012 |
 | Lokalisierung | Eigene String-Tabellen (kein Localization-Package) | ADR-013 |
-| Tests | Unity Test Framework (NUnit) + .NET-Harness für engine-freien Code | ADR-005 |
+| Tests | Unity Test Framework (NUnit) + .NET-Harness für engine-freien Code (.NET SDK 8.0.x via `global.json`) | ADR-005, ADR-032 |
 | CI | GitHub Actions: repo-checks (immer), unity-ci via GameCI (wenn Lizenz-Secrets gesetzt) | ADR-009 |
 
 Pakete sind in `Packages/manifest.json` abschließend aufgeführt. Neue Pakete nur per ADR (Interface-Change-Issue).
@@ -44,6 +44,7 @@ Pakete sind in `Packages/manifest.json` abschließend aufgeführt. Neue Pakete n
 ```
 /                         Repo-Root (Owner: lead)
 ├─ CLAUDE.md              Pflichtregeln für jede Session (wird automatisch geladen)
+├─ global.json            .NET-SDK-Pin für alle Harnesses (lead, ADR-032)
 ├─ docs/                  Verbindliche Dokumentation (Root-Dokumente: lead)
 │  ├─ systems/<system>.md Systemdesign je Owner-Session
 │  ├─ status/<session>.md Status/Blocker/Übergaben je Session (nur Owner schreibt)
