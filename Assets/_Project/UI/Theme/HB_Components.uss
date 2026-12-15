@@ -1,0 +1,155 @@
+/* THE HOLLOW BELOW – themed UI components (public). Uses only the tokens of HB_Tokens.uss, so high contrast and
+   colour-vision variants apply automatically. Class reference: docs/systems/ui.md. */
+
+/* ---------------------------------------------------------------- root & typography */
+.hb-root {
+    color: var(--hb-color-text);
+    font-size: var(--hb-font-body);
+    -unity-font-style: normal;
+}
+
+.hb-text-caption { font-size: var(--hb-font-caption); color: var(--hb-color-text-secondary); }
+.hb-text-body { font-size: var(--hb-font-body); color: var(--hb-color-text); white-space: normal; }
+.hb-text-secondary { color: var(--hb-color-text-secondary); }
+.hb-text-title { font-size: var(--hb-font-title); -unity-font-style: bold; letter-spacing: 1px; color: var(--hb-color-text); }
+.hb-text-display { font-size: var(--hb-font-display); -unity-font-style: bold; letter-spacing: 4px; color: var(--hb-color-text); }
+.hb-text-danger { color: var(--hb-color-danger); }
+.hb-text-warning { color: var(--hb-color-warning); }
+.hb-text-safe { color: var(--hb-color-safe); }
+.hb-text-info { color: var(--hb-color-info); }
+
+/* ---------------------------------------------------------------- surfaces */
+.hb-panel {
+    background-color: var(--hb-color-bg);
+    border-width: var(--hb-border-width);
+    border-color: var(--hb-color-border);
+    border-radius: var(--hb-radius);
+    padding: var(--hb-space-5);
+}
+
+.hb-panel--elevated { background-color: var(--hb-color-bg-elevated); }
+
+.hb-screen {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--hb-color-bg);
+    padding: var(--hb-space-7);
+}
+
+.hb-divider { height: var(--hb-border-width); background-color: var(--hb-color-border); margin: var(--hb-space-3) 0; }
+
+/* ---------------------------------------------------------------- buttons & focus (gamepad navigation) */
+.hb-button {
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--hb-color-text);
+    font-size: var(--hb-font-body);
+    border-width: var(--hb-border-width);
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: var(--hb-radius);
+    padding: var(--hb-space-2) var(--hb-space-4);
+    margin: var(--hb-space-1) 0;
+    -unity-text-align: middle-left;
+    transition-property: background-color, color, border-color;
+    transition-duration: var(--hb-transition);
+}
+
+.hb-button:hover { border-color: var(--hb-color-border); }
+
+.hb-button:focus {
+    background-color: var(--hb-color-accent);
+    color: var(--hb-color-accent-text);
+    border-color: var(--hb-color-accent);
+}
+
+.hb-button:active { background-color: var(--hb-color-accent); color: var(--hb-color-accent-text); }
+.hb-button:disabled { color: var(--hb-color-text-disabled); }
+
+.hb-button--danger:focus { background-color: var(--hb-color-danger); border-color: var(--hb-color-danger); color: var(--hb-color-accent-text); }
+
+/* Any focusable control shows the accent outline. */
+.hb-root *:focus { border-color: var(--hb-color-accent); }
+
+/* ---------------------------------------------------------------- options rows */
+.hb-option-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--hb-space-2) var(--hb-space-3);
+    border-width: var(--hb-border-width);
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: var(--hb-radius);
+    min-height: 48px;
+}
+
+.hb-option-row:focus-within { border-color: var(--hb-color-accent); background-color: var(--hb-color-bg-elevated); }
+.hb-option-row > .unity-label { min-width: 40%; color: var(--hb-color-text); font-size: var(--hb-font-body); }
+.hb-option-row .unity-base-field__input { background-color: var(--hb-color-bg-elevated); border-color: var(--hb-color-border); color: var(--hb-color-text); }
+.hb-option-row .unity-base-slider__dragger { background-color: var(--hb-color-accent); border-color: var(--hb-color-accent); }
+.hb-option-row .unity-base-slider__tracker { background-color: var(--hb-color-border); }
+.hb-option-hint { font-size: var(--hb-font-caption); color: var(--hb-color-text-secondary); padding-left: var(--hb-space-3); }
+
+/* ---------------------------------------------------------------- HUD (gameplay-ai) */
+.hb-prompt {
+    background-color: var(--hb-color-prompt-bg);
+    color: var(--hb-color-prompt-text);
+    font-size: var(--hb-font-prompt);
+    border-radius: var(--hb-radius);
+    border-width: var(--hb-border-width);
+    border-color: var(--hb-color-border);
+    padding: var(--hb-space-2) var(--hb-space-4);
+}
+
+.hb-prompt__key {
+    background-color: var(--hb-color-accent);
+    color: var(--hb-color-accent-text);
+    -unity-font-style: bold;
+    border-radius: var(--hb-radius);
+    padding: 0 var(--hb-space-2);
+    margin-right: var(--hb-space-2);
+}
+
+.hb-meter { height: 6px; background-color: rgba(255, 255, 255, 0.12); border-radius: var(--hb-radius); overflow: hidden; }
+.hb-meter__fill { height: 100%; background-color: var(--hb-color-text); }
+.hb-meter--danger .hb-meter__fill { background-color: var(--hb-color-danger); }
+.hb-meter--warning .hb-meter__fill { background-color: var(--hb-color-warning); }
+.hb-meter--safe .hb-meter__fill { background-color: var(--hb-color-safe); }
+
+/* ---------------------------------------------------------------- subtitles, terminals, reading view (story-audio) */
+.hb-subtitle {
+    background-color: var(--hb-color-subtitle-bg);
+    color: var(--hb-color-text);
+    font-size: var(--hb-font-subtitle);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    padding: var(--hb-space-2) var(--hb-space-4);
+    border-radius: var(--hb-radius);
+    max-width: 70%;
+}
+
+.hb-subtitle__speaker { color: var(--hb-color-accent); -unity-font-style: bold; }
+
+.hb-terminal {
+    background-color: rgba(4, 10, 6, 0.94);
+    border-color: var(--hb-color-border);
+    border-width: var(--hb-border-width);
+    padding: var(--hb-space-5);
+    color: #B8E0B0;
+    font-size: var(--hb-font-body);
+    white-space: normal;
+}
+
+.hb-high-contrast .hb-terminal { background-color: #000000; color: #FFFFFF; }
+
+.hb-reading-view {
+    background-color: #E9E2D2;
+    color: #1E1A14;
+    padding: var(--hb-space-7);
+    font-size: var(--hb-font-body);
+    white-space: normal;
+    max-width: 960px;
+}
+
+.hb-high-contrast .hb-reading-view { background-color: #FFFFFF; color: #000000; }
+
+/* ---------------------------------------------------------------- warnings (content / photosensitivity) */
+.hb-warning-card { border-color: var(--hb-color-warning); border-width: 2px; }

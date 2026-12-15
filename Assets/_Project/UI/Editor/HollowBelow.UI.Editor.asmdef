@@ -1,0 +1,19 @@
+{
+    "name": "HollowBelow.UI.Editor",
+    "rootNamespace": "HollowBelow.UI.Editor",
+    "references": [
+        "HollowBelow.UI",
+        "HollowBelow.UI.Domain"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
