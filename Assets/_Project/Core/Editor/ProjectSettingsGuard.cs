@@ -89,6 +89,11 @@ namespace HollowBelow.Core.EditorTools
                 issues.Add("Incremental GC must be enabled.");
             }
 
+            if (!PlayerSettings.enableFrameTimingStats)
+            {
+                issues.Add("Frame Timing Stats must be enabled (FrameTimingManager CPU/GPU times for adaptive quality, #88).");
+            }
+
             if (PlayerSettings.runInBackground)
             {
                 issues.Add("Run In Background must be disabled (no work while unfocused, saves battery on laptops).");
@@ -120,6 +125,7 @@ namespace HollowBelow.Core.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetApiCompatibilityLevel(NamedBuildTarget.Standalone, ApiCompatibilityLevel.NET_Standard);
             PlayerSettings.gcIncremental = true;
+            PlayerSettings.enableFrameTimingStats = true;
             PlayerSettings.runInBackground = false;
             PlayerSettings.macRetinaSupport = true;
             PlayerSettings.productName = ProductName;

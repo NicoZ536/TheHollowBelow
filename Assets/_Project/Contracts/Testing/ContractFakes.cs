@@ -499,4 +499,40 @@ namespace HollowBelow.Contracts.Testing
             return roomId.Length > 0;
         }
     }
+
+    public sealed class FakeEnemySpawnMarkers : IEnemySpawnMarkers
+    {
+        private readonly List<EnemySpawnMarker> _markers = new List<EnemySpawnMarker>();
+        private readonly Dictionary<string, Vector3[]> _routes = new Dictionary<string, Vector3[]>(StringComparer.Ordinal);
+
+        public void Add(EnemySpawnMarker marker) => _markers.Add(marker);
+
+        public void AddRoute(string routeId, params Vector3[] points) => _routes[routeId] = points;
+
+        public int GetMarkers(string zoneId, List<EnemySpawnMarker> results)
+        {
+            int added = 0;
+            for (int i = 0; i < _markers.Count; i++)
+            {
+                if (_markers[i].ZoneId == zoneId)
+                {
+                    results.Add(_markers[i]);
+                    added++;
+                }
+            }
+
+            return added;
+        }
+
+        public int GetPatrolRoute(string patrolRouteId, List<Vector3> results)
+        {
+            if (patrolRouteId == null || !_routes.TryGetValue(patrolRouteId, out Vector3[] points))
+            {
+                return 0;
+            }
+
+            results.AddRange(points);
+            return points.Length;
+        }
+    }
 }

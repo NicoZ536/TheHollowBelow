@@ -17,7 +17,7 @@ HDRP ist ausgeschlossen (zu teuer für die Ziel-GPU, auf Metal-Mobile-GPUs nicht
 Post-Processing und Art Direction (Dunkelheit, Nebel), nicht über teure Echtzeit-GI.
 
 ### ADR-002 – Nur macOS/Apple Silicon und Metal
-**Status:** Akzeptiert
+**Status:** Ersetzt durch ADR-031 (Zweitplattform Windows)
 **Entscheidung:** Build-Ziel macOS Standalone, Architektur arm64 (Apple Silicon nativ), Graphics API ausschließlich
 Metal (Auto Graphics API aus). Durchgesetzt von `ProjectSettingsGuard` (Menü *Hollow Below/Project/…*).
 **Konsequenzen:** Texturkompression BC (Apple Silicon unterstützt BCn unter macOS); Shader-Varianten nur für Metal.
@@ -232,6 +232,18 @@ gameplay-ai liest sie über `IWorldLayoutQuery` (Contracts 0.4.0). `PlayerRoomCh
 **Abgrenzung Ambience:** Zonen- und Raum-Ambience spielt ausschließlich story-audio (S-05). Der `ZoneAmbienceDirector` von
 world-environment wird nicht registriert. world-environment liefert die Ambience-IDs je Zone als Daten.
 
+### ADR-031 – Referenzplattform macOS/Metal, Zweitplattform Windows/D3D12
+**Status:** Akzeptiert (Zyklus 3, Issue #88). Ersetzt ADR-002 teilweise.
+**Kontext:** Der Auftrag des Nutzers an rendering-performance verlangt, dass das Spiel auf leistungsfähigen Macs **und
+Windows-PCs** deutlich bessere Grafik zeigt. ADR-002 schloss Windows aus.
+**Entscheidung:**
+- **Referenz- und Abnahmeplattform** bleibt macOS arm64 mit Metal und dem MacBook Neo. Die Budgets (PERFORMANCE_REQUIREMENTS) gelten dort.
+- **Zweitplattform** wird Windows x64 mit Direct3D 12, ab M2 als Build-Ziel. Die Tiers High und Ultra sind für starke Macs und PCs gedacht.
+- Code bleibt API-neutral: keine Metal- oder D3D-spezifischen Pfade außerhalb der Rendering-Abstraktion. Texturkompression ist auf beiden
+  Plattformen BC. Shader-Varianten werden pro Plattform budgetiert.
+- `ProjectSettingsGuard` prüft Windows erst, wenn Task L-11 (M2) das Build-Ziel einführt. Bis dahin werden keine Windows-Builds in die CI aufgenommen.
+- Abnahme auf Windows: QA definiert in M2 eine PC-Referenzkonfiguration (OPEN-07).
+
 ---
 
 ## Offene Entscheidungen (Nutzer)
@@ -243,4 +255,5 @@ world-environment wird nicht registriert. world-environment liefert die Ambience
 | OPEN-03 | Asset-Budget/Quellen für fotorealistische Kunst (Kauf-Assets, Photogrammetrie, eigene Erstellung) | Grafikqualität, Lizenzregister | CC0-Quellen (Poly Haven, ambientCG) + gezielte Käufe; Entscheidung vor M1 |
 | OPEN-04 | Unity-Lizenz für CI (Personal/Pro) und Hinterlegung als GitHub-Secrets | Automatische Unity-Tests | so früh wie möglich (H-03) |
 | OPEN-05 | Altersfreigabe-Ziel (z. B. USK 16/18) | Intensität von Gewalt-/Verstörungsdarstellung | USK 16 anpeilen |
+| OPEN-07 | PC-Referenzkonfiguration für Windows-Abnahme (GPU-Klasse, Auflösung, Ziel-FPS für High/Ultra) | Abnahmekriterien Windows | in M2 festlegen; Vorschlag: Mittelklasse-GPU, 1440p, 60 FPS auf High |
 | OPEN-06 | Bestätigung des Story-Kanons (ADR-020: Ada Kessler / Grube Kaltbrunn statt des ursprünglichen Lead-Rahmens) | Gesamte Erzählung, Gegner, Zonen | Bestätigen – erfüllt die Vorgaben (Notruf, Anlage unter Waldregion, Gedächtnis-/Wahrnehmungsforschung, mehrere Wendungen, verstörendes Finale) |
