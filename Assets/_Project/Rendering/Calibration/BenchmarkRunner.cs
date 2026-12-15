@@ -194,6 +194,7 @@ namespace HollowBelow.Rendering.Calibration
                 // adaptive quality reaches it within seconds, which is why it is switched on here.
                 m_Quality.SetTier((QualityTier)ProfileResolver.TierOf(report.finalProfile));
                 if (report.finalLadderLevel >= 0 || !report.finalProfileValidated) m_Quality.SetAutoQuality(true);
+                m_Quality.MarkCalibrated();
             }
 
             if (m_Options.writeFiles)

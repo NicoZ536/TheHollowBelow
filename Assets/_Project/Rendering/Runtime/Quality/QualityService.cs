@@ -48,6 +48,7 @@ namespace HollowBelow.Rendering
         GraphicsProfileId m_Profile;
         int m_Tier = ProfileResolver.TierMedium;
         bool m_AutoQuality = true;
+        bool m_Custom;
         GraphicsSettingsData m_Baseline;
         GraphicsSettingsData m_Effective;
         GraphicsSettingsData m_Override;
@@ -80,8 +81,8 @@ namespace HollowBelow.Rendering
         public HardwareInfo Hardware => m_Hardware;
         public HardwareClass HardwareClass => m_HardwareClass;
 
-        /// <summary>Profile the current tier resolves to on this hardware.</summary>
-        public GraphicsProfileId ActiveProfile => m_Profile;
+        /// <summary>Profile the current tier resolves to on this hardware, or <see cref="GraphicsProfileId.Custom"/> when gfx.custom_enabled is set.</summary>
+        public GraphicsProfileId ActiveProfile => m_Custom ? GraphicsProfileId.Custom : m_Profile;
 
         /// <summary>Profile + player options, before adaptive adjustments. Copy.</summary>
         public GraphicsSettingsData BaselineSettings => m_Baseline?.Clone();
@@ -102,8 +103,12 @@ namespace HollowBelow.Rendering
         public QualityTier? SuggestedLowerTier =>
             TargetUnreachable && m_Controller.Bound != PerformanceBound.Cpu && m_Tier > ProfileResolver.TierLow ? (QualityTier?)(m_Tier - 1) : null;
 
-        /// <summary>No tier was ever stored: the player has not chosen one and calibration has not run yet.</summary>
-        public bool NeedsCalibration => m_Settings != null && !m_Settings.HasValue(SettingKeys.QualityTier);
+        /// <summary>Calibration has not run on this hardware yet (gfx.calibration_fingerprint differs from the current machine).</summary>
+        public bool NeedsCalibration => m_Settings != null &&
+            HardwareFingerprint.NeedsCalibration(m_Settings.GetString(SettingKeys.CalibrationFingerprint, string.Empty), m_Hardware);
+
+        /// <summary>Calibration finished: remembers this hardware so the first-launch calibration does not repeat.</summary>
+        public void MarkCalibrated() => m_Settings?.SetString(SettingKeys.CalibrationFingerprint, HardwareFingerprint.Of(m_Hardware));
 
         public event Action<GraphicsSettingsData> SettingsApplied;
         public event Action<bool, string> TargetUnreachableChanged;
@@ -237,13 +242,15 @@ namespace HollowBelow.Rendering
                 : ProfileResolver.DefaultTier(m_HardwareClass);
             m_Profile = ProfileResolver.ForTier(m_Tier, m_HardwareClass);
 
-            var profileSettings = MemoryBudgetPlanner.ClampToHardware(BuiltInProfiles.Create(m_Profile), m_Hardware);
-            if (!m_Hardware.supportsComputeShaders && profileSettings.upscaler == UpscalerMode.Stp)
-                profileSettings.upscaler = UpscalerMode.Fsr1; // STP needs compute; make the fallback explicit
-
             var options = ReadOptions();
             m_AutoQuality = options.autoQuality;
-            m_Baseline = GraphicsSettingsComposer.Compose(profileSettings, options);
+            m_Custom = options.customEnabled;
+
+            var composed = GraphicsSettingsComposer.Compose(BuiltInProfiles.Create(m_Profile), options);
+            if (!m_Hardware.supportsComputeShaders && composed.upscaler == UpscalerMode.Stp)
+                composed.upscaler = UpscalerMode.Fsr1; // STP needs compute; make the fallback explicit
+            // After composition, so custom texture choices are bounded by the machine's memory too.
+            m_Baseline = SettingsValidator.Sanitize(MemoryBudgetPlanner.ClampToHardware(composed, m_Hardware));
 
             var ladder = new QualityLadder(m_Baseline);
             if (m_Controller == null)
@@ -259,7 +266,11 @@ namespace HollowBelow.Rendering
 
             if (m_Override == null)
             {
-                m_Applier?.UseTemplate(m_Config.TemplateFor(m_Profile));
+                // Custom shadows come from the tier named by gfx.shadow_quality, whose template carries the matching shadow tiers.
+                var templateProfile = m_Custom
+                    ? ProfileResolver.ForTier(GraphicsSettingsComposer.CustomShadowTier(options), m_HardwareClass)
+                    : m_Profile;
+                m_Applier?.UseTemplate(m_Config.TemplateFor(templateProfile));
                 ApplyEffective(m_Controller.CurrentSettings);
             }
 
@@ -283,9 +294,21 @@ namespace HollowBelow.Rendering
             o.brightness = Definition(SettingKeys.Brightness).Clamp(m_Settings.GetFloat(SettingKeys.Brightness, Definition(SettingKeys.Brightness).DefaultNumber));
             o.reduceMotion = m_Settings.GetBool(SettingKeys.ReduceMotion, Definition(SettingKeys.ReduceMotion).DefaultBool);
             o.refreshRateHz = m_Hardware.refreshRateHz;
-            // TODO(interface-change #87): motion blur, Custom profile details and an explicit profile override need
-            // new gfx.* keys (requested in the rendering-performance interface-change issue). Until then motion blur stays off.
+            o.motionBlur = m_Settings.GetBool(SettingKeys.MotionBlur, Definition(SettingKeys.MotionBlur).DefaultBool);
+            o.customEnabled = m_Settings.GetBool(SettingKeys.CustomEnabled, Definition(SettingKeys.CustomEnabled).DefaultBool);
+            o.shadowQuality = ReadInt(SettingKeys.ShadowQuality);
+            o.ssao = ReadInt(SettingKeys.Ssao);
+            o.volumetrics = ReadInt(SettingKeys.Volumetrics);
+            o.contactShadows = m_Settings.GetBool(SettingKeys.ContactShadows, Definition(SettingKeys.ContactShadows).DefaultBool);
+            o.textureQuality = ReadInt(SettingKeys.TextureQuality);
+            o.particles = ReadInt(SettingKeys.Particles);
             return o;
+        }
+
+        int ReadInt(string key)
+        {
+            var d = Definition(key);
+            return d.Clamp(m_Settings.GetInt(key, d.DefaultInt));
         }
 
         static SettingDefinition Definition(string key)

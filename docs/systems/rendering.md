@@ -54,18 +54,25 @@ Partikel/Decals; Kameras erhalten AA/SSAO-Renderer beim nächsten Rendern (`Came
 | `IQualityService` | **implementiert** (`QualityService`): `CurrentTier`, `AutoQualityEnabled`, `CurrentRenderScale`, `SetTier`, `SetAutoQuality` (schreiben `gfx.quality_tier` / `gfx.auto_quality`) |
 | `QualityTierChanged` | **publiziert** bei Tier-Wechsel |
 | `IPerformanceMonitor` | genutzt (GPU/CPU-Zeiten für die adaptive Qualität) |
-| `ISettingsService` + `SettingKeys` | gelesen: `gfx.quality_tier`, `gfx.auto_quality`, `gfx.render_scale`, `gfx.upscaler`, `gfx.frame_rate_cap`, `gfx.vsync`, `gfx.brightness`, `gfx.film_grain`, `a11y.reduce_motion`; reagiert auf `SettingChanged` |
+| `ISettingsService` + `SettingKeys` (Contracts 0.5.0) | gelesen: `gfx.quality_tier`, `gfx.auto_quality`, `gfx.render_scale`, `gfx.upscaler`, `gfx.frame_rate_cap`, `gfx.vsync`, `gfx.brightness`, `gfx.film_grain`, `gfx.motion_blur`, `gfx.custom_enabled` + `gfx.shadow_quality`/`ssao`/`volumetrics`/`contact_shadows`/`texture_quality`/`particles`, `a11y.reduce_motion`; geschrieben (Kalibrierung): `gfx.quality_tier`, `gfx.auto_quality`, `gfx.calibration_fingerprint`; reagiert auf `SettingChanged` |
 | `GameStateChanged` | Adaptive Messung nur in `Playing`/`Cutscene`; Laden/Menüs/Pause leeren die Fenster |
 | `PerceptionDistortionRequested`, `CouplingChanged` | R-05, noch nicht umgesetzt |
 
 **Tier ↔ Profil:** Die Contracts kennen 4 Tiers. Intern gibt es 6 Profile: **MacBook Neo Optimized** ist das, worauf
 Tier Medium auf MacBook-Neo-Hardware aufgelöst wird (PERFORMANCE_REQUIREMENTS §4 „Medium (Neo)“); auf anderer Hardware
-wird Medium zum PC-Profil „Medium“ (60 FPS). Andere Systeme sehen `QualityTier.Medium`. **Custom** existiert im
-Domain-Modell (Validator, Leiter), ist aber zur Laufzeit erst mit neuen Setting-Keys wählbar (Interface-Change-Issue).
+wird Medium zum PC-Profil „Medium“ (60 FPS). Andere Systeme sehen `QualityTier.Medium`.
+
+**Custom** (`gfx.custom_enabled`): Das Tier-Profil bleibt Basis (Frame-Pacing, Auflösung, Post), darüber gelten die Einzelwerte:
+`gfx.shadow_quality` 0–3 übernimmt den kompletten Schattenblock des genannten Tiers samt dessen Pipeline-Template (Schatten-Tier-
+Auflösungen), `gfx.ssao` und `gfx.volumetrics` 0–3 (Off…High), `gfx.contact_shadows`, `gfx.texture_quality` 0–2 (Mip-Limit 1/512 MB,
+0/768 MB, 0/2048 MB, jeweils durch das Speicherbudget des Geräts begrenzt), `gfx.particles` 0–2 (50/100/150 %). Adaptive Qualität
+arbeitet auch auf Custom. Getestet in `ComposerTests.Custom_*`. **Motion Blur** (`gfx.motion_blur`) ist Opt-in und wird von
+`a11y.reduce_motion` immer abgeschaltet.
 
 Erweiterte, nicht-vertragliche API von `QualityService` (für UI/Kalibrierung dieser Session; per
 `Game.Services.TryResolve(out QualityService q)`): `ActiveProfile`, `BaselineSettings`, `EffectiveSettings`, `Adaptive`,
-`TargetUnreachable` + `TargetUnreachableReason` + Event, `SuggestedLowerTier`, `NeedsCalibration`, `SettingsApplied`.
+`TargetUnreachable` + `TargetUnreachableReason` + Event, `SuggestedLowerTier`, `NeedsCalibration` (Hardware-Fingerabdruck ≠
+`gfx.calibration_fingerprint`), `MarkCalibrated()`, `SettingsApplied`.
 
 ## 4. Profile und Tier-Werte
 
@@ -239,7 +246,7 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 
 | Prüfung | Ergebnis (Stand dieses Branches) |
 |---|---|
-| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj`) | 78/78 grün |
+| Domain-Tests `Rendering/Tests/Domain` (NUnit, Unity EditMode + `DotNetHarness~/RenderingTests.csproj`) | 84/84 grün |
 | `Tools/DotNetHarness` (lead) kompiliert `Rendering/Domain` (netstandard2.1, Warnings = Errors) | grün |
 | `DotNetHarness~/UnityCompileCheck` – Runtime/Calibration/Performance + echte Core/Contracts gegen UnityEngine-Referenzen + URP-17.3-Signatur-Stubs | grün bis auf 6 erwartete Unity-6-API-Lücken der 2021er-Referenzen |
 | `DotNetHarness~/ShaderCheck` – HLSL gegen die echte URP-17.3-Shaderbibliothek (glslang) | 31/31 Pass/Varianten ok |
@@ -248,11 +255,9 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 ## 11. Bekannte Einschränkungen
 
 - Keine Messwerte – weder in Unity noch auf dem MacBook Neo.
-- Custom-Profil, Motion-Blur-Schalter und „Kalibrierung erledigt“-Merker brauchen neue Setting-Keys (#87);
-  bis dahin: Custom nicht wählbar, Motion Blur aus, Kalibrierungsbedarf = „kein Tier gespeichert“.
 - Helligkeit (`gfx.brightness`) ersetzt bei ≠ 1 die Post Exposure der Level-Volumes (Volume-Overrides addieren nicht).
 - Volumetrik: Zusatzlichter ohne Schattenabtastung (Sichtlinien-Fade statt Schattenkarte).
 - Contact Shadows nur in WeatheredLit-Materialien (nicht in URP/Lit).
-- Frame Timing Stats müssen in den (lead-eigenen) Player Settings aktiv sein (#88), sonst arbeitet die adaptive Qualität mit Frame-Zeiten (Fallback).
+- Frame Timing Stats setzt jetzt der `ProjectSettingsGuard` (lead, #88); ohne sie arbeitet die adaptive Qualität mit Frame-Zeiten (Fallback).
 - Forward+ (ADR-003) ist nicht gegen Deferred+ gemessen (R-02, braucht Hardware).
-- Windows: ADR-002 legt macOS/Metal fest; der Code ist API-neutral (Frage an lead: #88).
+- Windows: ADR-031 – macOS/Metal/MacBook Neo bleibt Referenz, Windows x64/D3D12 ist Zweitplattform ab M2 (L-11, #99). Der Rendering-Code ist API-neutral; Windows-Build-Ziel und Guard folgen vom Lead.
