@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="328" viewBox="0 0 1040 328" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#16181a"/>
+<text x="40" y="28" fill="#e8e4da" font-size="18">THE HOLLOW BELOW – Erinnerungsräume (Zone z5_memory)</text>
+<text x="40" y="48" fill="#8d8a82" font-size="11">Raster 10 m · Norden oben · GREYBOX-PLAN, generiert aus FacilityLayout.json (World/Tools~/render_layout_map.py)</text>
+<line x1="-8.0" y1="90.0" x2="-8.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="52.0" y1="90.0" x2="52.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="112.0" y1="90.0" x2="112.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="172.0" y1="90.0" x2="172.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="232.0" y1="90.0" x2="232.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="292.0" y1="90.0" x2="292.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="352.0" y1="90.0" x2="352.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="412.0" y1="90.0" x2="412.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="472.0" y1="90.0" x2="472.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="532.0" y1="90.0" x2="532.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="210.0" x2="532.0" y2="210.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="150.0" x2="532.0" y2="150.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="90.0" x2="532.0" y2="90.0" stroke="#24272a" stroke-width="1"/>
+<rect x="40.0" y="186.0" width="72.0" height="24.0" fill="#5d6f99" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z5_fire_hallway – Lindenstraße 14: Flur (Erinnerung) (y=500, h=2.7, lighting.memory_fire)</title></rect>
+<text x="76.0" y="201.0" fill="#f5f2ea" font-size="7" text-anchor="middle">fire_hallway</text>
+<rect x="40.0" y="126.0" width="72.0" height="60.0" fill="#5d6f99" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z5_fire_living – Lindenstraße 14: Wohnzimmer mit Fernseher (y=500, h=2.7, lighting.memory_fire)</title></rect>
+<text x="76.0" y="159.0" fill="#f5f2ea" font-size="9" text-anchor="middle">fire_living</text>
+<rect x="232.0" y="138.0" width="72.0" height="72.0" fill="#5d6f99" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z5_lab_2020 – Aldane-Labor 2020 (Erinnerung) (y=500, h=3.2, lighting.memory_lab)</title></rect>
+<text x="268.0" y="177.0" fill="#f5f2ea" font-size="9" text-anchor="middle">lab_2020</text>
+<rect x="412.0" y="90.0" width="120.0" height="120.0" fill="#5d6f99" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z5_chapel – Teos Kapelle (ohne Bild) (y=500, h=8, lighting.dark)</title></rect>
+<text x="472.0" y="153.0" fill="#f5f2ea" font-size="9" text-anchor="middle">chapel</text>
+<line x1="70.6" y1="186.0" x2="81.4" y2="186.0" stroke="#5fd27a" stroke-width="5"><title>door.z5_fire_living</title></line>
+<text x="104.0" y="195.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.mem_fire_enter (story)</title></text>
+<text x="104.0" y="195.0" fill="#ff6b6b" font-size="11" text-anchor="middle">★<title>trigger.mem_fire_hallway (scare)</title></text>
+<text x="296.0" y="147.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.mem_lab_enter (story)</title></text>
+<text x="524.0" y="99.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.mem_chapel_enter (story)</title></text>
+<rect x="40" y="228.0" width="14" height="12" fill="#5d6f99"/>
+<text x="60" y="238.0" fill="#d8d4ca" font-size="11">zone.z5_memory – Gedächtnissequenzen (Brandwohnung 2017, Labor 2020, Kapelle)</text>
+<text x="40" y="264.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>
+<text x="40" y="278.0" fill="#8d8a82" font-size="10">grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>
+</svg>

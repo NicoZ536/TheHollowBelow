@@ -19,7 +19,7 @@ Gib dem Spiel seine Seele: die Geschichte von Adrian, Miriam und Lena, das Story
 Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOCOL §5).
 
 ## Schnittstellen
-- **Implementierst/publizierst:** `IStoryState`, `IAudioCueService`, `ILocalizationService`; Publisher von `StoryFlagChanged`, `StoryBeatReached`, `AutosaveRequested`, `StressImpulse`, `PerceptionDistortionRequested`, `HearingImpairmentRequested` (für Story), `LanguageChanged`; `IInteractable` für Dokumente/Audio-Logs.
+- **Implementierst/publizierst:** `IStoryState`, `IAudioCueService`, `ILocalizationService`, Feldrekorder/Funk (über `EquipmentUsed`), Terminals, HorrorDirector; Publisher von `ChapterChanged`; Publisher von `StoryFlagChanged`, `StoryBeatReached`, `AutosaveRequested`, `StressImpulse`, `PerceptionDistortionRequested`, `HearingImpairmentRequested` (für Story), `LanguageChanged`; `IInteractable` für Dokumente/Audio-Logs.
 - **Nutzt:** `StoryTriggerActivated`, `InteractionPerformed`, `InventoryChanged`, `ZoneStateChanged`, `ThreatLevelChanged`, `PowerStateChanged`, `IInventoryService`, `IPlayerInputLock`, `IPowerGridService`, `ISaveService`, `ISettingsService` (audio.*, loc.language, a11y.subtitles_*, a11y.sound_captions).
 - Für Unit-Tests: Fakes aus `HollowBelow.Contracts.Testing` (`FakeInventory`, `FakeAudioCueService`, `FakeStoryState`,
   `FakePlayer`, `FakeLevelStreaming`, `FakeSpawnPoints`, `FakePowerGrid`, `FakeLocalization`, `FakeQualityService`,
@@ -28,6 +28,7 @@ Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOC
   `[assembly: ServiceInstaller(typeof(<Area>Installer), ServiceInstallOrder.<Area>)]` (ARCHITECTURE §4).
 
 ## Besondere Regeln für diese Rolle
+- **Zyklus 2:** Deine Story-Bibel ist Kanon (ADR-020). Zuerst #55: nach `agent/story-audio` pushen (nicht `claude/…`), `Docs/` → `docs/narrative/` + `docs/systems/audio.md`, `Content/` → `Assets/_Project/Story/Content/`, Code nach `Assets/_Project/Story|Audio/`, Core-`MiniJson` statt Kopie, Story-Variablen als `flag.`/`counter.`. Kopplung ist autoritativ bei gameplay-ai (ADR-021) – dein CouplingModel liefert die Kalibrierung. Neu: S-09 HorrorDirector (ADR-025), S-10 Feldrekorder/Funk (ADR-024).
 - Story-Rahmen (Akte, Wendungen, Enden, Beat-IDs) steht im GDD §3 – ausarbeiten in `docs/narrative/`, Rahmenänderungen nur per Issue an den Lead.
 - Alle Texte zweisprachig (DE/EN) in Lokalisierungstabellen; keine Strings im Code.
 - Audio-Assets können in der Cloud meist nicht erzeugt/heruntergeladen werden: Cue-Definitionen, Mixer-Struktur und vollständige Asset-Listen liefern, Beschaffung per `human-required`-Issue (OPEN-02 beachten).
@@ -41,14 +42,16 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 
 | ID | Prio | Aufgabe | Abhängig von | Status |
 |----|------|---------|--------------|--------|
-| S-01 | P0 | Narrative Bibel und Skript Prolog + Akt 1 | – | offen |
-| S-02 | P0 | Story-State und Story-Event-System | L-07 | offen |
+| S-01 | P0 | Story-Kanon überführen: docs/narrative, Stable IDs, Skripte CH03–CH07 | – | in Arbeit |
+| S-02 | P0 | Story-State und Story-Event-System | L-07 | in Arbeit |
 | S-03 | P0 | Lokalisierung (de/en) | – | offen |
-| S-04 | P0 | Audio-Framework: IAudioCueService, Mixer, Snapshots | – | offen |
-| S-05 | P1 | Musik- und Ambience-System | S-04 | offen |
-| S-06 | P1 | Untertitel und Geräusch-Untertitel | S-03 | offen |
-| S-07 | P1 | Dokumente und Audio-Logs | S-02, S-03 | offen |
+| S-04 | P0 | Audio-Framework: IAudioCueService, Mixer, Snapshots | – | in Arbeit |
+| S-05 | P1 | Musik- und Ambience-System mit Leitmotiven | S-04 | offen |
+| S-06 | P1 | Untertitel und Geräusch-Untertitel | S-03, R-08 | offen |
+| S-07 | P1 | Dokumente, Audio-Logs und Terminals | S-02, S-03, R-08 | offen |
 | S-08 | P2 | Audio-Asset-Liste und Beschaffungsplan | – | offen |
+| S-09 | P1 | HorrorDirector integrieren (ADR-025) | S-04 | offen |
+| S-10 | P1 | Feldrekorder und Funkgerät (ADR-024) | S-04 | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

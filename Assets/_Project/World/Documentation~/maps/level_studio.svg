@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="316" viewBox="0 0 1040 316" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#16181a"/>
+<text x="40" y="28" fill="#e8e4da" font-size="18">THE HOLLOW BELOW – Prolog – Adas Studio, Velde (Zone z0_studio)</text>
+<text x="40" y="48" fill="#8d8a82" font-size="11">Raster 10 m · Norden oben · GREYBOX-PLAN, generiert aus FacilityLayout.json (World/Tools~/render_layout_map.py)</text>
+<line x1="-8.0" y1="90.0" x2="-8.0" y2="198.0" stroke="#24272a" stroke-width="1"/>
+<line x1="52.0" y1="90.0" x2="52.0" y2="198.0" stroke="#24272a" stroke-width="1"/>
+<line x1="112.0" y1="90.0" x2="112.0" y2="198.0" stroke="#24272a" stroke-width="1"/>
+<line x1="172.0" y1="90.0" x2="172.0" y2="198.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="222.0" x2="196.0" y2="222.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="162.0" x2="196.0" y2="162.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="102.0" x2="196.0" y2="102.0" stroke="#24272a" stroke-width="1"/>
+<rect x="40.0" y="162.0" width="48.0" height="36.0" fill="#4e6b45" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z0_studio_stairs – Treppenhaus Altbau (y=0, h=3.2, lighting.stair_timer)</title></rect>
+<text x="64.0" y="183.0" fill="#f5f2ea" font-size="9" text-anchor="middle">studio_stairs</text>
+<rect x="88.0" y="126.0" width="72.0" height="72.0" fill="#4e6b45" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z0_studio_main – Studio: Regie mit Anrufbeantworter (y=0, h=3.2, lighting.studio_monitors)</title></rect>
+<rect x="91.0" y="129.0" width="66.0" height="66.0" fill="none" stroke="#7fe0a0" stroke-width="1.5"/>
+<text x="124.0" y="165.0" fill="#f5f2ea" font-size="9" text-anchor="middle">studio_main</text>
+<rect x="160.0" y="126.0" width="36.0" height="36.0" fill="#4e6b45" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z0_studio_booth – Sprecherkabine (y=0, h=3.0, lighting.dark)</title></rect>
+<text x="178.0" y="147.0" fill="#f5f2ea" font-size="9" text-anchor="middle">studio_booth</text>
+<rect x="88.0" y="90.0" width="60.0" height="36.0" fill="#4e6b45" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z0_studio_kitchen – Küchenzeile, Hannas Brief (y=0, h=3.2, lighting.streetlight_window)</title></rect>
+<text x="118.0" y="111.0" fill="#f5f2ea" font-size="9" text-anchor="middle">studio_kitchen</text>
+<line x1="88.0" y1="185.4" x2="88.0" y2="174.6" stroke="#5fd27a" stroke-width="5"><title>door.z0_studio</title></line>
+<line x1="160.0" y1="149.4" x2="160.0" y2="138.6" stroke="#5fd27a" stroke-width="5"><title>door.z0_booth</title></line>
+<line x1="112.6" y1="126.0" x2="123.4" y2="126.0" stroke="#5fd27a" stroke-width="5"><title>door.z0_kitchen</title></line>
+<text x="80.0" y="171.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.studio_enter (story)</title></text>
+<text x="152.0" y="135.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.studio_answering_machine (story)</title></text>
+<text x="152.0" y="135.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.studio_workstation (story)</title></text>
+<text x="140.0" y="99.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.studio_letter (story)</title></text>
+<text x="152.0" y="135.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.studio_call_jens (story)</title></text>
+<rect x="40" y="216.0" width="14" height="12" fill="#4e6b45"/>
+<text x="60" y="226.0" fill="#d8d4ca" font-size="11">zone.z0_studio – Adas Studio, Velde (Prolog)</text>
+<text x="40" y="252.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>
+<text x="40" y="266.0" fill="#8d8a82" font-size="10">grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>
+</svg>

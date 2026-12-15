@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="532" viewBox="0 0 1040 532" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#16181a"/>
+<text x="40" y="28" fill="#e8e4da" font-size="18">THE HOLLOW BELOW – Ebene −4 (−600 m): Stollen, Salzkavernen, Versorgung, Förderhalle</text>
+<text x="40" y="48" fill="#8d8a82" font-size="11">Raster 10 m · Norden oben · GREYBOX-PLAN, generiert aus FacilityLayout.json (World/Tools~/render_layout_map.py)</text>
+<line x1="40.0" y1="90.0" x2="40.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="100.0" y1="90.0" x2="100.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="160.0" y1="90.0" x2="160.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="220.0" y1="90.0" x2="220.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="280.0" y1="90.0" x2="280.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="340.0" y1="90.0" x2="340.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="400.0" y1="90.0" x2="400.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="460.0" y1="90.0" x2="460.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="520.0" y1="90.0" x2="520.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="580.0" y1="90.0" x2="580.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="414.0" x2="580.0" y2="414.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="354.0" x2="580.0" y2="354.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="294.0" x2="580.0" y2="294.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="234.0" x2="580.0" y2="234.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="174.0" x2="580.0" y2="174.0" stroke="#24272a" stroke-width="1"/>
+<line x1="40.0" y1="114.0" x2="580.0" y2="114.0" stroke="#24272a" stroke-width="1"/>
+<rect x="40.0" y="114.0" width="72.0" height="72.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z6_shaft_bottom – Blindschacht-Füllort −600 m (y=-600, h=6, lighting.string_lights_mine)</title></rect>
+<text x="76.0" y="153.0" fill="#f5f2ea" font-size="9" text-anchor="middle">shaft_bottom</text>
+<rect x="112.0" y="126.0" width="48.0" height="48.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z6_weather_lock – Wetterschleuse (y=-600, h=3.5, lighting.candle_battery)</title></rect>
+<rect x="115.0" y="129.0" width="42.0" height="42.0" fill="none" stroke="#7fe0a0" stroke-width="1.5"/>
+<text x="136.0" y="153.0" fill="#f5f2ea" font-size="9" text-anchor="middle">weather_lock</text>
+<rect x="160.0" y="150.0" width="240.0" height="36.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z6_gallery_north – Nordstrecke (Salzstollen) (y=-600, h=4, lighting.string_lights_mine)</title></rect>
+<text x="280.0" y="171.0" fill="#f5f2ea" font-size="9" text-anchor="middle">gallery_north</text>
+<rect x="208.0" y="102.0" width="60.0" height="48.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z6_security_post – Sicherheitsposten (Tell) (y=-600, h=3, lighting.monitor_glow)</title></rect>
+<text x="238.0" y="129.0" fill="#f5f2ea" font-size="9" text-anchor="middle">sec_post</text>
+<rect x="280.0" y="90.0" width="84.0" height="60.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z6_substation – Umspannwerk und Hauptlüfter (y=-600, h=6, lighting.sodium_industrial)</title></rect>
+<text x="322.0" y="123.0" fill="#f5f2ea" font-size="9" text-anchor="middle">substation</text>
+<rect x="364.0" y="102.0" width="48.0" height="48.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z6_array_breaker – Array-Hauptschalter (Oseis Leiche) (y=-600, h=3.5, lighting.electric_arc)</title></rect>
+<text x="388.0" y="129.0" fill="#f5f2ea" font-size="9" text-anchor="middle">array_breaker</text>
+<rect x="400.0" y="150.0" width="180.0" height="144.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#f2efe6" stroke-width="2.2"><title>room.z6_conveyor_hall – Förderhalle (y=-600, h=10, lighting.sodium_industrial)</title></rect>
+<text x="490.0" y="225.0" fill="#f5f2ea" font-size="9" text-anchor="middle">conveyor_hall</text>
+<rect x="280.0" y="186.0" width="120.0" height="192.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z6_brine_pool – Salzkaverne mit Solebecken (y=-600, h=12, lighting.salt_reflection)</title></rect>
+<text x="340.0" y="285.0" fill="#f5f2ea" font-size="9" text-anchor="middle">brine_pool</text>
+<rect x="160.0" y="186.0" width="36.0" height="228.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z6_old_drift – Alte Strecke (1920er) (y=-600, h=3, lighting.dark)</title></rect>
+<text x="178.0" y="303.0" fill="#f5f2ea" font-size="9" text-anchor="middle" transform="rotate(-90 178.0 300.0)">old_drift</text>
+<rect x="196.0" y="378.0" width="204.0" height="36.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z6_drift_cross – Querschlag (y=-600, h=3, lighting.dark)</title></rect>
+<text x="298.0" y="399.0" fill="#f5f2ea" font-size="9" text-anchor="middle">drift_cross</text>
+<rect x="196.0" y="294.0" width="84.0" height="84.0" fill="#6e5a8c" fill-opacity="0.78" stroke="#0d0e0f" stroke-width="1" stroke-dasharray="5,3"><title>room.z6_pump_station – Wasserhaltung (Pumpenkammer) (y=-600, h=4, lighting.sodium_industrial)</title></rect>
+<text x="238.0" y="339.0" fill="#f5f2ea" font-size="9" text-anchor="middle">pump_station</text>
+<circle cx="76.0" cy="144.0" r="6" fill="none" stroke="#e0483a" stroke-width="2.5"><title>lift.z4_blind_shaft (elevator)</title></circle>
+<line x1="112.0" y1="155.4" x2="112.0" y2="144.6" stroke="#e0483a" stroke-width="5"><title>door.z6_weather_lock_in</title></line>
+<line x1="160.0" y1="167.4" x2="160.0" y2="156.6" stroke="#5fd27a" stroke-width="5"><title>door.z6_weather_lock_out</title></line>
+<line x1="232.6" y1="150.0" x2="243.4" y2="150.0" stroke="#5fd27a" stroke-width="5"><title>door.z6_security_post</title></line>
+<line x1="316.6" y1="150.0" x2="327.4" y2="150.0" stroke="#5fd27a" stroke-width="5"><title>door.z6_substation</title></line>
+<line x1="376.6" y1="150.0" x2="387.4" y2="150.0" stroke="#5fd27a" stroke-width="5"><title>door.z6_array_breaker</title></line>
+<line x1="400.0" y1="173.4" x2="400.0" y2="162.6" stroke="#5fd27a" stroke-width="5"><title>path.z6_conveyor_hall</title></line>
+<line x1="334.6" y1="186.0" x2="345.4" y2="186.0" stroke="#5fd27a" stroke-width="5"><title>path.z6_brine_pool</title></line>
+<line x1="400.0" y1="245.4" x2="400.0" y2="234.6" stroke="#5fd27a" stroke-width="5"><title>path.z6_brine_conveyor</title></line>
+<line x1="172.6" y1="186.0" x2="183.4" y2="186.0" stroke="#5fd27a" stroke-width="5"><title>path.z6_old_drift</title></line>
+<line x1="196.0" y1="401.4" x2="196.0" y2="390.6" stroke="#5fd27a" stroke-width="5"><title>path.z6_drift_cross</title></line>
+<line x1="334.6" y1="378.0" x2="345.4" y2="378.0" stroke="#5fd27a" stroke-width="5"><title>path.z6_cross_brine</title></line>
+<line x1="232.6" y1="378.0" x2="243.4" y2="378.0" stroke="#5fd27a" stroke-width="5"><title>door.z6_pump_station</title></line>
+<line x1="580.0" y1="227.4" x2="580.0" y2="216.6" stroke="#e0483a" stroke-width="5"><title>door.z6_descent_ramp</title></line>
+<text x="152.0" y="135.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l4_weather_lock (story)</title></text>
+<text x="392.0" y="159.0" fill="#ff6b6b" font-size="11" text-anchor="middle">★<title>trigger.l4_hunter_intro (scare)</title></text>
+<text x="260.0" y="111.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l4_lotte_coupled (story)</title></text>
+<text x="404.0" y="111.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l4_array_breaker (story)</title></text>
+<text x="356.0" y="99.0" fill="#ffd34d" font-size="11" text-anchor="middle">★<title>trigger.l4_teo_guides (story)</title></text>
+<text x="572.0" y="159.0" fill="#ff6b6b" font-size="11" text-anchor="middle">★<title>trigger.l4_chase_start (scare)</title></text>
+<rect x="40" y="432.0" width="14" height="12" fill="#6e5a8c"/>
+<text x="60" y="442.0" fill="#d8d4ca" font-size="11">zone.z6_galleries – Ebene −4 (−600 m): Stollen, Salzkavernen, Versorgung, Förderhalle</text>
+<text x="40" y="468.0" fill="#8d8a82" font-size="10">Tür grün = offen · rot = verschlossen · orange = Einweg/Abkürzung · ○ = Leiter/Aufzug · ★ gelb = Story, rot = Schock</text>
+<text x="40" y="482.0" fill="#8d8a82" font-size="10">grüner Innenrahmen = Ruheraum · heller dicker Rand = kritischer Pfad · gestrichelt = optional · Tooltips zeigen IDs</text>
+</svg>

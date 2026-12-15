@@ -19,7 +19,7 @@ Sorge dafür, dass THE HOLLOW BELOW fotorealistisch aussieht und auf dem MacBook
 Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOCOL §5).
 
 ## Schnittstellen
-- **Implementierst/publizierst:** `IQualityService`, `IPerformanceMonitor`; Empfänger von `PerceptionDistortionRequested`.
+- **Implementierst/publizierst:** `IQualityService`, `IPerformanceMonitor`; Empfänger von `PerceptionDistortionRequested`, `CouplingChanged`; UI-Theme (öffentliches Asset).
 - **Nutzt:** `ISettingsService` + `SettingKeys` (gfx.*, a11y.* mit Owner rendering), `ISaveService` (Lade-/Speichermenü), `IPlayerInputLock` (Menüs), `ILocalizationService` (UI-Texte), `PlayerVitalsChanged`, `ThreatLevelChanged`.
 - Für Unit-Tests: Fakes aus `HollowBelow.Contracts.Testing` (`FakeInventory`, `FakeAudioCueService`, `FakeStoryState`,
   `FakePlayer`, `FakeLevelStreaming`, `FakeSpawnPoints`, `FakePowerGrid`, `FakeLocalization`, `FakeQualityService`,
@@ -28,6 +28,7 @@ Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOC
   `[assembly: ServiceInstaller(typeof(<Area>Installer), ServiceInstallOrder.<Area>)]` (ARCHITECTURE §4).
 
 ## Besondere Regeln für diese Rolle
+- **Zyklus 2:** Zuerst #51. `Assets/HollowBelow/Rendering` hat denselben Assembly-Namen `HollowBelow.Rendering` wie die Foundation → Unity-Compile-Fehler; Code nach `Assets/_Project/Rendering|Performance/` umziehen. Laufzeit-Frame-Statistik gehört dir (QA konsumiert `IPerformanceMonitor`). Grafik-Settings nur über `ISettingsService`. Neu: R-08 UI-Theme; R-05 reagiert zusätzlich auf `CouplingChanged`.
 - URP-Assets, Renderer und Volume-Profile entstehen über **Editor-Generatoren** (C#-Menübefehle unter `Hollow Below/Rendering/…`), damit sie ohne Editor in der Cloud geschrieben, reviewt und vom Menschen deterministisch erzeugt werden können. Handgeschriebene YAML-Assets vermeiden.
 - Bestätige oder ersetze ADR-003 (Forward+) mit Messwerten (R-02).
 - Regel-Logik (Auto-Quality-Regler, Statistik, Accessibility-Regeln für Effekte) als Domain-Klassen in `Performance/Domain` bzw. `Rendering/Domain` mit Tests.
@@ -41,13 +42,14 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 
 | ID | Prio | Aufgabe | Abhängig von | Status |
 |----|------|---------|--------------|--------|
-| R-01 | P0 | URP-Assets und Quality-Tiers per Editor-Generator | – | offen |
+| R-01 | P0 | URP-Assets und Quality-Tiers per Editor-Generator | – | in Arbeit |
 | R-02 | P1 | Rendering-Path- und Upscaler-Evaluation (ADR-003) | R-01, Q-03 | offen |
-| R-03 | P1 | IQualityService und automatische Grafikoptimierung | R-01 | offen |
-| R-04 | P0 | IPerformanceMonitor und Debug-Overlay | – | offen |
-| R-05 | P1 | Wahrnehmungseffekte (PerceptionDistortionRequested) | R-01 | offen |
+| R-03 | P1 | IQualityService und automatische Grafikoptimierung | R-01 | in Arbeit |
+| R-04 | P0 | IPerformanceMonitor und Debug-Overlay | – | in Arbeit |
+| R-05 | P1 | Wahrnehmungseffekte: Distortion-Requests und Kopplungsstufen | R-01 | offen |
 | R-06 | P1 | UI-Shell: Hauptmenü, Pause, Optionen, Laden/Speichern | G-01 | offen |
 | R-07 | P2 | Licht-Richtlinien und LightProfile-Prefabs | R-01 | offen |
+| R-08 | P1 | UI-Theme als öffentliches Asset | – | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

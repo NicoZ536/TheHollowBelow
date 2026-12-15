@@ -4,10 +4,20 @@
 > und jede Lead-Änderung an fremden Dateien wird hier festgehalten.
 > Format: Datum – Ereignis – Branch/PR – Ergebnis – Prüfungen – offene Punkte.
 
-## Verifikationsstand
+## Verifikationsstand (Zyklus 2)
 
 | Bereich | Harness (.NET) | Unity-Compile | Unity-Tests | MacBook Neo |
 |---------|----------------|---------------|-------------|-------------|
+| Core + Contracts 0.2.0 (main) | ✅ 104 Tests | ⏳ H-01 | ⏳ H-03 | – |
+| gameplay-ai (Branch) | ✅ 101 Tests | ⏳ H-01 | ⏳ H-03 | – |
+| qa-integration (Branch) | ✅ 70 Tests | ⏳ H-01 | ⏳ H-03 | – |
+| rendering-performance (Branch) | ✅ 58 Tests; eigener Compile-Check gegen UnityEngine-2021.3-Referenzen + URP-Stubs | ❌ nach Merge: doppelter Assembly-Name | ⏳ | ⏳ |
+| story-audio (Branch) | ⚠️ 96 Tests nur per QA-Behelf, kein Harness (#59) | ⏳ H-01 | ⏳ H-03 | – |
+| world-environment | – (nicht gepusht) | – | – | – |
+
+Legende: ✅ verifiziert · ⚠️ teilweise · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
+
+---------|----------------|---------------|-------------|-------------|
 | Core/Runtime | ✅ kompiliert, 87 Tests grün (inkl. Contracts) | ⏳ H-01 | ⏳ H-03 | – |
 | Core/Engine (Bootstrap, Loop-Driver, Log-Sink) | – (engine-abhängig) | ⏳ H-01 | ⏳ H-03 | ⏳ |
 | Core/Editor (ProjectSettingsGuard) | – | ⏳ H-01 | – | – |
@@ -15,6 +25,93 @@
 | Packages/manifest.json Versionen | – | ⏳ H-01 (Auflösung prüfen) | – | – |
 
 Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
+
+---
+
+## 2026-12-15 – Merge PR #77 (world-environment) und CI-Präzisierung PR #85
+- **PR #77 gemergt:** FacilityLayout.json (8 Kanon-Zonen, 81 Räume, 87 Verbindungen), validierende Domain, Streaming, Strom,
+  `IHumField` (W-08), Checkpoint- und Akustikzonen-Trigger und `SurfaceIds`/PM_-Bibliothek (W-09), Benchmark-Pfade (W-10),
+  `IWorldLayoutQuery`, Greybox-Generator. Alle Review-Punkte erfüllt: Harness committet (53 Tests), `ZoneAmbienceDirector` entfernt,
+  Contract-`PlayerRoomChanged`. Simulierter Merge mit main: Meta/Assemblies/Layout 0 Fehler, Harnesses grün.
+  Geschlossen: #29, #33, #34, #54, #67, #68, #73. Unity-Ausführung offen (#75, human-required).
+- **PR #85:** Harness-Abdeckung wird per MSBuild-Compile-Items exakt geprüft (vorher falsch-rot bei relativen Pfaden).
+- **story-audio:** Branch strukturell konform, 117/118 Tests grün (fehlende Cues für CH04/CH05 im Manifest). PR folgt nach Abschluss
+  der Story-Runtime und grünem Manifest-Test; unfertiger Unity-Code wird bewusst nicht nach main gegeben (akzeptiert).
+
+---
+
+## 2026-12-15 – Zyklus 2d: Lead-Fehler in `.gitignore` behoben
+- **Befund (über Rückmeldung world-environment und QA-Issues #59/#80):** `.gitignore` ignorierte `*.csproj` mit Ausnahme nur für
+  `Tools/**`. Harness-Projekte unter `Assets/**/DotNetHarness~/` (Konvention aus AGENT_PROTOCOL §8) wurden dadurch **still nicht
+  committet**. Folge: world-environment (PR #77) und vermutlich story-audio erschienen ohne Harness, die CI war rot, obwohl
+  die Sessions die Harnesses angelegt hatten. gameplay-ai war nicht betroffen, weil sein Projekt vor der Foundation committet wurde.
+- **Fix:** Ausnahme `!Assets/**/DotNetHarness~/**/*.csproj` (+ `.sln`). Sessions müssen ihr Harness-Projekt nach dem Merge
+  von main einmal `git add`-en.
+- **QA:** Branch `agent/qa-integration` @ c203f9b ist vollständig grün (ownership 0, meta 0, Harnesses grün). QA stellt den PR
+  erst nach ausdrücklicher Zustimmung des Projektinhabers (Arbeitsregel der Session) → Entscheidung beim Nutzer.
+
+---
+
+## 2026-12-15 – Zyklus 2c: world-environment liefert (PR #77), Contracts 0.4.0
+- **PR #78** (Contracts 0.3.0, ADR-029) gemergt.
+- **world-environment PR #77:** `FacilityLayout.json` mit 8 Kanon-Zonen, 81 Räumen und 87 Verbindungen, validierende Domain
+  (`HollowBelow.World.Domain`), Streaming, Strom, Spawns, Trigger, Licht-Controller, Greybox-Generator, Doku. Besitz- und
+  Layout-konform, main mergt konfliktfrei. **CI rot, zu Recht:** `World/Tests/Domain` wird von keinem Harness-Projekt erfasst;
+  die 40 Tests liefen nur lokal. Zusätzlich doppelte Ambience-Wiedergabe (`ZoneAmbienceDirector` registriert, Konflikt mit S-05).
+  → Review „Changes requested“.
+- **Issue #76 entschieden (ADR-030):** FacilityLayout.json ersetzt ZoneDefinition-SOs; `PlayerRoomChanged` und
+  `IWorldLayoutQuery` (Schlossdaten aus einer Quelle) in Contracts **0.4.0**; Ambience nur bei story-audio.
+
+---
+
+## 2026-12-15 – Zyklus 2b: Rückmeldungen der Sessions, Contracts 0.3.0
+- **Eingang:** story-audio übernimmt die Ada-Bibel inkl. Auflagen (Fichtenwald CH01, Archiv CH04, Wartung/Strom CH06) und
+  wünscht Gegner-Zustandsevents. gameplay-ai hat Listener/Watcher/Hunter bereits auf gemeinsamem Brain (9 Zustände) und
+  schlägt vor, Spannung und Taktung selbst zu planen. QA meldet #52 umgesetzt und wartet mit dem PR auf eine Freigabe.
+- **Konflikt:** zwei Taktgeber (gameplay-Spannungsmodell vs. story-HorrorDirector/TensionModel) → **ADR-029**: gameplay-ai ist
+  einziger Taktgeber (`TensionPhaseChanged`), story-audio wählt aus, platziert und führt die Horror-Ereignisse aus.
+  `EnemyStateChanged` wandert in die Contracts (Werte = gameplay `EnemyStateId` + `Listen`).
+- **Zonen-IDs:** Contracts-0.2.0-IDs bleiben verbindlich; feinere Teilzonen beantragt world-environment per interface-change.
+- **Prüfung:** Lead-Harness 105 Tests; gameplay-Branch gegen 0.3.0 kompiliert ohne Namenskollision, 114 Tests grün.
+- **Klarstellung an QA:** PRs nach main sind ohne Nutzerfreigabe erwünscht; der Lead reviewt und merged (AGENT_PROTOCOL §7).
+
+---
+
+## 2026-12-15 – Koordinationszyklus 2: Story-Kanon, Contracts 0.2.0, Doppelungen aufgelöst
+**Geprüft:** TASK_BOARD, INTEGRATION_LOG, alle Branches (6 Agent-Branches, 3 `claude/*`), PRs (#49, #50 gemergt, keine offenen),
+Issues (#56–#60 neu von QA), Session-Status. Gesamt-Merge-Simulation zweimal (13:45 und 14:00 UTC).
+
+**Befunde**
+1. **Story-Konflikt:** story-audio hatte eine vollständige eigene Story-Bibel (Ada Kessler/Kaltbrunn) erstellt. Sie widersprach
+   dem GDD-Rahmen des Leads und war bereits in Dialog, Dokumente und Audio-Architektur eingeflossen. gameplay-ai baute
+   „3 Kreaturen“, world-environment Level-Blockouts – beide ohne gemeinsame Basis.
+2. **Doppel-Implementierungen:** Kalibrierungs- vs. Abnahme-Benchmark und `FrameStatistics` (rendering/QA), Checkpoint-Speichern
+   (gameplay) vs. geplanter Session-Flow (lead), `CouplingModel` (story) vs. Spielerzustand (gameplay), `MiniJson`-Kopie (story),
+   PlayerPrefs-Persistenz (rendering) vs. `ISettingsService`, Rätsel (gameplay) vs. Terminals (story), AI-Director vs. HorrorDirector.
+3. **Undefinierte Abhängigkeiten:** Kopplung, Hum-Feld/Quiet Rooms, Zonen-/Kapitel-/Gegner-IDs, Raumakustik-Zonen, Gegnernähe
+   (Hunter-Funk), Feldrekorder-Eingabe, Rätselstatus für Terminals, Checkpoint-Trigger.
+4. **Struktur:** rendering-performance weiterhin unter `Assets/HollowBelow/` (doppelter Assembly-Name `HollowBelow.Rendering` →
+   Unity-Compile-Fehler nach Merge). story-audio hat nach Lead-Nachricht korrekt nach `_Project`/`docs/narrative` umgezogen.
+   QA hat versehentlich `AGENT_PROTOCOL.md`/`INTEGRATION_LOG.md` per Suchen/Ersetzen geändert.
+5. **CI-Lücken (eigene):** gameplay-Harness (NUnitLite) lief unter `dotnet test` mit 0 Tests „grün“; story-Tests in keiner CI (#59);
+   Ordner-.meta des eigenen Wurzelordners im Ownership-Check abgelehnt (#56).
+
+**Entscheidungen** (DECISIONS.md): ADR-020 Story-Kanon story-audio (Auflagen: Waldregion, Archiv, Wartungstunnel/Stromversorgung) ·
+ADR-021 Kopplung bei gameplay, Hum-Feld bei world · ADR-022 CheckpointService einziger Save-Schreiber, Flow lädt nur ·
+ADR-023 Rätsel gameplay / Terminals story · ADR-024 Feldrekorder & Funk story über `EquipmentUsed` · ADR-025 AI-Director vs.
+HorrorDirector (Phantome ohne `NoiseEvent`) · ADR-026 eine Projektwurzel, Session-Harnesses · ADR-027 Interface-Gate ·
+ADR-028 Benchmark-Abgrenzung + gemeinsame `FrameTimeStatistics`. Offene Nutzerentscheidung OPEN-06 (Story-Kanon bestätigen).
+
+**Umgesetzt (Lead):** Contracts **0.2.0** (additiv; Changelog ARCHITECTURE §9) mit Fakes und Tests · `Core.Diagnostics.FrameTimeStatistics`
+· CI: `check_repo.py layout`, `run_harnesses.py` erkennt Null-Test-Läufe und nicht abgedeckte `Tests/Domain`-Bereiche, Ownership-Fix #56 ·
+GDD v1.1, Project Bible v1.1, ARCHITECTURE v1.1 (§5.5 Kapitel↔Zonen, §5.6 Querschnitts-Owner), PERFORMANCE v1.1 (BM-07/08, #60) ·
+Task-Board, Briefings · Issues: 13 neue Aufgaben (#61–#73), 27 aktualisiert.
+
+**Simulation 14:00 UTC:** konfliktfrei; 333 Tests grün in 4 Harnesses (Lead 104, Gameplay 101, QA 70, Rendering 58).
+Rot: rendering (Struktur, #51), story (Harness fehlt, #59). world-environment hat weiterhin nichts gepusht.
+
+**Ehrlicher Status:** Keine Zeile Unity-abhängiger Code ist bisher im Unity Editor kompiliert worden (H-01, H-03 offen).
+rendering-performance prüft eigenständig gegen UnityEngine-2021.3-Referenzassemblies + URP-Stubs – nützlich, aber kein Ersatz.
 
 ---
 
