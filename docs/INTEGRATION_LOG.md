@@ -42,9 +42,9 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 - **Gesamt-Simulation** #106, #107, #112, #113 mit main: konfliktfrei, 47 Assemblies, 8/8 Harnesses, 672 Tests grün.
 - **Gemergt nach vollständig grüner CI:** #113 (rendering, R-08 UI-Theme), #112 (gameplay, G-12 + HUD G-08), #107 (world, W-11 Gegnermarker,
   Patrouillen, Greybox-Generator W-03/04/05). **main:** 7/7 Harnesses, 545 Tests, 41 Assemblies, Struktur fehlerfrei.
-- **#106 (QA) nicht gemergt:** Der Workflow `qa-static` scheitert, weil der Runner ohne `setup-dotnet` SDK **11.0.100** verwendet. Damit werden die
-  UnityEngine-Referenzen nicht aufgelöst (lokal mit SDK 8 grün). → **ADR-032**: Root-`global.json` pinnt .NET SDK 8.0.x. QA ergänzt
-  `setup-dotnet 8.0.x` im eigenen Workflow.
+- **#106 (QA) zunächst nicht gemergt:** Der Workflow `qa-static` scheiterte. Die Lead-Diagnose (SDK 11.0.100 des Runners) war nur ein
+  Teil. Die Hauptursache fand QA: Die von `unzip` entpackten Referenz-DLLs hatten Dateirechte 000 (Fix: `chmod`). → **ADR-032**:
+  Root-`global.json` pinnt zusätzlich .NET SDK 8.0.x. #106 wurde danach grün gemergt.
 - **Konsistenz-Audit (Phase 6)** über alle Contracts auf main:
   - Jedes Service-Interface hat genau einen Produktions-Owner mit Registrierung (19/19). Ausnahme mit Absicherung: gameplay
     `SandboxWorldServices` registriert `IPowerGridService` nur, wenn keiner existiert (Testszenen-Ersatz). → G-14: auf
