@@ -130,10 +130,13 @@ Taste V / Gamepad rechter Stick (Druck zeigt 5 s, erneuter Druck blendet aus, Ha
 sie 3 s automatisch): Puls (62 bpm Ruhe + Stress/Verletzung/Anstrengung, geglättet), Zustand (stabil/verletzt/kritisch),
 Verletzungen, Ausdauer; kurzes Item-Feedback (max. 3 Einträge, gleiche Items zusammengefasst, 2,8 s) und dezente
 Speicheranzeige. Kein HUD in Cutscenes/Tod/Untersuchen. Logik: Domain `HudModel` (getestet); Ansicht `GameplayHud`
-(UIDocument auf dem Player-Rig, `GB_HudPanelSettings`). Accessibility: `a11y.ui_scale` (Schriftgrößen),
-`a11y.high_contrast_prompts` (weiß/fett auf Schwarz). Styling-Hooks: USS-Klassen `hb-hud`, `hb-hud-dot`, `hb-hud-prompt__*`,
-`hb-hud-watch__*`, `hb-hud-toast(--warning)`, `hb-hud-saved`, `hb-hud--high-contrast` – das endgültige Aussehen kommt mit dem
-UI-Theme von rendering-performance (R-08, #63). Texte: `hud.watch.*`, `hud.toast.*` (Lokalisierung story-audio).
+(UIDocument auf dem Player-Rig). **Styling nur über das gemeinsame UI-Theme (R-08, `docs/systems/ui.md`):** Klassen
+`hb-prompt`, `hb-prompt__key`, `hb-meter`/`hb-meter__fill` (`--safe` Ausdauer, `--warning` Kopplung), `hb-panel`
+`hb-panel--elevated` (Uhr), `hb-text-title/body/caption`, `hb-text-safe/warning/danger` (Zustand, Warnungen); inline nur
+Positionen. `a11y.ui_scale`, `a11y.high_contrast_prompts`, Farbfehlsichtigkeit und reduzierte Bewegung setzt der
+Theme-Service über `ThemedDocument` (vom Builder per Typname hinzugefügt; keine Assembly-Referenz). PanelSettings:
+`UI/Theme/HB_PanelSettings.asset`, sonst `GB_HudPanelSettings` mit `HollowBelowTheme.tss`. Texte: `hud.watch.*`,
+`hud.toast.*` (Lokalisierung story-audio).
 Akku-Anzeige als Leuchtring an der Taschenlampe (GDD) ist ein Art-Asset und noch offen.
 
 ## 3. Öffentliche Assets (für world-environment / story-audio)
@@ -179,7 +182,7 @@ UI-Map bleibt aktiv; Maus 0,075°/Count, Stick 160°/s mit quadratischer Kurve; 
 - Unity EditMode/PlayMode: **noch nicht in Unity ausgeführt** (keine Unity-Lizenz in der Cloud, OPEN-04).
 
 ## 7. Bekannte Einschränkungen
-- HUD-Optik ist neutral bis zum UI-Theme (R-08); Lokalisierungs-Keys `hud.*` müssen in den Tabellen von story-audio ergänzt werden.
+- HUD in Unity nicht gesichtet; Lokalisierungs-Keys `hud.*` müssen in den Tabellen von story-audio ergänzt werden.
 - Animationen/Arme der Spielfigur fehlen (Art-Pipeline); Kamera und Taschenlampe sind prozedural.
 - `IWorldLayoutQuery`: pro Verbindung wird nur die erste Item- und Netz-Anforderung unterstützt (Warnung im Log).
 - Die Graybox-Testszene wird per Menü erzeugt (nicht eingecheckt), Testtüren am Außenrand führen ins Leere.

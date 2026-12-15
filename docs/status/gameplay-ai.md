@@ -3,7 +3,7 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- PR mit G-12 (Contracts 0.5.0, Gegner-Spawns aus Welt-Markern) und G-08 (HUD-Struktur). Danach: Messungen auf dem MacBook Neo, HUD-Styling nach R-08.
+- #112 gemergt (G-12, G-08); PR #115 (G-13, HUD auf UI-Theme R-08). Danach: Unity-Sichtung und Messungen auf dem MacBook Neo (human-required).
 
 ## Erledigt
 - G-01 Input: Actions-Asset (Player/UI/Debug, Tastatur+Maus/Gamepad, generiert), `PlayerInputReader`, Rebinding + Persistenz, Input-Lock.
@@ -20,11 +20,10 @@
 - PR #93 gemergt (G-01..G-07, G-09..G-11).
 - G-12: `ContentViewRequested`/`AudioAnalysisChanged` als Contracts (keine lokalen Duplikate), Spawns über `IEnemySpawnMarkers` (getestet mit `FakeEnemySpawnMarkers`).
 - G-13: Lade-Logik entfernt (Session-Flow lädt), Todeszähler wird nach Tod + LoadCompleted übernommen; Layer über `GameLayers`.
-- G-08: HUD (Prompt mit Halte-Fortschritt, Rettungsuhr mit Vitalwerten, Item-Feedback, Speicheranzeige, ui_scale/High-Contrast).
+- G-08: HUD (Prompt mit Halte-Fortschritt, Rettungsuhr mit Vitalwerten, Item-Feedback, Speicheranzeige), gestylt mit dem UI-Theme R-08 (a11y über ThemedDocument).
 
 ## Blocker / benötigt von anderen
 - story-audio: Lokalisierungs-Keys `hud.watch.*`, `hud.toast.*`, `ui.interact.*`; Cues laut `docs/systems/gameplay.md` §3 / `ai.md` §4.
-- rendering-performance: UI-Theme (R-08, #63) für das HUD-Styling (USS-Klassen `hb-hud-*`).
 - world-environment: `IEnemySpawnMarkers` (W-11, #98).
 - world-environment: `IHumField`, `IWorldLayoutQuery`, `IPowerGridService` registrieren; Physik-Materialien `PM_<Surface>`; Lichtproben backen.
 - lead: INTEGRATION_LOG-Eintrag (Datei gehört lead) – Text unten.

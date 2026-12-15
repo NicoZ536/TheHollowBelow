@@ -141,13 +141,34 @@ namespace HollowBelow.Gameplay.EditorTools
             hudGo.transform.SetParent(rig.transform, false);
             UIDocument document = hudGo.AddComponent<UIDocument>();
             document.panelSettings = HudPanelSettings();
+            // ThemedDocument (rendering-performance, docs/systems/ui.md §2) applies ui scale/contrast/CVD classes.
+            // Added by type name: gameplay assemblies must not reference HollowBelow.UI.
+            System.Type themed = System.Type.GetType("HollowBelow.UI.ThemedDocument, HollowBelow.UI");
+            if (themed != null)
+            {
+                hudGo.AddComponent(themed);
+            }
+            else
+            {
+                Debug.LogWarning("[Gameplay] HollowBelow.UI.ThemedDocument not found; the HUD will not follow ui scale/contrast settings.");
+            }
+
             hudGo.AddComponent<GameplayHud>();
             return rig;
         }
 
-        /// <summary>Greybox panel settings for the HUD; uses the project's runtime theme if one exists (R-08 provides the final one).</summary>
+        /// <summary>
+        /// The shared reference panel settings of the UI theme (R-08) when generated (Hollow Below → UI → Generate Theme Assets);
+        /// otherwise greybox settings that use HollowBelowTheme.tss (or any runtime theme) so text renders.
+        /// </summary>
         private static PanelSettings HudPanelSettings()
         {
+            var shared = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/_Project/UI/Theme/HB_PanelSettings.asset");
+            if (shared != null)
+            {
+                return shared;
+            }
+
             string path = Root + "/GB_HudPanelSettings.asset";
             var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
             if (settings != null)
@@ -159,10 +180,16 @@ namespace HollowBelow.Gameplay.EditorTools
             settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             settings.referenceResolution = new Vector2Int(1920, 1080);
             settings.match = 0.5f;
-            string[] themes = AssetDatabase.FindAssets("t:ThemeStyleSheet");
-            if (themes.Length > 0)
+            var theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/_Project/UI/Theme/HollowBelowTheme.tss");
+            string[] themes = theme == null ? AssetDatabase.FindAssets("t:ThemeStyleSheet") : System.Array.Empty<string>();
+            if (theme == null && themes.Length > 0)
             {
-                settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(AssetDatabase.GUIDToAssetPath(themes[0]));
+                theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(AssetDatabase.GUIDToAssetPath(themes[0]));
+            }
+
+            if (theme != null)
+            {
+                settings.themeStyleSheet = theme;
             }
             else
             {
