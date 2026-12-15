@@ -1,0 +1,221 @@
+# THE HOLLOW BELOW - CH00 Playback
+# Ada's studio, Velde. 18.11.2026, from 02:10. Level key STUDIO.
+# Canon: STORY_BIBLE 6.1, 12.2 (message text verbatim), 12.5 ("Never 100.").
+# Plant, don't explain: no breaths on the VOX take (pays off ch02_radio_lotte),
+# 40 Hz under the message (pays off ch01_first_hum), "eighty" (pays off CH07).
+@chapter CH00
+
+=== ch00_arrival
+@context 02:10. Ada lets herself into her studio for a night of digitising archive reels. Sleet on the skylight. On the desk the answering machine blinks red. Nobody calls this number at night. Tired, dry, private.
+@channel inner
+@priority normal
+@trigger trg_studio_enter
+
+SFX sfx_studio_door_unlock
+SFX sfx_studio_fluorescents_start
+MUSIC exploration
+WAIT 1.0
+ADA ch00_arrival_001 (tired, dry, to herself): Forty reels of nineteen-seventy-eight weather. Somebody has to.
+WAIT 2.0
+SFX sfx_answering_machine_relay_tick
+ADA ch00_arrival_002 (noticing, slower): One message.
+ADA ch00_arrival_003: Nobody has this number. The station, my dentist, a man who sells solar panels.
+ADA ch00_arrival_004 (reading the display): Eleven fifty-two. Even the solar man sleeps.
+EVENT answering_machine_highlight
+
+=== ch00_message
+@context First playback over the studio monitors (sp_ch00_message, 3D). TEXT IS CANON, STORY_BIBLE 12.2 - do not alter a word. Ada's own voice through the VOX chain and a phone line: slower, warmer, phone band. The VOX take contains no breaths at all. During the long pause the room tone carries a faint, steady 40 Hz. Ada does not move until it ends.
+@channel phone
+@priority critical
+@interruptible false
+@trigger trg_studio_answering_machine
+
+SFX sfx_answering_machine_button_play
+SFX sfx_answering_machine_tape_rewind_short
+SFX sfx_answering_machine_beep
+WAIT 0.8
+VOX_TEO ch00_message_001 (Ada's voice, too slow, warm, no breath): Ada. It's me.
+WAIT 1.6
+VOX_TEO ch00_message_002 (gentle, as if reassuring her): It's Ada.
+WAIT 1.0
+VOX_TEO ch00_message_003: You're already listening to this twice. You always listen twice.
+WAIT 0.8
+VOX_TEO ch00_message_004: It wasn't him. You knew on the courthouse stairs.
+VOX_TEO ch00_message_005: You counted the steps, and you said "eighty", and you went in and said it anyway.
+WAIT 0.8
+VOX_TEO ch00_message_006 (each digit its own word, unhurried): Kaltbrunn. The lift. Four. One. Zero. Seven.
+WAIT 1.0
+VOX_TEO ch00_message_007 (the warmest line, almost a promise): Come down, and I'll play you what you heard.
+SFX sfx_message_room_tone_40hz
+WAIT 4.0
+VOX_TEO ch00_message_008 (flat, further from the mic, not addressed to anyone): Not this one. Not this one.
+SFX sfx_answering_machine_end_beep
+WAIT 3.0
+ADA ch00_message_009 (very quiet): ...Okay.
+MUSIC unease
+EVENT workstation_highlight
+
+=== ch00_analysis
+@context Workstation. Ada ejects the microcassette and transfers it into the DAW. Start of the recorder/analysis tutorial (waveform step). She is looking for the seam that proves it's fake, and she starts by catching the caller in an error.
+@channel inner
+@trigger trg_studio_workstation
+
+SFX sfx_answering_machine_cassette_eject
+SFX sfx_tape_deck_load
+MUSIC investigation
+ADA ch00_analysis_001 (working, clipped): Transfer first. Opinions later.
+WAIT 1.5
+ADA ch00_analysis_002 (quoting it, flat): "You're already listening to this twice."
+ADA ch00_analysis_003 (dry, to the tape): Once. I've listened once. You're wrong already.
+EVENT tutorial_waveform_start
+
+=== ch00_analysis_spectrogram
+@context Started by Session 3 when the player opens the spectrogram view. Ada reads the picture like a witness statement. Plants: no breaths anywhere (VOX inner speech never breathes), and a steady 40 Hz line under everything (the Hum).
+@channel inner
+
+ADA ch00_spectro_001: One continuous take. No edit points. No splices.
+ADA ch00_spectro_002: Phone band. Bit of codec grain on the consonants. Normal.
+WAIT 1.5
+ADA ch00_spectro_003 (slower): No breaths.
+WAIT 1.0
+ADA ch00_spectro_004: Half a minute of talking and not one breath.
+ADA ch00_spectro_005: You can't cut breaths out without leaving a seam. There's no seam.
+WAIT 2.0
+ADA ch00_spectro_006 (noticing something low on the display): And underneath. Forty hertz. Steady as a ruler.
+ADA ch00_spectro_007: Something big running. Or a very big room.
+EVENT tutorial_spectrogram_complete
+
+=== ch00_analysis_isolate
+@context Started by Session 3 when the player isolates the voice and lays it against a reference: Ada's own outgoing answering-machine greeting, recorded years ago. Line 001 is that greeting, played back from the machine. Every measurement agrees with her.
+@channel inner
+
+SFX sfx_answering_machine_greeting_start
+ADA ch00_isolate_001 (old outgoing greeting, played back, politely professional): Kessler Audio. Leave a message after the tone.
+WAIT 1.0
+ADA ch00_isolate_002 (dry): Reference. Me, being polite to strangers.
+ADA ch00_isolate_003: First formant, second formant. Same vowels. Same lazy T.
+ADA ch00_isolate_004: Pitch drifts the way a person drifts. No vocoder smear. Nothing synthetic I can find.
+WAIT 1.5
+ADA ch00_isolate_005 (quiet): So. It's me.
+WAIT 1.5
+ADA ch00_isolate_006 (dry, and not entirely joking): It's me, and I don't breathe.
+EVENT tutorial_isolate_complete
+EVENT headphones_playback_available
+
+=== ch00_message_second_play
+@context Second playback, isolated, closed headphones (sp_ch00_message switches 3D to 2D). VOX lines reuse the exact audio of ch00_message (new IDs only for subtitle timing). This time "twice" is true. Ada stops after "eighty", scrubs back, hears it again. ADA lines are inner: close, dry, not performed for anyone. Plant only - nobody explains what "eighty" means.
+@channel phone
+@priority critical
+@interruptible false
+
+SFX sfx_headphones_on
+SFX sfx_workstation_transport_play
+WAIT 0.6
+VOX_TEO ch00_replay_001 (same take as ch00_message_001): Ada. It's me.
+WAIT 1.6
+VOX_TEO ch00_replay_002 (same take as ch00_message_002): It's Ada.
+WAIT 1.0
+VOX_TEO ch00_replay_003 (same take as ch00_message_003): You're already listening to this twice. You always listen twice.
+WAIT 0.6
+ADA ch00_replay_004 (inner, under her breath): ...Twice. Now it's right.
+VOX_TEO ch00_replay_005 (same take as ch00_message_004): It wasn't him. You knew on the courthouse stairs.
+VOX_TEO ch00_replay_006 (same take as ch00_message_005): You counted the steps, and you said "eighty", and you went in and said it anyway.
+SFX sfx_workstation_transport_stop
+WAIT 1.5
+SFX sfx_workstation_scrub_back
+VOX_TEO ch00_replay_007 (same take, fragment only, after scrubbing back): ...and you said "eighty"...
+SFX sfx_workstation_transport_stop
+WAIT 2.0
+ADA ch00_replay_008 (inner, careful): The steps are right. I did count them.
+ADA ch00_replay_009: I never told anyone I counted them.
+WAIT 1.5
+ADA ch00_replay_010 (flat, turning the word over): "Eighty."
+WAIT 1.0
+ADA ch00_replay_011 (quiet, firm, no doubt in it at all): That's wrong. I was sure. That's the whole problem.
+WAIT 2.5
+SFX sfx_workstation_transport_play
+VOX_TEO ch00_replay_012 (same take as ch00_message_006): Kaltbrunn. The lift. Four. One. Zero. Seven.
+WAIT 1.0
+VOX_TEO ch00_replay_013 (same take as ch00_message_007): Come down, and I'll play you what you heard.
+SFX sfx_message_room_tone_40hz
+WAIT 4.0
+VOX_TEO ch00_replay_014 (same take as ch00_message_008): Not this one. Not this one.
+SFX sfx_workstation_transport_stop
+SFX sfx_headphones_off
+WAIT 2.0
+ADA ch00_replay_015 (inner, very quiet, writing it down): Four. One. Zero. Seven.
+EVENT phone_call_jens_available
+
+=== ch00_letter_glance
+@context Optional. Ada looks at the unopened letter from Hanna Orlik on the shelf without opening it. Plays once. Opening it is handled by doc_ch00_hanna_letter (sets hanna_letter_opened) - this sequence sets nothing.
+@channel inner
+@priority low
+
+ADA ch00_letter_001 (barely, putting it back exactly where it was): Not tonight.
+WAIT 1.5
+ADA ch00_letter_002 (dry, to herself): It's been not tonight for a long time.
+
+=== ch00_clipping_glance
+@context Optional. Ada looks at the pinned newspaper clipping of Pavel Orlik's posthumous acquittal (doc_ch00_clipping_acquittal). It hangs exactly at her eye line above the desk.
+@channel inner
+@priority low
+
+ADA ch00_clipping_001 (flat): Eye level. So I never have to go looking for it.
+
+=== ch00_note_glance
+@context Optional. Ada looks at her own sticky note on the monitor bezel: "Never 100." (doc_ch00_note_never_100, STORY_BIBLE 12.5).
+@channel inner
+@priority low
+
+ADA ch00_note_001 (dry): Rule one. There isn't a rule two.
+
+=== ch00_jens_call
+@context 02:40. Ada rings Jens Hartung (LKA, 50) on her mobile. He fell asleep on the sofa. In 2018 he believed her; afterwards he said nothing in her defence. Both know it, neither says it straight. Ada close-mic in the studio, Jens on phone filter, lighter and cigarette on his side. He mentions Aldane; Ada recognises the name and gives nothing away (her 2020 job was under NDA).
+@channel phone
+@priority high
+@trigger trg_studio_call_jens
+
+SFX sfx_mobile_dial_out
+SFX sfx_phone_ringback_tone
+WAIT 3.0
+SFX sfx_phone_pickup_fumble
+JENS ch00_jens_001 (woken, rough): Hartung.
+ADA ch00_jens_002: It's Ada.
+SFX sfx_lighter_flick_over_phone
+JENS ch00_jens_003 (beat, waking up fast): ...Kessler. What is it, three?
+ADA ch00_jens_004: Twenty to. You were up.
+JENS ch00_jens_005: I was asleep with my eyes open. Different thing.
+ADA ch00_jens_006: Kaltbrunn. The salt mine. What do you know?
+JENS ch00_jens_007: That it's a hole. Why?
+ADA ch00_jens_008: Somebody called me from there.
+JENS ch00_jens_009 (beat): Nobody calls from Kaltbrunn. Sealed since September. Water in the shaft, accident on the lift.
+JENS ch00_jens_010: Some research outfit had the bottom levels. Aldane.
+WAIT 1.5
+ADA ch00_jens_011 (a fraction too late): Huh.
+JENS ch00_jens_012: What?
+ADA ch00_jens_013: Nothing. Small town.
+JENS ch00_jens_014: So who called you?
+WAIT 1.0
+ADA ch00_jens_015: Me.
+JENS ch00_jens_016: Say again.
+ADA ch00_jens_017: My voice, Jens. On my machine. Asking me to come down.
+JENS ch00_jens_018: So someone's got you on tape. You did years in court. There's hours of you out there.
+ADA ch00_jens_019: It isn't cut together. I checked.
+JENS ch00_jens_020: At two in the morning.
+ADA ch00_jens_021: Twice.
+JENS ch00_jens_022 (exhales smoke, not quite a laugh): Course you did.
+ADA ch00_jens_023: Who sealed it?
+JENS ch00_jens_024 (beat): Not us. That's all I know, and I don't like that it's all I know.
+ADA ch00_jens_025: Then I'll go and look.
+JENS ch00_jens_026 (sharper, sitting up): Ada. Don't.
+JENS ch00_jens_027 (softer): You don't owe that place anything, Ada.
+ADA ch00_jens_028 (quiet): It's not the place I owe.
+WAIT 2.0
+JENS ch00_jens_029 (guilt surfacing, picking his words): Look. Last time, with Orlik, I should have—
+ADA ch00_jens_030 (cutting in, flat, not cruel): You didn't say anything. I know.
+WAIT 2.5
+JENS ch00_jens_031 (slowly, a decision): Take your phone. Ring me from the fence. I'll stay up.
+ADA ch00_jens_032: You were up anyway.
+JENS ch00_jens_033: Eyes open. Different thing.
+SFX sfx_phone_hang_up
+EVENT studio_exit_unlock

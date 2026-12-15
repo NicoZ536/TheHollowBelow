@@ -1,0 +1,15 @@
+# .NET build output for out-of-Unity Core tests
+Tools/CoreTests/bin/
+Tools/CoreTests/obj/
+Tools/UnityStubs/bin/
+Tools/UnityStubs/obj/
+Tools/RuntimeCompileCheck/bin/
+Tools/RuntimeCompileCheck/obj/
+__pycache__/
+# Unity (in case the project is opened here)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/

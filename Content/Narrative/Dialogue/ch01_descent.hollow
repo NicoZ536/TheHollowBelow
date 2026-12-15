@@ -1,0 +1,166 @@
+# THE HOLLOW BELOW - CH01 Descent
+# Kaltbrunn headframe, shaft hall, cage. 18.11.2026, ~03:40. Level keys SURFACE, LIFT.
+# Canon: STORY_BIBLE 6.1 (CH01), lift code 4107, Hum 40 Hz first heard at -300 m,
+# Ada's tinnitus left ear ~6 kHz. Jens is on the phone until the shaft takes him.
+@chapter CH01
+
+=== ch01_arrival_jens
+@context About 03:40. Kaltbrunn headframe, sleet driven sideways off the fields. Ada at the perimeter fence, phone to her ear. Jens on his sofa in Velde, smoking, trying to sound casual. Ada labels the surroundings out of habit.
+@channel phone
+@trigger trg_surface_arrival
+
+SFX sfx_sleet_on_corrugated_iron
+SFX sfx_headframe_wind_loose_sheet
+MUSIC exploration
+SFX sfx_phone_ringback_tone
+JENS ch01_arrival_001 (picks up on the first ring): You're there.
+ADA ch01_arrival_002: At the fence.
+JENS ch01_arrival_003: Get back in the car. I'll buy you breakfast. The bad place by the station.
+ADA ch01_arrival_004: The bad place closed.
+JENS ch01_arrival_005: Then the worse place.
+WAIT 1.5
+ADA ch01_arrival_006 (low, labelling): Sleet on sheet iron. Something loose up the headframe, left, banging.
+ADA ch01_arrival_007: Nothing else. No generator. No dog.
+JENS ch01_arrival_008: You're doing the thing.
+ADA ch01_arrival_009: What thing?
+JENS ch01_arrival_010: Describing the weather like it's a suspect.
+ADA ch01_arrival_011 (dry): The weather has a record.
+
+=== ch01_fence
+@context A section of the fence has been cut and bent neatly back into place. Boot prints, half filled with sleet, lead towards the shaft hall. Not Ada's doing: earlier, professional visitors. Jens still on the phone. Leave open whether they came back out.
+@channel phone
+@trigger trg_surface_fence
+
+ADA ch01_fence_001: Fence is cut.
+JENS ch01_fence_002: Kids.
+ADA ch01_fence_003: Kids don't bend it back afterwards. This was put back. Neatly.
+ADA ch01_fence_004: Bolt cutters. Every link cut at the same height.
+WAIT 1.0
+ADA ch01_fence_005: Boot prints. Four people. Same tread.
+JENS ch01_fence_006: Same boots.
+ADA ch01_fence_007: Same boots, same shop, same invoice.
+WAIT 1.5
+JENS ch01_fence_008 (quieter): That's nobody I know, Ada.
+ADA ch01_fence_009: I'm an audio analyst. These are footprints. They're very quiet.
+JENS ch01_fence_010: Ada.
+ADA ch01_fence_011: Half full of sleet. Two days old. Three.
+JENS ch01_fence_012: So they've been and gone.
+WAIT 1.0
+ADA ch01_fence_013 (beat): They've been.
+EVENT fence_gap_passable
+
+=== ch01_seal_notice_glance
+@context Optional. Shaft hall. Ada reads the seal notice on the door (doc_ch01_seal_notice) to Jens while the call is still live. The notice carries a seal but no department and no signature.
+@channel phone
+@priority low
+
+ADA ch01_seal_001 (reading): "Site sealed by order."
+JENS ch01_seal_002: Whose order?
+ADA ch01_seal_003: Doesn't say. There's a seal. No name. No signature.
+WAIT 1.0
+JENS ch01_seal_004 (slowly): The ones who don't sign are the ones who don't have to.
+
+=== ch01_lift_code
+@context Cage control panel in the shaft hall, on emergency power. Ada keys the code from the message and hears herself say it in the caller's rhythm. She doesn't like it. Jens on the phone (phone filter), the cage PA is in-world and decades out of date.
+@channel world
+@trigger trg_lift_panel
+
+SFX sfx_lift_panel_wake
+ADA ch01_lift_001 (to herself, unconsciously in the message's rhythm): Four. One. Zero. Seven.
+SFX sfx_lift_panel_keys_4107
+SFX sfx_lift_panel_accept
+WAIT 1.0
+ADA ch01_lift_002 (quiet, annoyed at herself): I said that like the tape.
+JENS ch01_lift_003 (on the phone): What was that?
+ADA ch01_lift_004: The code works.
+JENS ch01_lift_005 (on the phone): The code your voice gave you.
+ADA ch01_lift_006: The code the message gave me.
+JENS ch01_lift_007 (on the phone): Same thing, Ada.
+SYSTEM ch01_lift_008 (cage PA, warm, synthetic, dated): Cage ready. Please close the gate and hold the rail. Mind your ears on the way down.
+ADA ch01_lift_009 (dry): Thank you.
+EVENT lift_cage_ready
+
+=== ch01_descent
+@context The 600 m descent (sp_ch01_descent), playable: Ada stands in the cage, the player can look around. Cable singing, pressure building in the ears. The phone link to Jens degrades in four stages driven by the stage SFX: clean, smeared, fragments, gone. Jens is trying to hand her something he dug up after her call and never gets it across. Ada's last line goes to a dead line, which is the only reason she can say it.
+@channel phone
+@priority high
+@interruptible false
+@trigger trg_lift_descent_start
+
+MUSIC silence
+SFX sfx_lift_gate_close
+SFX sfx_lift_cage_brake_release
+SFX sfx_lift_cable_singing_loop
+WAIT 2.0
+# Stage 1 - clean line
+JENS ch01_descent_001: You're moving. I can hear it.
+ADA ch01_descent_002: That's the cable. It sings. Lower the more it pays out.
+JENS ch01_descent_003: How far down?
+ADA ch01_descent_004: Six hundred metres. Two minutes, if the brakes are honest.
+JENS ch01_descent_005: And if they're not?
+ADA ch01_descent_006: Quicker.
+WAIT 2.0
+# Stage 2 - codec smearing
+SFX sfx_phone_degrade_stage_1
+JENS ch01_descent_007 (codec smearing the ends of words): I pulled the accident report. After you rang.
+ADA ch01_descent_008: And?
+JENS ch01_descent_009 (words dropping out): It's thin. No fire service. No— nobody went in. They just—
+SFX sfx_ear_pressure_pop
+ADA ch01_descent_010 (swallowing hard against the pressure): Ears. Say again, you're breaking up.
+WAIT 1.5
+# Stage 3 - fragments
+SFX sfx_phone_degrade_stage_2
+JENS ch01_descent_011 (fragments through heavy dropouts): —sealed before— —the families never—
+ADA ch01_descent_012: Jens, I've got one word in three.
+JENS ch01_descent_013 (fragments): Ada— if it's— —anything, you don't—
+SFX sfx_phone_degrade_stage_3
+JENS ch01_descent_014 (last fragment, almost nothing left): —still here. I'm still—
+SFX sfx_phone_call_dropped
+WAIT 3.0
+# Stage 4 - gone
+ADA ch01_descent_015: Jens?
+WAIT 2.5
+ADA ch01_descent_016 (quiet, to the dead line): Thanks for pulling it.
+SFX sfx_phone_pocketed
+
+=== ch01_first_hum
+@context Minus 300 m. The Hum fades in for the first time: 40 Hz, felt in the floor before it is heard, and Ada's left-ear tinnitus begins to beat against it. She separates what is hers from what isn't. Sparse - the sound is the scene. Ada's breath becomes audible on the last line.
+@channel inner
+@priority high
+@trigger trg_lift_depth_300
+
+SFX sfx_hum_40hz_first_fade_in
+SFX sfx_tinnitus_left_beating
+WAIT 4.0
+ADA ch01_hum_001 (very still): ...That's not mine.
+WAIT 1.5
+ADA ch01_hum_002: Left ear's mine. Always has been. That's coming up through the floor.
+ADA ch01_hum_003 (listening hard): And now my ear's pulsing with it.
+WAIT 2.0
+ADA ch01_hum_004: Forty hertz. Same as the tape.
+WAIT 1.5
+ADA ch01_hum_005 (dry, breath audible): Good. Consistent. I like a consistent witness.
+
+=== ch01_arrival_bottom
+@context Minus 540 m, L1 lift landing. The cage brakes, the gate rattles open on emergency lighting and a room tone so low it feels like pressure. The landing PA still greets arrivals. Ada does what sound people do in a new room: records thirty seconds of room tone before anything touches it (recorder prompt).
+@channel world
+@trigger trg_lift_arrival
+
+SFX sfx_lift_cage_brake_stop
+SFX sfx_lift_cable_singing_stop
+WAIT 1.5
+SFX sfx_lift_gate_open_rattle
+SFX sfx_l1_room_tone_bed
+MUSIC silence
+WAIT 1.5
+SYSTEM ch01_bottom_001 (landing PA, warm, synthetic, years out of date): Level one. Reception. Welcome to Site K. Please wear your Quiet Cap in the field.
+WAIT 1.5
+ADA ch01_bottom_002 (inner, low): Didn't bring one. Nobody mentioned a dress code.
+WAIT 2.0
+ADA ch01_bottom_003 (low, professional): Room tone first. Thirty seconds, before anything touches it.
+EVENT recorder_prompt_room_tone
+WAIT 6.0
+ADA ch01_bottom_004 (low): Thirty dB. Less. No traffic, no weather. The salt eats the echo.
+WAIT 1.5
+ADA ch01_bottom_005 (beat): Nothing running down here. Except the one thing.
+EVENT chapter_end_ch01
