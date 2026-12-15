@@ -19,7 +19,7 @@ Mache das Überleben spürbar: Input, Spielerbewegung, Kamera, Interaktion, Inve
 Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOCOL §5).
 
 ## Schnittstellen
-- **Implementierst/publizierst:** `IPlayerLocator`, `IPlayerSpawner`, `IPlayerInputLock`, `IInventoryService`, `IDamageable` (Spieler), `IInteractable` (Türen, Pickups, Verstecke); Publisher von `NoiseEvent`, `ThreatLevelChanged`, `PlayerVitalsChanged`, `PlayerDied`, `InteractionPerformed`, `InventoryChanged`.
+- **Implementierst/publizierst:** `IPlayerLocator`, `IPlayerSpawner`, `IPlayerInputLock`, `IInventoryService`, `IDamageable` (Spieler), `IInteractable` (Türen, Pickups, Verstecke); Publisher von `NoiseEvent`, `ThreatLevelChanged`, `NearestEnemyChanged`, `PlayerVitalsChanged`, `PlayerDied`, `InteractionPerformed`, `InventoryChanged`, `EquipmentUsed`, `CouplingChanged`, `PuzzleSolved`; `ICouplingState`, `IPuzzleQuery`; alleiniger Save-Schreiber (CheckpointService).
 - **Nutzt:** `IAudioCueService` (Schritte, Aktionen), `ILocalizationService` (Prompts), `IPowerGridService`/`IStoryState` (Tür-Bedingungen), `ISaveService`, `ISettingsService` (ctrl.*, a11y.camera_shake_scale, a11y.head_bob, gfx.field_of_view, game.difficulty), `StressImpulse`, `CameraImpulseRequested`.
 - Für Unit-Tests: Fakes aus `HollowBelow.Contracts.Testing` (`FakeInventory`, `FakeAudioCueService`, `FakeStoryState`,
   `FakePlayer`, `FakeLevelStreaming`, `FakeSpawnPoints`, `FakePowerGrid`, `FakeLocalization`, `FakeQualityService`,
@@ -28,6 +28,7 @@ Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOC
   `[assembly: ServiceInstaller(typeof(<Area>Installer), ServiceInstallOrder.<Area>)]` (ARCHITECTURE §4).
 
 ## Besondere Regeln für diese Rolle
+- **Zyklus 2:** Zuerst #53. Gegner sind Listener/Watcher/Hunter (`EnemyIds`, ADR-020). Neu: G-09 Kopplung (ADR-021, P0 – story/audio und rendering bauen darauf), G-10 Watcher/Hunter, G-11 Contract-Anbindung (EquipmentUsed, IPuzzleQuery, CheckpointReached aus Contracts). Dein CheckpointService ist alleiniger Save-Schreiber (ADR-022).
 - Regeln (Ausdauer, Inventar, Vitals, Wahrnehmung, KI-Zustände, Tür-Bedingungen) als Domain-Code (`Gameplay/Domain`, `AI/Domain`, `noEngineReferences`) mit NUnit-Tests – das ist der Teil, den du in der Cloud vollständig verifizieren kannst.
 - Die Prefabs Tür/Pickup/Versteck sind „öffentliche Assets“ für world-environment: dokumentiere Felder und Stable-ID-Vergabe.
 - Untergrund-Erkennung über Physik-Materialien `PM_<Surface>` (ARCHITECTURE §11.3).
@@ -42,13 +43,16 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | ID | Prio | Aufgabe | Abhängig von | Status |
 |----|------|---------|--------------|--------|
 | G-01 | P0 | Input-System: Actions-Asset, Input-Reader, Input-Lock, Rebinding | – | offen |
-| G-02 | P0 | Player Controller und First-Person-Kamera | G-01 | offen |
-| G-03 | P0 | Interaktionssystem, Türen und Pickups | G-02, L-07 | offen |
-| G-04 | P0 | Item-System und Inventar | – | offen |
-| G-05 | P1 | Gesundheit, Verletzungen, Stress | G-02 | offen |
+| G-02 | P0 | Player Controller und First-Person-Kamera | G-01 | in Arbeit |
+| G-03 | P0 | Interaktionssystem, Türen und Pickups | G-02, L-07 | in Arbeit |
+| G-04 | P0 | Item-System und Inventar | – | in Arbeit |
+| G-05 | P1 | Gesundheit, Verletzungen, Stress | G-02 | in Arbeit |
 | G-06 | P1 | Wahrnehmung und Geräuschmodell | G-02 | offen |
-| G-07 | P1 | KI-Framework, AI-Director und Hollowed v1 | G-06 | offen |
-| G-08 | P2 | HUD: Interaktionsprompt, Item-Feedback, Rettungsuhr | G-03, G-05 | offen |
+| G-07 | P1 | KI-Framework, AI-Director (Threat, NearestEnemy) und Listener v1 | G-06 | in Arbeit |
+| G-08 | P2 | HUD: Interaktionsprompt, Item-Feedback, Rettungsuhr | G-03, G-05, R-08 | offen |
+| G-09 | P0 | Kopplung: ICouplingState, Quiet Cap, CouplingChanged | – | offen |
+| G-10 | P1 | Watcher v1 und Hunter v1 | G-07, G-09 | offen |
+| G-11 | P1 | Contract-Anbindung 0.2.0 | G-04 | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

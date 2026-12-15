@@ -120,6 +120,91 @@ Der Spieler nutzt den `CharacterController` (kein Rigidbody), Physikobjekte sind
 **Entscheidung:** Tiers Low/Medium/High/Ultra; **Medium** ist die Referenz für das MacBook Neo und muss ≥ 30 FPS
 halten. Inhalte und Budgets: PERFORMANCE_REQUIREMENTS §4.
 
+### ADR-020 – Story-Kanon: Story-Bibel von story-audio ersetzt den GDD-Story-Rahmen
+**Status:** Akzeptiert (2026-12-15, Koordinationszyklus 2)
+**Kontext:** story-audio hat parallel eine vollständige Story-Bibel (Ada Kessler, Grube Kaltbrunn, Aldane-Institut,
+TESTAMENT/INSCRIPTION/CHOIR, Kapitel CH00–CH07, vier Enden), drei Kapitel Dialog, 30 Dokumente und eine
+Audio-Architektur erstellt. Der Lead-Rahmen im GDD (Adrian/Miriam/Lena, Tuner) widersprach dem vollständig.
+**Entscheidung:** Kanon ist die Story-Bibel von story-audio (Ziel: `docs/narrative/STORY_BIBLE.md`). GDD §3–§7, §12 und
+die Project Bible verweisen darauf und fassen zusammen. Auflagen des Leads: (1) Die Grube liegt in einer abgelegenen
+bewaldeten Region (CH01 beginnt im Wald). (2) Stromversorgung, Wartungstunnel und Forschungsarchiv sind spielbare Orte
+(Archiv in CH04, Tunnel und Stromversorgung in CH06).
+**Begründung:** Ausgereifter, vermeidet Genre-Klischees, macht Klang konsequent zur Spielmechanik (Säule 4), Inhalte
+existieren bereits. Der verworfene Rahmen hatte keine Implementierung.
+**Konsequenzen:** Gegner werden Listener/Watcher/Hunter (`EnemyIds`), Zonen werden neu geschnitten (`ZoneIds`), der Tuner
+entfällt, neu sind Kopplung (ADR-021), Feldrekorder, Funkgerät und Quiet Cap.
+
+### ADR-021 – Kopplung: autoritativer Wert bei gameplay-ai, Hum-Feld bei world-environment
+**Status:** Akzeptiert
+**Entscheidung:** `ICouplingState` (Contracts.Coupling) implementiert gameplay-ai. Der Wert gehört zum Spielerzustand,
+wird mit dem Spieler gespeichert und durch die Quiet Cap gedämpft. Eingaben kommen aus `IHumField` (world-environment:
+Hum-Präsenz, Quiet Rooms, globale Intensität) und aus dem Story-Floor (story-audio: `SetStoryFloor`). Schwellen sind
+zentral (`CouplingThresholds`). Das `CouplingModel` von story-audio dient nicht als zweite Wahrheit; Audio liest
+`ICouplingState` und `CouplingChanged`.
+
+### ADR-022 – Speichern: CheckpointService von gameplay-ai ist alleiniger Schreiber
+**Status:** Akzeptiert
+**Kontext:** gameplay-ai hat einen CheckpointService (Sicherheitsprüfung, Mindestintervall, manuelle Saves). L-04
+(Session-Flow) hätte dasselbe doppelt gebaut.
+**Entscheidung:** Nur der CheckpointService ruft `ISaveService.Save` für die Slots `autosave`/`checkpoint`/`slot_n` auf
+(`Contracts.Flow.SaveSlots`). Andere fordern Saves über `AutosaveRequested` oder `CheckpointReached` (Contract; Trigger
+platziert world-environment) an. Der Lead-Session-Flow (L-04) lädt nur: neues Spiel, Laden, Tod → Checkpoint.
+
+### ADR-023 – Rätsel bei gameplay-ai, Terminals bei story-audio, Verbindung über `IPuzzleQuery`
+**Status:** Akzeptiert
+**Entscheidung:** Die Rätsellogik bleibt im PuzzleRegistry von gameplay-ai. Lesezugriff erfolgt über `IPuzzleQuery`,
+das Ereignis `PuzzleSolved` meldet Lösungen. Terminals (Login, Inhalte, VOX-Konsole, Ansicht) gehören story-audio
+(TerminalModel). Wirkungen in der Welt laufen über Contracts: Story-Flags, die Türen prüfen, und `IPowerGridService`.
+Keine Session baut eine zweite Rätsel- oder Terminal-Logik.
+
+### ADR-024 – Geräte: Feldrekorder und Funkgerät bei story-audio, Eingabe über `EquipmentUsed`
+**Status:** Akzeptiert
+**Entscheidung:** Inventar, Ausrüsten und die Eingabebelegung liegen bei gameplay-ai. Für `item.field_recorder` und
+`item.radio` publiziert gameplay-ai `EquipmentUsed` (Primary/Secondary/Toggle mit Phase). story-audio implementiert
+Aufnahme, Wiedergabe, Spektrogramm und Funk. Die Wiedergabe ist ein realer Klang und publiziert `NoiseEvent`. Die Quiet Cap
+(`item.quiet_cap`) setzt gameplay-ai selbst um (Dämpfung der Kopplung); Audio reagiert auf `CouplingChanged.IsDampened`.
+
+### ADR-025 – Zwei Direktoren mit getrennten Zuständigkeiten
+**Status:** Akzeptiert
+**Entscheidung:** Der AI-Director (gameplay-ai) steuert ausschließlich reale Gegner. Er publiziert `ThreatLevelChanged`
+und `NearestEnemyChanged`. Der HorrorDirector (story-audio) steuert Phantom- und Mehrdeutigkeits-Ereignisse.
+Phantome publizieren **niemals** `NoiseEvent`, Gegner hören sie also nicht. Ab `ThreatLevel.Searching` unterdrückt der
+HorrorDirector neue Phantome (Fairness: echte Gefahr bleibt lesbar).
+
+### ADR-026 – Eine Projektwurzel, keine Groß-/Kleinschreibungs-Kollisionen, Session-Harnesses
+**Status:** Akzeptiert
+**Kontext:** rendering-performance und story-audio legten `Assets/HollowBelow/…` an, story-audio zusätzlich `Docs/` und
+`Content/` im Root. `Docs/` und `docs/` verschmelzen auf macOS-Dateisystemen. rendering-performance erzeugte dadurch einen
+doppelten Assembly-Namen `HollowBelow.Rendering` (Unity-Compile-Fehler).
+**Entscheidung:** Erlaubt sind nur `Assets/_Project/` und `Assets/ThirdParty/` sowie die Root-Einträge aus ARCHITECTURE §3.1.
+Die CI prüft das (`check_repo.py layout`). Erzählinhalte (Dialogskripte, Dokumente) liegen unter `Assets/_Project/Story/Content/`,
+Doku unter `docs/narrative/` und `docs/systems/`. Jede Session darf einen eigenen .NET-Harness betreiben (`*Tests.csproj`).
+Die CI führt alle aus und schlägt fehl, wenn ein Projekt null Tests ausführt (ein NUnitLite-Runner meldete zuvor falsch-grün).
+
+### ADR-027 – Interface-Gate
+**Status:** Akzeptiert
+**Entscheidung:** Arbeit, die eine noch nicht definierte Schnittstelle einer anderen Session braucht, beginnt nicht.
+Die Session eröffnet ein `interface-change`-Issue. Der Lead definiert den Vertrag in Contracts (neue MINOR-Version),
+danach wird gebaut. Issues mit offener Schnittstelle tragen das Label `blocked` und im Titel `[Schnittstelle offen]`.
+Stand Zyklus 2: Alle M0/M1-Abhängigkeiten sind durch Contracts 0.2.0 definiert; kein Issue ist interface-gesperrt.
+
+### ADR-028 – Benchmark-Abgrenzung und gemeinsame Frame-Statistik
+**Status:** Akzeptiert (Zyklus 2, Issues #57, #60)
+**Kontext:** rendering-performance und qa-integration haben unabhängig je einen Benchmark-Runner, einen Soak-Test und
+eine `FrameStatistics`-Klasse gebaut.
+**Entscheidung:**
+- **rendering-performance:** spielerseitiger **Kalibrierungs-Benchmark** für die automatische Grafikoptimierung (R-03).
+  Dazu gehören die prozedurale Benchmark-Szene, Cold/Warm-Läufe, Empfehlung und gekappte Validierung mit Fallback-Leiter.
+  Neu: ehrliches Signal „Ziel unerreichbar“ und weitere Reduktion auf dem MacBook Neo nach fehlgeschlagener Validierung.
+  Kein eigener Soak-Test.
+- **qa-integration:** **Abnahme-Benchmarks** BM-01 … BM-08 in echten Zonen mit Kamerapfaden, Soak- und Thermiktests,
+  CLI, Berichte gegen PERFORMANCE_REQUIREMENTS §10.2. Die prozedurale Szene von rendering darf QA als öffentliches Asset
+  nutzen, bis die Zonen existieren.
+- **Gemeinsame Statistik:** `HollowBelow.Core.Diagnostics.FrameTimeStatistics` (übernommen aus der QA-Implementierung, gleiche
+  Definitionen: 1-%-Low = Mittel der langsamsten ⌊1 %⌋ Frames, lineare Perzentile). Beide Sessions löschen ihre Kopie.
+  `IPerformanceMonitor` (rendering) nutzt sie ebenfalls.
+- Persistenz von Grafik-Einstellungen nur über `ISettingsService` + `SettingKeys` (kein PlayerPrefs).
+
 ---
 
 ## Offene Entscheidungen (Nutzer)
@@ -127,7 +212,8 @@ halten. Inhalte und Budgets: PERFORMANCE_REQUIREMENTS §4.
 | ID | Frage | Auswirkung | Vorschlag des Leads |
 |----|-------|-----------|---------------------|
 | OPEN-01 | Bundle Identifier und Firmenname (`com.<firma>.thehollowbelow`) | Signierung/Notarisierung, Speicherpfad | bis M1 festlegen |
-| OPEN-02 | Sprachaufnahmen: professionelle Sprecher oder KI-Stimmen (z. B. ElevenLabs, kommerzielle Lizenz nötig)? | Kosten, Qualität, Rechtliches | Prototyp-VO per KI mit Kennzeichnung, finale VO vor M3 entscheiden |
+| OPEN-02 | Sprachaufnahmen: professionelle Sprecher oder KI-Stimmen (z. B. ElevenLabs, kommerzielle Lizenz nötig)? Besonders kritisch: Adas Stimme ist Story-Mechanik (VOX spricht mit ihrer Stimme). | Kosten, Qualität, Rechtliches | Prototyp-VO per KI mit Kennzeichnung, finale VO vor M3 entscheiden |
 | OPEN-03 | Asset-Budget/Quellen für fotorealistische Kunst (Kauf-Assets, Photogrammetrie, eigene Erstellung) | Grafikqualität, Lizenzregister | CC0-Quellen (Poly Haven, ambientCG) + gezielte Käufe; Entscheidung vor M1 |
 | OPEN-04 | Unity-Lizenz für CI (Personal/Pro) und Hinterlegung als GitHub-Secrets | Automatische Unity-Tests | so früh wie möglich (H-03) |
 | OPEN-05 | Altersfreigabe-Ziel (z. B. USK 16/18) | Intensität von Gewalt-/Verstörungsdarstellung | USK 16 anpeilen |
+| OPEN-06 | Bestätigung des Story-Kanons (ADR-020: Ada Kessler / Grube Kaltbrunn statt des ursprünglichen Lead-Rahmens) | Gesamte Erzählung, Gegner, Zonen | Bestätigen – erfüllt die Vorgaben (Notruf, Anlage unter Waldregion, Gedächtnis-/Wahrnehmungsforschung, mehrere Wendungen, verstörendes Finale) |
