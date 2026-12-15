@@ -89,7 +89,9 @@ namespace HollowBelow.World.Domain
                 ReadLightSpec(AsObject(Get(o, "unpowered", p), p + ".unpowered"), p + ".unpowered"),
                 (float)GetNumber(o, "fog", p, 0),
                 GetString(o, "behavior", p, false),
-                GetString(o, "description", p, false))));
+                GetString(o, "description", p, false),
+                GetString(o, "fixture", p, false),
+                GetString(o, "fixtureSecondary", p, false))));
 
             var routes = new List<PatrolRouteDefinition>();
             ForEachObject(root, "routes", (o, p) => routes.Add(ReadRoute(o, p)));

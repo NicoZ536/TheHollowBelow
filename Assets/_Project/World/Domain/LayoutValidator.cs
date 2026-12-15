@@ -59,6 +59,7 @@ namespace HollowBelow.World.Domain
             ValidateProgression(layout, issues);
             ValidateDesignRules(layout, issues);
             ValidateEnemies(layout, issues);
+            WorldLightingRules.Validate(layout, issues);
             return issues;
         }
 

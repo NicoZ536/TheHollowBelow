@@ -3,6 +3,7 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
+- W-13 (#130): Lichter aus LP_-Prefabs mit relativer Intensität, Fixture-Daten je Lichtprofil, Raumlicht-Planer + Regeln (max. 2 Schattenleuchten/Raum, ≤ 16 aktive Lichter sichtbar), HollowBelowFog-Volumes je Raum + Basis-Volume je Zone. #116 erledigt (PR #120).
 - W-12 (#109): Layer über GameLayers. W-11 (#98): `IEnemySpawnMarkers` mit Markern/Routen für z2, z3, z6; Greybox-Generator mit NavMeshSurface-Bake, Routen-Gizmos und Versteck-Sockeln (W-03/W-04/W-05 Generator-Reife). PR folgt.
 - PR #77 offen (W-01, W-02, W-03, W-04/W-05 Layoutdaten, W-06, W-07, W-08, W-09, W-10). Contracts 0.4.0 eingearbeitet; Lead-Review (ADR-030) umgesetzt: Harness committet, Ambience nur als Daten, PlayerRoomChanged aus Contracts, IWorldLayoutQuery registriert.
 - Layout auf ADR-020 ausgerichtet: 8 Kanon-Zonen, Ebenen −540 bis −620 m, Orte/Trigger aus `LEVEL_NARRATIVE_BEATS.md`.
@@ -12,7 +13,7 @@
 - `HollowBelow.World.Domain`: Parser, Validator (Geometrie, Türen, Treppen, Soft-Locks, Ruheräume), Progressions-Solver, Streaming-Planer (max. 3 Zonen), Treppenplaner, Greybox-Geometrie, Flackermuster.
 - Runtime: `WorldLayoutQuery` (IWorldLayoutQuery), `HumFieldService` (IHumField, ISaveable), `CheckpointVolume`, `AudioZoneChanged`, `LevelStreamingService`, `PowerGridService` (ISaveable), `SpawnPointRegistry`, `StoryTriggerVolume` + `TriggerMemory` (ISaveable), Licht-Controller, `PowerSwitch`, `WorldInstaller`.
 - Editor: Greybox-Generator (GB_, inkl. Checkpoints und PM_-Zuweisung), PM_-Bibliothek für alle SurfaceIds, Layout-Validierung, Szenen-Audit, Build-Settings-Helfer.
-- Tests: 62 Domain (Unity + .NET-Harness `World/Tests/DotNetHarness~`), 20 EditMode.
+- Tests: 67 Domain (Unity + .NET-Harness `World/Tests/DotNetHarness~`), 20 EditMode.
 - Doku: `docs/systems/world.md` (System, Schnittstellen, Pipeline, Asset-Liste), `World/Documentation~/LEVEL_DESIGN.md`, Karten.
 
 ## Blocker / benötigt von anderen
