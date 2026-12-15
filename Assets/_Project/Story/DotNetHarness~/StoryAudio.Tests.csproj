@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Harness of story-audio (AGENT_PROTOCOL §8, ADR-026): runs the engine-free NUnit tests of Story and Audio
+    (<Area>/Tests/Domain) against the lead's Pure assembly (Core, Contracts, all <Area>/Domain), netstandard2.1 / C# 9 like Unity 6.
+    Unity ignores this folder ("~"). Run: dotnet test Assets/_Project/Story/DotNetHarness~/StoryAudio.Tests.csproj
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>HollowBelow.StoryAudio.Tests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Tests/Domain/**/*.cs" />
+    <Compile Include="../../Audio/Tests/Domain/**/*.cs" />
+    <Compile Include="../../Contracts/Testing/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../Tools/DotNetHarness/HollowBelow.Pure.csproj" />
+  </ItemGroup>
+</Project>

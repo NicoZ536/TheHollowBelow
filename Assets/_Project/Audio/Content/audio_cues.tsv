@@ -1,0 +1,330 @@
+# Audio cue manifest (story-audio). Source of truth for cue ids, the asset list and procurement status.
+# status: missing | placeholder | final | not_required. Files: A_<Group>_<Name>_<nn>.wav (ASSET_PIPELINE §3), WAV 48 kHz/24 bit.
+cue_id	group	spatial	loop	variants	min_m	max_m	volume_db	priority	purpose	source	status
+amb.z0_studio.bed	Ambience	2D	yes	1	0	0	-24	64	Treated studio at night: fridge hum, rain on skylight	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z0_studio.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z1_headframe.bed	Ambience	2D	yes	1	0	0	-24	64	Shaft hall and headframe: wind through steel, ticking in the cold	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_headframe.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z1_forest.bed	Ambience	2D	yes	1	0	0	-24	64	Snowy spruce forest at night: wind in crowns, distant creek, snow load	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_forest.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z1_lift.bed	Ambience	2D	yes	1	0	0	-24	64	Hoist cage in the shaft: rope, air pressure	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z1_lift.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z2_level1.bed	Ambience	2D	yes	1	0	0	-24	64	Staff level: dead ventilation, fluorescent buzz, fridge	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z2_level1.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z2_canteen.bed	Ambience	2D	yes	1	0	0	-24	64	Canteen and kitchen: tiles, cold room compressor	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z2_canteen.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z3_clinical.bed	Ambience	2D	yes	1	0	0	-24	64	Clinic: air handling, distant unpowered monitors	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z3_clinical.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z3_quiet_room.bed	Ambience	2D	yes	1	0	0	-24	64	Shielded MEG chamber: near-anechoic, almost nothing	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z3_quiet_room.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z4_signal_lab.bed	Ambience	2D	yes	1	0	0	-24	64	Signal lab: server fans, electrical hum, relay clicks	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z4_signal_lab.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z4_archive.bed	Ambience	2D	yes	1	0	0	-24	64	Research archive: dry, paper-dampened, rolling-shelf creaks	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z4_archive.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z5_memory_flat.bed	Ambience	2D	yes	1	0	0	-24	64	Memory flat 2017: TV through walls, radiator, street	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z5_memory_flat.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z5_memory_lab.bed	Ambience	2D	yes	1	0	0	-24	64	Memory lab 2020: clean room air, glass, observation room	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z5_memory_lab.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z5_memory_chapel.bed	Ambience	2D	yes	1	0	0	-24	64	Chapel memory: stone room tone, candle wind, organ pipes resting	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z5_memory_chapel.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z6_maintenance.bed	Ambience	2D	yes	1	0	0	-24	64	Maintenance tunnels and power: dripping, cable hum, pumps, diesel room	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_maintenance.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z6_galleries.bed	Ambience	2D	yes	1	0	0	-24	64	Salt galleries: deep air movement, settling rock, far water	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z6_galleries.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.z7_choir.bed	Ambience	2D	yes	1	0	0	-24	64	Resonance chamber: impossible long decay, low wind	record/CC0 (stereo, 60–120 s loop)	missing
+amb.z7_choir.room_tone	Ambience	2D	yes	1	0	0	-34	70	Room tone under the bed (quiet, never fully silent)	record	missing
+amb.hum.array_40hz	Ambience	3D	yes	1	8	120	-20	40	The Hum: 40 Hz entrainment tone with slow beating, pitch drift by state	synth (own)	missing
+amb.hum.choir_layer	Ambience	2D	yes	1	0	0	-30	60	Unintelligible voices inside the hum (high coupling)	VO group record	missing
+amb.quiet_room.body	Ambience	2D	yes	1	0	0	-30	30	Quiet Room: own heartbeat, blood flow, swallowing	record	missing
+amb.tension.drone_low	Ambience	2D	yes	1	0	0	-28	60	Tension layer: infrasonic-feel drone (25–45 Hz) + air	synth	missing
+sfx.detail.drip	SFX/World	3D	no	6	1	25	-22	150	Incidental detail (Poisson scheduler): Water drip, single	record/CC0	missing
+sfx.detail.creak_metal	SFX/World	3D	no	6	1	25	-22	150	Incidental detail (Poisson scheduler): Metal creak from temperature	record/CC0	missing
+sfx.detail.vent_flutter	SFX/World	3D	no	6	1	25	-22	150	Incidental detail (Poisson scheduler): Ventilation flap flutter	record/CC0	missing
+sfx.detail.salt_tick	SFX/World	3D	no	6	1	25	-22	150	Incidental detail (Poisson scheduler): Salt crystal tick/settle	record/CC0	missing
+sfx.detail.pipe_ping	SFX/World	3D	no	6	1	25	-22	150	Incidental detail (Poisson scheduler): Pipe expansion ping	record/CC0	missing
+sfx.detail.fluorescent_flicker	SFX/World	3D	no	6	1	25	-22	150	Incidental detail (Poisson scheduler): Fluorescent tube buzz-flicker	record/CC0	missing
+sfx.detail.distant_door	SFX/World	3D	no	6	1	25	-22	150	Incidental detail (Poisson scheduler): Distant door settles	record/CC0	missing
+sfx.detail.wind_gust	SFX/World	3D	no	6	1	25	-22	150	Incidental detail (Poisson scheduler): Gust through shaft	record/CC0	missing
+sfx.footstep.concrete	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on concrete (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.tile	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on tile (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.metal_solid	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on metal_solid (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.metal_grate	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on metal_grate (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.wood	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on wood (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.carpet	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on carpet (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.gravel	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on gravel (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.dirt	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on dirt (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.water_shallow	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on water_shallow (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.glass_debris	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on glass_debris (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.snow	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on snow (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.footstep.salt	SFX/Player	3D-near	no	10	0.5	15	-18	90	Player footstep on salt (walk; run/crouch via volume/pitch)	record/CC0	missing
+sfx.player.cloth_move	SFX/Player	2D	no	8	0.5	10	-20	80	Jacket rustle on turns	record/CC0	missing
+sfx.player.breath_calm	SFX/Player	2D	no	6	0.5	10	-20	80	Calm breathing	record/CC0	missing
+sfx.player.breath_scared	SFX/Player	2D	no	8	0.5	10	-20	80	Shaky breath under tension	record/CC0	missing
+sfx.player.breath_hold_release	SFX/Player	2D	no	4	0.5	10	-20	80	Releasing held breath	record/CC0	missing
+sfx.player.heartbeat	SFX/Player	2D	yes	3	0.5	10	-20	80	Heartbeat (rate driven by tension)	record/CC0	missing
+sfx.player.swallow	SFX/Player	2D	no	3	0.5	10	-20	80	Swallow in silence	record/CC0	missing
+sfx.player.flashlight_on	SFX/Player	2D	no	3	0.5	10	-20	80	Flashlight click on	record/CC0	missing
+sfx.player.flashlight_off	SFX/Player	2D	no	3	0.5	10	-20	80	Flashlight click off	record/CC0	missing
+sfx.player.recorder_rec	SFX/Player	2D	no	2	0.5	10	-20	80	Field recorder record button	record/CC0	missing
+sfx.player.recorder_play	SFX/Player	2D	no	2	0.5	10	-20	80	Field recorder playback start	record/CC0	missing
+sfx.player.recorder_stop	SFX/Player	2D	no	2	0.5	10	-20	80	Field recorder stop	record/CC0	missing
+sfx.player.radio_squelch	SFX/Player	2D	no	4	0.5	10	-20	80	Radio squelch open/close	record/CC0	missing
+sfx.player.radio_static	SFX/Player	2D	yes	1	0.5	10	-20	80	Radio static bed	record/CC0	missing
+sfx.player.quiet_cap_on	SFX/Player	2D	no	2	0.5	10	-20	80	Putting on the Quiet Cap	record/CC0	missing
+sfx.player.quiet_cap_off	SFX/Player	2D	no	2	0.5	10	-20	80	Taking off the Quiet Cap	record/CC0	missing
+sfx.player.paper_pickup	SFX/Player	2D	no	4	0.5	10	-20	80	Pick up paper	record/CC0	missing
+sfx.player.paper_turn	SFX/Player	2D	no	6	0.5	10	-20	80	Turn page	record/CC0	missing
+sfx.player.tape_pickup	SFX/Player	2D	no	3	0.5	10	-20	80	Pick up cassette/tape	record/CC0	missing
+sfx.player.land_heavy	SFX/Player	3D-near	no	3	0.5	10	-20	80	Landing from height	record/CC0	missing
+sfx.player.hide_enter	SFX/Player	2D	no	3	0.5	10	-20	80	Enter locker/hiding place	record/CC0	missing
+sfx.player.hide_exit	SFX/Player	2D	no	3	0.5	10	-20	80	Leave hiding place	record/CC0	missing
+sfx.player.tinnitus_left	SFX/Player	2D	yes	1	0.5	10	-20	80	Ada's left-ear tinnitus ~6 kHz (loop)	record/CC0	missing
+sfx.enemy.listener.breath_in	SFX/Enemies	3D	no	8	1	30	-16	30	THE LISTENER: Irregular inhale	record/CC0	missing
+sfx.enemy.listener.breath_out	SFX/Enemies	3D	no	8	1	30	-16	30	THE LISTENER: Irregular exhale	record/CC0	missing
+sfx.enemy.listener.breath_catch	SFX/Enemies	3D	no	4	1	30	-16	30	THE LISTENER: Breath catch/stutter	record/CC0	missing
+sfx.enemy.listener.breath_hold_release	SFX/Enemies	3D	no	4	1	30	-16	30	THE LISTENER: Sharp release after listening (key cue)	record/CC0	missing
+sfx.enemy.listener.head_tick	SFX/Enemies	3D	no	8	1	30	-16	30	THE LISTENER: Neck/head micro-turn ticks	record/CC0	missing
+sfx.enemy.listener.tongue_click	SFX/Enemies	3D	no	8	1	30	-16	30	THE LISTENER: Tongue click (echo probing)	record/CC0	missing
+sfx.enemy.listener.hum_fifth	SFX/Enemies	3D	no	4	1	30	-16	30	THE LISTENER: Hums a perfect fifth	record/CC0	missing
+sfx.enemy.listener.knuckle_pipe	SFX/Enemies	3D	no	4	1	30	-16	30	THE LISTENER: Knuckle taps a pipe, tuning	record/CC0	missing
+sfx.enemy.listener.step_bare	SFX/Enemies	3D	no	10	1	30	-16	30	THE LISTENER: Bare footstep, careful	record/CC0	missing
+sfx.enemy.listener.step_rush	SFX/Enemies	3D	no	6	1	30	-16	30	THE LISTENER: Rushing steps on grab	record/CC0	missing
+sfx.enemy.listener.grab	SFX/Enemies	3D	no	3	1	30	-16	30	THE LISTENER: Grabs and holds	record/CC0	missing
+sfx.enemy.listener.listen_still	SFX/Enemies	3D	no	3	1	30	-16	30	THE LISTENER: Absolute stillness: clothing settle	record/CC0	missing
+sfx.enemy.watcher.drag_bare	SFX/Enemies	3D	no	8	0.5	18	-24	35	THE WATCHER: Bare feet dragging, barely audible	record/CC0	missing
+sfx.enemy.watcher.fabric	SFX/Enemies	3D	no	6	0.5	18	-24	35	THE WATCHER: Hospital gown fabric	record/CC0	missing
+sfx.enemy.watcher.shutter_click	SFX/Enemies	3D	no	6	0.5	18	-24	35	THE WATCHER: Mouth click like a camera shutter	record/CC0	missing
+sfx.enemy.watcher.reposition	SFX/Enemies	3D	no	6	0.5	18	-24	35	THE WATCHER: Near-silent position change (air displacement)	record/CC0	missing
+sfx.enemy.watcher.whisper_bed	SFX/Enemies	3D	yes	1	0.5	18	-24	35	THE WATCHER: Whispered numbers bed (loop)	record/CC0	missing
+sfx.enemy.watcher.distortion_field	SFX/Enemies	3D	yes	1	0.5	18	-24	35	THE WATCHER: Environment distortion layer (pitch-down, reverse tail)	record/CC0	missing
+sfx.enemy.hunter.breath_aggr	SFX/Enemies	3D	no	10	1	40	-12	20	THE HUNTER: Aggressive breathing	record/CC0	missing
+sfx.enemy.hunter.breath_run	SFX/Enemies	3D	no	8	1	40	-12	20	THE HUNTER: Running breath	record/CC0	missing
+sfx.enemy.hunter.step_boot	SFX/Enemies	3D	no	12	1	40	-12	20	THE HUNTER: Heavy boot step	record/CC0	missing
+sfx.enemy.hunter.step_run	SFX/Enemies	3D	no	10	1	40	-12	20	THE HUNTER: Fast boot steps	record/CC0	missing
+sfx.enemy.hunter.keys	SFX/Enemies	3D	no	8	1	40	-12	20	THE HUNTER: Security keyring jangle (precise localisation)	record/CC0	missing
+sfx.enemy.hunter.baton_scrape	SFX/Enemies	3D	no	6	1	40	-12	20	THE HUNTER: Baton scraping along walls	record/CC0	missing
+sfx.enemy.hunter.baton_hit	SFX/Enemies	3D	no	6	1	40	-12	20	THE HUNTER: Baton strike on metal	record/CC0	missing
+sfx.enemy.hunter.door_slam	SFX/Enemies	3D	no	4	1	40	-12	20	THE HUNTER: Slamming a door	record/CC0	missing
+sfx.enemy.hunter.scratch	SFX/Enemies	3D	no	6	1	40	-12	20	THE HUNTER: Scratching at a door	record/CC0	missing
+sfx.enemy.hunter.radio_chirp	SFX/Enemies	3D	no	6	1	40	-12	20	THE HUNTER: Shoulder radio chirp/squelch	record/CC0	missing
+sfx.enemy.hunter.radio_static	SFX/Enemies	3D	yes	1	1	40	-12	20	THE HUNTER: Shoulder radio static (loop)	record/CC0	missing
+sfx.enemy.hunter.vocal_strain	SFX/Enemies	3D	no	6	1	40	-12	20	THE HUNTER: Strained growl / exertion	record/CC0	missing
+sfx.env.door_metal_open	SFX/World	3D	no	4	1	20	-16	100	Metal door open	record/CC0	missing
+sfx.env.door_metal_close	SFX/World	3D	no	4	1	20	-16	100	Metal door close	record/CC0	missing
+sfx.env.door_heavy_open	SFX/World	3D	no	3	1	20	-16	100	Heavy security door	record/CC0	missing
+sfx.env.airlock_cycle	SFX/World	3D	no	2	1	20	-16	100	Airlock pressure cycle	record/CC0	missing
+sfx.env.rolling_shelf_crank	SFX/World	3D	no	4	1	20	-16	100	Archive rolling shelf hand crank (loud)	record/CC0	missing
+sfx.env.lift_motor	SFX/World	3D	yes	1	1	40	-16	100	Shaft winder motor (loop)	record/CC0	missing
+sfx.env.lift_rope_sing	SFX/World	3D	yes	1	1	40	-16	100	Hoist rope singing in shaft (loop)	record/CC0	missing
+sfx.env.lift_cage_rattle	SFX/World	3D	no	6	1	40	-16	100	Cage rattle	record/CC0	missing
+sfx.env.lift_gate	SFX/World	3D	no	3	1	40	-16	100	Cage gate open/close	record/CC0	missing
+sfx.env.generator_start	SFX/World	3D	no	1	1	40	-16	100	Diesel generator start sequence	record/CC0	missing
+sfx.env.generator_loop	SFX/World	3D	yes	1	1	40	-16	100	Diesel generator running (loop)	record/CC0	missing
+sfx.env.breaker_heavy	SFX/World	3D	no	4	1	20	-16	100	Heavy breaker throw	record/CC0	missing
+sfx.env.relay_bank	SFX/World	3D	no	3	1	20	-16	100	Relay bank clatter	record/CC0	missing
+sfx.env.vending_compressor	SFX/World	3D	no	2	1	20	-16	100	Vending machine compressor start	record/CC0	missing
+sfx.env.vent_loop	SFX/World	3D	yes	1	1	20	-16	100	Ventilation duct loop	record/CC0	missing
+sfx.env.pa_speaker_pop	SFX/World	3D	no	4	1	20	-16	100	PA speaker pop/crackle	record/CC0	missing
+sfx.env.answering_machine_beep	SFX/World	3D	no	1	1	20	-16	100	Answering machine beep	record/CC0	missing
+sfx.env.answering_machine_tape	SFX/World	3D	no	2	1	20	-16	100	Answering machine tape transport	record/CC0	missing
+sfx.env.crt_monitor_whine	SFX/World	3D	yes	1	1	20	-16	100	CRT monitor whine (loop)	record/CC0	missing
+sfx.env.piano_detuned_note	SFX/World	3D	no	8	1	20	-16	100	Detuned piano note	record/CC0	missing
+sfx.env.tuning_fork	SFX/World	3D	no	3	1	20	-16	100	Tuning fork strike	record/CC0	missing
+sfx.env.brine_lap	SFX/World	3D	no	6	1	20	-16	100	Brine pool water lap	record/CC0	missing
+sfx.env.conveyor_rattle	SFX/World	3D	no	3	1	20	-16	100	Old conveyor belt rattle	record/CC0	missing
+sfx.env.snow_fall_branch	SFX/World	3D	no	6	1	20	-16	100	Snow load falling from branch	record/CC0	missing
+sfx.env.crows_takeoff	SFX/World	3D	no	3	1	20	-16	100	Crows taking off	record/CC0	missing
+sfx.hor.steps_echo_behind	SFX/World	3D	no	4	0.3	15	-20	120	Player's own steps echoed, stopping half a step late	record/design	missing
+sfx.hor.metal_clang_distant	SFX/World	3D	no	4	0.3	15	-20	120	Distant metallic clang	record/design	missing
+sfx.hor.thud_other_floor	SFX/World	3D	no	4	0.3	15	-20	120	Dull thud through ceiling/floor	record/design	missing
+sfx.hor.pipe_knock_inside_wall	SFX/World	3D	no	4	0.3	15	-20	120	Knocking inside a wall (pipe)	record/design	missing
+sfx.hor.pump_start_distant	SFX/World	3D	no	4	0.3	15	-20	120	Pump starting far away	record/design	missing
+sfx.hor.rock_settle_crack	SFX/World	3D	no	4	0.3	15	-20	120	Rock/salt settling crack	record/design	missing
+sfx.hor.whisper_unintelligible	SFX/World	3D-near	no	4	0.3	15	-20	120	Barely audible whisper	record/design	missing
+sfx.hor.breath_near_ear	SFX/World	3D-near	no	4	0.3	15	-20	120	Breath right next to the ear	record/design	missing
+sfx.hor.scratch_inside_wall	SFX/World	3D	no	4	0.3	15	-20	120	Scratching inside a wall	record/design	missing
+sfx.hor.door_handle_adjacent	SFX/World	3D	no	4	0.3	15	-20	120	Door handle tried in next room	record/design	missing
+sfx.hor.pa_breath_unpowered	SFX/World	3D	no	4	0.3	15	-20	120	Breathing from an unpowered PA speaker	record/design	missing
+sfx.hor.pa_ada_unpowered	SFX/World	3D	no	4	0.3	15	-20	120	Ada's voice (VOX) from an unpowered PA speaker: a single word	record/design	missing
+sfx.hor.radio_whisper_ada	SFX/World	3D-near	no	4	0.3	15	-20	120	Radio static forming 'Ada'	record/design	missing
+sfx.hor.choir_swell_distant	SFX/World	3D	no	4	0.3	15	-20	120	Choir swell inside the hum	record/design	missing
+sfx.hor.listener_click_phantom	SFX/World	3D	no	4	0.3	15	-20	120	Listener tongue-click imitation	record/design	missing
+sfx.hor.slam_heavy_far	SFX/World	3D	no	4	0.3	15	-20	120	Heavy slam far away (shock)	record/design	missing
+sfx.hor.whisper_ada	SFX/World	3D-near	no	4	0.3	15	-20	120	Whisper of 'Ada' in her own voice, near ear (shock)	record/design	missing
+sfx.hor.whisper_not_this_one	SFX/World	3D-near	no	4	0.3	15	-20	120	Whisper 'Not this one.' near ear (shock)	record/design	missing
+sfx.hor.tv_laughter_adjacent	SFX/World	3D	no	4	0.3	15	-20	120	1990s studio audience laughter from next room	record/design	missing
+sfx.hor.answering_machine_beep_phantom	SFX/World	3D	no	4	0.3	15	-20	120	Answering-machine beep from nowhere	record/design	missing
+sfx.hor.watcher_click_phantom	SFX/World	3D	no	4	0.3	15	-20	120	Watcher shutter-click imitation behind player	record/design	missing
+sfx.hor.hunter_keys_phantom	SFX/World	3D	no	4	0.3	15	-20	120	Hunter keys on another floor	record/design	missing
+mus.exploration.stem_a	Music	2D	yes	1	0	0	-18	10	Music exploration: stem A (A = base, B = intensity)	composition	missing
+mus.exploration.stem_b	Music	2D	yes	1	0	0	-18	10	Music exploration: stem B (A = base, B = intensity)	composition	missing
+mus.unease.stem_a	Music	2D	yes	1	0	0	-18	10	Music unease: stem A (A = base, B = intensity)	composition	missing
+mus.unease.stem_b	Music	2D	yes	1	0	0	-18	10	Music unease: stem B (A = base, B = intensity)	composition	missing
+mus.suspense.stem_a	Music	2D	yes	1	0	0	-18	10	Music suspense: stem A (A = base, B = intensity)	composition	missing
+mus.suspense.stem_b	Music	2D	yes	1	0	0	-18	10	Music suspense: stem B (A = base, B = intensity)	composition	missing
+mus.investigation.stem_a	Music	2D	yes	1	0	0	-18	10	Music investigation: stem A (A = base, B = intensity)	composition	missing
+mus.investigation.stem_b	Music	2D	yes	1	0	0	-18	10	Music investigation: stem B (A = base, B = intensity)	composition	missing
+mus.threat.stem_a	Music	2D	yes	1	0	0	-18	10	Music threat: stem A (A = base, B = intensity)	composition	missing
+mus.threat.stem_b	Music	2D	yes	1	0	0	-18	10	Music threat: stem B (A = base, B = intensity)	composition	missing
+mus.chase.stem_a	Music	2D	yes	1	0	0	-18	10	Music chase: stem A (A = base, B = intensity)	composition	missing
+mus.chase.stem_b	Music	2D	yes	1	0	0	-18	10	Music chase: stem B (A = base, B = intensity)	composition	missing
+mus.climax.stem_a	Music	2D	yes	1	0	0	-18	10	Music climax: stem A (A = base, B = intensity)	composition	missing
+mus.climax.stem_b	Music	2D	yes	1	0	0	-18	10	Music climax: stem B (A = base, B = intensity)	composition	missing
+mus.aftermath.stem_a	Music	2D	yes	1	0	0	-18	10	Music aftermath: stem A (A = base, B = intensity)	composition	missing
+mus.aftermath.stem_b	Music	2D	yes	1	0	0	-18	10	Music aftermath: stem B (A = base, B = intensity)	composition	missing
+mus.stinger.chase_start	Music	2D	no	2	0	0	-16	5	Chase start stinger (hard)	composition	missing
+mus.stinger.threat	Music	2D	no	2	0	0	-16	5	Threat onset stinger	composition	missing
+mus.stinger.discovery	Music	2D	no	2	0	0	-16	5	Story discovery stinger (soft)	composition	missing
+mus.stinger.motif_doors	Music	2D	no	2	0	0	-16	5	Doors of Fortune 4-note motif, slowed/detuned	composition	missing
+mus.stinger.release	Music	2D	no	2	0	0	-16	5	Aftermath release swell	composition	missing
+mus.ending.silence	Music	2D	no	1	0	0	-18	5	Ending SILENCE cue	composition	missing
+mus.ending.record	Music	2D	no	1	0	0	-18	5	Ending RECORD cue	composition	missing
+mus.ending.choir	Music	2D	no	1	0	0	-18	5	Ending CHOIR: hum becomes a chord	composition	missing
+mus.ending.room_tone	Music	2D	no	1	0	0	-18	5	Ending ROOM TONE: chorale resolving into a plain room tone	composition	missing
+mus.diegetic.doors_of_fortune_jingle	Music	3D	no	1	1	10	-20	40	Diegetic TV quiz-show jingle (memory)	composition	missing
+sfx.ui.focus	UI	2D	no	2	0	0	-22	0	Menu focus tick	design	missing
+sfx.ui.confirm	UI	2D	no	2	0	0	-22	0	Confirm	design	missing
+sfx.ui.back	UI	2D	no	2	0	0	-22	0	Back	design	missing
+sfx.ui.document_open	UI	2D	no	2	0	0	-22	0	Open reading view	design	missing
+sfx.ui.document_close	UI	2D	no	2	0	0	-22	0	Close reading view	design	missing
+sfx.ui.archive_new	UI	2D	no	2	0	0	-22	0	New archive entry	design	missing
+sfx.ui.choice_appear	UI	2D	no	2	0	0	-22	0	Dialogue choice appears	design	missing
+sfx.ui.save	UI	2D	no	2	0	0	-22	0	Save confirmed	design	missing
+sfx.env.car_door_close	SFX/World	3D	no	2	0.5	15	-18	110	Car door closing in snow	record/CC0	missing
+sfx.env.cassette_play	SFX/World	3D	no	2	0.5	15	-18	110	Cassette deck play	record/CC0	missing
+sfx.env.cassette_stop	SFX/World	3D	no	2	0.5	15	-18	110	Cassette deck stop	record/CC0	missing
+sfx.env.crows_distant	SFX/World	3D	no	2	0.5	15	-18	110	Distant crows	record/CC0	missing
+sfx.env.dictaphone_play	SFX/World	3D	no	2	0.5	15	-18	110	Dictaphone play	record/CC0	missing
+sfx.env.dictaphone_stop	SFX/World	3D	no	2	0.5	15	-18	110	Dictaphone stop	record/CC0	missing
+sfx.env.hunting_hide_creak	SFX/World	3D	no	2	0.5	15	-18	110	Wooden hunting high seat creak	record/CC0	missing
+sfx.env.keypad_press	SFX/World	3D	no	2	0.5	15	-18	110	Keypad button press	record/CC0	missing
+sfx.env.kitchen_timer_crushed	SFX/World	3D	no	2	0.5	15	-18	110	Crushed kitchen timer rattle	record/CC0	missing
+sfx.env.kitchen_timer_ring	SFX/World	3D	no	2	0.5	15	-18	110	Kitchen timer ring	record/CC0	missing
+sfx.env.kitchen_timer_tick	SFX/World	3D	no	2	0.5	15	-18	110	Kitchen timer ticking	record/CC0	missing
+sfx.env.lift_brake_engage	SFX/World	3D	no	2	0.5	15	-18	110	Hoist brake engaging	record/CC0	missing
+sfx.env.lift_brake_release	SFX/World	3D	no	2	0.5	15	-18	110	Hoist brake release	record/CC0	missing
+sfx.env.lift_code_chime	SFX/World	3D	no	2	0.5	15	-18	110	Lift panel code accepted chime	record/CC0	missing
+sfx.env.lift_panel_wake	SFX/World	3D	no	2	0.5	15	-18	110	Lift control panel waking up	record/CC0	missing
+sfx.env.locker_open	SFX/World	3D	no	2	0.5	15	-18	110	Metal locker opening	record/CC0	missing
+sfx.env.phone_call_connect	SFX/World	3D	no	2	0.5	15	-18	110	Phone call connects	record/CC0	missing
+sfx.env.phone_hangup	SFX/World	3D	no	2	0.5	15	-18	110	Phone hang-up	record/CC0	missing
+sfx.env.phone_pickup	SFX/World	3D	no	2	0.5	15	-18	110	Phone pick-up	record/CC0	missing
+sfx.env.phone_ring_remote	SFX/World	3D	no	2	0.5	15	-18	110	Remote ringing tone in the earpiece	record/CC0	missing
+sfx.env.quiet_cap_handover	SFX/World	3D	no	2	0.5	15	-18	110	Headset handed over (fabric, plastic)	record/CC0	missing
+sfx.env.quiet_room_door_seal	SFX/World	3D	no	2	0.5	15	-18	110	Shielded door sealing (rubber, latch)	record/CC0	missing
+sfx.env.quiet_room_door_unlock	SFX/World	3D	no	2	0.5	15	-18	110	Shielded door unlocking	record/CC0	missing
+sfx.env.sleet_on_hood	SFX/World	3D	no	2	0.5	15	-18	110	Sleet on a jacket hood	record/CC0	missing
+sfx.env.studio_door_close	SFX/World	3D	no	2	0.5	15	-18	110	Studio door closing	record/CC0	missing
+sfx.env.teo_hum_fifth_log	SFX/World	3D	no	2	0.5	15	-18	110	Teo humming a fifth on a recording	record/CC0	missing
+sfx.env.timer_spring_roll	SFX/World	3D	no	2	0.5	15	-18	110	Spring of a timer rolling on the floor	record/CC0	missing
+sfx.env.tin_can_set_down	SFX/World	3D	no	2	0.5	15	-18	110	Tin can set down on metal	record/CC0	missing
+sfx.player.phone_codec_degrade_1	SFX/Player	2D	no	2	0	0	-20	80	Phone codec degradation stage 1	record/CC0	missing
+sfx.player.phone_codec_degrade_2	SFX/Player	2D	no	2	0	0	-20	80	Phone codec degradation stage 2	record/CC0	missing
+sfx.player.phone_codec_degrade_3	SFX/Player	2D	no	2	0	0	-20	80	Phone codec degradation stage 3	record/CC0	missing
+sfx.player.phone_codec_grain	SFX/Player	2D	no	2	0	0	-20	80	Phone codec grain bed	record/CC0	missing
+sfx.player.phone_signal_lost	SFX/Player	2D	no	2	0	0	-20	80	Phone signal lost tone	record/CC0	missing
+sfx.player.radio_mic_click	SFX/Player	2D	no	2	0	0	-20	80	Radio push-to-talk click	record/CC0	missing
+sfx.player.recorder_scrub	SFX/Player	2D	no	2	0	0	-20	80	Field recorder scrubbing	record/CC0	missing
+mus.motif.doors_jingle_slowed	Music	2D	no	2	0	0	-16	10	Script cue (ch05_engram_k7.hollow): motif doors jingle slowed	record/design	missing
+sfx.archive.folder_pull	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): archive folder pull	record/design	missing
+sfx.archive.shelf_crank_long	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): archive shelf crank long	record/design	missing
+sfx.archive.shelf_stop_thud	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): archive shelf stop thud	record/design	missing
+sfx.array.main_breaker_pull	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): array main breaker pull	record/design	missing
+sfx.array.power_down	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): array power down	record/design	missing
+sfx.booth.helmet_lift	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch05_engram_k7.hollow): booth helmet lift	record/design	missing
+sfx.booth.helmet_lower	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): booth helmet lower	record/design	missing
+sfx.booth.neuromod_whine	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): booth neuromod whine	record/design	missing
+sfx.booth.printer_feed	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch05_engram_k7.hollow): booth printer feed	record/design	missing
+sfx.booth.talkback_pop	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): booth talkback pop	record/design	missing
+sfx.chamber.armrest_tremor	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch07_choir.hollow): chamber armrest tremor	record/design	missing
+sfx.chamber.electrode_contact	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): chamber electrode contact	record/design	missing
+sfx.chamber.hand_taken	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch07_choir.hollow): chamber hand taken	record/design	missing
+sfx.chamber.saal_last_breath	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): chamber saal last breath	record/design	missing
+sfx.chamber.salt_steps_to_center	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch07_choir.hollow): chamber salt steps to center	record/design	missing
+sfx.chapel.beating_slows_to_unison	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel beating slows to unison	record/design	missing
+sfx.chapel.door_close_stone	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel door close stone	record/design	missing
+sfx.chapel.pew_creak	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel pew creak	record/design	missing
+sfx.chapel.piano_a_wrong	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel piano a wrong	record/design	missing
+sfx.chapel.piano_fifth_beating	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel piano fifth beating	record/design	missing
+sfx.chapel.radiator_tick	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel radiator tick	record/design	missing
+sfx.chapel.tuning_hammer_turn	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel tuning hammer turn	record/design	missing
+sfx.choir.figures_sink	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): choir figures sink	record/design	missing
+sfx.choir.unison_swell_approach	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch07_choir.hollow): choir unison swell approach	record/design	missing
+sfx.committee.room_settle	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): committee room settle	record/design	missing
+sfx.committee.small_laugh	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): committee small laugh	record/design	missing
+sfx.corpus.file_play_click	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): corpus file play click	record/design	missing
+sfx.corpus.voice_wall_build	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): corpus voice wall build	record/design	missing
+sfx.corpus.voice_wall_cut	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): corpus voice wall cut	record/design	missing
+sfx.court.archive_tape_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch07_choir.hollow): court archive tape start	record/design	missing
+sfx.court.archive_tape_stop	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch07_choir.hollow): court archive tape stop	record/design	missing
+sfx.enemy.hunter.baton_drop_salt	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (endings.hollow): enemy hunter baton drop salt	record/design	missing
+sfx.enemy.hunter.baton_scrape_wall	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter baton scrape wall	record/design	missing
+sfx.enemy.hunter.body_turned	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter body turned	record/design	missing
+sfx.enemy.hunter.breath_held	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter breath held	record/design	missing
+sfx.enemy.hunter.door_tried	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter door tried	record/design	missing
+sfx.enemy.hunter.keys_approach	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter keys approach	record/design	missing
+sfx.enemy.hunter.keys_close_pass	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter keys close pass	record/design	missing
+sfx.enemy.hunter.keys_distant	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter keys distant	record/design	missing
+sfx.enemy.hunter.keys_still	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch07_choir.hollow): enemy hunter keys still	record/design	missing
+sfx.env.lift_cage_ascent_long	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): env lift cage ascent long	record/design	missing
+sfx.env.pa_mine_horn_pop	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): env pa mine horn pop	record/design	missing
+sfx.env.pa_speaker_off	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): env pa speaker off	record/design	missing
+sfx.env.pa_speaker_pop_dead	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): env pa speaker pop dead	record/design	missing
+sfx.env.tablet_memo_start	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): env tablet memo start	record/design	missing
+sfx.env.tablet_memo_stop	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): env tablet memo stop	record/design	missing
+sfx.env.teo_hum_fifth_horns	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): env teo hum fifth horns	record/design	missing
+sfx.env.teo_hum_stop	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): env teo hum stop	record/design	missing
+sfx.generator.crank_fail	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): generator crank fail	record/design	missing
+sfx.generator.diesel_start_roar	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): generator diesel start roar	record/design	missing
+sfx.generator.glow_plug_tick	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): generator glow plug tick	record/design	missing
+sfx.hum.collapse_to_silence	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): hum collapse to silence	record/design	missing
+sfx.hum.long_tone_surge	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch06_galleries.hollow): hum long tone surge	record/design	missing
+sfx.hum.resolve_to_chord	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): hum resolve to chord	record/design	missing
+sfx.hum.swell_power_up	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch06_galleries.hollow): hum swell power up	record/design	missing
+sfx.hum.unison_breaks_apart	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): hum unison breaks apart	record/design	missing
+sfx.k7.codec_dropout	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 codec dropout	record/design	missing
+sfx.k7.door_open_into_lab	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 door open into lab	record/design	missing
+sfx.k7.fire_flat_establish	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 fire flat establish	record/design	missing
+sfx.k7.memory_dissolve	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 memory dissolve	record/design	missing
+sfx.k7.tv_quiz_audience_swell	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 tv quiz audience swell	record/design	missing
+sfx.k7.tv_studio_laughter	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 tv studio laughter	record/design	missing
+sfx.k7.voice_moves_away	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 voice moves away	record/design	missing
+sfx.lab2020.hvac_hush	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): lab2020 hvac hush	record/design	missing
+sfx.lab2020.neuromod_whine	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): lab2020 neuromod whine	record/design	missing
+sfx.lab2020.talkback_off	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): lab2020 talkback off	record/design	missing
+sfx.lab2020.talkback_on	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): lab2020 talkback on	record/design	missing
+sfx.lift.cage_room_tone_empty	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): lift cage room tone empty	record/design	missing
+sfx.news.radio_ident	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): news radio ident	record/design	missing
+sfx.news.tv_sting	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): news tv sting	record/design	missing
+sfx.orlik.tape_in	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): orlik tape in	record/design	missing
+sfx.orlik.tape_in_warbled	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): orlik tape in warbled	record/design	missing
+sfx.orlik.tape_out	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): orlik tape out	record/design	missing
+sfx.osei.dictaphone_pickup	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): osei dictaphone pickup	record/design	missing
+sfx.osei.whistle_reply_delayed	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): osei whistle reply delayed	record/design	missing
+sfx.osei.whistle_reply_in_tune	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): osei whistle reply in tune	record/design	missing
+sfx.osei.whistle_reply_unprompted	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): osei whistle reply unprompted	record/design	missing
+sfx.phantom.footsteps_behind_close	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch05_engram_k7.hollow): phantom footsteps behind close	record/design	missing
+sfx.phone.line_disconnect	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch06_galleries.hollow): phone line disconnect	record/design	missing
+sfx.phone.line_logger_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch06_galleries.hollow): phone line logger start	record/design	missing
+sfx.plantroom.override_lever	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): plantroom override lever	record/design	missing
+sfx.player.bag_strap_shift	SFX/Player	2D	no	2	0	0	-20	80	Script cue (endings.hollow): player bag strap shift	record/design	missing
+sfx.player.radio_click_double	SFX/Player	2D	no	2	0	0	-20	80	Script cue (ch04_corpus.hollow): player radio click double	record/design	missing
+sfx.player.radio_clicks_many_handsets	SFX/Player	2D	no	2	0	0	-20	80	Script cue (ch06_galleries.hollow): player radio clicks many handsets	record/design	missing
+sfx.power.light_banks_cascade	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): power light banks cascade	record/design	missing
+sfx.quietroom.door_unseal	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): quietroom door unseal	record/design	missing
+sfx.recon.fragments_align	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): recon fragments align	record/design	missing
+sfx.recon.playback_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): recon playback start	record/design	missing
+sfx.recon.playback_stop	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): recon playback stop	record/design	missing
+sfx.studio.answering_machine_blink	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): studio answering machine blink	record/design	missing
+sfx.studio.chair_sit	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): studio chair sit	record/design	missing
+sfx.studio.pen_on_paper	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): studio pen on paper	record/design	missing
+sfx.switchroom.acknowledge_key	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): switchroom acknowledge key	record/design	missing
+sfx.vox.console_keys	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): vox console keys	record/design	missing
+sfx.vox.console_wake	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): vox console wake	record/design	missing
+sfx.vox.mic_close	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): vox mic close	record/design	missing
+sfx.vox.mic_open	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): vox mic open	record/design	missing
+sfx.vox.relay_patch	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): vox relay patch	record/design	missing
+sfx.vox.relay_playback_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): vox relay playback start	record/design	missing
+sfx.vox.relay_playback_stop	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): vox relay playback stop	record/design	missing
+sfx.weatherlock.hydraulic_release	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): weatherlock hydraulic release	record/design	missing
+sfx.weatherlock.hydraulic_stall	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): weatherlock hydraulic stall	record/design	missing

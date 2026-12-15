@@ -1,0 +1,27 @@
+key	en	de
+# Sound captions (a11y.sound_captions). Uncertain sources are shown as "[Footsteps?]". Directions are relative to the player.
+cap.footsteps	Footsteps	Schritte
+cap.metal	Metal clang	Metallischer Schlag
+cap.thud	Dull thud	Dumpfer Schlag
+cap.knocking	Knocking	Klopfen
+cap.machine	Machine starting	Maschine springt an
+cap.crack	Cracking	Knacken
+cap.whisper	Whisper	Flüstern
+cap.breathing	Breathing	Atmen
+cap.breathing_stops	Breathing stops	Atmen verstummt
+cap.running_barefoot	Bare feet running	Nackte Füße rennen
+cap.scratching	Scratching	Kratzen
+cap.door_handle	Door handle	Türklinke
+cap.speaker_voice	Voice from a speaker	Stimme aus einem Lautsprecher
+cap.radio_static	Radio static	Funkrauschen
+cap.beep	Beep	Piepton
+cap.laughter	Laughter	Lachen
+cap.voices	Voices	Stimmen
+cap.clicking	Clicking	Klicken
+cap.keys	Keys	Schlüssel
+cap.dir.left	left	links
+cap.dir.right	right	rechts
+cap.dir.behind	behind	hinten
+cap.dir.ahead	ahead	vorn
+cap.dir.above	above	oben
+cap.dir.below	below	unten

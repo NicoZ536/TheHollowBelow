@@ -1,0 +1,476 @@
+# THE HOLLOW BELOW – CH06 "The Galleries" (level l4: maintenance tunnels, power supply, old salt galleries, -600 m)
+# Owner: story-audio. Canon: STORY_BIBLE §6.3 (CH06), LEVEL_NARRATIVE_BEATS.md (CH06).
+# Continuity: doc.ch06_maintenance_log (black start: diesel, substation B Q3, wait, substation A Q1, acknowledge),
+#             doc.ch06_tell_notes (09.09 shift), doc.ch03_lotte_radio_rules (day nine), doc.ch02_lotte_reading_list (dog book),
+#             doc.ch02_clipping_vogt (hotel-wall witness). Ada wears Osei's Quiet Cap (CH03).
+# Motif rule: HUNTER's live "Not this one." is "Der nicht." in German.
+# teo_trust in this chapter: seq.ch06_teo_guides (+1 for trust or silence).
+@chapter CH06
+
+# ---------------------------------------------------------------------------------------------
+# Beat 0 – Maintenance tunnel. Lotte guides by radio.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_maintenance_lotte
+@context Maintenance tunnel (l4_maintenance_tunnel), chapter start. Cable trays, dripping water, slow fan shafts, emergency light only. Lotte, still in Quiet Room 2, guides Ada by radio from the site plan on her wall. Clear instructions, gallows humour; more tired than in CH04 and hiding it. Introduces the power task and warns about Rasmus (the Hunter) without explaining him.
+@channel radio
+@priority high
+@trigger trigger.l4_maintenance_entry
+
+SFX sfx.player.radio_squelch
+LOTTE sub.ch06_maint_001: Four. Maintenance. Follow the yellow cable tray. Yellow's power, blue's data.
+de: Vier. Wartung. Folg der gelben Kabeltrasse. Gelb ist Strom, Blau ist Daten.
+ADA sub.ch06_maint_002: And red?
+de: Und Rot?
+LOTTE sub.ch06_maint_003: Red is "Lotte, why can't I feel my hand." Don't touch red.
+de: Rot ist „Lotte, warum spür ich meine Hand nicht“. Rot nicht anfassen.
+WAIT 2.0
+ADA sub.ch06_maint_004 (low, labelling): Water. Overhead. Dripping, steady. Fan, left, not turning— turning. Slowly.
+de: Wasser. Oben. Tropft, gleichmäßig. Lüfter, links, dreht nicht— dreht. Langsam.
+LOTTE sub.ch06_maint_005: That's the shaft breathing. Air from the forest. Some nights it smells of Christmas.
+de: Das ist der Schacht, der atmet. Luft vom Wald. Manche Nächte riecht es nach Weihnachten.
+LOTTE sub.ch06_maint_006: The weather lock and the lift down to five need power. That means the diesel.
+de: Die Wetterschleuse und der Aufzug runter auf die Fünf brauchen Strom. Heißt: der Diesel.
+LOTTE sub.ch06_maint_007: Kraus left a log book by the generator. He wrote it for idiots. I say that with love.
+de: Kraus hat ein Logbuch beim Generator liegen lassen. Er hat es für Idioten geschrieben. Das sag ich mit Liebe.
+ADA sub.ch06_maint_008: How loud is the diesel?
+de: Wie laut ist der Diesel?
+LOTTE sub.ch06_maint_009 (a beat): Rasmus walks the galleries down there. You'll hear his keys before anything else. Keys means stop.
+de: Rasmus läuft da unten die Stollen ab. Seine Schlüssel hörst du vor allem anderen. Schlüssel heißt: stehen bleiben.
+ADA sub.ch06_maint_010: Rasmus.
+de: Rasmus.
+LOTTE sub.ch06_maint_011: Security. He gave me the spare key to my room. He isn't him any more. Just stop.
+de: Sicherheit. Er hat mir den Ersatzschlüssel für mein Zimmer gegeben. Er ist nicht mehr er. Bleib einfach stehen.
+WAIT 1.0
+LOTTE sub.ch06_maint_012 (lighter, on purpose): Last tin of peaches. I'm saving it for when you get the lights on.
+de: Letzte Dose Pfirsiche. Die heb ich mir auf, bis du das Licht anhast.
+SFX sfx.player.radio_squelch
+
+# ---------------------------------------------------------------------------------------------
+# Beat 0b – Power. Diesel start (loud, Hunter risk), substations, switch room.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_generator_start
+@context Generator hall (l4_generator_hall). Ada follows Kraus's log (doc.ch06_maintenance_log): glow lamp, then start. The old diesel starts on the second try and is very loud; gameplay-ai raises the noise event and the Hunter starts moving. Ada knows exactly what she is doing to the noise floor. Continues into seq.ch06_generator_radio.
+@channel world
+@priority high
+@trigger trigger.l4_generator_start
+
+ADA sub.ch06_gen_001 (whispered, reading the log): "Wait for the glow lamp to go out, then start. It's loud. Warn Security."
+de: „Warten, bis die Glühlampe ausgeht, dann starten. Ist laut. Sicherheit warnen.“
+ADA sub.ch06_gen_002 (whispered): Security is the problem.
+de: Die Sicherheit ist ja das Problem.
+SFX sfx.generator.glow_plug_tick
+WAIT 2.0
+ADA sub.ch06_gen_003 (whispered): Everything in this mine is about to know where I am.
+de: Gleich weiß alles in diesem Bergwerk, wo ich bin.
+SFX sfx.generator.crank_fail
+WAIT 1.0
+ADA sub.ch06_gen_004 (through her teeth): Come on. Come on.
+de: Komm schon. Komm schon.
+SFX sfx.generator.diesel_start_roar
+STRESS 0.5
+MUSIC threat
+ADA sub.ch06_gen_005 (raised, over the engine): Ninety decibels. A hundred. Wonderful. I've rung the dinner bell.
+de: Neunzig Dezibel. Hundert. Wunderbar. Ich hab zum Essen geläutet.
+GOTO seq.ch06_generator_radio
+
+=== seq.ch06_generator_radio
+@context Directly after the diesel start. Lotte on channel 1. Then, for the first time, Ada's set catches channel 2 in range: Rasmus Tell's shoulder radio (the Hunter), one hoarse code. His keys, far off. Pre-introduction only; Ada does not see him. Lotte gives the switching order from Kraus's log.
+@channel radio
+@priority high
+
+SFX sfx.player.radio_squelch
+LOTTE sub.ch06_genradio_001 (fast, low): I heard that through two doors and a shield. Move. Now.
+de: Das hab ich durch zwei Türen und eine Abschirmung gehört. Beweg dich. Sofort.
+SFX sfx.enemy.hunter.radio_chirp
+HUNTER sub.ch06_genradio_002 (channel 2, hoarse, distant): Copy. North gallery. Noise.
+de: Verstanden. Nordstollen. Geräusch.
+SFX sfx.enemy.hunter.keys_distant
+ADA sub.ch06_genradio_003 (whispered): That wasn't you.
+de: Das warst nicht du.
+LOTTE sub.ch06_genradio_004 (very quiet): No. Substation B first, then listen, then A. Then the switch room. Go.
+de: Nein. Erst Unterverteilung B, dann hinhören, dann A. Dann die Schaltwarte. Los.
+SFX sfx.player.radio_squelch
+
+=== seq.ch06_power_restored
+@context Switch room (l4_switch_room). Both substations are closed in the right order; Ada acknowledges the fault at the desk. grid.l4_main comes back (world reacts to flag.power_l4_restored via IPowerGridService). Light banks clack on down the galleries; the site PA wakes up with its old friendly voice. The Hum gets a little stronger. Lotte follows on the radio (seq.ch06_power_lotte).
+@channel world
+@priority high
+@trigger trigger.l4_switch_room
+
+SFX sfx.switchroom.acknowledge_key
+SET flag.power_l4_restored = true
+BEAT beat.ch06_power_restored
+SFX sfx.power.light_banks_cascade
+SYSTEM sub.ch06_power_001 (friendly, dated): Main power restored, level four. Thank you for your patience.
+de: Hauptstromversorgung Ebene vier wiederhergestellt. Vielen Dank für Ihre Geduld.
+ADA sub.ch06_power_002 (quiet): You're welcome.
+de: Gern geschehen.
+SFX sfx.hum.swell_power_up
+ADA sub.ch06_power_003: Hum's up. Forty hertz and a bit. It liked that.
+de: Der Hum ist lauter. Vierzig Hertz und ein bisschen. Das hat ihm gefallen.
+MUSIC release
+AUTOSAVE save.ch06_power_restored
+GOTO seq.ch06_power_lotte
+
+=== seq.ch06_power_lotte
+@context Lotte on the radio right after the power comes back. Her board in Quiet Room 2 shows the lock and lift green. Pure relief; she nearly says something soft and catches it.
+@channel radio
+@priority normal
+
+SFX sfx.player.radio_squelch
+LOTTE sub.ch06_power_004 (relief breaking through): My board's gone green. Lock, lift. Ada, you beautiful— okay. Okay.
+de: Meine Tafel ist grün. Schleuse, Aufzug. Ada, du wunderbare— okay. Okay.
+LOTTE sub.ch06_power_005: Peaches.
+de: Pfirsiche.
+SFX sfx.player.radio_squelch
+
+# ---------------------------------------------------------------------------------------------
+# Beat 1 – Weather lock jams. Lotte leaves the Quiet Room (pays off "day nine", CH03).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_lotte_leaves
+@context Weather lock (l4_weather_lock). Power is on, but the lock jams half open: the hydraulic override is in the plant room behind the nurse station on level two, thirty metres from Lotte's Quiet Room 2, outside the shielding. Lotte decides to go. Pays off the CH03 hook: on day nine she tried the stairs and a dead speaker told her, in Ada's voice, to go back. Ada can't stop her; Lotte asks her to talk while she walks, and Ada explains room tone, the only time she talks about her work tenderly. The lock opens. Lotte says she's going back. She doesn't make it (seq.ch06_lotte_coupled).
+@channel radio
+@priority critical
+@trigger trigger.l4_weather_lock
+
+SFX sfx.weatherlock.hydraulic_stall
+ADA sub.ch06_lotte_leaves_001: Lock's jammed. Half open. Hydraulics are whining, no pressure.
+de: Die Schleuse klemmt. Halb offen. Die Hydraulik jault, kein Druck.
+SFX sfx.player.radio_squelch
+LOTTE sub.ch06_lotte_leaves_002: There's a manual override. Plant room, behind my nurse station.
+de: Es gibt eine Handübersteuerung. Technikraum, hinter meiner Schwesternstation.
+ADA sub.ch06_lotte_leaves_003: That's outside your room.
+de: Das ist außerhalb deines Zimmers.
+LOTTE sub.ch06_lotte_leaves_004: Thirty metres. I've timed it. Seventy days of timing it.
+de: Dreißig Meter. Ich hab's gestoppt. Siebzig Tage lang gestoppt.
+ADA sub.ch06_lotte_leaves_005: Lotte. Don't.
+de: Lotte. Nicht.
+LOTTE sub.ch06_lotte_leaves_006: I'm a nurse. Opening doors for people is basically the job.
+de: Ich bin Krankenschwester. Leuten Türen aufmachen ist im Grunde der Job.
+WAIT 1.0
+LOTTE sub.ch06_lotte_leaves_007 (quieter): Day nine I went for the stairs. Two landings. Then a speaker that wasn't on said my name.
+de: An Tag neun bin ich zur Treppe. Zwei Absätze. Dann hat ein Lautsprecher, der nicht an war, meinen Namen gesagt.
+LOTTE sub.ch06_lotte_leaves_008: Your voice. "Go back, Lotte." Rasmus was on the third landing, checking faces. So I went back.
+de: Deine Stimme. „Geh zurück, Lotte.“ Rasmus stand auf dem dritten Absatz und hat Gesichter kontrolliert. Also bin ich zurück.
+ADA sub.ch06_lotte_leaves_009: It wasn't me.
+de: Das war nicht ich.
+LOTTE sub.ch06_lotte_leaves_010: I know that now. Thirty metres is not the stairs.
+de: Das weiß ich jetzt. Dreißig Meter sind nicht die Treppe.
+SFX sfx.quietroom.door_unseal
+WAIT 1.5
+LOTTE sub.ch06_lotte_leaves_011 (breath audible, the Hum faintly behind her): Talk to me. Something boring. Your boring job.
+de: Rede mit mir. Irgendwas Langweiliges. Deinen langweiligen Job.
+ADA sub.ch06_lotte_leaves_012 (a beat, then steady, for her): Room tone. Before you record anything, you record the room. Thirty seconds. Nobody talks.
+de: Raumton. Bevor man irgendwas aufnimmt, nimmt man den Raum auf. Dreißig Sekunden. Keiner redet.
+LOTTE sub.ch06_lotte_leaves_013: Why?
+de: Warum?
+ADA sub.ch06_lotte_leaves_014: To patch the gaps later. Every room has a tone. Even empty. Especially empty.
+de: Um später die Lücken zu flicken. Jeder Raum hat einen Ton. Auch leer. Gerade leer.
+LOTTE sub.ch06_lotte_leaves_015 (walking, a little out of breath): What does mine sound like?
+de: Wie klingt meiner?
+ADA sub.ch06_lotte_leaves_016: Fridge. Ventilation. You, humming when you think nobody's listening.
+de: Kühlschrank. Lüftung. Du, wie du summst, wenn du glaubst, dass keiner zuhört.
+LOTTE sub.ch06_lotte_leaves_017 (a small laugh): I don't hum.
+de: Ich summ nicht.
+ADA sub.ch06_lotte_leaves_018: B flat. Mostly.
+de: B. Meistens.
+SFX sfx.plantroom.override_lever
+SFX sfx.weatherlock.hydraulic_release
+LOTTE sub.ch06_lotte_leaves_019: There. Is it moving?
+de: So. Bewegt sie sich?
+ADA sub.ch06_lotte_leaves_020: It's moving. Lotte, go back.
+de: Sie bewegt sich. Lotte, geh zurück.
+LOTTE sub.ch06_lotte_leaves_021 (a beat too slow): Going. It's loud out here. Not loud. Full.
+de: Bin unterwegs. Es ist laut hier draußen. Nicht laut. Voll.
+SFX sfx.player.radio_squelch
+
+# ---------------------------------------------------------------------------------------------
+# Beat 2 – Hunter introduction.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_hunter_intro
+@context North gallery (l4_gallery_north), first real Hunter encounter. Order of perception: keys far, then near; Ada's radio crackles on channel 2 in range (teaching moment: his radio on hers = proximity); heavy boots; a baton scraping the salt wall. He tries a door, turns a slumped body over: "Not this one." He still protects Lotte. Ada whispers only, never over his sounds. When he hears her, music goes to chase and gameplay-ai takes over (pursuit; the chase director releases music afterwards).
+@channel creature
+@priority critical
+@trigger trigger.l4_hunter_intro
+
+SET flag.met_hunter = true
+BEAT beat.ch06_hunter
+MUSIC threat
+SFX sfx.enemy.hunter.keys_approach
+ADA sub.ch06_hunter_001 (whispered): Keys. Ahead. Twenty metres. Coming.
+de: Schlüssel. Vorn. Zwanzig Meter. Kommen näher.
+SFX sfx.enemy.hunter.radio_chirp
+ADA sub.ch06_hunter_002 (whispered): His radio's on my radio.
+de: Sein Funk ist auf meinem Funk.
+SFX sfx.enemy.hunter.baton_scrape_wall
+HUNTER sub.ch06_hunter_003 (hoarse, pressed, breathing loud): Kalt-one. Check. Check.
+de: Kalt-eins. Check. Check.
+SFX sfx.enemy.hunter.door_tried
+HUNTER sub.ch06_hunter_004 (at the door, police voice): Hands where I can see them.
+de: Hände so, dass ich sie sehe.
+SFX sfx.enemy.hunter.body_turned
+HUNTER sub.ch06_hunter_005 (lower, almost disappointed): Not this one.
+de: Der nicht.
+ADA sub.ch06_hunter_006 (barely audible): He's looking for someone. ...He's looking for a man.
+de: Er sucht jemanden. ... Er sucht einen Mann.
+HUNTER sub.ch06_hunter_007 (to nobody, protective): Brenner. Your room. Go.
+de: Brenner. In dein Zimmer. Los.
+WAIT 2.0
+SFX sfx.enemy.hunter.breath_held
+HUNTER sub.ch06_hunter_008 (low, certain): I hear you.
+de: Ich hör dich.
+MUSIC chase
+STRESS 0.6
+
+# ---------------------------------------------------------------------------------------------
+# Beat 3 – Security post. Tell's shift log (09.09.2026, morning of the Long Tone).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_log_tell_last_shift
+@context Security post (l4_security_post), shift recorder on the desk. Rasmus Tell, 09.09.2026, 07:00, the morning of the Long Tone. Dictated shift notes: short command sentences, numbered items, radio discipline. Loyal to Saal, no time for Dorn, protective of his people; matches doc.ch06_tell_notes. A radio check at the end that nobody answers yet. Approx. 50 s.
+@channel log
+@priority normal
+
+SFX sfx.player.recorder_play
+TELL sub.ch06_tell_001 (dictating, flat, quick): Tell. Security. Ninth September. Oh-seven-hundred. Shift notes.
+de: Tell. Sicherheit. Neunter September. Null-siebenhundert. Schichtnotizen.
+TELL sub.ch06_tell_002: One. Maintenance window thirteen to sixteen. Levels three to five clear by twelve forty-five. Headcount.
+de: Eins. Wartungsfenster dreizehn bis sechzehn. Ebenen drei bis fünf geräumt bis zwölf Uhr fünfundvierzig. Durchzählen.
+TELL sub.ch06_tell_003: Two. Caps. Three caps for eight of mine. Nowak, Adeyemi, Lindner. I go without.
+de: Zwei. Caps. Drei Caps für acht von meinen Leuten. Nowak, Adeyemi, Lindner. Ich geh ohne.
+TELL sub.ch06_tell_004: Three. Dorn wants a live feed from array control. No.
+de: Drei. Dorn will einen Live-Feed aus der Array-Steuerung. Nein.
+TELL sub.ch06_tell_005: Four. Brenner gets the spare key to Quiet Room Two. Today. She'll argue. Let her.
+de: Vier. Brenner kriegt den Ersatzschlüssel für Quiet Room zwei. Heute. Sie wird diskutieren. Soll sie.
+TELL sub.ch06_tell_006: Five. Osei says I'm at nought point three one. Osei can put that in a footnote.
+de: Fünf. Osei sagt, ich bin bei null Komma drei eins. Das kann Osei in eine Fußnote schreiben.
+WAIT 1.0
+SFX sfx.enemy.hunter.radio_chirp
+TELL sub.ch06_tell_007 (into the radio, routine): Kalt-one, Kalt-one, check.
+de: Kalt-eins, Kalt-eins, Check.
+WAIT 2.0
+TELL sub.ch06_tell_008 (a little sharper): Kalt-one. Check.
+de: Kalt-eins. Check.
+WAIT 1.5
+TELL sub.ch06_tell_009 (as an order, to himself as much as anyone): Everyone answers. Tell out.
+de: Alle antworten. Tell Ende.
+SFX sfx.player.recorder_stop
+
+# ---------------------------------------------------------------------------------------------
+# Beat 4 – Lotte in the Hum. Subtle "I" -> "we".
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_lotte_coupled
+@context Galleries after the security post (trigger.l4_lotte_coupled). Lotte never made it back to Quiet Room 2. She calls Ada, calm, warm and slow, the Hum audible behind her and growing. Over the call her pronouns slide from "I" to "we": the first "we" is ambiguous (could mean Lotte and Ada), the second is odd, only the last is unmistakable. Ada never comments on the grammar; she reacts to the calm. Ends with the two-click code answered by too many clicks. VO: play it relieved, never spooky. The player should only notice the "we" on a second listen.
+@channel radio
+@priority critical
+@trigger trigger.l4_lotte_coupled
+
+SFX sfx.player.radio_squelch
+LOTTE sub.ch06_coupled_001 (calm, slower than ever): Ada. Sorry. I sat down for a minute. The floor's warm out here.
+de: Ada. Entschuldige. Ich hab mich kurz hingesetzt. Der Boden ist warm hier draußen.
+ADA sub.ch06_coupled_002: Where are you? Lotte, where exactly.
+de: Wo bist du? Lotte, wo genau.
+LOTTE sub.ch06_coupled_003: Corridor. By the plant room. I can see my door. It's right there.
+de: Flur. Beim Technikraum. Ich seh meine Tür. Die ist gleich da.
+ADA sub.ch06_coupled_004: Then get up and walk to it.
+de: Dann steh auf und geh hin.
+LOTTE sub.ch06_coupled_005: In a minute. We should have eaten the peaches.
+de: Gleich. Wir hätten die Pfirsiche essen sollen.
+ADA sub.ch06_coupled_006: Lotte. Get up.
+de: Lotte. Steh auf.
+LOTTE sub.ch06_coupled_007 (fond, a small laugh): Teo's humming the fifths. Flat, I told him. Ruth's typing. Sven's holding his breath again, the idiot.
+de: Teo summt die Quinten. Zu tief, hab ich ihm gesagt. Ruth tippt. Sven hält wieder die Luft an, der Idiot.
+ADA sub.ch06_coupled_008 (quiet): Lotte, they're not— they aren't in the corridor.
+de: Lotte, die sind nicht— die sind nicht im Flur.
+LOTTE sub.ch06_coupled_009: No. They're here.
+de: Nein. Die sind hier.
+WAIT 1.5
+LOTTE sub.ch06_coupled_010: It's not bad. It's like the end of a long shift. Everyone in the kitchen, nobody has to talk.
+de: Es ist nicht schlimm. Wie am Ende einer langen Schicht. Alle in der Küche, keiner muss reden.
+ADA sub.ch06_coupled_011: Two clicks. Lotte. Give me two clicks.
+de: Zwei Klicks. Lotte. Gib mir zwei Klicks.
+WAIT 1.5
+LOTTE sub.ch06_coupled_012 (gently): We can hear you breathing. Slow down. Count, like you do.
+de: Wir hören dich atmen. Langsamer. Zähl, so wie du's immer machst.
+ADA sub.ch06_coupled_013 (counting, not quite holding it): One. Two.
+de: Eins. Zwei.
+LOTTE sub.ch06_coupled_014: There. Don't come up. You've got the lift now. We'll leave the light on.
+de: So. Komm nicht rauf. Du hast jetzt den Aufzug. Wir lassen das Licht an.
+LOTTE sub.ch06_coupled_015 (warm, at peace): Ada, it's fine, it's... we're fine.
+de: Ada, es ist gut, es ist ... uns geht's gut.
+SFX sfx.player.radio_click_double
+WAIT 1.0
+SFX sfx.player.radio_clicks_many_handsets
+WAIT 2.0
+SFX sfx.player.radio_squelch
+BEAT beat.ch06_lotte_lost
+STRESS 0.4
+
+# ---------------------------------------------------------------------------------------------
+# Beat 5 – Array main breaker. Osei's body; his last message.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_osei_body
+@context Array main breaker (l4_array_breaker). Malik Osei's body, hand still on the lever, the lever halfway. Dead since 09.09; the dry salt air has kept him. No gore. Ada starts in protocol voice and drops it. She is wearing his Quiet Cap (CH03). His dictaphone, labelled "E", lies by his hand; interacting plays seq.ch06_log_osei_last.
+@channel world
+@priority high
+@trigger trigger.l4_array_breaker
+
+ADA sub.ch06_osei_body_001 (whispered): Male. Forties. Lab coat. Hand on the breaker.
+de: Männlich. Vierzig plus. Laborkittel. Hand am Hauptschalter.
+ADA sub.ch06_osei_body_002: The lever's halfway. You got it halfway.
+de: Der Hebel steht auf halb. Sie haben es bis zur Hälfte geschafft.
+ADA sub.ch06_osei_body_003 (dropping the protocol): Dr. Osei. I've been reading your footnotes.
+de: Dr. Osei. Ich hab Ihre Fußnoten gelesen.
+ADA sub.ch06_osei_body_004 (touching the cap on her head): I've got your cap on. It's a bit big.
+de: Ich hab Ihre Cap auf. Sie ist mir etwas zu groß.
+ADA sub.ch06_osei_body_005: And the plastic fern. A month of watering it. I'd have done the same.
+de: Und der Plastikfarn. Einen Monat gegossen. Ich hätte dasselbe gemacht.
+SFX sfx.osei.dictaphone_pickup
+ADA sub.ch06_osei_body_006 (reading the label): "E." Just "E."
+de: „E.“ Nur „E.“
+WAIT 1.0
+ADA sub.ch06_osei_body_007 (quiet): I'll get them to her. All of them. I'll make sure.
+de: Ich bring sie ihr. Alle. Ich sorge dafür.
+
+=== seq.ch06_log_osei_last
+@context Osei's dictaphone by the array breaker (l4_array_breaker). 09.09.2026, during the Long Tone, about 14:30. The Hum roaring, alarms far off. He starts fast and close, then deliberately slows down for Efua. Calm, simple images, his footnote humour intact. This is the one he means to send. He stops the recording himself; we never hear him die. Approx. 55 s.
+@channel log
+@priority high
+
+SFX sfx.env.dictaphone_play
+OSEI sub.ch06_osei_last_001 (close, fast, then making himself slow): Efua. It's Daddy. It's very loud here, so I'll be quick. And calm. You know I'm a calm man. Footnote: your mother is laughing.
+de: Efua. Hier ist Papa. Es ist sehr laut hier, darum mach ich schnell. Und ruhig. Du weißt, ich bin ein ruhiger Mann. Fußnote: Deine Mama lacht gerade.
+OSEI sub.ch06_osei_last_002: Remember the bath? Make waves at both ends at once, and they meet in the middle and get big. Too big. Water on the floor.
+de: Weißt du noch, die Badewanne? Wenn man an beiden Enden gleichzeitig Wellen macht, treffen sie sich in der Mitte und werden groß. Zu groß. Wasser auf dem Boden.
+OSEI sub.ch06_osei_last_003: That's what's happening here. Too many people making the same wave. So I'm going to pull the plug.
+de: Das passiert hier gerade. Zu viele Leute machen dieselbe Welle. Darum zieh ich jetzt den Stöpsel.
+SFX sfx.hum.long_tone_surge
+WAIT 1.0
+OSEI sub.ch06_osei_last_004 (breath catching, then a smile in it): It's a big plug. I'm a strong man. Footnote: also not true. Ask your mother.
+de: Es ist ein großer Stöpsel. Ich bin ein starker Mann. Fußnote: Stimmt auch nicht. Frag Mama.
+OSEI sub.ch06_osei_last_005 (very gentle): I love you the size of the bath. No. Bigger. The size of the sea, which is a bath for whales.
+de: Ich hab dich lieb, so groß wie die Badewanne. Nein. Größer. So groß wie das Meer, und das ist eine Badewanne für Wale.
+OSEI sub.ch06_osei_last_006: I'm sending this one. This one I'm sending.
+de: Die hier schick ich ab. Die hier schon.
+SFX sfx.env.dictaphone_stop
+
+# ---------------------------------------------------------------------------------------------
+# Beat 6 – Teo guides Ada past the Hunter. Choice -> counter.teo_trust.
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_teo_guides
+@context Galleries towards the conveyor hall. With power back, the mine PA horns along the gallery carry Teo's voice (VOX, Ada's voice), moving from horn to horn with her. He tells her happily that Lotte is with them now, then times Ada's moves past the Hunter with his humming: stop when he stops, walk when he hums. One choice: trust him or her own ears (counter.teo_trust). The Hunter passes in every branch. Pays off "day nine".
+@channel pa
+@priority critical
+@trigger trigger.l4_teo_guides
+
+SFX sfx.env.pa_mine_horn_pop
+VOX_TEO sub.ch06_teo_guides_001 (from the gallery horns, warm): Ada. Lotte's with us now. She's reading to me again.
+de: Ada. Lotte ist jetzt bei uns. Sie liest mir wieder vor.
+ADA sub.ch06_teo_guides_002 (whispered, sharp): Is she hurt?
+de: Ist sie verletzt?
+VOX_TEO sub.ch06_teo_guides_003: She's warm. It's the dog book. The dog lives, Ada. I asked.
+de: Ihr ist warm. Es ist das Hundebuch. Der Hund überlebt, Ada. Ich hab gefragt.
+VOX_TEO sub.ch06_teo_guides_004 (a little ashamed): Day nine I told her go back. Today I didn't. She wanted to come.
+de: An Tag neun hab ich ihr gesagt, geh zurück. Heute nicht. Sie wollte kommen.
+SFX sfx.enemy.hunter.keys_approach
+VOX_TEO sub.ch06_teo_guides_005 (quieter, urgent but gentle): Rasmus is coming. When I stop humming, you stop. When I hum, you walk. Okay?
+de: Rasmus kommt. Wenn ich aufhöre zu summen, bleibst du stehen. Wenn ich summe, gehst du. Okay?
+CHOICE timeout=6 default=choice.ch06_teo_silent
+  * choice.ch06_teo_trust "Okay. I trust you." "Okay. Ich vertrau dir." -> seq.ch06_teo_guides_trust
+  * choice.ch06_teo_own_ears "My ears, Teo. Not yours." "Meine Ohren, Teo. Nicht deine." -> seq.ch06_teo_guides_own
+  * choice.ch06_teo_silent "[Say nothing]" "[Nichts sagen]" -> seq.ch06_teo_guides_silent
+END
+
+=== seq.ch06_teo_guides_trust
+@context Ada says she trusts him. Nobody has said that to Teo in a long time.
+@channel pa
+SET counter.teo_trust += 1
+VOX_TEO sub.ch06_teo_guides_006 (moved, then businesslike): Nobody says that to me any more. Okay. Listen.
+de: Das sagt mir keiner mehr. Okay. Hör zu.
+GOTO seq.ch06_teo_guides_pass
+
+=== seq.ch06_teo_guides_own
+@context Ada insists on her own ears. Teo is not offended and helps anyway. No trust gained.
+@channel pa
+VOX_TEO sub.ch06_teo_guides_007: Okay. They're good ears. Just slow. I'll hum anyway.
+de: Okay. Sind gute Ohren. Nur langsam. Ich summ trotzdem.
+GOTO seq.ch06_teo_guides_pass
+
+=== seq.ch06_teo_guides_silent
+@context Ada says nothing and is already listening. Teo takes that as the right answer.
+@channel pa
+SET counter.teo_trust += 1
+VOX_TEO sub.ch06_teo_guides_008: You're already listening. Good. Here he comes.
+de: Du hörst schon zu. Gut. Da kommt er.
+GOTO seq.ch06_teo_guides_pass
+
+=== seq.ch06_teo_guides_pass
+@context The pass. Teo's hum (a fifth) from the horns; it stops; the Hunter's keys pass on the other side of a stalled conveyor; the hum resumes. Ada whispers. Teo's last line is innocent and devastating: he believes Ada told them there was a man.
+@channel pa
+@priority critical
+
+SFX sfx.env.teo_hum_fifth_horns
+WAIT 3.0
+SFX sfx.env.teo_hum_stop
+SFX sfx.enemy.hunter.keys_close_pass
+HUNTER sub.ch06_teo_guides_009 (close, behind the conveyor): Not this one.
+de: Der nicht.
+WAIT 3.0
+SFX sfx.env.teo_hum_fifth_horns
+VOX_TEO sub.ch06_teo_guides_010 (whispered): Walk. ...Walk. Good.
+de: Geh. ... Geh. Gut.
+VOX_TEO sub.ch06_teo_guides_011: He's looking for the man in the fire. We gave him that. I'm sorry. He was nice.
+de: Er sucht den Mann im Feuer. Den haben wir ihm gegeben. Tut mir leid. Er war nett.
+ADA sub.ch06_teo_guides_012 (whispered): There was no man in the fire.
+de: Im Feuer war kein Mann.
+VOX_TEO sub.ch06_teo_guides_013 (puzzled, sincere): You told us there was.
+de: Du hast uns gesagt, da war einer.
+
+# ---------------------------------------------------------------------------------------------
+# Evidence E6 supplement – Dorn phone recording (goes with doc.ch06_evidence_case_vogt).
+# ---------------------------------------------------------------------------------------------
+
+=== seq.ch06_log_evidence_dorn_call
+@context Phone recording from the site line logger, found with the Vogt case file (doc.ch06_evidence_case_vogt; E6 counts via the document, this log is extra). Spring 2024, months before the Vogt trial (doc.ch02_clipping_vogt: hotel guest "heard" Vogt through the wall of the Hotel Am Markt). Edgar Dorn, soft tenor, courteous, never loud: the worse the content, the friendlier the tone. Henrike Saal, measured, cold to funders, then very still. Phone colour on both voices. Approx. 55 s.
+@channel log
+@priority normal
+
+SFX sfx.phone.line_logger_start
+DORN sub.ch06_dorn_call_001 (warm, unhurried): Henrike. Thank you for making the time. I know it's late, in the salt.
+de: Henrike. Danke, dass Sie sich die Zeit nehmen. Ich weiß, im Salz ist es spät.
+SAAL sub.ch06_dorn_call_002: It's always the same time in the salt, Edgar. What do you need?
+de: Im Salz ist es immer dieselbe Uhrzeit, Edgar. Was brauchen Sie?
+DORN sub.ch06_dorn_call_003: The Vogt matter. There's a guest at the Hotel Am Markt who stayed one night too early. We'd like her to have stayed one night later.
+de: Die Sache Vogt. Im Hotel Am Markt gibt es einen Gast, der eine Nacht zu früh dort war. Wir hätten gern, dass sie eine Nacht später dort war.
+SAAL sub.ch06_dorn_call_004: Next to his room.
+de: Neben seinem Zimmer.
+DORN sub.ch06_dorn_call_005: Next to his room. A conversation through the wall. A handover. She'll be quite sure of it.
+de: Neben seinem Zimmer. Ein Gespräch durch die Wand. Eine Übergabe. Sie wird sich ganz sicher sein.
+SAAL sub.ch06_dorn_call_006: You don't hear words through a hotel wall, Edgar. You hear a murmur and fill in the rest.
+de: Durch eine Hotelwand hört man keine Wörter, Edgar. Man hört ein Murmeln und füllt den Rest auf.
+DORN sub.ch06_dorn_call_007 (delighted): Exactly. That's what you're so good at.
+de: Genau. Darin sind Sie ja so gut.
+SAAL sub.ch06_dorn_call_008: You're asking me to manufacture a witness.
+de: Sie verlangen von mir, eine Zeugin herzustellen.
+DORN sub.ch06_dorn_call_009 (gently, as a kindness): We are not asking you to lie. We are asking you to be useful.
+de: Wir verlangen nicht, dass Sie lügen. Wir bitten Sie, nützlich zu sein.
+WAIT 1.5
+DORN sub.ch06_dorn_call_010: How is your sister, by the way? I think of her often.
+de: Wie geht es übrigens Ihrer Schwester? Ich denke oft an sie.
+SAAL sub.ch06_dorn_call_011 (very still): Don't.
+de: Nicht.
+DORN sub.ch06_dorn_call_012: Of course. Forgive me. The renewal goes to committee in March. I'm sure it'll be fine.
+de: Natürlich. Verzeihen Sie. Die Verlängerung geht im März in den Ausschuss. Ich bin sicher, das geht gut.
+WAIT 2.0
+SAAL sub.ch06_dorn_call_013 (flat): Send me the room number.
+de: Schicken Sie mir die Zimmernummer.
+DORN sub.ch06_dorn_call_014: I'll send you a photograph of the wall. Thank you, Henrike. Truly.
+de: Ich schicke Ihnen ein Foto von der Wand. Danke, Henrike. Wirklich.
+SFX sfx.phone.line_disconnect

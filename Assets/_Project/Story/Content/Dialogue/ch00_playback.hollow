@@ -1,0 +1,288 @@
+# THE HOLLOW BELOW – CH00 Playback
+# Ada's studio, Velde, 18 Nov 2026, 02:10. Canon: STORY_BIBLE §6.1, §12.2 (message text is verbatim canon).
+# Numbers in EN are written as spoken (VO script); DE may use digits where subtitles read better.
+# "Not this one." stays English in DE where it is a quoted recording (motif).
+
+@chapter CH00
+
+=== seq.ch00_arrival
+@context Ada lets herself into her small studio at 02:10. Tape racks, a broadcaster's archive job on the desk, a landline answering machine blinking red. She talks to herself out of habit, tired and dry.
+@channel inner
+@priority normal
+@interruptible true
+@trigger trigger.studio_enter
+
+SFX sfx.env.studio_door_close
+WAIT 1.5
+ADA sub.ch00_arrival_001 (tired, to herself): Two ten. Ideal time to digitise a weather forecast from nineteen eighty-one.
+de: Zehn nach zwei. Ideale Uhrzeit, um einen Wetterbericht von 1981 zu digitalisieren.
+WAIT 3
+ADA sub.ch00_arrival_002 (noticing the red light): The landline's blinking.
+de: Das Festnetz blinkt.
+WAIT 1
+ADA sub.ch00_arrival_003 (dry): Nobody calls the landline. Not even people selling landlines.
+de: Auf dem Festnetz ruft niemand an. Nicht mal Leute, die Festnetzanschlüsse verkaufen.
+WAIT 1.5
+ADA sub.ch00_arrival_004 (reading the display): Eleven fifty-two. Somebody had a late thought.
+de: 23:52. Da hatte jemand einen späten Einfall.
+
+=== seq.ch00_message
+@context First playback over the studio monitors, 3D in the room. The machine plays the message Ada received at 23:52 on 17 Nov. It is her own voice (VOX, Teo's inner speech). Text is STORY_BIBLE §12.2 verbatim. VOX chain: slightly slow, warm, intimate, as if the speaker were smiling. Room tone of an unknown, very large space under the line, with a faint 40 Hz tone.
+@channel log
+@priority critical
+@interruptible false
+@trigger trigger.studio_answering_machine
+
+BEAT beat.ch00_message
+SFX sfx.env.answering_machine_tape
+SFX sfx.env.answering_machine_beep
+WAIT 1
+VOX_TEO sub.ch00_message_001 (Ada's voice, close to the mouthpiece, unhurried): Ada. It's me.
+de: Ada. Ich bin's.
+WAIT 1.6
+VOX_TEO sub.ch00_message_002 (as if it needed saying): It's Ada.
+de: Hier ist Ada.
+WAIT 0.8
+VOX_TEO sub.ch00_message_003 (fond, almost amused): You're already listening to this twice. You always listen twice.
+de: Du hörst das hier schon zum zweiten Mal. Du hörst immer zweimal hin.
+WAIT 0.6
+VOX_TEO sub.ch00_message_004 (gentle, no accusation): It wasn't him. You knew on the courthouse stairs.
+de: Er war's nicht. Du wusstest es auf der Treppe vor dem Gericht.
+VOX_TEO sub.ch00_message_005 (slow, counting with her): You counted the steps, and you said "eighty", and you went in and said it anyway.
+de: Du hast die Stufen gezählt und „achtzig“ gesagt, und dann bist du reingegangen und hast es trotzdem gesagt.
+WAIT 1
+VOX_TEO sub.ch00_message_006 (each digit its own breath): Kaltbrunn. The lift. Four. One. Zero. Seven.
+de: Kaltbrunn. Der Aufzug. Vier. Eins. Null. Sieben.
+WAIT 0.8
+VOX_TEO sub.ch00_message_007 (a promise, warm): Come down, and I'll play you what you heard.
+de: Komm runter, dann spiel ich dir vor, was du gehört hast.
+# Long pause on the recording: only room tone and the low tone. Do not fill.
+WAIT 6
+VOX_TEO sub.ch00_message_008 (further from the mouthpiece, flat, as if repeating something overheard): Not this one. Not this one.
+de: Not this one. Not this one.
+WAIT 1.5
+SFX sfx.env.answering_machine_beep
+GOTO seq.ch00_message_after
+
+=== seq.ch00_message_after
+@context Directly after the first playback. Ada standing at the machine. She has spent a career identifying voices; she identifies this one by its breathing before she can say it is hers.
+@channel inner
+@priority high
+@interruptible false
+
+WAIT 2.5
+ADA sub.ch00_message_after_001 (very quiet, correcting the tape): Once.
+de: Einmal.
+WAIT 1
+ADA sub.ch00_message_after_002 (quiet): I've listened to it once.
+de: Ich hab's mir einmal angehört.
+WAIT 2.5
+ADA sub.ch00_message_after_003 (clinical, too fast): That's my breath. Before the numbers. That's how I breathe before numbers.
+de: Das ist mein Atem. Vor den Zahlen. So atme ich vor Zahlen.
+WAIT 2
+ADA sub.ch00_message_after_004 (pulling herself together): Okay. Headphones. Properly.
+de: Okay. Kopfhörer. Und zwar richtig.
+
+=== seq.ch00_analysis
+@context At the workstation: tape digitised, spectrogram on screen (tutorial for recorder analysis runs alongside). Ada checks for synthesis artefacts the way she would for a court report and finds none. Paced by WAITs so the player can look at the spectrogram.
+@channel inner
+@priority high
+@interruptible true
+@trigger trigger.studio_workstation
+
+SFX sfx.player.recorder_play
+WAIT 2
+ADA sub.ch00_analysis_001 (working voice): Phone codec. Band-limited. Mobile into landline, somewhere along the way.
+de: Telefoncodec. Bandbegrenzt. Irgendwo unterwegs von Mobilfunk ins Festnetz.
+WAIT 4
+ADA sub.ch00_analysis_002: Splice points. None. Phase runs clean across every word boundary.
+de: Schnittstellen. Keine. Die Phase läuft sauber über jede Wortgrenze.
+WAIT 3
+ADA sub.ch00_analysis_003: Breaths where breaths go. Synthesis forgets to breathe. Or breathes on the beat.
+de: Atem, wo Atem hingehört. Synthese vergisst zu atmen. Oder atmet im Takt.
+WAIT 4
+ADA sub.ch00_analysis_004 (slower): Formants are mine. A touch high. Half a semitone, maybe.
+de: Die Formanten sind meine. Einen Hauch zu hoch. Vielleicht ein Viertelton.
+WAIT 2
+ADA sub.ch00_analysis_005 (quietly): And the lisp. Only on the "st". Nobody knows about the "st".
+de: Und das Lispeln. Nur beim „st“. Von dem „st“ weiß niemand.
+WAIT 4
+ADA sub.ch00_analysis_006 (leaning in): There's something under the line. Low. Steady.
+de: Unter der Leitung liegt was. Tief. Gleichmäßig.
+WAIT 2
+ADA sub.ch00_analysis_007: Forty hertz. Not mains. Mains is fifty.
+de: Vierzig Hertz. Kein Netzbrummen. Das Netz hat fünfzig.
+WAIT 1.5
+ADA sub.ch00_analysis_008 (dry): Whatever room that phone was in, it hummed.
+de: In was für einem Raum das Telefon auch stand: Er hat gebrummt.
+WAIT 2
+ADA sub.ch00_analysis_009: Again. Isolated.
+de: Noch mal. Isoliert.
+GOTO seq.ch00_message_second_play
+
+=== seq.ch00_message_second_play
+@context Second playback, isolated, in closed headphones (2D). VOX lines reuse the takes of seq.ch00_message, edited where Ada stops and scrubs the tape. ADA lines are live in the room, over the paused playback. The "twice" line lands now because it has become true. The "eighty" detail is a plant (STORY_BIBLE §12.2): Ada remembers being certain and is sure the caller got it wrong. Play it as irritation, not doubt.
+@channel log
+@priority critical
+@interruptible false
+
+SFX sfx.player.recorder_play
+WAIT 1
+VOX_TEO sub.ch00_second_play_001 (same take as the first play): Ada. It's me.
+de: Ada. Ich bin's.
+WAIT 1.6
+VOX_TEO sub.ch00_second_play_002: It's Ada.
+de: Hier ist Ada.
+WAIT 0.8
+VOX_TEO sub.ch00_second_play_003: You're already listening to this twice.
+de: Du hörst das hier schon zum zweiten Mal.
+SFX sfx.player.recorder_stop
+WAIT 2.5
+ADA sub.ch00_second_play_004 (barely above a breath): Now I am.
+de: Jetzt ja.
+WAIT 2
+SFX sfx.player.recorder_play
+VOX_TEO sub.ch00_second_play_005: You always listen twice.
+de: Du hörst immer zweimal hin.
+WAIT 0.6
+VOX_TEO sub.ch00_second_play_006: It wasn't him. You knew on the courthouse stairs.
+de: Er war's nicht. Du wusstest es auf der Treppe vor dem Gericht.
+VOX_TEO sub.ch00_second_play_007 (cut off by the stop button): You counted the steps, and you said "eighty"—
+de: Du hast die Stufen gezählt und „achtzig“ gesagt –
+SFX sfx.player.recorder_stop
+WAIT 1.5
+ADA sub.ch00_second_play_008 (flat): Eighty.
+de: Achtzig.
+SFX sfx.player.recorder_scrub
+VOX_TEO sub.ch00_second_play_009 (scrubbed back, the same words again): —and you said "eighty"—
+de: – und „achtzig“ gesagt –
+SFX sfx.player.recorder_stop
+WAIT 1.5
+ADA sub.ch00_second_play_010 (firm, almost offended): No.
+de: Nein.
+WAIT 1
+ADA sub.ch00_second_play_011 (quiet, certain, a little too fast): That's wrong. I was sure. That's the whole problem.
+de: Das stimmt nicht. Ich war mir sicher. Das ist ja das Problem.
+WAIT 3
+SFX sfx.player.recorder_play
+VOX_TEO sub.ch00_second_play_012: —and you went in and said it anyway.
+de: – und dann bist du reingegangen und hast es trotzdem gesagt.
+WAIT 1
+VOX_TEO sub.ch00_second_play_013: Kaltbrunn. The lift. Four. One. Zero. Seven.
+de: Kaltbrunn. Der Aufzug. Vier. Eins. Null. Sieben.
+ADA sub.ch00_second_play_014 (writing it down, under her breath): Four, one, zero, seven.
+de: Vier, eins, null, sieben.
+VOX_TEO sub.ch00_second_play_015: Come down, and I'll play you what you heard.
+de: Komm runter, dann spiel ich dir vor, was du gehört hast.
+WAIT 6
+VOX_TEO sub.ch00_second_play_016 (further away, flat): Not this one. Not this one.
+de: Not this one. Not this one.
+SFX sfx.player.recorder_stop
+WAIT 3
+ADA sub.ch00_second_play_017 (very quiet; she knows exactly where those words come from): That's a quiz show.
+de: Das ist eine Quizshow.
+WAIT 2.5
+ADA sub.ch00_second_play_018 (to the screen): I've never been to Kaltbrunn.
+de: Ich war noch nie in Kaltbrunn.
+
+=== seq.ch00_jens_call
+@context Ada calls Jens Hartung, her former LKA colleague, at twenty to three. He wakes up, coughs, is kind in a rough way and guilty in a way neither of them names. Phone codec on Jens; Ada is in the room. He believed her in 2018 and did not stand up for her after the acquittal.
+@channel radio
+@priority high
+@interruptible false
+@trigger trigger.studio_call_jens
+
+SFX sfx.env.phone_ring_remote
+WAIT 4
+SFX sfx.env.phone_pickup
+JENS sub.ch00_jens_001 (woken, gravel voice): Hartung.
+de: Hartung.
+ADA sub.ch00_jens_002: It's Ada.
+de: Ich bin's, Ada.
+WAIT 1.5
+JENS sub.ch00_jens_003 (a lighter clicks): Ada. What is it, half two?
+de: Ada. Wie spät ist es, halb drei?
+ADA sub.ch00_jens_004: Twenty to three. What do you know about Kaltbrunn?
+de: Zwanzig vor drei. Was weißt du über Kaltbrunn?
+JENS sub.ch00_jens_005: Salt mine. Closed. Why are you asking me about salt at twenty to three?
+de: Salzbergwerk. Stillgelegt. Warum fragst du mich um zwanzig vor drei nach Salz?
+ADA sub.ch00_jens_006: Someone left me a message. From there, I think.
+de: Jemand hat mir eine Nachricht hinterlassen. Von dort, glaube ich.
+JENS sub.ch00_jens_007: Who?
+de: Wer?
+WAIT 1.5
+ADA sub.ch00_jens_008 (simply): Me.
+de: Ich.
+WAIT 2
+JENS sub.ch00_jens_009: You're going to have to give me more than that.
+de: Da musst du mir schon ein bisschen mehr geben.
+ADA sub.ch00_jens_010 (rattling it off like a report): My voice. My breathing. My lisp. No splices, no synthesis. I checked it twice.
+de: Meine Stimme. Mein Atem. Mein Lispeln. Keine Schnitte, keine Synthese. Ich hab's zweimal geprüft.
+JENS sub.ch00_jens_011: Kids fake voices on their phones now. My nephew does the Chancellor.
+de: Die Kinder faken heute Stimmen mit dem Handy. Mein Neffe macht den Kanzler.
+ADA sub.ch00_jens_012: Your nephew's Chancellor doesn't breathe. This breathes.
+de: Der Kanzler von deinem Neffen atmet nicht. Das hier atmet.
+WAIT 2
+JENS sub.ch00_jens_013 (serious now): Kaltbrunn's sealed. Since September. Accident with the cage, water in the lower levels.
+de: Kaltbrunn ist versiegelt. Seit September. Unfall am Förderkorb, Wasser in den unteren Sohlen.
+JENS sub.ch00_jens_014: Not our case. Not anybody's case.
+de: Nicht unser Fall. Überhaupt niemandes Fall.
+ADA sub.ch00_jens_015: Whose seal?
+de: Wessen Siegel?
+WAIT 1
+JENS sub.ch00_jens_016: The kind of people who don't put their names on seals.
+de: Von der Sorte Leute, die ihren Namen nicht auf Siegel schreiben.
+ADA sub.ch00_jens_017: Helpful.
+de: Hilfreich.
+JENS sub.ch00_jens_018: It's nearly three. That's as helpful as I get.
+de: Es ist fast drei. Hilfreicher werd ich nicht.
+WAIT 1.5
+JENS sub.ch00_jens_019 (lower): Ada. Whatever's on that tape, it'll still be on it at nine.
+de: Ada. Was auch immer auf dem Band ist, es ist um neun immer noch drauf.
+ADA sub.ch00_jens_020: It gave me a code for the lift.
+de: Es hat mir einen Code für den Aufzug gegeben.
+WAIT 2
+JENS sub.ch00_jens_021: Then it'll still be a code at nine.
+de: Dann ist es um neun immer noch ein Code.
+ADA sub.ch00_jens_022: I'm putting my boots on.
+de: Ich zieh mir gerade die Stiefel an.
+WAIT 1
+JENS sub.ch00_jens_023 (a long exhale of smoke): Course you are.
+de: Natürlich tust du das.
+IF flag.hanna_letter_opened == true GOTO seq.ch00_jens_call_hanna
+GOTO seq.ch00_jens_call_end
+
+=== seq.ch00_jens_call_hanna
+@context Only if Ada opened Hanna Orlik's letter (flag.hanna_letter_opened). Neither of them can say the name Pavel. Jens has no answer and does not pretend to.
+@channel radio
+@priority high
+@interruptible false
+
+WAIT 1
+ADA sub.ch00_jens_hanna_001 (as if mentioning the weather): Hanna Orlik wrote to me.
+de: Hanna Orlik hat mir geschrieben.
+WAIT 2.5
+JENS sub.ch00_jens_hanna_002 (careful): What does she want?
+de: Was will sie?
+ADA sub.ch00_jens_hanna_003: Nothing. It's a very kind letter.
+de: Nichts. Es ist ein sehr freundlicher Brief.
+WAIT 3
+JENS sub.ch00_jens_hanna_004 (quietly): Christ.
+de: Herrgott.
+GOTO seq.ch00_jens_call_end
+
+=== seq.ch00_jens_call_end
+@context End of the call. Jens offers the one thing he can still give: staying awake. The debt is in the subtext, not the words.
+@channel radio
+@priority high
+@interruptible false
+
+WAIT 1
+JENS sub.ch00_jens_end_001: Call me when you park. I'll stay up.
+de: Ruf mich an, wenn du parkst. Ich bleib wach.
+ADA sub.ch00_jens_end_002: You don't have to.
+de: Musst du nicht.
+WAIT 1.5
+JENS sub.ch00_jens_end_003 (quiet): Yeah. I do.
+de: Doch. Muss ich.
+SFX sfx.env.phone_hangup
