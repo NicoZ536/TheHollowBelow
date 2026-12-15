@@ -165,5 +165,24 @@ namespace HollowBelow.Contracts.Tests
             Assert.That(markers.GetPatrolRoute(found[0].PatrolRouteId, route), Is.EqualTo(2));
             Assert.That(markers.GetPatrolRoute("route.unknown", route), Is.EqualTo(0));
         }
+    
+        [Test]
+        public void GameLayers_AreUserLayers_AndMatrixFollowsArchitecture()
+        {
+            var seen = new HashSet<int>();
+            foreach (var layer in GameLayers.All)
+            {
+                Assert.That(layer.Key, Is.InRange(8, 31), layer.Value);
+                Assert.That(seen.Add(layer.Key), Is.True);
+            }
+
+            Assert.That(GameLayers.ShouldCollide(GameLayers.Trigger, GameLayers.Player), Is.True);
+            Assert.That(GameLayers.ShouldCollide(GameLayers.Enemy, GameLayers.Trigger), Is.True);
+            Assert.That(GameLayers.ShouldCollide(GameLayers.Trigger, GameLayers.WorldStatic), Is.False);
+            Assert.That(GameLayers.ShouldCollide(GameLayers.Trigger, GameLayers.Trigger), Is.False);
+            Assert.That(GameLayers.ShouldCollide(GameLayers.FirstPersonView, GameLayers.Player), Is.False);
+            Assert.That(GameLayers.ShouldCollide(GameLayers.Player, GameLayers.WorldStatic), Is.True);
+            Assert.That(GameLayers.ShouldCollide(0, GameLayers.Trigger), Is.False);
+        }
     }
 }

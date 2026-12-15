@@ -54,6 +54,7 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | G-10 | P1 | Watcher v1 und Hunter v1 | G-07, G-09 | erledigt |
 | G-11 | P1 | Contract-Anbindung 0.2.0 | G-04 | erledigt |
 | G-12 | P1 | Contracts 0.5.0 übernehmen | W-11 | offen |
+| G-13 | P1 | Todeszähler beim Laden durch den Flow übernehmen | – | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.
