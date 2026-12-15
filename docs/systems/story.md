@@ -160,6 +160,13 @@ Diese Namen sind **stabil** (Änderung nur mit Eintrag in `docs/INTEGRATION_LOG.
   `LanguageChanged`. Ändert das Optionsmenü die Einstellung direkt, reagiert der Dienst auf `SettingChanged` genauso.
   Ungültige gespeicherte Werte fallen mit Warnung auf den Standard zurück.
 
+**Tabellen:** `ui_story.tsv` (Story-UI), `captions.tsv` (Geräusch-Untertitel), `ui_gameplay.tsv` (HUD `hud.*`,
+Interaktions-Prompts `ui.interact.*`, Gegenstände `item.<id>.name/.desc`; Keys gehören gameplay-ai/world, die Texte pflegt
+story-audio). Der Test `EveryKeyLiteralInCodeHasATableEntry` durchsucht alle `*.cs`/`*.uxml` unter `Assets/_Project`
+(außer Tests) nach `"ui.*"`, `"hud.*"`, `"cap.*"` und `const string … = "item.*"` und schlägt bei fehlenden Einträgen fehl;
+ein Literal mit `_` am Ende gilt als Präfix (z. B. `ui.interact.keypad_digit_`). Neue Keys anderer Sessions: Issue an
+story-audio oder Zeile per PR-Vorschlag.
+
 ## 8. Untertitel und Geräusch-Untertitel
 
 - Regeln (`SubtitleFormatter`, VOICE_AND_DIALOGUE_GUIDE §4): max. **42 Zeichen pro Zeile**, max. **2 Zeilen pro Seite**,

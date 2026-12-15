@@ -83,6 +83,71 @@ namespace HollowBelow.Story.Tests
             Assert.That(diagnostics.Where(d => d.IsError), Is.Empty, Format(diagnostics));
         }
 
+        // Key literals shown to the player: "ui.x", "hud.x", "cap.x" (a literal ending in '_' is a prefix, e.g. keypad digits).
+        private static readonly System.Text.RegularExpressions.Regex KeyLiteral =
+            new System.Text.RegularExpressions.Regex("\"((?:ui|hud|cap)\\.[a-z0-9_.]+)\"");
+
+        // Item ids declared as constants ("public const string Radio = \"item.radio\";") need item.<id>.name and .desc.
+        private static readonly System.Text.RegularExpressions.Regex ItemConstant =
+            new System.Text.RegularExpressions.Regex("const\\s+string\\s+\\w+\\s*=\\s*\"(item\\.[a-z0-9_]+)\"");
+
+        /// <summary>
+        /// S-12 (#125): every localization key literal in game code (all sessions, *.cs and *.uxml outside tests) has a table
+        /// entry, so the HUD never shows "[key]". Comment lines are ignored (they hold examples).
+        /// </summary>
+        [Test]
+        public void EveryKeyLiteralInCodeHasATableEntry()
+        {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var file in Directory.GetFiles(Path.Combine(Root, "Localization"), "*.tsv"))
+            {
+                foreach (var line in File.ReadAllLines(file))
+                {
+                    if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
+                    int tab = line.IndexOf('\t');
+                    if (tab > 0) keys.Add(line.Substring(0, tab));
+                }
+            }
+
+            string projectRoot = Path.GetFullPath(Path.Combine(Root, "..", ".."));
+            var missing = new SortedSet<string>(StringComparer.Ordinal);
+            int literals = 0;
+            var files = Directory.GetFiles(projectRoot, "*.cs", SearchOption.AllDirectories)
+                .Concat(Directory.GetFiles(projectRoot, "*.uxml", SearchOption.AllDirectories));
+            foreach (var file in files)
+            {
+                string normalized = file.Replace('\\', '/');
+                if (normalized.Contains("/Tests/") || normalized.Contains("~/")) continue;
+                string relative = normalized.Substring(projectRoot.Replace('\\', '/').Length).TrimStart('/');
+                foreach (var raw in File.ReadAllLines(file))
+                {
+                    string line = raw.TrimStart();
+                    if (line.StartsWith("//", StringComparison.Ordinal) || line.StartsWith("*", StringComparison.Ordinal)) continue;
+                    foreach (System.Text.RegularExpressions.Match m in KeyLiteral.Matches(line))
+                    {
+                        literals++;
+                        string key = m.Groups[1].Value;
+                        bool ok = key.EndsWith("_", StringComparison.Ordinal)
+                            ? keys.Any(k => k.StartsWith(key, StringComparison.Ordinal))
+                            : keys.Contains(key);
+                        if (!ok) missing.Add(key + "  (" + relative + ")");
+                    }
+
+                    foreach (System.Text.RegularExpressions.Match m in ItemConstant.Matches(line))
+                    {
+                        literals++;
+                        foreach (var suffix in new[] { ".name", ".desc" })
+                        {
+                            if (!keys.Contains(m.Groups[1].Value + suffix)) missing.Add(m.Groups[1].Value + suffix + "  (" + relative + ")");
+                        }
+                    }
+                }
+            }
+
+            Assert.That(literals, Is.GreaterThan(50), "Key scan found suspiciously few literals; is the project root right?");
+            Assert.That(missing, Is.Empty, "Keys without a table entry:\n" + string.Join("\n", missing));
+        }
+
         [Test]
         public void LocalizationIsCompleteInBothLanguages()
         {
