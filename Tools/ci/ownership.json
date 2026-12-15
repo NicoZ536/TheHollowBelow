@@ -3,12 +3,18 @@
   "sessions": {
     "lead-architecture": {
       "branch": "agent/lead-architecture",
-      "paths": ["**"],
+      "paths": [
+        "**"
+      ],
       "note": "Lead may touch any path, but outside its primary paths only for documented integration fixes (INTEGRATION_LOG)."
     },
     "rendering-performance": {
       "branch": "agent/rendering-performance",
-      "areas": ["Rendering", "Performance", "UI"],
+      "areas": [
+        "Rendering",
+        "Performance",
+        "UI"
+      ],
       "paths": [
         "Assets/_Project/Rendering/**",
         "Assets/_Project/Performance/**",
@@ -21,12 +27,16 @@
         "docs/systems/performance.md",
         "docs/systems/ui.md",
         "docs/status/rendering-performance.md",
-        "docs/perf-reports/rendering-*.md"
+        "docs/perf-reports/rendering-*.md",
+        "Tools/RenderingCoreTests/**"
       ]
     },
     "gameplay-ai": {
       "branch": "agent/gameplay-ai",
-      "areas": ["Gameplay", "AI"],
+      "areas": [
+        "Gameplay",
+        "AI"
+      ],
       "paths": [
         "Assets/_Project/Gameplay/**",
         "Assets/_Project/AI/**",
@@ -37,7 +47,11 @@
     },
     "world-environment": {
       "branch": "agent/world-environment",
-      "areas": ["World", "Levels", "Environment"],
+      "areas": [
+        "World",
+        "Levels",
+        "Environment"
+      ],
       "paths": [
         "Assets/_Project/World/**",
         "Assets/_Project/Levels/**",
@@ -50,7 +64,10 @@
     },
     "story-audio": {
       "branch": "agent/story-audio",
-      "areas": ["Story", "Audio"],
+      "areas": [
+        "Story",
+        "Audio"
+      ],
       "paths": [
         "Assets/_Project/Story/**",
         "Assets/_Project/Audio/**",
@@ -63,20 +80,38 @@
     },
     "qa-integration": {
       "branch": "agent/qa-integration",
-      "areas": ["QA"],
+      "areas": [
+        "QA"
+      ],
       "paths": [
         "Assets/_Project/QA/**",
         ".github/workflows/unity-ci.yml",
         "docs/systems/qa.md",
         "docs/status/qa-integration.md",
-        "docs/perf-reports/**"
+        "docs/perf-reports/**",
+        ".github/workflows/qa-*.yml",
+        "Tools/qa/**",
+        "Tools/DotNetHarness/QA.Tests/**",
+        "docs/qa/**",
+        "QA_REPORT.md"
       ]
     }
   },
   "asmdef_rules": {
     "_comment": "Assemblies may reference: own-area assemblies, assemblies of other areas owned by the same session, these shared assemblies, Unity/package assemblies. qa-integration test assemblies may reference everything.",
-    "shared": ["HollowBelow.Core", "HollowBelow.Core.Engine", "HollowBelow.Contracts", "HollowBelow.Contracts.Testing"],
-    "unrestricted_areas": ["QA"],
-    "lead_areas": ["Core", "Contracts", "Flow"]
+    "shared": [
+      "HollowBelow.Core",
+      "HollowBelow.Core.Engine",
+      "HollowBelow.Contracts",
+      "HollowBelow.Contracts.Testing"
+    ],
+    "unrestricted_areas": [
+      "QA"
+    ],
+    "lead_areas": [
+      "Core",
+      "Contracts",
+      "Flow"
+    ]
   }
 }

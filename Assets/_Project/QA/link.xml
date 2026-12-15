@@ -1,4 +1,0 @@
-<linker>
-  <!-- Installers are discovered via reflection (ServiceInstallerAttribute); keep the assembly intact under IL2CPP stripping. -->
-  <assembly fullname="HollowBelow.QA" preserve="all" />
-</linker>

@@ -90,7 +90,7 @@ Innerhalb eines Bereichs gilt die Unterstruktur `Runtime/`, `Domain/`, `Editor/`
 | `HollowBelow.World` | World/Runtime | ja | Core, Core.Engine, Contracts, AI.Navigation |
 | `HollowBelow.Story` | Story/Runtime | ja | Core, Core.Engine, Contracts |
 | `HollowBelow.Audio` | Audio/Runtime | ja | Core, Core.Engine, Contracts |
-| `HollowBelow.QA` | QA/Runtime | ja | Core, Core.Engine, Contracts (+ alle für Integrationstests) |
+| `HollowBelow.QA.Runtime`, `HollowBelow.QA.Editor`, `HollowBelow.QA.Tests.*` | QA/… (angelegt von qa-integration) | ja | Core, Core.Engine, Contracts (+ alle für Integrationstests) |
 
 Sessions dürfen in ihren Bereichen weitere Assemblies anlegen, Namensschema `HollowBelow.<Area>.<Teil>`
 (z. B. `HollowBelow.AI.Domain`, `HollowBelow.Gameplay.EditModeTests`). Reine Logik-Assemblies (`*.Domain`) setzen
