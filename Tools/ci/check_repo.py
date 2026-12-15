@@ -156,7 +156,7 @@ def check_ownership(branch, base):
 
 
 ALLOWED_ROOT = {".github", ".gitignore", ".gitattributes", ".editorconfig", "Assets", "Packages", "ProjectSettings",
-                "Tools", "docs", "CLAUDE.md", "README.md", "QA_REPORT.md"}
+                "Tools", "docs", "CLAUDE.md", "README.md", "QA_REPORT.md", "global.json"}
 ALLOWED_ASSETS = {"_Project", "_Project.meta", "ThirdParty", "ThirdParty.meta"}
 
 
