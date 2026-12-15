@@ -1,7 +1,7 @@
 # Performance-Anforderungen
 
 > Owner: `lead-architecture` (Budgets), Umsetzung/Messung: `rendering-performance` + `qa-integration`.
-> Verbindlich für alle Sessions. Version 1.0 (2026-12-15). Werte in Code: `HollowBelow.Contracts.Performance.FrameBudget`.
+> Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Benchmark-Szenarien auf Zonen-IDs nach ADR-020). Werte in Code: `HollowBelow.Contracts.Performance.FrameBudget`.
 
 ## 1. Referenzgerät
 
@@ -144,12 +144,12 @@ Asset-Budgets (Polygone, Texturgrößen): `ASSET_PIPELINE.md` §5.
 ### 10.1 Benchmark-Szenarien (Implementierung: qa-integration, Task Q-03)
 | ID | Szenario | Zweck |
 |----|----------|-------|
-| BM-01 | Zone 1 Korridore, viele Lichter | Licht-/Schattenkosten |
-| BM-02 | Zone 2 Krankenstation, dichte Props | Draw Calls, Materialien |
-| BM-03 | Zone 4 Kraftwerk, Dampf/Partikel | Transparenz, Overdraw |
-| BM-04 | Zone 6 Verfolgung, 4 Gegner | KI, Animation, Audio |
-| BM-05 | Prolog Waldoberfläche, Nacht | Vegetation, Außenbereich |
-| BM-06 | Streaming-Durchlauf Zone 1 → 3 | Lade-Spikes, Speicher |
+| BM-01 | `zone.z2_level1` Korridore und Kantine, viele Lichter | Licht-/Schattenkosten |
+| BM-02 | `zone.z3_clinical` Probandenzimmer, dichte Props | Draw Calls, Materialien |
+| BM-03 | `zone.z6_galleries` Stromversorgung/Salzkavernen, Staub, Partikel | Transparenz, Overdraw |
+| BM-04 | `zone.z6_galleries` Hunter-Verfolgung + Listener + Watcher | KI, Animation, Audio |
+| BM-05 | `zone.z1_headframe` Waldgelände bei Nacht, Schneeregen | Vegetation, Außenbereich |
+| BM-06 | Streaming-Durchlauf `zone.z2_level1` → `zone.z4_signal_lab` | Lade-Spikes, Speicher |
 
 Ablauf je Szenario: Development-Build **und** Release-Build, 10 s Warm-up, 60 s Messung, 3 Läufe, Median.
 Ergebnis: Durchschnitt, P95, P99, 1-%-Low, CPU-Main/Render, GPU-Zeit, Speicher-Peak, GC-Allokationen.

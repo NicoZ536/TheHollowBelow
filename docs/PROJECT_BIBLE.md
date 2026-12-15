@@ -1,13 +1,13 @@
 # THE HOLLOW BELOW – Project Bible
 
-> Verbindliche Grundlage für alle Sessions. Owner: `lead-architecture`. Stand: 2026-12-15, Version 1.0.
+> Verbindliche Grundlage für alle Sessions. Owner: `lead-architecture`. Stand: 2026-12-15, Version 1.1 (Koordinationszyklus 2: Story-Kanon ADR-020).
 > Bei Widerspruch zwischen Dokumenten gilt: DECISIONS.md (neueste ADR) > ARCHITECTURE.md > dieses Dokument > übrige Dokumente.
 
 ## 1. Vision in einem Satz
 
-Ein fotorealistisches, psychologisches First-Person-Survival-Horrorspiel, in dem ein Vater in einer verlassenen
-unterirdischen Forschungsanlage nach seiner Frau sucht – und dabei erkennen muss, dass er seinen eigenen Erinnerungen
-nicht trauen kann.
+Ein fotorealistisches, psychologisches First-Person-Survival-Horrorspiel, in dem eine Forensik-Audioanalystin einem Notruf
+in ihrer eigenen Stimme in eine versiegelte Forschungsanlage unter einem Waldgebirge folgt – und erkennen muss, dass die
+Gewissheit, für die sie sich bestraft, ihr eingeschrieben wurde.
 
 ## 2. Säulen (Design Pillars)
 
@@ -16,7 +16,7 @@ Jede Entscheidung – technisch, gestalterisch, inhaltlich – wird gegen diese 
 | # | Säule | Bedeutung | Konsequenz für die Entwicklung |
 |---|-------|-----------|--------------------------------|
 | 1 | **Glaubwürdige Realität** | Die Anlage fühlt sich an wie ein echter, benutzter Ort. | Fotorealistische Materialien, physikalisch plausible Beleuchtung, konsistente Architektur, Umgebungs-Storytelling statt Texttafeln. |
-| 2 | **Unzuverlässige Wahrnehmung** | Der Spieler kann seinen Sinnen nicht trauen. | Wahrnehmungsverschiebungen (Realität/Illusion), Stress-System, Audio-Täuschungen – immer fair und nachvollziehbar. |
+| 2 | **Unzuverlässige Wahrnehmung** | Der Spieler kann seinen Sinnen nicht trauen. | Kopplung an den Choir, Phantomgeräusche, unzuverlässige Geräusch-Labels, Stress – immer diegetisch begründet und fair. |
 | 3 | **Verletzlichkeit** | Der Spieler ist kein Soldat. | Keine Schusswaffen, knappe Ressourcen, Verletzungen mit Konsequenzen, Verstecken und Ablenken statt Kämpfen. |
 | 4 | **Klang als Gameplay** | Was man hört, entscheidet über Leben und Tod. | Gegner jagen über Geräusche, räumlicher Sound, jede Spieleraktion hat eine Lautstärke. |
 
@@ -32,21 +32,17 @@ Jede Entscheidung – technisch, gestalterisch, inhaltlich – wird gegen diese 
 | Speicher | Prozess-Footprint ≤ 3,0 GB (harte Grenze 3,5 GB) |
 | Details | `PERFORMANCE_REQUIREMENTS.md` |
 
-## 4. Story-Kern (Kurzfassung, Details in `GAME_DESIGN_DOCUMENT.md` §3)
+## 4. Story-Kern (Kurzfassung; Kanon: `docs/narrative/STORY_BIBLE.md`, Zusammenfassung GDD §3)
 
-- **Protagonist:** Adrian Voss, 41, ehemaliger Bergretter. Vor vier Jahren ertrank seine Tochter **Lena** (9) in einem
-  zugefrorenen See. Seine Frau, die Neurowissenschaftlerin **Dr. Miriam Voss**, nahm danach eine Stelle in einer
-  abgelegenen Forschungseinrichtung an. Der Kontakt brach ab.
-- **Ort:** **Ashgrove Station**, eine unterirdische Anlage des privaten *Halvorsen Institute for Cognitive Medicine* unter
-  dem Wald von **Hollow Ridge**. Offiziell: Traumatherapie durch Gedächtnis-Rekonsolidierung (Programm **LETHE**).
-  Inoffiziell: Projekt **HOLLOW** – die Rekonstruktion von Menschen aus den Erinnerungen anderer.
-- **Auslöser:** Adrian empfängt auf der Bergwacht-Frequenz einen Notruf mit Miriams Stimme: *„Adrian … sie ist hier.
-  Lena ist hier. Bitte komm runter.“*
-- **Wendungen:** (1) Der Notruf stammt nicht von Miriam, sondern vom „Chor“ – dem Resonanzsystem, das ihre Erinnerungen
-  enthält. (2) Adrian war schon einmal hier – als Proband. Seine Erinnerung an Lenas Tod ist eine geglättete Fassung.
-  (3) Die „Tochter“, die ihn durch die Anlage verfolgt, ist aus seinen und Miriams widersprüchlichen Erinnerungen geformt.
-- **Finale:** Im natürlichen Hohlraum unter der Anlage („The Hollow“) muss Adrian entscheiden, ob er sich erinnern,
-  vergessen oder loslassen will. Drei Enden, eines davon versteckt.
+- **Protagonistin:** Ada Kessler, 41, ehemals Forensik-Audioanalystin beim LKA. Im Fall Orlik identifizierte sie eine Stimme
+  aus einem Notruf – sie kam aus einem Fernseher. Ein Unschuldiger starb in Haft. Seitdem misstraut sie ihrer Gewissheit.
+- **Ort:** Grube Kaltbrunn, ein stillgelegtes Salzbergwerk in einer abgelegenen bewaldeten Region. Darunter liegt das Labor des
+  Aldane-Instituts für Gedächtnisforschung („the Hollow“, −540 bis −620 m).
+- **Auslöser:** Ein Notruf mit **Adas eigener Stimme**: *„Come down, and I'll play you what you heard.“*
+- **Wendungen:** Es gibt eine Überlebende. Die Probanden tragen Adas Erinnerung. Der Anrufer ist Teo, der Listener.
+  Adas Erinnerung K-7 ist der Bauplan für hergestellte Zeugen. ARBITER stellt Zeugen her. Adas Gewissheit wurde ihr eingeschrieben.
+- **Finale:** Gespräch mit Dr. Henrike Saal im Zentrum des Choir und eine Entscheidung. Vier Enden: SILENCE, RECORD, CHOIR
+  (verstörend) und ROOM TONE (wahres Ende).
 
 ## 5. Ton und Ästhetik
 
@@ -54,7 +50,7 @@ Jede Entscheidung – technisch, gestalterisch, inhaltlich – wird gegen diese 
   Verstörung entsteht aus Bedeutung, nicht aus Menge.
 - **Bildsprache:** klinische Kälte (Neonröhren, Fliesen, Edelstahl) kontra organisches Eindringen (Feuchtigkeit, Wurzeln,
   Fels, Wachstum). Dunkelheit ist Gestaltungsmittel *und* Performance-Werkzeug.
-- **Farbwelt:** entsättigt, kühl; warme Farben sind Erinnerungen vorbehalten (Lenas gelbe Regenjacke als Leitmotiv).
+- **Farbwelt:** entsättigt, kühl; Salz (weiß-grau, kristallin) kontra klinisches Grün/Weiß; warme Farben sind Erinnerungssequenzen vorbehalten (Brandwohnung 2017).
 - **Klang:** Stille als Normalzustand, Infraschall-ähnliche Drones, Lüftungen, Wasser, Metall. Musik nur in Momenten
   hoher Bedeutung oder Bedrohung.
 - **Referenzen (Stimmung, nicht Kopie):** klinische Forschungsanlagen der 1980er/2000er, skandinavische Bergwälder,
@@ -65,10 +61,10 @@ Jede Entscheidung – technisch, gestalterisch, inhaltlich – wird gegen diese 
 | Bereich | Umfang Release (M4) |
 |---------|---------------------|
 | Spielzeit | 6–8 Stunden Erstdurchlauf |
-| Zonen | Prolog (Oberfläche) + 7 unterirdische Zonen (GDD §5) |
-| Gegner | 3 Typen + 1 Story-Antagonist (GDD §7) |
-| Enden | 3 (eins versteckt) |
-| Sprachen | Deutsch und Englisch (Text + Untertitel); Sprachausgabe Englisch, Deutsch optional |
+| Zonen | 8 Zonen: Studio, Fördergerüst/Wald, 5 Ebenen der Anlage, Gedächtnissequenzen (GDD §5) |
+| Gegner | Listener, Watcher, Hunter + Choir als Phänomen (GDD §7) |
+| Enden | 4 (SILENCE, RECORD, CHOIR, ROOM TONE) |
+| Sprachen | Englisch (Quellsprache) und Deutsch (Text + Untertitel); Sprachausgabe Englisch |
 | Steuerung | Maus/Tastatur, Gamepad (Xbox/PlayStation/MFi über Input System) |
 | Barrierefreiheit | GDD §10 |
 
@@ -110,7 +106,9 @@ Editor**, keine GPU und kein MacBook Neo. Daraus folgt verbindlich:
 | Contracts | Sessionsübergreifende Schnittstellen in `Assets/_Project/Contracts` |
 | Zone | Additiv gestreamte Levelszene (z. B. `zone.z2_medical`) |
 | Stable ID | Dauerhafte String-Kennung, Format `kategorie.name` (ARCHITECTURE §5.4) |
-| Chor (Choir) | Resonanz-/Erinnerungssystem der Anlage – Story-Antagonist im Hintergrund |
-| Hollowed | Ehemalige Mitarbeiter/Probanden, deren Identität sich aufgelöst hat (Gegnertyp) |
-| Perception Shift | Wechsel zwischen Illusions- und Realitätszustand eines Raumes |
+| Choir | Elf dauerhaft gekoppelte Probanden; ihre gemeinsame Vorhersage wird für Gekoppelte zur Wahrnehmung |
+| Hum | 40-Hz-Entrainment-Feld der Anlage (`IHumField`); koppelt jedes Gehirn im Feld |
+| Kopplung | Grad, in dem Ada an den Choir gekoppelt ist (`ICouplingState`, 0–1) |
+| Quiet Room | Geschirmter Messraum: sicherer Raum, Kopplung sinkt, Speicherpunkt |
+| K-7 | Engram K-7: Adas Orlik-Erinnerung, Teststimulus für die Einschreibung |
 | Neo-Tier | Quality-Tier „Medium“, Referenzkonfiguration für das MacBook Neo |

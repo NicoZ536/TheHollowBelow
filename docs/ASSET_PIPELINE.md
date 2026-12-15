@@ -31,13 +31,13 @@ Format: `<Präfix>_<Bereich>_<Name>[_<Variante>][_<Suffix>]`, PascalCase-Teile, 
 | Präfix | Typ | Beispiel |
 |--------|-----|----------|
 | `SM_` | Static Mesh | `SM_Med_HospitalBed_A` |
-| `SK_` | Skinned Mesh | `SK_Enemy_Hollowed` |
+| `SK_` | Skinned Mesh | `SK_Enemy_Hunter` |
 | `M_` | Material | `M_Env_Tile_Dirty` |
 | `MI_` | Materialvariante | `MI_Env_Tile_Dirty_Blood` |
 | `T_` | Textur (+ Suffix) | `T_Env_Tile_Dirty_BaseColor` |
 | `PF_` | Prefab | `PF_Door_Metal_Security` |
 | `A_` | Audioclip | `A_Sfx_Door_Metal_Open_01` |
-| `AN_` / `AC_` | Animation / Animator Controller | `AN_Hollowed_Walk`, `AC_Hollowed` |
+| `AN_` / `AC_` | Animation / Animator Controller | `AN_Hunter_Walk`, `AC_Hunter` |
 | `VFX_` | Partikel/VFX | `VFX_Steam_Leak` |
 | `PM_` | Physik-Material (Surface) | `PM_Metal_Grate` |
 | `SO_` | ScriptableObject-Instanz | `SO_Item_KeycardMedical` |

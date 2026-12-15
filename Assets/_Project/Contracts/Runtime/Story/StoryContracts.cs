@@ -63,4 +63,18 @@ namespace HollowBelow.Contracts.Story
 
         public string ReasonId { get; }
     }
+
+    /// <summary>Published by story-audio when a chapter starts (ids: <c>Contracts.Ids.ChapterIds</c>). Drives autosave, music, coupling floor.</summary>
+    public readonly struct ChapterChanged
+    {
+        public ChapterChanged(string previousChapterId, string chapterId)
+        {
+            PreviousChapterId = previousChapterId ?? string.Empty;
+            ChapterId = chapterId ?? string.Empty;
+        }
+
+        public string PreviousChapterId { get; }
+
+        public string ChapterId { get; }
+    }
 }

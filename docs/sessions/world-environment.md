@@ -19,7 +19,7 @@ Baue die Ashgrove Station: Zonen-Struktur, Level-Streaming, Spawnpunkte, Stromne
 Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOCOL §5).
 
 ## Schnittstellen
-- **Implementierst/publizierst:** `ILevelStreamingService`, `ISpawnPointRegistry`, `IPowerGridService`; Publisher von `ZoneStateChanged`, `PowerStateChanged`, `StoryTriggerActivated`, `NoiseEvent` (Maschinen, Einstürze); `IInteractable` für Schalter/Maschinen.
+- **Implementierst/publizierst:** `ILevelStreamingService`, `ISpawnPointRegistry`, `IPowerGridService`, `IHumField`; Publisher von `CheckpointReached`, `AudioZoneChanged`, `HumIntensityChanged`; Publisher von `ZoneStateChanged`, `PowerStateChanged`, `StoryTriggerActivated`, `NoiseEvent` (Maschinen, Einstürze); `IInteractable` für Schalter/Maschinen.
 - **Nutzt:** `IPlayerLocator` (Streaming-Volumes), `ISaveService` (Welt-Zustände), `IStoryState` (bedingte Objekte), `IAudioCueService`, `ISettingsService` (a11y.reduce_flashing), `QualityTierChanged` (LOD).
 - Für Unit-Tests: Fakes aus `HollowBelow.Contracts.Testing` (`FakeInventory`, `FakeAudioCueService`, `FakeStoryState`,
   `FakePlayer`, `FakeLevelStreaming`, `FakeSpawnPoints`, `FakePowerGrid`, `FakeLocalization`, `FakeQualityService`,
@@ -28,6 +28,7 @@ Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOC
   `[assembly: ServiceInstaller(typeof(<Area>Installer), ServiceInstallOrder.<Area>)]` (ARCHITECTURE §4).
 
 ## Besondere Regeln für diese Rolle
+- **Zyklus 2:** Zuerst #54 – bitte Arbeit pushen, bisher liegt nichts im Repository. Zonen laut `ZoneIds` (ADR-020), Inhalte laut LEVEL_NARRATIVE_BEATS von story-audio. Neu: W-08 `IHumField` (P0, Kopplung hängt daran), W-09 Checkpoint-/Audio-Zonen-Trigger und PM_-Flächen inkl. Wände (`SurfaceIds`).
 - Cloud-Sessions können Szenen nicht im Editor bauen. Deshalb: **datengetriebener Level-Builder** (Editor-Tool + Layout-Daten), der Zonen-Szenen reproduzierbar erzeugt; der Mensch führt ihn per `human-required`-Issue aus und backt Licht/NavMesh.
 - Greybox-Inhalte klar als `GB_` kennzeichnen (ASSET_PIPELINE §3) – nie als fertige Grafik ausgeben.
 - Du bist alleiniger Owner aller Zonen-Szenen und der Build-Szenenliste. Andere Sessions liefern Prefabs, du baust sie ein.
@@ -41,13 +42,15 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 
 | ID | Prio | Aufgabe | Abhängig von | Status |
 |----|------|---------|--------------|--------|
-| W-01 | P0 | Zonen-Framework und Level-Streaming | – | offen |
+| W-01 | P0 | Zonen-Framework und Level-Streaming | – | in Arbeit |
 | W-02 | P0 | Spawnpunkte, Stromnetz, Story-Trigger | – | offen |
 | W-03 | P1 | Modular-Kit-Spezifikation und datengetriebener Level-Builder | – | offen |
-| W-04 | P1 | Greybox Zone 1 und Zone 2 | W-01, W-03 | offen |
-| W-05 | P2 | Prolog Zone 0: Konzept und Greybox | W-03 | offen |
+| W-04 | P1 | Greybox CH00–CH02: z0_studio, z1_headframe (Wald), z2_level1 | W-01, W-03 | offen |
+| W-05 | P2 | Greybox CH03: z3_clinical inkl. Quiet Rooms | W-03, W-08 | offen |
 | W-06 | P1 | Welt-Licht-Controller (Strom, Flackern, Photosensitivität) | W-02, R-07 | offen |
 | W-07 | P2 | Environment-Art-Plan je Zone | – | offen |
+| W-08 | P0 | IHumField: Hum- und Quiet-Room-Volumen | – | offen |
+| W-09 | P1 | Trigger und Flächen: Checkpoints, Audio-Zonen, Physik-Materialien | W-03 | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

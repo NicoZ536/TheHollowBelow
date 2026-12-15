@@ -28,6 +28,7 @@ Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOC
   `[assembly: ServiceInstaller(typeof(<Area>Installer), ServiceInstallOrder.<Area>)]` (ARCHITECTURE §4).
 
 ## Besondere Regeln für diese Rolle
+- Zyklus 2: Story-Kanon von story-audio übernommen (ADR-020); Session-Flow lädt nur, Speichern liegt beim CheckpointService von gameplay-ai (ADR-022).
 - Reviews prüfen: Dateibesitz, Assembly-Regeln, Contract-Nutzung, Budgets, Tests, ehrliche Kennzeichnung ungeprüfter Teile.
 - Merge mit Merge-Commit; danach INTEGRATION_LOG und TASK_BOARD aktualisieren.
 - Interface-Change-Issues zeitnah entscheiden; jede Änderung → `ContractsInfo.Version` + Changelog (ARCHITECTURE §9).
@@ -43,10 +44,12 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | L-01 | P0 | Projektgrundlage: Core, Contracts, CI, Dokumentation | – | erledigt |
 | L-02 | P0 | GitHub-Koordination: Labels, Milestones, Issues, Agent-Branches | L-01 | erledigt |
 | L-03 | P0 | Editor-Verifikation des Bootstraps auswerten und Compile-Fehler beheben | H-01 | offen |
-| L-04 | P1 | Session-Flow (HollowBelow.Flow): Neues Spiel, Laden, Tod, Autosave | L-07 | offen |
+| L-04 | P1 | Session-Flow: Neues Spiel, Laden, Tod → Checkpoint (lädt nur, ADR-022) | L-07 | offen |
 | L-05 | P1 | Layer, Physik-Matrix und Zeit-Einstellungen per Editor-Tool | L-03 | offen |
-| L-06 | P1 | M0-Integrationszyklus: PR-Reviews, Merges, Konfliktlösung | L-02 | offen |
+| L-06 | P1 | M0-Integrationszyklus: PR-Reviews, Merges, Konfliktlösung | L-02 | in Arbeit |
 | L-07 | P0 | Contracts.Testing: Fakes für alle Contract-Interfaces | L-01 | erledigt |
+| L-08 | P0 | Contracts 0.2.0, ADR-020–027, Layout-Check, Harness-Fix | – | erledigt |
+| L-09 | P1 | Kanon-Abgleich nach Story-Überführung | S-01 | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.
