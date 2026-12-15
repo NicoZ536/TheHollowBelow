@@ -188,6 +188,23 @@ Die Session eröffnet ein `interface-change`-Issue. Der Lead definiert den Vertr
 danach wird gebaut. Issues mit offener Schnittstelle tragen das Label `blocked` und im Titel `[Schnittstelle offen]`.
 Stand Zyklus 2: Alle M0/M1-Abhängigkeiten sind durch Contracts 0.2.0 definiert; kein Issue ist interface-gesperrt.
 
+### ADR-028 – Benchmark-Abgrenzung und gemeinsame Frame-Statistik
+**Status:** Akzeptiert (Zyklus 2, Issues #57, #60)
+**Kontext:** rendering-performance und qa-integration haben unabhängig je einen Benchmark-Runner, einen Soak-Test und
+eine `FrameStatistics`-Klasse gebaut.
+**Entscheidung:**
+- **rendering-performance:** spielerseitiger **Kalibrierungs-Benchmark** für die automatische Grafikoptimierung (R-03).
+  Dazu gehören die prozedurale Benchmark-Szene, Cold/Warm-Läufe, Empfehlung und gekappte Validierung mit Fallback-Leiter.
+  Neu: ehrliches Signal „Ziel unerreichbar“ und weitere Reduktion auf dem MacBook Neo nach fehlgeschlagener Validierung.
+  Kein eigener Soak-Test.
+- **qa-integration:** **Abnahme-Benchmarks** BM-01 … BM-08 in echten Zonen mit Kamerapfaden, Soak- und Thermiktests,
+  CLI, Berichte gegen PERFORMANCE_REQUIREMENTS §10.2. Die prozedurale Szene von rendering darf QA als öffentliches Asset
+  nutzen, bis die Zonen existieren.
+- **Gemeinsame Statistik:** `HollowBelow.Core.Diagnostics.FrameTimeStatistics` (übernommen aus der QA-Implementierung, gleiche
+  Definitionen: 1-%-Low = Mittel der langsamsten ⌊1 %⌋ Frames, lineare Perzentile). Beide Sessions löschen ihre Kopie.
+  `IPerformanceMonitor` (rendering) nutzt sie ebenfalls.
+- Persistenz von Grafik-Einstellungen nur über `ISettingsService` + `SettingKeys` (kein PlayerPrefs).
+
 ---
 
 ## Offene Entscheidungen (Nutzer)

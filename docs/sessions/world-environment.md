@@ -51,6 +51,7 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | W-07 | P2 | Environment-Art-Plan je Zone | – | offen |
 | W-08 | P0 | IHumField: Hum- und Quiet-Room-Volumen | – | offen |
 | W-09 | P1 | Trigger und Flächen: Checkpoints, Audio-Zonen, Physik-Materialien | W-03 | offen |
+| W-10 | P2 | Benchmark-Kamerapfade | W-04 | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

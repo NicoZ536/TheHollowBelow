@@ -141,7 +141,9 @@ Asset-Budgets (Polygone, Texturgrößen): `ASSET_PIPELINE.md` §5.
 
 ## 10. Messmethodik
 
-### 10.1 Benchmark-Szenarien (Implementierung: qa-integration, Task Q-03)
+### 10.1 Benchmark-Szenarien (Implementierung: qa-integration, Task Q-03; Abgrenzung ADR-028)
+Kamerapfade: Spawnpunkte `spawn.bench_bm<NN>_p<MM>` (world-environment, `ISpawnPointRegistry`, Task W-10). Ohne Pfad gilt ein Lauf als nicht abnahmefähig.
+
 | ID | Szenario | Zweck |
 |----|----------|-------|
 | BM-01 | `zone.z2_level1` Korridore und Kantine, viele Lichter | Licht-/Schattenkosten |
@@ -150,12 +152,14 @@ Asset-Budgets (Polygone, Texturgrößen): `ASSET_PIPELINE.md` §5.
 | BM-04 | `zone.z6_galleries` Hunter-Verfolgung + Listener + Watcher | KI, Animation, Audio |
 | BM-05 | `zone.z1_headframe` Waldgelände bei Nacht, Schneeregen | Vegetation, Außenbereich |
 | BM-06 | Streaming-Durchlauf `zone.z2_level1` → `zone.z4_signal_lab` | Lade-Spikes, Speicher |
+| BM-07 | Story-Sequenz mit Kamerafahrt, Audio-Schichten und Event-Kaskade (CH03 Watcher-Einführung) | Spitzenlast Story (Issue #60) |
+| BM-08 | `zone.z2_level1`-Korridor nur mit Taschenlampe (Netz aus über `IPowerGridService`), Volumetrik | Taschenlampen-Schatten, Dunkelheit (Issue #60) |
 
 Ablauf je Szenario: Development-Build **und** Release-Build, 10 s Warm-up, 60 s Messung, 3 Läufe, Median.
-Ergebnis: Durchschnitt, P95, P99, 1-%-Low, CPU-Main/Render, GPU-Zeit, Speicher-Peak, GC-Allokationen.
+Ergebnis: Durchschnitt, P95, P99, 1-%-Low (Definitionen: `Core.Diagnostics.FrameTimeStatistics`), CPU-Main/Render, GPU-Zeit, Speicher-Peak, GC-Allokationen.
 
 ### 10.2 Abnahmekriterien (Tier Medium, MacBook Neo, ungebremst gemessen)
-- Durchschnitt ≥ 40 FPS (Planungsziel) in BM-01, -02, -05; ≥ 33 FPS in BM-03, -04.
+- Durchschnitt ≥ 40 FPS (Planungsziel) in BM-01, -02, -05, -08; ≥ 33 FPS in BM-03, -04, -07.
 - P99-Frametime ≤ 33,3 ms in allen Szenarien.
 - Speicher-Peak ≤ 3,0 GB; kein Frame > 50 ms in BM-06.
 
