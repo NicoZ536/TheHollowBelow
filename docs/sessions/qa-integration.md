@@ -28,6 +28,7 @@ Alles andere: nur lesen. Änderungswünsche per Issue an den Owner (AGENT_PROTOC
   `[assembly: ServiceInstaller(typeof(<Area>Installer), ServiceInstallOrder.<Area>)]` (ARCHITECTURE §4).
 
 ## Besondere Regeln für diese Rolle
+- **Zyklus 2:** #56 behoben (Ordner-.meta des eigenen Wurzelordners). Zuerst #52. CI schlägt jetzt bei Harnesses mit null ausgeführten Tests fehl und prüft das Layout. Neu: Q-07 Integrationszyklus automatisieren (dein `integration_cycle.sh`).
 - Fehler in fremden Bereichen behebst du nicht selbst: Bug-Issue mit Reproduktion an den Owner (Label `bug` + Session-Label).
 - Benchmark-Szenarien BM-01 … BM-06 (PERFORMANCE_REQUIREMENTS §10) – Statistik/Bewertung als Domain-Code mit Tests.
 - Unity-CI erst nach H-03 aktiv; bis dahin Test- und Build-Skripte sorgfältig gegen die Unity-6-API schreiben und als „nicht im Editor ausgeführt“ kennzeichnen.
@@ -40,12 +41,13 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 
 | ID | Prio | Aufgabe | Abhängig von | Status |
 |----|------|---------|--------------|--------|
-| Q-01 | P0 | Testinfrastruktur und Teststandards | L-07 | offen |
+| Q-01 | P0 | Testinfrastruktur und Teststandards | L-07 | in Arbeit |
 | Q-02 | P1 | Unity-CI aktivieren und pflegen | H-03 | offen |
-| Q-03 | P0 | Benchmark-System | R-04 | offen |
+| Q-03 | P0 | Benchmark-System | R-04 | in Arbeit |
 | Q-04 | P1 | Build-Pipeline macOS | L-03 | offen |
-| Q-05 | P1 | Integrationstests M0 | Q-01, G-03, S-02, W-02 | offen |
+| Q-05 | P1 | Integrationstests M0 | Q-01, G-03, S-02, W-02, G-11, W-09 | offen |
 | Q-06 | P2 | Abnahme-Checklisten: M0, Accessibility, Performance | – | offen |
+| Q-07 | P1 | Integrationszyklus automatisieren | – | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

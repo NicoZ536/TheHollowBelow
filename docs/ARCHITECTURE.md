@@ -1,6 +1,6 @@
 # THE HOLLOW BELOW – Technische Architektur
 
-> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.0 (2026-12-15), Contracts-Version **0.1.0**.
+> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.2.0**.
 > Änderungen an diesem Dokument nur durch den Lead; Vorschläge per Issue mit Label `interface-change` oder `architecture`.
 
 ## 1. Leitprinzipien
@@ -182,7 +182,7 @@ einem Manager-Tickable iteriert statt jedes mit eigenem `Update()`.
 - Synchron, Main-Thread. Handler dürfen nicht werfen (werden gefangen + geloggt) und keine schweren Arbeiten tun.
 - Abonnieren in `OnEnable`/`Initialize`, Token in `OnDisable`/`Dispose` freigeben.
 
-### 5.2 Event-Katalog (Contracts 0.1.0)
+### 5.2 Event-Katalog (Contracts 0.2.0)
 
 | Event | Publisher (Owner) | Typische Empfänger |
 |-------|-------------------|--------------------|
@@ -204,8 +204,16 @@ einem Manager-Tickable iteriert statt jedes mit eigenem `Update()`.
 | `PerceptionDistortionRequested` | story-audio, gameplay-ai | rendering-performance |
 | `HearingImpairmentRequested` | gameplay-ai, story-audio | story-audio (Audio) |
 | `LanguageChanged` | story-audio | UI |
+| `CouplingChanged` | gameplay-ai | story-audio (Phantome, Labels, Hum, Quiet-Cap-Mix), rendering, AI (Watcher) |
+| `HumIntensityChanged` | world-environment | story-audio, gameplay-ai |
+| `ChapterChanged` | story-audio | Flow, world, audio, gameplay-ai (CheckpointService) |
+| `CheckpointReached` | world-environment (Trigger) | gameplay-ai (CheckpointService) |
+| `PuzzleSolved` | gameplay-ai | story-audio, world |
+| `EquipmentUsed` | gameplay-ai (Input) | story-audio (Feldrekorder, Funk) |
+| `AudioZoneChanged` | world-environment | story-audio (Reverb, Room Tone, Ambience) |
+| `NearestEnemyChanged` | gameplay-ai (AI-Director) | story-audio (Funkstörung Hunter, Musik), rendering |
 
-### 5.3 Service-Katalog (Contracts 0.1.0)
+### 5.3 Service-Katalog (Contracts 0.2.0)
 
 | Interface | Implementiert von | Genutzt von |
 |-----------|------------------|-------------|
@@ -220,22 +228,55 @@ einem Manager-Tickable iteriert statt jedes mit eigenem `Update()`.
 | `ILevelStreamingService`, `ISpawnPointRegistry`, `IPowerGridService` | world-environment | Flow, gameplay-ai, story-audio |
 | `IQualityService` | rendering-performance | UI, QA |
 | `IPerformanceMonitor` | rendering-performance | QA (Benchmark), UI (Overlay) |
+| `ICouplingState` | gameplay-ai | story-audio, rendering, AI |
+| `IHumField` | world-environment | gameplay-ai, story-audio |
+| `IPuzzleQuery` | gameplay-ai | story-audio (Terminals), world, QA |
 
 ### 5.4 Stable IDs
 Format: Kleinbuchstaben/Ziffern/Unterstrich, Segmente mit `.` getrennt, max. 96 Zeichen (`StableIds.IsValid`).
-IDs sind Teil von Speicherständen: **ausgelieferte IDs werden nie umbenannt.**
+IDs sind Teil von Speicherständen: **ausgelieferte IDs werden nie umbenannt.** Kanonische, mehrfach genutzte IDs stehen als
+Konstanten in `Contracts/Runtime/Ids/CanonIds.cs` (Zonen, Kapitel, Gegner, Untergründe) und `Contracts.Flow.SaveSlots`.
 
 | Kategorie | Owner | Beispiel |
 |-----------|-------|----------|
-| `item.` | gameplay-ai | `item.keycard_medical`, `item.flare` |
-| `enemy.` | gameplay-ai | `enemy.hollowed`, `enemy.listener` |
-| `flag.`, `counter.`, `beat.`, `doc.`, `log.` | story-audio | `flag.met_echo_lena`, `doc.z2_ward_report_03` |
+| `item.` | gameplay-ai | `item.keycard_clinical`, `item.field_recorder` |
+| `enemy.` | gameplay-ai (Liste in `EnemyIds`) | `enemy.listener`, `enemy.watcher`, `enemy.hunter` |
+| `flag.`, `counter.`, `beat.`, `doc.`, `log.` | story-audio | `flag.lotte_met`, `counter.orlik_tapes`, `doc.ch02_house_rules` |
 | `sfx.`, `vo.`, `amb.`, `mus.`, `sub.` | story-audio | `sfx.footstep.metal_grate` |
 | `ui.` (Lokalisierungs-Keys) | jeweiliger UI-Owner, Tabellen bei story-audio | `ui.interact.open_door` |
-| `zone.`, `spawn.`, `grid.`, `trigger.` | world-environment | `zone.z4_power`, `grid.z4_main` |
-| `door.`, `pickup.`, `hide.` | gameplay-ai (Komponente), ID vergibt world beim Platzieren | `door.z2_ward_a` |
-| `surface.` | world-environment (Liste), §11.3 | `surface.concrete` |
+| `zone.`, `spawn.`, `grid.`, `trigger.`, `checkpoint.`, `audiozone.` | world-environment | `zone.z6_galleries`, `grid.z6_main`, `audiozone.z2_canteen` |
+| `chapter.` | story-audio (Liste in `ChapterIds`) | `chapter.ch03_quiet_rooms` |
+| `puzzle.` | gameplay-ai | `puzzle.z4_vox_patchbay` |
+| `door.`, `pickup.`, `hide.` | gameplay-ai (Komponente), ID vergibt world beim Platzieren | `door.z3_quiet_room_2` |
+| `surface.` | lead (Liste in `SurfaceIds`), Zuweisung world-environment | `surface.salt` |
 | Setting-Keys | lead (`SettingKeys`) | `a11y.reduce_flashing` |
+
+### 5.5 Kapitel ↔ Zonen (ADR-020)
+| Kapitel | Zone | Gegner-Einführung |
+|---------|------|-------------------|
+| `chapter.ch00_playback` | `zone.z0_studio` | – |
+| `chapter.ch01_descent` | `zone.z1_headframe` | – |
+| `chapter.ch02_room_tone` | `zone.z2_level1` | Listener |
+| `chapter.ch03_quiet_rooms` | `zone.z3_clinical` | Watcher |
+| `chapter.ch04_corpus` | `zone.z4_signal_lab` | – |
+| `chapter.ch05_engram_k7` | `zone.z5_memory` (+ Rückkehr `z4`) | – |
+| `chapter.ch06_galleries` | `zone.z6_galleries` | Hunter |
+| `chapter.ch07_choir` | `zone.z7_choir` | alle |
+
+### 5.6 Querschnitts-Zuständigkeiten, die Doppelungen verhindern
+| Thema | Einziger Owner | Andere nutzen |
+|-------|----------------|---------------|
+| Speichern (wann/welcher Slot) | gameplay-ai CheckpointService (ADR-022) | `AutosaveRequested`, `CheckpointReached`; Flow lädt nur |
+| Kopplung | gameplay-ai (ADR-021) | `ICouplingState`, `CouplingChanged` |
+| Hum-Feld, Quiet Rooms | world-environment | `IHumField` |
+| Rätsellogik | gameplay-ai (ADR-023) | `IPuzzleQuery`, `PuzzleSolved` |
+| Terminals, Dokumentinhalte, Feldrekorder, Funk | story-audio (ADR-023/024) | `EquipmentUsed`, `IStoryState` |
+| Dokument-Journal (gesammelte IDs) | gameplay-ai | Inhalte via `ILocalizationService` |
+| Reale Gegner und Bedrohung | gameplay-ai AI-Director (ADR-025) | `ThreatLevelChanged`, `NearestEnemyChanged` |
+| Phantome und Mehrdeutigkeit | story-audio HorrorDirector (ADR-025) | – (keine `NoiseEvent`s) |
+| Laufzeit-Frame-Statistik | rendering-performance (`IPerformanceMonitor`) | QA konsumiert; QA-Offline-Analyse (Python) bleibt bei QA |
+| Grafik-Einstellungen speichern | Core `ISettingsService` + `SettingKeys` | keine eigene Persistenz in Sessions |
+| JSON | Core `MiniJson` | keine Kopien in Sessions |
 
 ## 6. Spielzustand und Session-Flow
 
@@ -243,11 +284,11 @@ IDs sind Teil von Speicherständen: **ausgelieferte IDs werden nie umbenannt.**
 `GameStateMachine.Allowed` hinterlegt und getestet (jeder Zustand hat einen Ausgang).
 
 Der **Session-Flow** (Task L-04, Assembly `HollowBelow.Flow`, Owner lead) orchestriert ausschließlich über Contracts:
-- *Neues Spiel:* `ResetWorldState` → `Loading` → `RequestActivateZone(zone.z0_surface)` → Spawn an `spawn.z0_start` → `Playing`.
+- *Neues Spiel:* `ResetWorldState` → `Loading` → `RequestActivateZone(zone.z0_studio)` → Spawn an `spawn.z0_start` → `Playing`.
 - *Laden:* `Loading` → `ISaveService.Load(slot)` → Zone aus `LoadedZoneId` aktivieren → Spieler-Position aus Save → `Playing`.
 - *Tod:* `PlayerDied` → `GameOver` → Laden des letzten Checkpoints (`checkpoint`-Slot).
-- *Autosave:* bei `AutosaveRequested`, wenn `ThreatLevel == None` und Zustand `Playing`.
-- Slots: `autosave`, `checkpoint`, `slot_1` … `slot_5`, Sondersystem `settings` (eigener Ordner).
+- *Speichern:* nicht im Flow – ausschließlich CheckpointService von gameplay-ai (ADR-022).
+- Slots: `Contracts.Flow.SaveSlots` (`autosave`, `checkpoint`, `slot_1` … `slot_5`); Settings separat (eigener Ordner).
 
 ## 7. Speichersystem
 
@@ -291,6 +332,7 @@ keine Tests deaktivieren, um CI grün zu bekommen.
 | Version | Datum | Änderung | Breaking |
 |---------|-------|----------|----------|
 | 0.1.0 | 2026-12-15 | Erstveröffentlichung: Interaction, Inventory, Health, Perception, Player, Story, Audio, World, Rendering, Performance, Localization, Settings | – |
+| 0.2.0 | 2026-12-15 | Story-Kanon (ADR-020): `Coupling` (ICouplingState, CouplingChanged, CouplingThresholds), `World.IHumField`/`HumIntensityChanged`/`AudioZoneChanged`, `Ids` (ZoneIds, ChapterIds, EnemyIds, SurfaceIds), `Story.ChapterChanged`, `Flow` (SaveSlots, CheckpointReached), `Puzzles` (IPuzzleQuery, PuzzleSolved), `Inventory.EquipmentUsed`, `Perception.NearestEnemyChanged`; Fakes FakeCouplingState, FakeHumField, FakePuzzles | nein (additiv) |
 
 ## 10. Systemarchitektur je Modul
 
@@ -336,12 +378,14 @@ Tests). Hier die verbindlichen Eckpunkte.
 - **AI-Director** (Tickable): verteilt Wahrnehmungs-Updates per Time-Slicing (max. 2 Gegner-Wahrnehmungen pro Frame),
   steuert Intensität/Pausen, publiziert `ThreatLevelChanged`.
 - Budget: ≤ 2,0 ms Main Thread für alle KI zusammen (PERFORMANCE_REQUIREMENTS §3), max. 4 aktive Gegner gleichzeitig.
+- Archetypen (ADR-020): `enemy.listener` (nur Gehör), `enemy.watcher` (Blick-/Kopplungswahrnehmung, bewegt sich außerhalb
+  der Aufmerksamkeit), `enemy.hunter` (Sicht mit Licht + Gehör, prüft Türen/Verstecke). Publiziert zusätzlich `NearestEnemyChanged`.
 
 ### 10.7 Wahrnehmung und Geräusche (gameplay-ai)
 - Hören: `NoiseEvent` wird gegen Gegner in Reichweite geprüft; Dämpfung durch Distanz und Okklusion (max. 1 Raycast
   pro Paar gegen `WorldStatic`, gecacht pro Event); Ergebnis: Verdachtswert.
-- Sehen: Sichtkegel + Lichtstärke am Spieler (Taschenlampe an/aus, Licht-Proben) + Raycast; nur für Gegner mit
-  Sehvermögen (Listener ist blind).
+- Sehen: Sichtkegel + Lichtstärke am Spieler (Taschenlampe an/aus, Licht-Proben) + Raycast; nur Hunter. Watcher: kennt die
+  Position, wenn der Spieler sie ansieht (Kamera-Blickkegel) oder `Coupling01 ≥ CouplingThresholds.ChoirPerceivesPlayer`.
 - Kalibrierungstabelle Noise-Radien in `docs/systems/ai.md`.
 
 ### 10.8 Beleuchtung (rendering-performance: Technik; world-environment: Platzierung)
@@ -355,9 +399,10 @@ Tests). Hier die verbindlichen Eckpunkte.
 - Alle Gameplay-Sounds über `IAudioCueService` (Pooling, Voice-Limit 32 real, Priorität, Mixer-Routing, Okklusion
   per Low-Pass über ≤ 1 Raycast/Quelle alle 100 ms).
 - `AudioCueDefinition` (ScriptableObject): ID, Clips (Varianten), Volume/Pitch-Range, 2D/3D, Rolloff, Priorität, Gruppe.
-- Mixer-Gruppen: Master → Music, SFX (Player, World, Enemies), Voice, Ambience, UI. Snapshots: Normal, Hiding,
-  Hunted, Muffled (Hörbeeinträchtigung), Menu.
-- Musik/Ambience: Zonen-Ambience bei `ZoneStateChanged`, Musikintensität bei `ThreatLevelChanged`.
+- Mixer, Snapshots, Ducking, Okklusion, Reverb-Zonen: Audio-Architektur von story-audio (`docs/systems/audio.md`).
+  Raumakustik über `AudioZoneChanged` (Volumen platziert world-environment).
+- Musik/Ambience: Ambience bei `AudioZoneChanged`/`ZoneStateChanged`, Musikintensität bei `ThreatLevelChanged`/`NearestEnemyChanged`,
+  Hum-Schicht aus `IHumField` und `CouplingChanged`. HorrorDirector (Phantome) nach ADR-025.
 
 ### 10.10 Story- und Event-System (story-audio)
 - `StoryState` (Domain): Flags/Counter, `ISaveable("story")`, implementiert `IStoryState`.
@@ -399,7 +444,14 @@ Lade-/Speichermenü über `ISaveService.GetSlotIds/TryGetSlotInfo`.
 - Ergebnis JSON+CSV nach `persistentDataPath/benchmarks/`: Avg/P95/P99/1%-Low Frametime, CPU/GPU, Speicher-Peak,
   GC-Allocs, Bewertung gegen Budgets. Berichte unter `docs/perf-reports/`.
 
-### 10.17 Accessibility (verteilt, Koordination lead)
+### 10.17 Kopplung und Hum (gameplay-ai, world-environment, story-audio)
+- `IHumField` (world): Hum-Volumen mit Präsenz 0–1, Quiet-Room-Volumen, globale Intensität (Story setzt sie, z. B. 0 nach dem Abschalten).
+- `ICouplingState` (gameplay): `Coupling` ändert sich je Sekunde aus Hum-Präsenz, Quiet Cap, Quiet Room und Story-Floor
+  (Kalibrierung von story-audio, `CouplingModel` als Referenz). Wird mit dem Spieler gespeichert.
+- Wirkung: story-audio (Phantome ab 0,25, unzuverlässige Labels ab 0,5, Choir-Schicht), rendering (Effekte ab 0,5),
+  AI (Watcher ab 0,75).
+
+### 10.18 Accessibility (verteilt, Koordination lead)
 Settings-Keys zentral in `SettingKeys` (Owner je Key dort vermerkt). Umfang: GDD §10. Jeder Owner setzt seine
 Keys um; QA prüft per Checkliste.
 
@@ -427,12 +479,11 @@ Tags werden nicht verwendet (außer Unity-Standard `MainCamera`). Identifikation
 Fixed Timestep 0,02 s (50 Hz), Maximum Allowed Timestep 0,0667 s, Auto-Sync-Transforms aus, Kollisionsmatrix:
 `Triggers` kollidiert nur mit `Player`/`Enemy`; `FirstPersonView` mit nichts.
 
-### 11.3 Untergründe (Surfaces)
-Physik-Materialien `PM_<Surface>` (Owner world, `Environment/PhysicsMaterials/`). Surface-IDs:
-`surface.concrete`, `surface.tile`, `surface.metal_solid`, `surface.metal_grate`, `surface.wood`, `surface.carpet`,
-`surface.gravel`, `surface.dirt`, `surface.water_shallow`, `surface.glass_debris`, `surface.snow`.
-Mapping Material → Surface-ID: Materialname ohne Präfix in Kleinbuchstaben (`PM_Metal_Grate` → `surface.metal_grate`).
-Gameplay leitet Noise-Radius, Audio den Schritt-Cue `sfx.footstep.<surface>` ab.
+### 11.3 Untergründe und Akustikflächen (Surfaces)
+Physik-Materialien `PM_<Surface>` (Owner world, `Environment/PhysicsMaterials/`) auf **allen** Collidern (Böden und Wände).
+Liste und Ableitung: `Contracts.Ids.SurfaceIds` (`FromPhysicsMaterialName`, z. B. `PM_Metal_Grate` → `surface.metal_grate`;
+unbekannt → `surface.concrete`), inkl. `salt`, `drywall`, `glass`, `shielded_wall`, `door`.
+Gameplay leitet den Noise-Radius ab, Audio den Schritt-Cue `sfx.footstep.<surface>` und das Akustikmaterial für die Okklusion.
 
 ## 12. ScriptableObject-Richtlinien
 - Für **Definitionen** (unveränderliche Daten zur Laufzeit). Laufzeitzustand nie in ScriptableObjects schreiben.

@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using HollowBelow.Contracts.Audio;
+using HollowBelow.Contracts.Coupling;
 using HollowBelow.Contracts.Inventory;
 using HollowBelow.Contracts.Localization;
 using HollowBelow.Contracts.Performance;
 using HollowBelow.Contracts.Player;
+using HollowBelow.Contracts.Puzzles;
 using HollowBelow.Contracts.Rendering;
 using HollowBelow.Contracts.Story;
 using HollowBelow.Contracts.World;
@@ -357,5 +359,107 @@ namespace HollowBelow.Contracts.Testing
         public PerformanceSnapshot GetSnapshot() => Snapshot;
 
         public void ResetWindow() => ResetCount++;
+    }
+
+    public sealed class FakeCouplingState : ICouplingState
+    {
+        private readonly IEventBus _eventBus;
+        private float _coupling;
+
+        public FakeCouplingState(IEventBus eventBus = null)
+        {
+            _eventBus = eventBus;
+        }
+
+        public float Coupling01 => _coupling < StoryFloor01 ? StoryFloor01 : _coupling;
+
+        public float StoryFloor01 { get; private set; }
+
+        public bool IsDampened { get; private set; }
+
+        public void SetStoryFloor(float floor01) => StoryFloor01 = floor01 < 0f ? 0f : (floor01 > 1f ? 1f : floor01);
+
+        /// <summary>Test hook: sets the raw coupling and publishes <see cref="CouplingChanged"/>.</summary>
+        public void Set(float coupling01, bool dampened = false)
+        {
+            _coupling = coupling01 < 0f ? 0f : (coupling01 > 1f ? 1f : coupling01);
+            IsDampened = dampened;
+            _eventBus?.Publish(new CouplingChanged(Coupling01, IsDampened));
+        }
+    }
+
+    /// <summary>Uniform hum presence everywhere except positions registered as quiet rooms (exact match).</summary>
+    public sealed class FakeHumField : IHumField
+    {
+        private readonly IEventBus _eventBus;
+        private readonly List<Vector3> _quietRooms = new List<Vector3>();
+
+        public FakeHumField(IEventBus eventBus = null, float basePresence01 = 1f)
+        {
+            _eventBus = eventBus;
+            BasePresence01 = basePresence01;
+        }
+
+        public float BasePresence01 { get; set; }
+
+        public float GlobalIntensity01 { get; private set; } = 1f;
+
+        public void AddQuietRoom(Vector3 position) => _quietRooms.Add(position);
+
+        public bool IsQuietRoom(Vector3 position)
+        {
+            for (int i = 0; i < _quietRooms.Count; i++)
+            {
+                Vector3 q = _quietRooms[i];
+                if (q.x == position.x && q.y == position.y && q.z == position.z)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public float GetPresence(Vector3 position) => IsQuietRoom(position) ? 0f : BasePresence01 * GlobalIntensity01;
+
+        public void SetGlobalIntensity(float intensity01)
+        {
+            float clamped = intensity01 < 0f ? 0f : (intensity01 > 1f ? 1f : intensity01);
+            if (clamped == GlobalIntensity01)
+            {
+                return;
+            }
+
+            GlobalIntensity01 = clamped;
+            _eventBus?.Publish(new HumIntensityChanged(clamped));
+        }
+    }
+
+    public sealed class FakePuzzles : IPuzzleQuery
+    {
+        private readonly Dictionary<string, bool> _solved = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private readonly IEventBus _eventBus;
+
+        public FakePuzzles(IEventBus eventBus = null)
+        {
+            _eventBus = eventBus;
+        }
+
+        public void Add(string puzzleId) => _solved[puzzleId] = false;
+
+        public void Solve(string puzzleId)
+        {
+            if (_solved.TryGetValue(puzzleId, out bool solved) && solved)
+            {
+                return;
+            }
+
+            _solved[puzzleId] = true;
+            _eventBus?.Publish(new PuzzleSolved(puzzleId));
+        }
+
+        public bool IsKnown(string puzzleId) => puzzleId != null && _solved.ContainsKey(puzzleId);
+
+        public bool IsSolved(string puzzleId) => puzzleId != null && _solved.TryGetValue(puzzleId, out bool solved) && solved;
     }
 }
