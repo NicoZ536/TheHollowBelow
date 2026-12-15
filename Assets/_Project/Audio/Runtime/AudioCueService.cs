@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HollowBelow.Audio.Domain;
 using HollowBelow.Contracts.Audio;
+using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.Player;
 using HollowBelow.Core.Events;
 using HollowBelow.Core.Flow;
@@ -22,7 +23,7 @@ namespace HollowBelow.Audio
     {
         public const int PoolSize = 40;
         public const float OcclusionInterval = 0.1f;
-        public const int WorldStaticLayer = 11;
+        public const int WorldStaticLayer = GameLayers.WorldStatic; // occluders (ARCHITECTURE §11.1)
         private const int MaxRayHits = 4;
         private const string LogChannel = "Audio";
 
