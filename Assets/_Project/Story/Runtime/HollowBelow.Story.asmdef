@@ -4,7 +4,8 @@
     "references": [
         "HollowBelow.Core",
         "HollowBelow.Core.Engine",
-        "HollowBelow.Contracts"
+        "HollowBelow.Contracts",
+        "HollowBelow.Story.Domain"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
