@@ -3,16 +3,35 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- (noch nicht gestartet)
+- PR `agent/gameplay-ai` → `main` (Gameplay + KI, Contracts 0.4.0 integriert). Nächste Schritte: HUD (G-08), Messungen auf dem MacBook Neo.
 
 ## Erledigt
-- –
+- G-01 Input: Actions-Asset (Player/UI/Debug, Tastatur+Maus/Gamepad, generiert), `PlayerInputReader`, Rebinding + Persistenz, Input-Lock.
+- G-02 Player Controller + Kamera (Head-Bob/Shake/FOV/Komfort), Taschenlampe, Fallschaden, Untergründe `PM_<Surface>`.
+- G-03 Interaktion (SphereCast, Hold/Press, Accessibility), Türen/Schubladen (Schlüssel/Verklemmt/Barrikade/Versiegelt/Strom/Layout-Locks), Pickups, Dokumente, Leichen/Behälter, Verstecke, Sitzplätze, Untersuchen.
+- G-04 Items/Inventar (8 Slots + Key-Items, ItemDefinition/ItemDatabase-Assets, Benutzen), Ausrüstung (`EquipmentUsed`), Quiet Cap.
+- G-05 Gesundheit/Verletzungen/Stress.
+- G-06 Wahrnehmung/Geräuschmodell (Kalibrierung `docs/systems/ai.md` §3).
+- G-07/G-10 KI-Framework, AI-Director (Time-Slicing, Threat, NearestEnemy), Listener/Watcher/Hunter v1, Story-Reaktionen.
+- G-09 Kopplung (`ICouplingState`, `CouplingChanged`, Quiet Cap, Story-Floor, gespeichert).
+- G-11 Contract-Anbindung 0.2.0–0.4.0 (SaveSlots, Flow.CheckpointReached, ChapterChanged, IPuzzleQuery/PuzzleSolved, TensionPhaseChanged, EnemyStateChanged inkl. Listen, IWorldLayoutQuery).
+- Rätselsystem (Sicherungskasten, Stromverteilung, Keypad, Tonbandanalyse, Reparatur, Kartenleser), Checkpoints/Speichern (ADR-022), Schwierigkeitsgrade, Spannungsmodell + Welt-Horrorereignisse.
+- #53/#58: Branch angeglichen, Test-asmdefs, `.meta` vollständig.
 
 ## Blocker / benötigt von anderen
-- –
+- story-audio: Contract für „Dokument/Aufnahme anzeigen" (heute Domain-Event `ContentViewRequested`) und für die Tonband-Analyse-Klarheit (`AudioAnalysisChanged`) – Issue folgt.
+- world-environment: `IHumField`, `IWorldLayoutQuery`, `IPowerGridService` registrieren; Physik-Materialien `PM_<Surface>`; Lichtproben backen.
+- lead: INTEGRATION_LOG-Eintrag (Datei gehört lead) – Text unten.
 
 ## Benötigte Mensch-Schritte
-- –
+- In Unity: `Hollow Below/Gameplay/Build Gameplay Test Scene` ausführen, Play drücken, Checkliste aus dem PR durchgehen
+  (Unity-Compile, EditMode-Tests, Bewegungsgefühl, KI-Verhalten). Profiler auf dem MacBook Neo: `AISystem.Tick` ≤ 2 ms bei 4 Gegnern.
 
 ## Übergabe-Notizen
-- –
+- Domain engine-frei (`Gameplay/Domain`, `AI/Domain`), Contract-Typen werden über Ports gespiegelt; Parität in CI (`ContractParity`).
+- `EngineCheck` (lokal): `dotnet build "Assets/_Project/Gameplay/DotNetHarness~/EngineCheck/GameplayAI.EngineCheck.csproj"` kompiliert die Unity-Schicht gegen Unity-Referenzen.
+- Vorschlag INTEGRATION_LOG: „gameplay-ai liefert Gameplay- und KI-Systeme (PR agent/gameplay-ai): Contracts implementiert
+  IInventoryService, IPlayerLocator, IPlayerSpawner, IPlayerInputLock, IDamageable, IInteractable, ICouplingState,
+  IPuzzleQuery; publiziert NoiseEvent, InteractionPerformed, InventoryChanged, PlayerVitalsChanged, PlayerDied,
+  ThreatLevelChanged, NearestEnemyChanged, EnemyStateChanged, TensionPhaseChanged, CouplingChanged, PuzzleSolved,
+  EquipmentUsed; alleiniger Save-Schreiber (autosave/checkpoint/slot_n). Terminal-Logik entfernt (ADR-023)."

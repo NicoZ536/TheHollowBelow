@@ -55,7 +55,7 @@ namespace HollowBelow.Gameplay.Engine
         [SerializeField] private bool _startsOpen;
 
         [Header("Lock")]
-        [SerializeField, Tooltip("Connection id in FacilityLayout.json (ADR-030). When set, lock data comes from the layout and the fields below are ignored.")]
+        [SerializeField, Tooltip("Connection id in FacilityLayout.json (ADR-030). Empty = the interactable id (door ids equal connection ids, docs/systems/world.md §6.1). Layout lock data overrides the fields below.")]
         private string _connectionId = string.Empty;
         [SerializeField] private OpenableLock _lock = OpenableLock.None;
         [SerializeField, Tooltip("item.* key for OpenableLock.Key")] private string _keyItemId = string.Empty;
@@ -118,15 +118,21 @@ namespace HollowBelow.Gameplay.Engine
         /// <summary>Single source of lock data: FacilityLayout via IWorldLayoutQuery (world-environment).</summary>
         private void ApplyLayoutLock()
         {
-            if (string.IsNullOrEmpty(_connectionId))
+            bool explicitId = !string.IsNullOrEmpty(_connectionId);
+            string connection = explicitId ? _connectionId : InteractableId;
+            IWorldLayoutQuery layout = Resolve<IWorldLayoutQuery>();
+            if (string.IsNullOrEmpty(connection) || layout == null)
             {
                 return;
             }
 
-            IWorldLayoutQuery layout = Resolve<IWorldLayoutQuery>();
-            if (layout == null || !layout.TryGetLock(_connectionId, out IReadOnlyList<string> items, out IReadOnlyList<string> flags, out IReadOnlyList<string> grids))
+            if (!layout.TryGetLock(connection, out IReadOnlyList<string> items, out IReadOnlyList<string> flags, out IReadOnlyList<string> grids))
             {
-                Debug.LogWarning("[Gameplay] Connection '" + _connectionId + "' not found in the facility layout; using inspector lock data.", this);
+                if (explicitId)
+                {
+                    Debug.LogWarning("[Gameplay] Connection '" + connection + "' not found in the facility layout; using inspector lock data.", this);
+                }
+
                 return;
             }
 
@@ -136,7 +142,7 @@ namespace HollowBelow.Gameplay.Engine
             _model.SetRequiredFlags(flags);
             if (items.Count > 1 || grids.Count > 1)
             {
-                Debug.LogWarning("[Gameplay] Connection '" + _connectionId + "': only the first item/grid requirement is supported.", this);
+                Debug.LogWarning("[Gameplay] Connection '" + connection + "': only the first item/grid requirement is supported.", this);
             }
         }
 

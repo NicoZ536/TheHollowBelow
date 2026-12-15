@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Checks that gameplay-ai's engine-free domain mirrors match HollowBelow.Contracts (enum values, slot ids, keys,
+    thresholds). Contracts compile against the lead's UnityStubs as in Tools/DotNetHarness. Run by CI (run_harnesses.py).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>HollowBelow.GameplayAI.ContractParity.Tests</AssemblyName>
+    <ProjectRoot>$(MSBuildThisFileDirectory)../../../</ProjectRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ProjectRoot)Core/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Contracts/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)../../Tools/DotNetHarness/UnityStubs/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Domain/**/*.cs" />
+    <Compile Include="$(ProjectRoot)AI/Domain/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Tests/Contracts/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compile-only check of the gameplay-ai Unity layer outside the editor (not a test project, not run by CI).
+    Compiles Core, Core.Engine, Contracts, the Domain assemblies and Gameplay/AI Runtime + Editor scripts against real
+    Unity reference assemblies (NuGet Unity3D.SDK 2021.1, API-compatible for everything used here) and minimal stubs for
+    the Input System package. Catches type/API errors before Unity sees the code; it does NOT replace Unity compilation.
+    Run: dotnet build "Assets/_Project/Gameplay/DotNetHarness~/EngineCheck/GameplayAI.EngineCheck.csproj"
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>HollowBelow.GameplayAI.EngineCheck</AssemblyName>
+    <UnitySdkDir>$(NuGetPackageRoot)unity3d.sdk/2021.1.14.1/lib/</UnitySdkDir>
+    <NoWarn>$(NoWarn);CS0436;CS0649</NoWarn>
+    <DefineConstants>$(DefineConstants);UNITY_EDITOR;UNITY_2021_1_OR_NEWER;HOLLOW_ENGINE_CHECK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Unity3D.SDK" Version="2021.1.14.1" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine"><HintPath>$(PkgUnity3D_SDK)/lib/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEditor"><HintPath>$(PkgUnity3D_SDK)/lib/UnityEditor.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(ProjectRoot)Core/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Core/Engine/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Contracts/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Domain/**/*.cs" />
+    <Compile Include="$(ProjectRoot)AI/Domain/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)AI/Runtime/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Gameplay/Editor/**/*.cs" />
+    <Compile Include="$(ProjectRoot)AI/Editor/**/*.cs" />
+    <Compile Include="PackageStubs/**/*.cs" />
+    <Compile Remove="$(ProjectRoot)**/AssemblyInfo.cs" />
+  </ItemGroup>
+</Project>
