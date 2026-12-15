@@ -1,0 +1,30 @@
+name: Schnittstellenänderung
+description: Änderung/Erweiterung an Contracts, Core, SettingKeys, Layern, Paketen oder ProjectSettings anfragen
+title: "[interface-change] "
+labels: ["interface-change"]
+body:
+  - type: input
+    id: requester
+    attributes:
+      label: Anfragende Session
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Gewünschte Änderung (konkrete Signatur / Key / Paket)
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Begründung und betroffene Sessions
+    validations:
+      required: true
+  - type: dropdown
+    id: breaking
+    attributes:
+      label: Breaking?
+      options: ["Nein (additiv)", "Ja"]
+    validations:
+      required: true

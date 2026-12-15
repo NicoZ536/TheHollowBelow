@@ -1,0 +1,66 @@
+namespace HollowBelow.Contracts.Story
+{
+    /// <summary>
+    /// Persistent narrative state (flags and counters). Ids use category "flag"/"counter", e.g. "flag.power_restored_z4".
+    /// Implemented by story-audio, saved through ISaveService.
+    /// </summary>
+    public interface IStoryState
+    {
+        bool GetFlag(string flagId);
+
+        void SetFlag(string flagId, bool value);
+
+        int GetCounter(string counterId);
+
+        void SetCounter(string counterId, int value);
+    }
+
+    public readonly struct StoryFlagChanged
+    {
+        public StoryFlagChanged(string flagId, bool value)
+        {
+            FlagId = flagId ?? string.Empty;
+            Value = value;
+        }
+
+        public string FlagId { get; }
+
+        public bool Value { get; }
+    }
+
+    /// <summary>
+    /// Published by world trigger volumes and scripted world objects (world-environment) when the player enters/activates them.
+    /// Story-audio maps trigger ids (category "trigger", e.g. "trigger.z2_morgue_entry") to story events.
+    /// </summary>
+    public readonly struct StoryTriggerActivated
+    {
+        public StoryTriggerActivated(string triggerId)
+        {
+            TriggerId = triggerId ?? string.Empty;
+        }
+
+        public string TriggerId { get; }
+    }
+
+    /// <summary>Major narrative milestone reached (chapter/beat), e.g. "beat.act1_distress_call". Used for autosave, music, analytics-free stats.</summary>
+    public readonly struct StoryBeatReached
+    {
+        public StoryBeatReached(string beatId)
+        {
+            BeatId = beatId ?? string.Empty;
+        }
+
+        public string BeatId { get; }
+    }
+
+    /// <summary>Asks the session flow to create an autosave at the next safe moment (no threat, not in cutscene).</summary>
+    public readonly struct AutosaveRequested
+    {
+        public AutosaveRequested(string reasonId)
+        {
+            ReasonId = reasonId ?? string.Empty;
+        }
+
+        public string ReasonId { get; }
+    }
+}

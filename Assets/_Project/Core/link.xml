@@ -1,0 +1,5 @@
+<linker>
+  <!-- Installers are discovered via reflection (ServiceInstallerAttribute); keep the assembly intact under IL2CPP stripping. -->
+  <assembly fullname="HollowBelow.Core" preserve="all" />
+  <assembly fullname="HollowBelow.Core.Engine" preserve="all" />
+</linker>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles the engine-free code of the Unity project outside Unity (ADR-005).
+    netstandard2.1 + C# 9 mirror the Unity 6 constraints, so API/language misuse fails here first.
+    Included: Core/Runtime, Contracts/Runtime (against UnityStubs), and every <Area>/Domain folder.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>HollowBelow.Pure</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_Project/Core/Runtime/**/*.cs" />
+    <Compile Include="../../Assets/_Project/Contracts/Runtime/**/*.cs" />
+    <Compile Include="../../Assets/_Project/*/Domain/**/*.cs" />
+    <Compile Include="UnityStubs/**/*.cs" />
+  </ItemGroup>
+</Project>

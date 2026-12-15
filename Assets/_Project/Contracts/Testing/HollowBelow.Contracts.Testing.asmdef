@@ -1,0 +1,19 @@
+{
+    "name": "HollowBelow.Contracts.Testing",
+    "rootNamespace": "HollowBelow.Contracts.Testing",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Contracts"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
