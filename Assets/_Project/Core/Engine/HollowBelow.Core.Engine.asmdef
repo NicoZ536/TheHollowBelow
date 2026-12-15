@@ -1,0 +1,16 @@
+{
+    "name": "HollowBelow.Core.Engine",
+    "rootNamespace": "HollowBelow.Core.Engine",
+    "references": [
+        "HollowBelow.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
