@@ -3,6 +3,7 @@
 
   python3 Tools/ci/check_repo.py asmdefs                     # assembly dependency rules
   python3 Tools/ci/check_repo.py ownership <branch> <base>   # changed files vs. owner of <branch>
+  python3 Tools/ci/check_repo.py layout                     # allowed top-level folders, case collisions
   python3 Tools/ci/check_repo.py all [<branch> <base>]
 
 Rules: docs/AGENT_PROTOCOL.md §4 (ownership) and docs/ARCHITECTURE.md §3 (assemblies).
@@ -129,7 +130,8 @@ def matches(path, pattern):
     if pattern == "**":
         return True
     if pattern.endswith("/**"):
-        return path.startswith(pattern[:-3] + "/")
+        # "X/**" also covers X itself (e.g. the folder .meta of the owner's root folder, issue #56)
+        return path == pattern[:-3] or path.startswith(pattern[:-3] + "/")
     return fnmatch.fnmatchcase(path, pattern)
 
 
@@ -153,6 +155,42 @@ def check_ownership(branch, base):
     return 1 if violations else 0
 
 
+ALLOWED_ROOT = {".github", ".gitignore", ".gitattributes", ".editorconfig", "Assets", "Packages", "ProjectSettings",
+                "Tools", "docs", "CLAUDE.md", "README.md", "QA_REPORT.md"}
+ALLOWED_ASSETS = {"_Project", "_Project.meta", "ThirdParty", "ThirdParty.meta"}
+
+
+def tracked_files():
+    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True)
+    return [line for line in out.stdout.splitlines() if line.strip()]
+
+
+def check_layout():
+    """One project root (ARCHITECTURE §3.1): no second Assets root, no root folders outside the list, no case collisions
+    (macOS file systems are case-insensitive: 'Docs/' and 'docs/' would merge)."""
+    errors = []
+    files = tracked_files()
+    seen_lower = {}
+    for path in files:
+        parts = path.split("/")
+        if parts[0] not in ALLOWED_ROOT:
+            errors.append(f"'{path}': top-level '{parts[0]}' is not allowed (ARCHITECTURE §3.1)")
+        elif parts[0] == "Assets" and len(parts) > 1 and parts[1] not in ALLOWED_ASSETS:
+            errors.append(f"'{path}': only Assets/_Project and Assets/ThirdParty are allowed (no second root)")
+        for depth in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:depth])
+            other = seen_lower.setdefault(prefix.lower(), prefix)
+            if other != prefix:
+                errors.append(f"case collision: '{prefix}' vs '{other}' (breaks on macOS)")
+    unique = sorted(set(errors))
+    for e in unique[:200]:
+        print("ERROR", e)
+    if len(unique) > 200:
+        print(f"... {len(unique) - 200} more")
+    print(f"layout check: {len(files)} files, {len(unique)} error(s).")
+    return 1 if unique else 0
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -160,10 +198,12 @@ def main(argv):
     command = argv[1]
     if command == "asmdefs":
         return check_asmdefs()
+    if command == "layout":
+        return check_layout()
     if command == "ownership" and len(argv) == 4:
         return check_ownership(argv[2], argv[3])
     if command == "all":
-        code = check_asmdefs()
+        code = check_asmdefs() | check_layout()
         if len(argv) == 4:
             code |= check_ownership(argv[2], argv[3])
         return code

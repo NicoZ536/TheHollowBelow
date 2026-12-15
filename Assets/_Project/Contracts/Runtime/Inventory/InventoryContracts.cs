@@ -47,4 +47,44 @@ namespace HollowBelow.Contracts.Inventory
 
         public int NewCount { get; }
     }
+
+    public enum EquipmentInputPhase
+    {
+        Started = 0,
+        Performed = 1,
+        Canceled = 2
+    }
+
+    public enum EquipmentAction
+    {
+        /// <summary>Main use (field recorder: record while held).</summary>
+        Primary = 0,
+
+        /// <summary>Secondary use (field recorder: play back the last recording).</summary>
+        Secondary = 1,
+
+        /// <summary>Raise/lower or open the device view (field recorder: spectrogram view; radio: listen).</summary>
+        Toggle = 2
+    }
+
+    /// <summary>
+    /// Published by gameplay-ai's input layer when the player operates an equipped device it does not implement itself
+    /// (ADR-024): "item.field_recorder" and "item.radio" are implemented by story-audio, which subscribes to this event.
+    /// Not published while the player input lock is active.
+    /// </summary>
+    public readonly struct EquipmentUsed
+    {
+        public EquipmentUsed(string itemId, EquipmentAction action, EquipmentInputPhase phase)
+        {
+            ItemId = itemId ?? string.Empty;
+            Action = action;
+            Phase = phase;
+        }
+
+        public string ItemId { get; }
+
+        public EquipmentAction Action { get; }
+
+        public EquipmentInputPhase Phase { get; }
+    }
 }
