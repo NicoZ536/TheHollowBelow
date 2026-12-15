@@ -4,6 +4,90 @@ Owner: Session 6 (QA & Integration). Neueste Zyklen oben. Prozess: `docs/qa/INTE
 
 ---
 
+## Integrationszyklus 2 – 2026-12-15 14:05 UTC
+
+### Gesamtbewertung
+
+**Das Spiel ist weiterhin nicht startbar.** Die Projektbasis (Foundation, PR #49: Unity 6.3-Projekt, Core, Contracts 0.1.0, CI, Dokumente) ist auf `main`; es gibt aber noch keine Szene, keinen Player-Build und keinen Unity-Lauf. Alle Ergebnisse unten stammen aus .NET-Harnesses und statischen Prüfungen – **nichts davon wurde im Unity-Editor oder auf dem MacBook Neo ausgeführt.**
+
+### Geprüfte Stände (Kandidat = `agent/qa-integration` + alle `agent/*`)
+
+| Branch | Commit | Merge | Stand gegenüber main | Ergebnis |
+|---|---|---|---|---|
+| `agent/qa-integration` | 88a6baa+ | Basis | main gemergt | Prüfungen grün bis auf #56 |
+| `agent/lead-architecture` | 51d487a | konfliktfrei | aktuell | Harness-Umbau `efcca4c` (s. INT-2-04) |
+| `agent/rendering-performance` | 68194dc | konfliktfrei | 7 Commits hinter main | **Blocker** (INT-2-01) |
+| `agent/gameplay-ai` | f7e93dd | konfliktfrei | 7 Commits hinter main | **Blocker** (INT-2-02) |
+| `agent/story-audio` | 87a6831 | konfliktfrei | 3 Commits hinter main | Struktur korrekt; Tests ohne CI (INT-2-03) |
+| `agent/world-environment` | = main | – | – | noch keine eigene Arbeit |
+
+### Erfolgreiche Tests (Kandidat)
+
+| Suite | Ergebnis |
+|---|---|
+| `Tools/ci/run_harnesses.py` (4 Projekte: Gameplay/AI, QA, Core/Contracts, Rendering) | 4/4 grün – QA 69 (+1 übersprungen), Core/Contracts 87, Rendering 58, Gameplay/AI grün |
+| QA-Behelfslauf Story/Audio-Domain-Tests (nicht in CI) | 96/96 grün |
+| QA-Akzeptanztests Benchmark (Rendering) | 11/11 grün |
+| QA-Konsistenz Python-Schwellwerte ↔ C#-Kriterien ↔ `FrameBudget`-Contract | 8/8 grün |
+| QA-Werkzeuge (Python) | 55/55 grün |
+| `unity_meta.py check`, `check_repo.py asmdefs` (QA-Branch) | 0 Fehler |
+| QA-Runtime-Code: Stub-Kompilierung (C#-Ebene) gegen Core + Contracts | übersetzt; **echte Unity-API ungeprüft** |
+| GitHub `qa-static` @ 88a6baa | grün |
+
+### Fehlgeschlagene Prüfungen
+
+| Prüfung | Befund |
+|---|---|
+| `qa_integration_check.py` auf Kandidat | 130 Fehler: 128× fehlende `.meta` (Rendering 58, Gameplay 48, AI 22), 1× doppelter Assembly-Name `HollowBelow.Rendering`, 1× fehlende `Assets/HollowBelow.meta`; Warnungen: 3 AI-Testdateien ohne asmdef, paralleler Einstellungsdienst Rendering |
+| `check_repo.py ownership` (QA-Branch) | 1 Verstoß: `Assets/_Project/QA.meta` → Issue #56 an Lead |
+
+### Nicht ausgeführt
+
+| Was | Grund |
+|---|---|
+| Unity-Kompilierung, EditMode-/PlayMode-Tests, Player-Builds | keine Unity-Lizenz-Secrets in GitHub (Mensch-Aufgabe H-03 / #10); kein Editor in Cloud-Sessions. `unity-ci` @ 88a6baa: Preflight grün, `tests`/`build` **übersprungen** (seit diesem Zyklus zusätzlich Warnung „Unity CI not executed“) |
+| Benchmarks BM-01…06, Langzeit 10/20/30 min | keine Szenen/Zonen, kein `IPerformanceMonitor` (R-04), kein Build, keine Hardware |
+
+### Integrationsprobleme (Issues an die Owner)
+
+| ID | Grad | Owner | Befund | Issue |
+|---|---|---|---|---|
+| INT-2-01 | Blocker | rendering | zweite Wurzel `Assets/HollowBelow/`; doppelter Assembly-Name `HollowBelow.Rendering` → Unity-Compile-Fehler nach Merge; 58 `.meta` fehlen; Persistenz über PlayerPrefs statt `ISettingsService`; keine `IQualityService`/`IPerformanceMonitor`-Implementierung; Benchmark: Signal „Ziel unerreichbar“ und Neo-Reduktion nach fehlgeschlagener Validierung fehlen | #51 (Lead), #57 (QA) |
+| INT-2-02 | Blocker | gameplay-ai | `Gameplay/Tests/Domain` und `AI/Tests/Domain` ohne Test-asmdef → Compile-Fehler in Assembly-CSharp; 70 `.meta` fehlen; Checkpoints parallel zu `ISaveService` | #53 (Lead), #58 (QA) |
+| INT-2-03 | Hoch | story-audio / lead | 96 Domain-Tests laufen in keiner CI (kein Harness-Projekt seit `efcca4c`) | #59 |
+| INT-2-04 | Hoch | qa (erledigt) | QA-Domain-Tests liefen nach `efcca4c` ebenfalls nirgends mehr → in `Tools/DotNetHarness/QA.Tests` aufgenommen | – |
+| INT-2-05 | Mittel | lead / world | PERFORMANCE_REQUIREMENTS §10.1 deckt Auftrag E (Story-Sequenz) und A (nur Taschenlampe) nicht ab; Kamerapfad-Spawn-Points für Benchmarks fehlen | #60 |
+| INT-2-06 | Mittel | lead | Ownership-Check lehnt `Assets/_Project/QA.meta` ab | #56 |
+| INT-1-01…03 | Blocker | rendering | aus Zyklus 1, weiterhin offen (jetzt Teil von #51/#57) | – |
+| INT-1-05 | – | – | Workflow-Doppelung geklärt: Lead hat seine `unity-ci.yml` entfernt; QA besitzt `unity-ci.yml`, `qa-*.yml` | erledigt |
+
+### Status je System (nach `docs/qa/INTEGRATION_PROCESS.md` §3)
+
+| System | Zustand |
+|---|---|
+| Core (EventBus, Services, Save, Settings, GameState, Tick) | getestet (Harness) – Lead-Tests; QA-Fehlerfalltests (beschädigter Speicherstand, Levelwechsel während Event) **noch nicht geschrieben** |
+| Contracts 0.1.0 + Fakes | getestet (Harness) |
+| Player Controller, Interaktion, Inventar | implementiert auf `agent/gameplay-ai`, nicht auf Foundation angeglichen, Contracts noch nicht implementiert – ungeprüft in Unity |
+| Gegner-KI | wie oben |
+| Story-Events, Audio-Trigger | Domain implementiert, Tests grün (nur QA-Behelfslauf), nicht auf main |
+| Welt/Level, Scene Loading, Zonen | fehlt |
+| Grafikprofile, adaptive Qualität, Benchmark-Empfehlung | getestet (Harness), Struktur-Blocker, Contracts nicht implementiert |
+| QA-Benchmark (Q-03) | Domain getestet (Harness); Runner ungeprüft in Unity; abhängig von R-04 |
+| QA-Langzeittest | Domain getestet; Runner ungeprüft in Unity; abhängig von Zonen |
+
+### Build- und Plattformstatus
+
+Unverändert: **kein Build, keine Plattform getestet.** `unity-ci` ist bereit, wartet auf Lizenz-Secrets.
+
+### Nächste QA-Schritte
+
+1. Nachtest von #51/#53/#57/#58 nach Korrektur-Pushes.
+2. Fehlerfalltests gegen Core (Save: beschädigter Stand/Backup/Abbruch beim Schreiben; EventBus: Handler-Exception, Abmelden während Publish) im QA-Harness.
+3. Fehlerfalltests gegen Gameplay/AI/Story, sobald die Contracts implementiert sind.
+4. Q-01: Beispiel-PlayMode-Test mit Boot/Shutdown und Fake-Austausch; Q-04: macOS-Build-Profile (IL2CPP/Development/Release, Versionsstempel).
+
+---
+
 ## Integrationszyklus 1 – 2026-12-15 13:30 UTC
 
 ### Gesamtbewertung

@@ -63,6 +63,9 @@ jobs:
           if { [ -n "$UNITY_LICENSE" ] || [ -n "$UNITY_SERIAL" ]; } && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then licensed=true; fi
           project=false
           [ -f ProjectSettings/ProjectVersion.txt ] && project=true
+          if [ "$licensed" != true ] || [ "$project" != true ]; then
+            echo "::warning title=Unity CI not executed::Unity compile, tests and builds were NOT run (licence secrets configured: $licensed, Unity project present: $project). A green run of this workflow says nothing about the Unity project."
+          fi
           echo "licensed=$licensed" >> "$GITHUB_OUTPUT"
           echo "project=$project" >> "$GITHUB_OUTPUT"
           {

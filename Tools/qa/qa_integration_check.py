@@ -122,7 +122,8 @@ def rel(root: Path, p: Path) -> str:
 
 def walk_files(base: Path) -> Iterable[Path]:
     for dirpath, dirnames, filenames in os.walk(base):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        # Unity ignores hidden folders and folders ending in "~" (e.g. DotNetHarness~): skip them as well.
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not is_unity_hidden(d))
         for name in sorted(filenames):
             yield Path(dirpath) / name
 
