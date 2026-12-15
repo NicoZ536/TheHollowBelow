@@ -5,7 +5,7 @@
 > Ziel: eine Atmosphäre, in der der Spieler selbst in einem scheinbar leeren Raum Angst bekommt. Klang ist Gameplay (Säule 4).
 
 **Stand der Umsetzung (ehrlich):** Domain-Logik implementiert und im .NET-Harness getestet. Runtime-Schicht (Unity) siehe §13 –
-nicht im Unity-Editor kompiliert (keine Unity-CI-Secrets, H-03). **Es existieren noch keine Audiodateien**: Alle 181 Cues im Manifest
+nicht im Unity-Editor kompiliert (keine Unity-CI-Secrets, H-03). **Es existieren noch keine Audiodateien**: Alle 335 Cues im Manifest
 haben Status `missing`; Beschaffung über §12 und ein `human-required`-Issue. Ohne Clips spielt das System nichts ab, zeigt aber
 Geräusch-Untertitel und sendet Gameplay-Geräusche weiter.
 
@@ -255,6 +255,28 @@ Eingänge: `TensionPhaseChanged` (einziger Taktgeber, gameplay-ai, ADR-029 – `
 nur ab und glättet), `ThreatLevelChanged` (Searching/Hunting), `NearestEnemyChanged` (Ducking < 8 m), Skript (`MusicStateRequested`);
 Verfolgung = `Hunting`.
 
+### 6.1 Leitmotive (Kompositions-Briefing)
+
+| Motiv | Material | Einsatz | Varianten |
+|---|---|---|---|
+| **Doors of Fortune** (Quizshow-Jingle) | Vier Töne C5 – E5 – G5 – A5, der letzte gehalten. Fröhlich, Dur, Glockenspiel und Bläser, 1990er-TV-Mix (`mus.diegetic.doors_of_fortune_jingle`). | Ursprung der falschen Erinnerung (CH05, Brandwohnung). | **Verzerrt** (`mus.stinger.motif_doors`, `mus.motif.doors_jingle_slowed`): halbes Tempo, eine Oktave tiefer, letzter Ton einen Viertelton zu tief und nie aufgelöst; in Unease/Investigation als einzelne Klaviertöne versteckt. **Aufgelöst** nur im Ende ROOM TONE: einmal unverstimmt, danach nur Room Tone. |
+| **40-Hz-Hum** | Sinus 40 Hz + Obertöne 80/120 Hz, langsame Schwebung (0,2–1,5 Hz). Tonhöhe folgt `HumVoicing` (Array-Intensität, Kopplung). | Der Choir; liegt unter allen Musikzuständen als Grundton (Musik ist um 40 Hz herum gestimmt, E♭-Moll-Färbung vermeiden). | Ende CHOIR: Hum wird ein Akkord (`mus.ending.choir`). Ende SILENCE: kollabiert in Stille. |
+| **Quinten** (Teo) | Reine Quinten, leicht verstimmt (Schwebung 1–3 Hz), Klavier, gesummt, Stimmgabel 442 Hz. | Teo/Listener, Kapellen-Erinnerung (CH05), `seq.ch05_chapel_teo`. | Schwebung wird langsamer, je näher Teo der Wahrheit kommt; im Ende ROOM TONE schwebungsfrei. |
+| **Room Tone** | Kein Motiv, sondern Abwesenheit: Raumrauschen ohne Hum. | Ende ROOM TONE, Quiet Rooms. | – |
+
+Stems je Zustand (A = Basis, B = Intensität, `mus.<state>.stem_a|b`, 60–90 BPM, 4/4, Länge ein Vielfaches von 8 Takten, Loop-Punkte auf Taktgrenzen):
+
+| Zustand | Stem A | Stem B (folgt Spannung) |
+|---|---|---|
+| Exploration | Klavier-Flageoletts, Bandrauschen, sehr leise | gestrichene Becken |
+| Unease | Tiefe Streicher-Cluster um den Hum | verstimmte Quinten (Klavier) |
+| Suspense | Pulsierender Sub unter 40 Hz, gedämpfte Pauke | Bogen-Geräusche, Atem-Samples |
+| Investigation | Verzerrtes Doors-Motiv, einzelne Töne | Tonband-Artefakte |
+| Threat | Metall-Perkussion, gestopfte Blechbläser | Hunter-Funk-Rhythmus (bei Hunter) |
+| Chase | Treibende Taiko/Industrial-Loops | Schreiende Streicher |
+| Climax | Chor (11 Stimmen) aus dem Hum gewachsen | Doors-Motiv als Choral |
+| Aftermath | Ausatmen: tiefe Streicher, Klavier-Nachhall | – |
+
 ## 7. Adaptive Soundscapes
 
 `AmbienceDirector` lädt bei `ZoneStateChanged(Active)` die `ZoneAmbienceDefinition` der Zone (Bett, Room Tone, Hum-Präsenz,
@@ -343,7 +365,7 @@ sich nicht zu trauen).
 ## 12. Asset-Pipeline und Beschaffung (S-08)
 
 ### 12.1 Asset-Liste
-Vollständig und maschinenlesbar im Manifest `Assets/_Project/Audio/Content/audio_cues.tsv` (189 Cues; zusätzlich je Dialogzeile ein
+Vollständig und maschinenlesbar im Manifest `Assets/_Project/Audio/Content/audio_cues.tsv` (335 Cues; zusätzlich je Dialogzeile ein
 `vo.*`-Cue, generiert aus den Skripten). Übersicht:
 
 | Cue-Gruppe | Cues | Dateien (Varianten) | Status |
