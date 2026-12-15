@@ -335,6 +335,15 @@ namespace HollowBelow.Story.Domain
             }
             string trigger = seq.Trigger;
             if (trigger != null && !StableIds.IsValid(trigger)) Error(script, seq.SourceLine, $"Sequence '{seq.Id}': @trigger must be a Stable ID.");
+            string interact = seq.Get("on_interact");
+            if (interact != null && !StableIds.IsValid(interact)) Error(script, seq.SourceLine, $"Sequence '{seq.Id}': @on_interact must be a Stable ID.");
+            string puzzle = seq.Get("on_puzzle");
+            if (puzzle != null && !IsId(puzzle, "puzzle")) Error(script, seq.SourceLine, $"Sequence '{seq.Id}': @on_puzzle must be a puzzle.* id.");
+            string flag = seq.Get("on_flag");
+            if (flag != null && !IsId(flag, "flag")) Error(script, seq.SourceLine, $"Sequence '{seq.Id}': @on_flag must be a flag.* id.");
+            string requires = seq.Get("requires");
+            if (requires != null && !StoryState.TryParseCondition(requires, out _, out _, out _))
+                Error(script, seq.SourceLine, $"Sequence '{seq.Id}': @requires '{requires}' is not a condition (e.g. counter.orlik_tapes>=3).");
         }
 
         private static CompareOperator ParseCompare(string op)

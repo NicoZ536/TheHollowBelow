@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using HollowBelow.Contracts.Coupling;
 using HollowBelow.Contracts.Ids;
+using HollowBelow.Contracts.Interaction;
 using HollowBelow.Contracts.Puzzles;
 using HollowBelow.Contracts.Story;
 using HollowBelow.Core.Events;
+using HollowBelow.Core.Ids;
 using HollowBelow.Core.Logging;
 using HollowBelow.Core.Services;
 using HollowBelow.Story.Domain;
@@ -18,6 +20,10 @@ namespace HollowBelow.Story
     /// <item><see cref="StoryTriggerActivated"/> starts every sequence whose <c>@trigger</c> equals the trigger id,
     /// <see cref="PuzzleSolved"/> every sequence whose <c>@on_puzzle</c> equals the puzzle id – once per save game
     /// (played flag "flag.played.&lt;name&gt;") unless the sequence has <c>@repeat true</c>.</item>
+    /// <item>A successful <see cref="InteractionPerformed"/> starts every sequence whose <c>@on_interact</c> equals the
+    /// interactable id; <see cref="StoryFlagChanged"/> to true every sequence whose <c>@on_flag</c> equals the flag.</item>
+    /// <item><c>@requires &lt;condition&gt;</c> (e.g. "counter.orlik_tapes&gt;=3") gates these automatic starts and
+    /// <see cref="PlayOnce"/>; direct <see cref="Play"/> calls are not gated.</item>
     /// <item><see cref="Play"/>, <see cref="PlayOnce"/>, <see cref="PlayFromPool"/> (barks, <c>@pool</c>) for other components.</item>
     /// <item>Documents and recordings opened by gameplay-ai (<see cref="ContentViewRequested"/>): reader view or log sequence;
     /// first-time effects once per save via flag.read.* / flag.heard.* (the journal itself belongs to gameplay-ai, §5.6).</item>
@@ -34,6 +40,7 @@ namespace HollowBelow.Story
         private readonly Dictionary<string, List<DialogueSequence>> _byPuzzle = new Dictionary<string, List<DialogueSequence>>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<DialogueSequence>> _byPool = new Dictionary<string, List<DialogueSequence>>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<DialogueSequence>> _byFlag = new Dictionary<string, List<DialogueSequence>>(StringComparer.Ordinal);
+        private readonly Dictionary<string, List<DialogueSequence>> _byInteract = new Dictionary<string, List<DialogueSequence>>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _lastFromPool = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _chapterBySequence = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>(8);
@@ -69,6 +76,13 @@ namespace HollowBelow.Story
             _subscriptions.Add(_eventBus.Subscribe<ChapterChanged>(OnChapterChanged));
             _subscriptions.Add(_eventBus.Subscribe<CreatureBarkRequested>(OnCreatureBark));
             _subscriptions.Add(_eventBus.Subscribe<ContentViewRequested>(OnContentViewRequested));
+            _subscriptions.Add(_eventBus.Subscribe<InteractionPerformed>(OnInteractionPerformed));
+        }
+
+        // @on_interact: only successful interactions start story (a blocked door does not play its "opened" line).
+        private void OnInteractionPerformed(InteractionPerformed evt)
+        {
+            if (evt.Result == InteractionResult.Success && evt.InteractableId.Length > 0) StartAll(_byInteract, evt.InteractableId);
         }
 
         // @on_flag: start sequences when a flag becomes true (e.g. reconstruction complete).
@@ -126,6 +140,11 @@ namespace HollowBelow.Story
             }
 
             if (_player != null && _player.IsActiveOrQueued(sequenceId))
+            {
+                return false;
+            }
+
+            if (!RequirementsMet(sequence))
             {
                 return false;
             }
@@ -266,6 +285,37 @@ namespace HollowBelow.Story
             return null;
         }
 
+        /// <summary>
+        /// Evaluates <c>@requires</c> against the story state. Invalid conditions are reported and block the start (fail closed:
+        /// a broken gate must not leak a late-game line early); the content validator rejects them at build time.
+        /// </summary>
+        public bool RequirementsMet(DialogueSequence sequence)
+        {
+            string condition = sequence?.Get("requires");
+            if (string.IsNullOrWhiteSpace(condition))
+            {
+                return true;
+            }
+
+            if (_state == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                return _state.State.Evaluate(condition);
+            }
+            catch (FormatException exception)
+            {
+                Log.Error(StoryLog.Channel, sequence.SourceName + ":" + sequence.SourceLine + ": @requires: " + exception.Message);
+                return false;
+            }
+        }
+
+        /// <summary>Sequences started by a successful interaction (read-only).</summary>
+        public IReadOnlyList<DialogueSequence> GetSequencesForInteractable(string interactableId) => Lookup(_byInteract, interactableId);
+
         private static bool IsRepeatable(DialogueSequence sequence) =>
             string.Equals(sequence.Get("repeat"), "true", StringComparison.Ordinal);
 
@@ -285,6 +335,7 @@ namespace HollowBelow.Story
             _byPuzzle.Clear();
             _byPool.Clear();
             _byFlag.Clear();
+            _byInteract.Clear();
             _chapterBySequence.Clear();
             if (_content == null)
             {
@@ -318,6 +369,7 @@ namespace HollowBelow.Story
                     AddMapped(_byPuzzle, sequence, "on_puzzle", "puzzle");
                     AddMapped(_byPool, sequence, "pool", null);
                     AddMapped(_byFlag, sequence, "on_flag", "flag");
+                    AddMapped(_byInteract, sequence, "on_interact", string.Empty);
                 }
             }
         }
@@ -330,11 +382,16 @@ namespace HollowBelow.Story
                 return;
             }
 
-            bool valid = requiredCategory == null ? HollowScriptParser.IsKey(key) : HollowScriptParser.IsId(key, requiredCategory);
+            // requiredCategory: null = snake_case name, "" = any stable id (interactables belong to gameplay-ai/world), else category.
+            bool valid = requiredCategory == null ? HollowScriptParser.IsKey(key)
+                : requiredCategory.Length == 0 ? StableIds.IsValid(key)
+                : HollowScriptParser.IsId(key, requiredCategory);
             if (!valid)
             {
                 Log.Error(StoryLog.Channel, sequence.SourceName + ":" + sequence.SourceLine + ": @" + metadataKey + " '" + key + "' is invalid" +
-                    (requiredCategory == null ? " (snake_case name expected)." : " (" + requiredCategory + ".* id expected)."));
+                    (requiredCategory == null ? " (snake_case name expected)."
+                        : requiredCategory.Length == 0 ? " (stable id expected)."
+                        : " (" + requiredCategory + ".* id expected)."));
                 return;
             }
 

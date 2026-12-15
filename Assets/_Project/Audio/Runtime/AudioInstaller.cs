@@ -1,6 +1,7 @@
 using HollowBelow.Audio;
 using HollowBelow.Contracts.Audio;
 using HollowBelow.Core.Services;
+using HollowBelow.Story;
 
 [assembly: ServiceInstaller(typeof(AudioInstaller), ServiceInstallOrder.Audio)]
 
@@ -23,6 +24,7 @@ namespace HollowBelow.Audio
             registry.Register(new AudioAnalysisPresenter(registry, context.EventBus, cues));
             registry.Register(new FieldRecorderController(registry, context.EventBus, cues));
             registry.Register(new RadioController(registry, context.EventBus, cues));
+            registry.Register<IPaAnchorProvider>(new PaAnchorProvider());
         }
     }
 }

@@ -97,6 +97,10 @@ IF counter.trust >= 1 GOTO seq.test_who
         [TestCase("=== seq.a\n@context x\n@channel world\nA line_001: wrong id", "must be sub.")]
         [TestCase("=== seq.a\n@context x\n@channel world\nde: orphan", "must directly follow")]
         [TestCase("=== seq.a\n@context x\n@channel world\nEND", "END without CHOICE")]
+        [TestCase("=== seq.a\n@context x\n@channel world\n@requires tapes>3", "@requires")]
+        [TestCase("=== seq.a\n@context x\n@channel world\n@on_interact Door 1", "@on_interact")]
+        [TestCase("=== seq.a\n@context x\n@channel world\n@on_puzzle flag.x", "@on_puzzle")]
+        [TestCase("=== seq.a\n@context x\n@channel world\n@on_flag counter.x", "@on_flag")]
         public void ReportsErrorsWithLineNumbers(string text, string expected)
         {
             var script = HollowScriptParser.Parse(text, "bad.hollow");
@@ -104,6 +108,19 @@ IF counter.trust >= 1 GOTO seq.test_who
             Assert.That(errors, Is.Not.Empty);
             Assert.That(errors.Any(e => e.Message.Contains(expected)), Is.True, string.Join("\n", errors));
             Assert.That(errors.All(e => e.Line >= 1 && e.Source == "bad.hollow"));
+        }
+
+        [Test]
+        public void AcceptsStartConditionsAndInteractTriggers()
+        {
+            var script = HollowScriptParser.Parse(
+                "=== seq.a\n@context x\n@channel world\n@on_interact interact.z4_reel_shelf\n@requires counter.orlik_tapes>=3\nWAIT 0.5",
+                "ok.hollow");
+            Assert.That(script.Diagnostics.Where(d => d.IsError), Is.Empty, string.Join("\n", script.Diagnostics));
+            var state = new StoryState();
+            Assert.That(state.Evaluate(script.Sequences[0].Get("requires")), Is.False);
+            state.ApplyEffect("counter.orlik_tapes+=3");
+            Assert.That(state.Evaluate(script.Sequences[0].Get("requires")), Is.True);
         }
 
         [Test]

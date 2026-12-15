@@ -90,7 +90,7 @@ alle präsentierbaren Aktionen im Player:
 
 | Aktion | Laufzeitverhalten |
 |---|---|
-| Zeile | Text = `ILocalizationService.Get(sub.*)` (aktuelle Sprache), Sprechername über `speakers.tsv` inkl. `reveal_flag`. VO-Cue `vo.` + ID ohne `sub.`; existiert er (`HasCue`), wird er gespielt, sonst läuft die Zeile mit `SubtitleFormatter.EstimateDuration` (nie stumm übersprungen). Kanäle `inner, radio, pa, log, memory, echo` → 2D; `world, creature` → am Anker der Anfrage, sonst an der Augenposition des Spielers, sonst 2D. (`pa` am `PaSpeakerMarker` ist Sache von Audio; Story spielt `pa` 2D.) Zeilenende = Untertitelzeit abgelaufen **und** VO beendet; Sicherheitsnetz: hängt VO > 3 × Schätzung + 10 s, endet die Zeile mit Warnung. |
+| Zeile | Text = `ILocalizationService.Get(sub.*)` (aktuelle Sprache), Sprechername über `speakers.tsv` inkl. `reveal_flag`. VO-Cue `vo.` + ID ohne `sub.`; existiert er (`HasCue`), wird er gespielt, sonst läuft die Zeile mit `SubtitleFormatter.EstimateDuration` (nie stumm übersprungen). Kanäle `inner, radio, pa, log, memory, echo` → 2D; `world, creature` → am Anker der Anfrage, sonst an der Augenposition des Spielers, sonst 2D. `pa` → am nächsten **eingeschalteten** `PaSpeakerMarker` im Umkreis von 40 m (Port `IPaAnchorProvider` in Story, implementiert von Audio `PaAnchorProvider`), sonst 2D. Zeilenende = Untertitelzeit abgelaufen **und** VO beendet; Sicherheitsnetz: hängt VO > 3 × Schätzung + 10 s, endet die Zeile mit Warnung. |
 | `WAIT s` | skalierte Zeit (Pause friert ein). |
 | `SFX cue` | `IAudioCueService.Play`: am Anker, sonst Spieler-Augenposition, sonst 2D (UI-Request). |
 | `MUSIC`, `EVENT` | `StoryScriptEventRaised(kind, argument, sequenceId)` auf dem EventBus (Audio abonniert). |
@@ -100,6 +100,7 @@ alle präsentierbaren Aktionen im Player:
 | `DISTORT art i s` | `PerceptionDistortionRequested` (`tunnel_vision→TunnelVision`, `resonance_shift→ResonanceShift`, `concussion→Concussion`, `flashback→Flashback`, `reality_glitch→RealityGlitch`). |
 | `CHOICE` | `ChoiceRequested` (Token, IDs, lokalisierte Texte, Timeout, Default-Index). Antwort über `SequencePlayer.Choose(token, index)`; Timeout zählt der Player (skalierte Zeit) und ruft `ChooseDefault`; danach `ChoiceClosed`. |
 | `@lock_input true` | Beim Betreten `IPlayerInputLock.Acquire("story.sequence")`, Freigabe am Sequenzende/Abbruch (optional, nur wenn der Dienst existiert). |
+| Überspringen | `SequencePlayer.SkipLine()` beendet die aktuelle Zeile (VO-Fade 0,15 s, Untertitel weg) frühestens 0,3 s nach Zeilenbeginn. `WAIT`, `SFX` und `CHOICE` werden nicht übersprungen (Timing-Beats und Entscheidungen bleiben). Während einer Sequenz mit Input-Sperre fokussiert das Overlay einen unsichtbaren Empfänger: Submit/Enter/Leertaste überspringt, Hinweis `ui.story.skip`. |
 
 **Prioritätsregeln** (`@priority`, Standard `normal`):
 
@@ -125,12 +126,28 @@ Fehlerhafte Inhalte (unbekannte Sprungziele, Endlosschleifen) brechen nur die be
 | `@repeat true` | – | ignoriert das Played-Flag (z. B. `seq.ch03_airlock_retry`). |
 | `@pool name` | `StoryDirector.PlayFromPool(name, anchor)` | zufällige Sequenz des Pools, nie zweimal hintereinander dieselbe; keine Played-Flags. |
 | `@on_flag flag.x` | `StoryFlagChanged(flag.x, true)` | wie `@trigger` (z. B. `seq.ch04_reconstruction_complete`). |
+| `@on_interact <stable id>` | `InteractionPerformed(id, kind, Success)` (gameplay-ai/world) | wie `@trigger`; nur erfolgreiche Interaktionen (eine verschlossene Tür spielt nicht ihren „geöffnet“-Text). |
+| `@requires <bedingung>` | – | Startbedingung für alle automatischen Starts und `PlayOnce`, z. B. `counter.orlik_tapes>=3`, `flag.has_radio==true`. Ungültige Bedingungen lehnt der Parser ab; zur Laufzeit gilt „fail closed“ (Sequenz startet nicht, Fehler-Log). Direkte `Play`-Aufrufe sind nicht gesperrt. |
 | `@chapter CHnn` (Datei) | Start einer Sequenz | Kapitelwechsel vorwärts, siehe §3; bei `ChapterChanged` setzt der `StoryDirector` den Kopplungs-Floor über `ICouplingState.SetStoryFloor` (`ChapterCouplingFloors`, ADR-021). |
 | `@pool` per Kreatur | `CreatureBarkRequested(pool, follow)` (Audio-`CreatureAudioDirector`) | spielt eine Bark-Zeile des Pools an der Kreatur. |
 
 Die Zuordnung wird beim Boot aus allen Skripten aufgebaut (Dateireihenfolge, Sequenzreihenfolge). Ungültige IDs
 (`@trigger` ohne `trigger.`-Präfix usw.) werden geloggt und ignoriert. Weitere API für eigene Komponenten:
-`StoryDirector.Play(seqId, anchor)`, `PlayOnce(seqId, anchor)`, `HasPlayed(seqId)`, `GetSequencesForTrigger/Puzzle`, `GetPool`.
+`StoryDirector.Play(seqId, anchor)`, `PlayOnce(seqId, anchor)`, `HasPlayed(seqId)`, `RequirementsMet(sequence)`,
+`GetSequencesForTrigger/Puzzle/Interactable`, `GetPool`.
+
+### 6.1 Stabile Einstiegspunkte für QA/Benchmarks (Issue #84)
+
+Diese Namen sind **stabil** (Änderung nur mit Eintrag in `docs/INTEGRATION_LOG.md` und Hinweis an qa-integration):
+
+- Played-Flag einer Sequenz: `flag.played.<id ohne "seq.">` (`StoryStateService.PlayedFlagPrefix`). Zurücksetzen über
+  `IStoryState.SetFlag(..., false)` erlaubt eine Wiederholung derselben Sequenz.
+- BM-07 (CH03, Watcher-Einführung): Trigger `trigger.l2_observation_watcher` → `seq.ch03_watcher_intro`
+  (`@priority critical`, nicht unterbrechbar, keine `@requires`). Dauer ohne VO nach `SubtitleFormatter.EstimateDuration`
+  rund **39 s** (10 Zeilen, 14 s `WAIT`); mit VO länger. Für 10 s Warm-up + 60 s Messung reicht eine Sequenz **nicht**:
+  Der Runner darf Flag-Reset + Trigger periodisch (z. B. jede Sekunde) wiederholen: Solange die Sequenz läuft, wird der
+  Trigger ignoriert (`PlayOnce` lehnt laufende/wartende Sequenzen ab), danach startet sie sofort neu. Dafür braucht QA
+  keine Referenz auf `HollowBelow.Story` (`StorySequenceEnded` ist story-intern).
 
 ## 7. Lokalisierung (ADR-013)
 
@@ -250,8 +267,7 @@ Nicht verifiziert (kein Unity-Compile in dieser Umgebung):
 - Frame-Kosten auf dem MacBook Neo (Budget 0,3 ms).
 
 Offene Punkte:
-- `pa`-Zeilen laufen 2D; Ortung am `PaSpeakerMarker` braucht eine Schnittstelle zwischen Story und Audio.
-- Terminals (ADR-023, `TerminalModel`) und Feldrekorder/Funk (ADR-024) haben noch keine Laufzeitschicht.
-- Dokument-Archiv vs. Dokument-Journal von gameplay-ai (ARCHITECTURE §5.6) abstimmen.
+- `pa`-Ortung hängt davon ab, dass world `PaSpeakerMarker` mit `Powered` korrekt setzt; ohne Marker laufen PA-Zeilen 2D.
 - Unterbrochene Sequenzen werden nicht fortgesetzt; Barks während laufender Gespräche verfallen.
-- Kein Überspringen von Zeilen/Sequenzen (ARCHITECTURE §10.10 „überspringbar wo sinnvoll“) – noch nicht umgesetzt.
+- Überspringen gilt zeilenweise; ganze Sequenzen lassen sich nicht überspringen (Flags/Effekte müssten sonst simuliert
+  werden). Nicht verifiziert: Fokus des Skip-Empfängers mit dem Input-System-UI-Modul und Gamepad-Submit.

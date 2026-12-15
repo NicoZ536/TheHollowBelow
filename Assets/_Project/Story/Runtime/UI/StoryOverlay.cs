@@ -62,6 +62,10 @@ namespace HollowBelow.Story
         private VisualElement _container;
         private Label _captionLabel;
         private VisualElement _subtitleBox;
+        private VisualElement _skipCatcher;
+        private Label _skipHint;
+        private bool _skipActive;
+        private bool _skipHintVisible;
         private Label _speakerLabel;
         private Label _subtitleLabel;
         private VisualElement _choicePanel;
@@ -195,6 +199,8 @@ namespace HollowBelow.Story
             _choiceVisible = false;
             _hasSubtitle = false;
             _captionVisible = false;
+            _skipActive = false;
+            _skipHintVisible = false;
             if (_container != null)
             {
                 _container.RemoveFromHierarchy();
@@ -237,7 +243,52 @@ namespace HollowBelow.Story
             {
                 UpdateChoiceTimer();
             }
+
+            UpdateSkip();
         }
+
+        // Locked cutscene lines can be skipped with Submit (ui.story.skip). The catcher is focused only on state changes.
+        private void UpdateSkip()
+        {
+            bool active = _player != null && _player.IsLockingInput && !_choiceVisible && _documentId == null;
+            if (active != _skipActive)
+            {
+                _skipActive = active;
+                if (active)
+                {
+                    _skipCatcher.Focus();
+                }
+                else if (_skipCatcher.focusController != null && _skipCatcher.focusController.focusedElement == _skipCatcher)
+                {
+                    _skipCatcher.Blur();
+                }
+            }
+
+            bool hint = active && _player.CanSkipLine;
+            if (hint != _skipHintVisible)
+            {
+                _skipHintVisible = hint;
+                SetDisplay(_skipHint, hint);
+            }
+        }
+
+        private void OnSkipSubmit(NavigationSubmitEvent evt)
+        {
+            if (TrySkipLine())
+            {
+                evt.StopPropagation();
+            }
+        }
+
+        private void OnSkipKeyDown(KeyDownEvent evt)
+        {
+            if ((evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter || evt.keyCode == KeyCode.Space) && TrySkipLine())
+            {
+                evt.StopPropagation();
+            }
+        }
+
+        private bool TrySkipLine() => _skipActive && _player != null && _player.SkipLine();
 
         // ------------------------------------------------------------------ Subtitles & captions
 
@@ -697,6 +748,7 @@ namespace HollowBelow.Story
             _documentClose.text = _localization.Get("ui.story.document_close");
             _documentPrev.text = _localization.Get("ui.story.document_prev_page");
             _documentNext.text = _localization.Get("ui.story.document_next_page");
+            _skipHint.text = _localization.Get("ui.story.skip");
         }
 
         // ------------------------------------------------------------------ Tree
@@ -741,6 +793,20 @@ namespace HollowBelow.Story
 
             _subtitleLabel = CreateLabel("story-subtitle-text", DefaultTextColor);
             _subtitleBox.Add(_subtitleLabel);
+
+            _skipHint = CreateLabel("story-skip-hint", TimerColor);
+            _skipHint.style.fontSize = 16f;
+            _skipHint.style.marginTop = 4f;
+            SetDisplay(_skipHint, false);
+            bottom.Add(_skipHint);
+
+            // Invisible, focusable receiver for Submit while a locked sequence plays (no InputSystem reference in Story).
+            _skipCatcher = new VisualElement { name = "story-skip", focusable = true, pickingMode = PickingMode.Ignore };
+            _skipCatcher.style.width = 0f;
+            _skipCatcher.style.height = 0f;
+            _skipCatcher.RegisterCallback<NavigationSubmitEvent>(OnSkipSubmit);
+            _skipCatcher.RegisterCallback<KeyDownEvent>(OnSkipKeyDown);
+            _container.Add(_skipCatcher);
 
             BuildChoicePanel();
             BuildDocumentPanel();
