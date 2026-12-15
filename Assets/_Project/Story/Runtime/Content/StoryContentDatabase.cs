@@ -12,6 +12,7 @@ namespace HollowBelow.Story
     public sealed class StoryContentDatabase
     {
         private readonly Dictionary<string, NarrativeDocument> _documents = new Dictionary<string, NarrativeDocument>(StringComparer.Ordinal);
+        private readonly Dictionary<string, TerminalDefinition> _terminals = new Dictionary<string, TerminalDefinition>(StringComparer.Ordinal);
         private readonly List<ScriptDiagnostic> _diagnostics = new List<ScriptDiagnostic>();
         private Dictionary<string, SpeakerInfo> _speakers = new Dictionary<string, SpeakerInfo>(StringComparer.Ordinal);
 
@@ -28,6 +29,9 @@ namespace HollowBelow.Story
         public IReadOnlyDictionary<string, NarrativeDocument> Documents => _documents;
 
         public IReadOnlyDictionary<string, SpeakerInfo> Speakers => _speakers;
+
+        /// <summary>Terminal definitions by id (term.*).</summary>
+        public IReadOnlyDictionary<string, TerminalDefinition> Terminals => _terminals;
 
         /// <summary>Every diagnostic of every source (parser, cross-file validation, localization).</summary>
         public IReadOnlyList<ScriptDiagnostic> Diagnostics => _diagnostics;
@@ -47,7 +51,7 @@ namespace HollowBelow.Story
                 return CreateEmpty();
             }
 
-            return Build(set.Dialogue, set.Documents, set.Localization, set.Speakers);
+            return Build(set.Dialogue, set.Documents, set.Localization, set.Speakers, set.Terminals);
         }
 
         /// <summary>Parses and validates all given files. Never throws for content errors.</summary>
@@ -55,7 +59,8 @@ namespace HollowBelow.Story
             IReadOnlyList<StoryContentFile> dialogue,
             IReadOnlyList<StoryContentFile> documents,
             IReadOnlyList<StoryContentFile> localization,
-            StoryContentFile speakers)
+            StoryContentFile speakers,
+            IReadOnlyList<StoryContentFile> terminals = null)
         {
             var db = new StoryContentDatabase();
             var localDiagnostics = new List<ScriptDiagnostic>();
@@ -141,6 +146,35 @@ namespace HollowBelow.Story
                 }
             }
 
+            if (terminals != null)
+            {
+                for (int i = 0; i < terminals.Count; i++)
+                {
+                    StoryContentFile file = terminals[i];
+                    if (file == null)
+                    {
+                        continue;
+                    }
+
+                    db.FileCount++;
+                    try
+                    {
+                        TerminalDefinition terminal = TerminalDefinition.FromJson(file.Text);
+                        if (db._terminals.ContainsKey(terminal.Id))
+                        {
+                            localDiagnostics.Add(new ScriptDiagnostic { Source = file.Path, Line = 1, IsError = true, Message = "Duplicate terminal id '" + terminal.Id + "'." });
+                            continue;
+                        }
+
+                        db._terminals.Add(terminal.Id, terminal);
+                    }
+                    catch (Exception exception)
+                    {
+                        localDiagnostics.Add(new ScriptDiagnostic { Source = file.Path, Line = 1, IsError = true, Message = "Invalid terminal: " + exception.Message });
+                    }
+                }
+            }
+
             db.Localization.AddScripts(db.Library);
             foreach (KeyValuePair<string, NarrativeDocument> pair in db._documents)
             {
@@ -165,6 +199,12 @@ namespace HollowBelow.Story
         {
             sequence = null;
             return sequenceId != null && Library.TryGetSequence(sequenceId, out sequence);
+        }
+
+        public bool TryGetTerminal(string terminalId, out TerminalDefinition terminal)
+        {
+            terminal = null;
+            return terminalId != null && _terminals.TryGetValue(terminalId, out terminal);
         }
 
         public bool TryGetDocument(string documentId, out NarrativeDocument document)

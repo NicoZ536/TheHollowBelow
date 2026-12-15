@@ -1,0 +1,25 @@
+{
+    "name": "HollowBelow.Flow.Tests",
+    "rootNamespace": "HollowBelow.Flow.Tests",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Flow.Domain",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

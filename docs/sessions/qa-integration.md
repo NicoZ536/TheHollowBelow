@@ -47,7 +47,8 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | Q-04 | P1 | Build-Pipeline macOS | L-03 | offen |
 | Q-05 | P1 | Integrationstests M0 | Q-01, G-03, S-02, W-02, G-11, W-09 | offen |
 | Q-06 | P2 | Abnahme-Checklisten: M0, Accessibility, Performance | – | offen |
-| Q-07 | P1 | Integrationszyklus automatisieren | – | offen |
+| Q-07 | P1 | Integrationszyklus automatisieren | – | in Arbeit |
+| Q-08 | P0 | QA-Harness an den Rendering-Umzug anpassen | – | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

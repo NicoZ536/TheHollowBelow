@@ -5,7 +5,8 @@
         "HollowBelow.Core",
         "HollowBelow.Core.Engine",
         "HollowBelow.Contracts",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "HollowBelow.Gameplay.Domain"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -5,7 +5,7 @@
 > Ziel: eine Atmosphäre, in der der Spieler selbst in einem scheinbar leeren Raum Angst bekommt. Klang ist Gameplay (Säule 4).
 
 **Stand der Umsetzung (ehrlich):** Domain-Logik implementiert und im .NET-Harness getestet. Runtime-Schicht (Unity) siehe §13 –
-nicht im Unity-Editor kompiliert (keine Unity-CI-Secrets, H-03). **Es existieren noch keine Audiodateien**: Alle 181 Cues im Manifest
+nicht im Unity-Editor kompiliert (keine Unity-CI-Secrets, H-03). **Es existieren noch keine Audiodateien**: Alle 335 Cues im Manifest
 haben Status `missing`; Beschaffung über §12 und ein `human-required`-Issue. Ohne Clips spielt das System nichts ab, zeigt aber
 Geräusch-Untertitel und sendet Gameplay-Geräusche weiter.
 
@@ -142,6 +142,10 @@ Unity verwendet die Kurven über `AudioSource.SetCustomCurve(CustomRolloff)`; di
 - world-environment platziert Akustikzonen und publiziert `AudioZoneChanged("audiozone.*")`. Die Zuordnung ID → Reverb-Preset,
   Bett, Room Tone, Lebendigkeit, Safe Room steht in `Assets/_Project/Audio/Content/audio_zones.tsv` (Domain `AudioZoneTable`, getestet).
 - `AmbienceDirector` hält eine globale `AudioReverbZone` am Hörer und blendet beim Zonenwechsel in 1,5 s auf das neue Preset.
+  Die Tabelle wird aus `FacilityLayout.json` (ADR-030) abgeleitet: alle 8 Zonen (`zone.*`: Bett-ID von world, Room Tone von
+  story-audio) und alle 64 Akustikzonen (Preset nach Raumtyp, Raum-Layer aus world.md §6.4); ein Test gleicht das Layout ab.
+  **Doppelhall vermeiden:** Der Blockout-Generator von world setzt zusätzlich eine `AudioReverbZone` je Raum – Issue #116
+  (Generator soll das standardmäßig unterlassen; bis dahin klingt der Hall in generierten Szenen zu lang).
   `ReverbBlendModel` (Domain) bleibt für weiche Grenzen vorhanden, sobald world Eindringtiefen liefert.
 - Hum-Präsenz und Quiet Rooms kommen aus `IHumField` (world-environment); Kopplung aus `CouplingChanged` (gameplay-ai, ADR-021).
 
@@ -255,6 +259,28 @@ Eingänge: `TensionPhaseChanged` (einziger Taktgeber, gameplay-ai, ADR-029 – `
 nur ab und glättet), `ThreatLevelChanged` (Searching/Hunting), `NearestEnemyChanged` (Ducking < 8 m), Skript (`MusicStateRequested`);
 Verfolgung = `Hunting`.
 
+### 6.1 Leitmotive (Kompositions-Briefing)
+
+| Motiv | Material | Einsatz | Varianten |
+|---|---|---|---|
+| **Doors of Fortune** (Quizshow-Jingle) | Vier Töne C5 – E5 – G5 – A5, der letzte gehalten. Fröhlich, Dur, Glockenspiel und Bläser, 1990er-TV-Mix (`mus.diegetic.doors_of_fortune_jingle`). | Ursprung der falschen Erinnerung (CH05, Brandwohnung). | **Verzerrt** (`mus.stinger.motif_doors`, `mus.motif.doors_jingle_slowed`): halbes Tempo, eine Oktave tiefer, letzter Ton einen Viertelton zu tief und nie aufgelöst; in Unease/Investigation als einzelne Klaviertöne versteckt. **Aufgelöst** nur im Ende ROOM TONE: einmal unverstimmt, danach nur Room Tone. |
+| **40-Hz-Hum** | Sinus 40 Hz + Obertöne 80/120 Hz, langsame Schwebung (0,2–1,5 Hz). Tonhöhe folgt `HumVoicing` (Array-Intensität, Kopplung). | Der Choir; liegt unter allen Musikzuständen als Grundton (Musik ist um 40 Hz herum gestimmt, E♭-Moll-Färbung vermeiden). | Ende CHOIR: Hum wird ein Akkord (`mus.ending.choir`). Ende SILENCE: kollabiert in Stille. |
+| **Quinten** (Teo) | Reine Quinten, leicht verstimmt (Schwebung 1–3 Hz), Klavier, gesummt, Stimmgabel 442 Hz. | Teo/Listener, Kapellen-Erinnerung (CH05), `seq.ch05_chapel_teo`. | Schwebung wird langsamer, je näher Teo der Wahrheit kommt; im Ende ROOM TONE schwebungsfrei. |
+| **Room Tone** | Kein Motiv, sondern Abwesenheit: Raumrauschen ohne Hum. | Ende ROOM TONE, Quiet Rooms. | – |
+
+Stems je Zustand (A = Basis, B = Intensität, `mus.<state>.stem_a|b`, 60–90 BPM, 4/4, Länge ein Vielfaches von 8 Takten, Loop-Punkte auf Taktgrenzen):
+
+| Zustand | Stem A | Stem B (folgt Spannung) |
+|---|---|---|
+| Exploration | Klavier-Flageoletts, Bandrauschen, sehr leise | gestrichene Becken |
+| Unease | Tiefe Streicher-Cluster um den Hum | verstimmte Quinten (Klavier) |
+| Suspense | Pulsierender Sub unter 40 Hz, gedämpfte Pauke | Bogen-Geräusche, Atem-Samples |
+| Investigation | Verzerrtes Doors-Motiv, einzelne Töne | Tonband-Artefakte |
+| Threat | Metall-Perkussion, gestopfte Blechbläser | Hunter-Funk-Rhythmus (bei Hunter) |
+| Chase | Treibende Taiko/Industrial-Loops | Schreiende Streicher |
+| Climax | Chor (11 Stimmen) aus dem Hum gewachsen | Doors-Motiv als Choral |
+| Aftermath | Ausatmen: tiefe Streicher, Klavier-Nachhall | – |
+
 ## 7. Adaptive Soundscapes
 
 `AmbienceDirector` lädt bei `ZoneStateChanged(Active)` die `ZoneAmbienceDefinition` der Zone (Bett, Room Tone, Hum-Präsenz,
@@ -332,6 +358,26 @@ sich nicht zu trauen).
 - Geräusch-Untertitel: `SoundCaptionRaised` (Audio → Story-UI) mit Caption-Key, Richtung relativ zum Hörer (vorn/hinten/links/rechts/
   oben/unten) und Unsicherheits-Flag; nur bei `a11y.sound_captions` und nur für Cues mit Caption-Key.
 
+### 10.1 Geräte: Feldrekorder, Funkgerät, Tonbandanalyse (ADR-023/024)
+
+| Gerät | Eingang | Verhalten |
+|---|---|---|
+| Feldrekorder (`FieldRecorderController`) | `EquipmentUsed("item.field_recorder")`: Primary = Aufnahme Start/Stopp, Secondary = Wiedergabe, Toggle = Wellenform | Mikrofon hört jeden **realen** räumlichen Cue im Umkreis von 15 m (`IAudioTap` von `AudioCueService`), Phantome nie (Fairness, §9). Ringpuffer `RecorderBuffer` (Domain, max. 20 s). Wiedergabe ist ein echtes Geräusch am Gerät und publiziert `NoiseEvent(Distraction)` – eine Aufnahme kann eine Kreatur weglocken. UI: `RecorderStateChanged` → `EquipmentView`. |
+| Funkgerät (`RadioController`) | `EquipmentUsed("item.radio")`: Toggle = an/aus, Secondary = Kanal 1/2, Primary = Sprechtaste-Klick | Schaltet sich mit `flag.has_radio` ein. Story-Funkgespräche (`@channel radio`) laufen unabhängig vom Schalter (Story nie verpassen). Hunter in Reichweite (`NearestEnemyChanged`): Kanal 1 Störungs-Bursts, Kanal 2 seine Durchsagen (Bark-Pool `hunter_search`) – ein ehrlicher Positionshinweis. Modell `RadioModel` (Domain). UI: `RadioStateChanged`. |
+| Tonbandanalyse (`AudioAnalysisPresenter`) | `AudioAnalysisChanged` (gameplay-ai, Rätsellogik ADR-023) | Versteckte Aufnahme, Bandrauschen und Netzbrummen laufen gemeinsam und folgen Klarheit, Filterband, Geschwindigkeit, Richtung (`TapeAnalysisMix`, Domain, getestet). Stopp bei `PuzzleSolved` oder nach einigen Sekunden ohne Änderung. Sichtbar über `AudioAnalysisView` (Parameter, Klarheitsbalken, Transkript ab Schwelle). |
+
+### 10.2 Adas Geräusch-Etiketten (`SoundLabelPolicy`)
+
+Ada flüstert Etiketten („Metall. Links. Drei Meter. Kein Schritt.“) als Bark-Pools. Reale Geräusche bekommen korrekte
+Etiketten, bis die Kopplung Zweifel erzeugt (ab 0,5 zu 50 % unsicher, ab 0,75 zu 80 %); Phantome werden **nur** mit Zweifel
+kommentiert; unter realer Bedrohung schweigt sie (Hören der Kreatur geht vor). Kommentarwahrscheinlichkeit 35 %, Cooldown.
+
+### 10.3 PA-Durchsagen
+
+`@channel pa`-Zeilen spielen am nächsten eingeschalteten `PaSpeakerMarker` (≤ 40 m) über den Story-Port `IPaAnchorProvider`
+(Implementierung `PaAnchorProvider` in Audio); ohne Lautsprecher in Reichweite 2D. Stromlose Lautsprecher bleiben Quellen für
+Phantome/VOX (`HorrorDirectorService`).
+
 ## 11. Öffentliche Komponenten und Assets (für world-environment / gameplay-ai)
 | Komponente | Zweck | Wer platziert |
 |---|---|---|
@@ -343,7 +389,7 @@ sich nicht zu trauen).
 ## 12. Asset-Pipeline und Beschaffung (S-08)
 
 ### 12.1 Asset-Liste
-Vollständig und maschinenlesbar im Manifest `Assets/_Project/Audio/Content/audio_cues.tsv` (189 Cues; zusätzlich je Dialogzeile ein
+Vollständig und maschinenlesbar im Manifest `Assets/_Project/Audio/Content/audio_cues.tsv` (335 Cues; zusätzlich je Dialogzeile ein
 `vo.*`-Cue, generiert aus den Skripten). Übersicht:
 
 | Cue-Gruppe | Cues | Dateien (Varianten) | Status |

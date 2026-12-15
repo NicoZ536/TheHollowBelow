@@ -126,4 +126,46 @@ namespace HollowBelow.Contracts.World
         /// <summary>Room and zone containing a world position. False outside every room volume.</summary>
         bool TryGetRoomAt(Vector3 position, out string roomId, out string zoneId);
     }
+
+    /// <summary>Enemy placement authored in the facility layout (owner world-environment).</summary>
+    public readonly struct EnemySpawnMarker
+    {
+        public EnemySpawnMarker(string markerId, string archetypeId, string zoneId, Vector3 position, Quaternion rotation, string patrolRouteId)
+        {
+            MarkerId = markerId ?? string.Empty;
+            ArchetypeId = archetypeId ?? string.Empty;
+            ZoneId = zoneId ?? string.Empty;
+            Position = position;
+            Rotation = rotation;
+            PatrolRouteId = patrolRouteId ?? string.Empty;
+        }
+
+        /// <summary>"spawn.&lt;zone&gt;_&lt;archetype&gt;_&lt;n&gt;", e.g. "spawn.z2_listener_1" (scheme already used in FacilityLayout.json).</summary>
+        public string MarkerId { get; }
+
+        /// <summary><c>Contracts.Ids.EnemyIds</c> value.</summary>
+        public string ArchetypeId { get; }
+
+        public string ZoneId { get; }
+
+        public Vector3 Position { get; }
+
+        public Quaternion Rotation { get; }
+
+        /// <summary>Optional patrol route ("route.&lt;zone&gt;_&lt;name&gt;"), empty for stationary/hunting spawns.</summary>
+        public string PatrolRouteId { get; }
+    }
+
+    /// <summary>
+    /// Enemy spawn markers and patrol routes from FacilityLayout.json (world-environment). gameplay-ai spawns enemies
+    /// when a zone becomes active (ZoneStateChanged) and decides activation/budget (max. 4 active enemies).
+    /// Methods fill caller-provided lists (no allocation); they return the number of entries added.
+    /// </summary>
+    public interface IEnemySpawnMarkers
+    {
+        int GetMarkers(string zoneId, List<EnemySpawnMarker> results);
+
+        /// <summary>Appends the waypoints of a patrol route in walking order; 0 if unknown.</summary>
+        int GetPatrolRoute(string patrolRouteId, List<Vector3> results);
+    }
 }

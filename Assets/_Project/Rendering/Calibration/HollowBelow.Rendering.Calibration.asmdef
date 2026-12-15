@@ -1,0 +1,22 @@
+{
+    "name": "HollowBelow.Rendering.Calibration",
+    "rootNamespace": "HollowBelow.Rendering.Calibration",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Core.Engine",
+        "HollowBelow.Contracts",
+        "HollowBelow.Rendering",
+        "HollowBelow.Rendering.Domain",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -13,34 +13,48 @@ namespace HollowBelow.Story.Domain
         Dialogue
     }
 
+    /// <summary>One menu entry of a terminal. Labels and texts are bilingual.</summary>
     public sealed class TerminalNode
     {
         public TerminalNodeType Type;
-        public string Label = string.Empty;
+        public string LabelEn = string.Empty;
+        public string LabelDe = string.Empty;
+        /// <summary>Document node: doc.* id (bilingual document content).</summary>
         public string DocumentId;
-        public string Text;
-        public string EventName;
-        public bool Once;
+        /// <summary>Text node: short inline text.</summary>
+        public string TextEn;
+        public string TextDe;
+        /// <summary>Action node: story effect applied when executed, e.g. "flag.orlik_reconstructed=true".</summary>
+        public string Effect;
+        /// <summary>Action node: story condition that must hold (e.g. "counter.orlik_tapes>=7"), empty = none.</summary>
         public string Requires = string.Empty;
+        /// <summary>Action node: puzzle that must be solved (IPuzzleQuery, ADR-023), empty = none.</summary>
+        public string RequiresPuzzle = string.Empty;
+        /// <summary>Action/Dialogue node: sequence started after execution (optional for actions).</summary>
         public string SequenceId;
         public readonly List<TerminalNode> Children = new List<TerminalNode>();
+
+        public string Label(string language) => language == LocalizationTable.German && LabelDe.Length > 0 ? LabelDe : LabelEn;
+
+        public string Text(string language) => language == LocalizationTable.German && !string.IsNullOrEmpty(TextDe) ? TextDe : TextEn;
     }
 
     public sealed class TerminalLogin
     {
         public string User;
         public string Password;
+        /// <summary>Document that contains the clue (validated to exist).</summary>
         public string HintDocument;
     }
 
     /// <summary>
-    /// Interactive terminal definition (ADR-023: terminals belong to story-audio). Content nodes reference bilingual documents
-    /// (doc.*) and dialogue sequences (seq.*); actions set story flags or run sequences. Format: docs/systems/story.md "Terminals".
+    /// Interactive terminal definition (ADR-023: terminals belong to story-audio). Format: docs/systems/story.md "Terminals".
+    /// Content nodes reference bilingual documents and dialogue sequences; actions apply story effects (world reacts to the
+    /// resulting StoryFlagChanged) and may require a story condition or a solved puzzle.
     /// </summary>
     public sealed class TerminalDefinition
     {
         public string Id;
-        public string Chapter;
         public string Location;
         public string Header;
         public TerminalLogin Login;
@@ -53,10 +67,10 @@ namespace HollowBelow.Story.Domain
             var def = new TerminalDefinition
             {
                 Id = Require(obj, "id"),
-                Chapter = JsonRead.String(obj, "chapter", string.Empty),
                 Location = JsonRead.String(obj, "location", string.Empty),
                 Header = JsonRead.String(obj, "header", string.Empty)
             };
+            if (!HollowScriptParser.IsId(def.Id, "term")) throw new FormatException($"Terminal id '{def.Id}' must be term.<name>.");
             var login = JsonRead.Object(obj, "login");
             if (login != null)
             {
@@ -96,12 +110,16 @@ namespace HollowBelow.Story.Domain
         {
             var obj = raw as Dictionary<string, object> ?? throw new FormatException($"Terminal '{terminalId}': node must be an object.");
             string type = Require(obj, "type");
-            var node = new TerminalNode { Label = JsonRead.String(obj, "label", string.Empty) };
+            var node = new TerminalNode
+            {
+                LabelEn = Require(obj, "label_en"),
+                LabelDe = Require(obj, "label_de")
+            };
             switch (type)
             {
                 case "folder":
                     node.Type = TerminalNodeType.Folder;
-                    var children = JsonRead.List(obj, "children") ?? throw new FormatException($"Terminal '{terminalId}': folder '{node.Label}' needs 'children'.");
+                    var children = JsonRead.List(obj, "children") ?? throw new FormatException($"Terminal '{terminalId}': folder '{node.LabelEn}' needs 'children'.");
                     foreach (var child in children) node.Children.Add(ParseNode(child, terminalId));
                     break;
                 case "document":
@@ -110,13 +128,17 @@ namespace HollowBelow.Story.Domain
                     break;
                 case "text":
                     node.Type = TerminalNodeType.Text;
-                    node.Text = Require(obj, "text");
+                    node.TextEn = Require(obj, "text_en");
+                    node.TextDe = Require(obj, "text_de");
                     break;
                 case "action":
                     node.Type = TerminalNodeType.Action;
-                    node.EventName = Require(obj, "event");
-                    node.Once = JsonRead.Bool(obj, "once");
+                    node.Effect = Require(obj, "effect");
+                    if (!StoryState.TryParseEffect(node.Effect, out _, out _, out _)) throw new FormatException($"Terminal '{terminalId}': invalid effect '{node.Effect}'.");
                     node.Requires = JsonRead.String(obj, "requires", string.Empty);
+                    if (node.Requires.Length > 0 && !StoryState.TryParseCondition(node.Requires, out _, out _, out _)) throw new FormatException($"Terminal '{terminalId}': invalid condition '{node.Requires}'.");
+                    node.RequiresPuzzle = JsonRead.String(obj, "requires_puzzle", string.Empty);
+                    node.SequenceId = JsonRead.String(obj, "sequence");
                     break;
                 case "dialogue":
                     node.Type = TerminalNodeType.Dialogue;
@@ -141,9 +163,6 @@ namespace HollowBelow.Story.Domain
     {
         public static string String(Dictionary<string, object> obj, string key, string fallback = null) =>
             obj != null && obj.TryGetValue(key, out var v) && v is string s ? s : fallback;
-
-        public static bool Bool(Dictionary<string, object> obj, string key, bool fallback = false) =>
-            obj != null && obj.TryGetValue(key, out var v) && v is bool b ? b : fallback;
 
         public static List<object> List(Dictionary<string, object> obj, string key) =>
             obj != null && obj.TryGetValue(key, out var v) ? v as List<object> : null;

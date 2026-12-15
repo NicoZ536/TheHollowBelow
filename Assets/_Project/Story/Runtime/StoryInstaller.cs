@@ -12,7 +12,7 @@ namespace HollowBelow.Story
     /// (registration order = initialization order: content → state → localization → archive → player → director → overlay).
     /// Contracts: <see cref="IStoryState"/>, <see cref="ILocalizationService"/>. Story-internal concrete services:
     /// <see cref="StoryContentService"/>, <see cref="StoryStateService"/>, <see cref="LocalizationService"/>,
-    /// <see cref="DocumentArchive"/>, <see cref="SequencePlayer"/>, <see cref="StoryDirector"/>.
+    /// <see cref="SequencePlayer"/>, <see cref="StoryDirector"/>.
     /// </summary>
     public sealed class StoryInstaller : IServiceInstaller
     {
@@ -29,9 +29,9 @@ namespace HollowBelow.Story
             registry.Register<ILocalizationService>(localization);
             registry.Register(localization);
 
-            registry.Register(new DocumentArchive(registry));
             registry.Register(new SequencePlayer(registry, context.EventBus));
             registry.Register(new StoryDirector(registry, context.EventBus));
+            registry.Register(new TerminalController(registry, context.EventBus));
 
             // Last: the overlay resolves the services above when it is instantiated.
             registry.Register(new StoryOverlayHost(context.IsHeadless));

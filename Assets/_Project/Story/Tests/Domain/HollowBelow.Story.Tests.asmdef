@@ -3,6 +3,7 @@
     "rootNamespace": "HollowBelow.Story.Tests",
     "references": [
         "HollowBelow.Core",
+        "HollowBelow.Contracts",
         "HollowBelow.Story.Domain",
         "HollowBelow.Contracts.Testing",
         "UnityEngine.TestRunner",

@@ -10,6 +10,7 @@ namespace HollowBelow.Audio
         public readonly Transform Transform;
         public readonly AudioSource Source;
         public readonly AudioLowPassFilter LowPass;
+        public readonly AudioHighPassFilter HighPass;
         public readonly OcclusionRayHistory RayHistory = new OcclusionRayHistory();
         public readonly OcclusionSmoother Smoother = new OcclusionSmoother();
 
@@ -24,6 +25,8 @@ namespace HollowBelow.Audio
         public float FadeRemaining;
         public float FadeGain = 1f;
         public float ExternalVolume = 1f;
+        /// <summary>Upper bound for the low-pass set by special effects (tape analysis); 22 kHz = none.</summary>
+        public float MaxLowPassHz = 22000f;
 
         public PooledVoice(Transform parent, int index)
         {
@@ -37,6 +40,9 @@ namespace HollowBelow.Audio
             LowPass = GameObject.AddComponent<AudioLowPassFilter>();
             LowPass.cutoffFrequency = 22000f;
             LowPass.lowpassResonanceQ = 1f;
+            HighPass = GameObject.AddComponent<AudioHighPassFilter>();
+            HighPass.cutoffFrequency = 10f;
+            HighPass.highpassResonanceQ = 1f;
             GameObject.SetActive(false);
         }
 
@@ -53,6 +59,9 @@ namespace HollowBelow.Audio
             FadeDuration = 0f;
             FadeRemaining = 0f;
             FadeGain = 1f;
+            MaxLowPassHz = 22000f;
+            HighPass.cutoffFrequency = 10f;
+            Source.pitch = 1f;
             RayHistory.Reset();
             Smoother.Reset();
             GameObject.SetActive(false);

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Session harness of rendering-performance (AGENT_PROTOCOL §8, ADR-026): builds HollowBelow.Core + Rendering/Domain
+    exactly like Unity (netstandard-compatible C# 9, warnings as errors) and runs the NUnit tests in Rendering/Tests/Domain.
+    Unity ignores this folder (trailing "~"). Run: dotnet test "Assets/_Project/Rendering/DotNetHarness~/RenderingTests.csproj"
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>HollowBelow.Rendering.Tests</RootNamespace>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Core/Runtime/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Domain/**/*.cs" Link="Domain/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Tests/Domain/**/*.cs" Link="Tests/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+</Project>

@@ -41,7 +41,9 @@ Jede Zeile wird getrimmt; Leerzeilen werden ignoriert.
 Metadaten: `@context` (Pflicht, Autor-/Sprecherhinweis), `@channel` (Pflicht: `world, inner, radio, pa, log, memory, creature, echo`),
 `@priority` (`low, normal, high, critical`), `@interruptible` (`true/false`), `@lock_input` (`true` sperrt Spieler-Input über
 `IPlayerInputLock`), `@trigger` (Trigger-ID aus `LEVEL_NARRATIVE_BEATS.md`, `StoryTriggerActivated`), `@on_puzzle` (Rätsel-ID,
-startet bei `PuzzleSolved`), `@on_flag` (startet, wenn das Flag auf `true` wechselt), `@repeat true` (darf mehrfach laufen; Standard: einmal pro Spielstand), `@pool <name>` (Bark-Pool für
+startet bei `PuzzleSolved`), `@on_flag` (startet, wenn das Flag auf `true` wechselt), `@on_interact` (Stable ID eines
+Interactables, startet bei erfolgreichem `InteractionPerformed`), `@requires` (Startbedingung wie bei `IF`, z. B.
+`counter.orlik_tapes>=3`), `@repeat true` (darf mehrfach laufen; Standard: einmal pro Spielstand), `@pool <name>` (Bark-Pool für
 zufällige Auswahl, z. B. `hunter_search`).
 
 **Konventionen**

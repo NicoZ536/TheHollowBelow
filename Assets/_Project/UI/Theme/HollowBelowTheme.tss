@@ -1,0 +1,5 @@
+/* THE HOLLOW BELOW – runtime UI theme (public asset, docs/systems/ui.md).
+   Assign via PanelSettings (HB_PanelSettings) and add the ThemedDocument component to every UIDocument. */
+@import url("unity-theme://default");
+@import url("HB_Tokens.uss");
+@import url("HB_Components.uss");

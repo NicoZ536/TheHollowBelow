@@ -44,13 +44,17 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | L-01 | P0 | Projektgrundlage: Core, Contracts, CI, Dokumentation | – | erledigt |
 | L-02 | P0 | GitHub-Koordination: Labels, Milestones, Issues, Agent-Branches | L-01 | erledigt |
 | L-03 | P0 | Editor-Verifikation des Bootstraps auswerten und Compile-Fehler beheben | H-01 | offen |
-| L-04 | P1 | Session-Flow: Neues Spiel, Laden, Tod → Checkpoint (lädt nur, ADR-022) | L-07 | offen |
-| L-05 | P1 | Layer, Physik-Matrix und Zeit-Einstellungen per Editor-Tool | L-03 | offen |
+| L-04 | P1 | Session-Flow: Neues Spiel, Laden, Tod → Checkpoint (lädt nur, ADR-022) | L-07 | erledigt |
+| L-05 | P1 | Layer, Physik-Matrix und Zeit-Einstellungen per Editor-Tool | L-03 | erledigt |
 | L-06 | P1 | M0-Integrationszyklus: PR-Reviews, Merges, Konfliktlösung | L-02 | in Arbeit |
 | L-07 | P0 | Contracts.Testing: Fakes für alle Contract-Interfaces | L-01 | erledigt |
 | L-08 | P0 | Contracts 0.2.0, ADR-020–027, Layout-Check, Harness-Fix | – | erledigt |
-| L-09 | P1 | Kanon-Abgleich nach Story-Überführung | S-01 | offen |
+| L-09 | P1 | Kanon-Abgleich nach Story-Überführung | S-01 | erledigt |
 | L-10 | P1 | Gemeinsame Frame-Statistik im Core (ADR-028) | – | erledigt |
+| L-11 | P2 | Windows-Zweitplattform vorbereiten (ADR-031) | – | in Arbeit |
+| L-12 | P1 | Contracts 0.5.0 (#87, #88, #92, IEnemySpawnMarkers) und ADR-031 | – | erledigt |
+| L-13 | P1 | Session-Flow, Guard-Erweiterungen, Kanon-Abgleich (Zyklus 4) | – | erledigt |
+| L-14 | P1 | Konsistenz-Audit und SDK-Pin (ADR-032) | – | erledigt |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

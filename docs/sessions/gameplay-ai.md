@@ -42,17 +42,20 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 
 | ID | Prio | Aufgabe | Abhängig von | Status |
 |----|------|---------|--------------|--------|
-| G-01 | P0 | Input-System: Actions-Asset, Input-Reader, Input-Lock, Rebinding | – | offen |
-| G-02 | P0 | Player Controller und First-Person-Kamera | G-01 | in Arbeit |
-| G-03 | P0 | Interaktionssystem, Türen und Pickups | G-02, L-07 | in Arbeit |
-| G-04 | P0 | Item-System und Inventar | – | in Arbeit |
-| G-05 | P1 | Gesundheit, Verletzungen, Stress | G-02 | in Arbeit |
-| G-06 | P1 | Wahrnehmung und Geräuschmodell | G-02 | offen |
-| G-07 | P1 | KI-Framework, AI-Director (Threat, NearestEnemy) und Listener v1 | G-06 | in Arbeit |
-| G-08 | P2 | HUD: Interaktionsprompt, Item-Feedback, Rettungsuhr | G-03, G-05, R-08 | offen |
-| G-09 | P0 | Kopplung: ICouplingState, Quiet Cap, CouplingChanged | – | offen |
-| G-10 | P1 | Watcher v1 und Hunter v1 | G-07, G-09 | offen |
-| G-11 | P1 | Contract-Anbindung 0.2.0 | G-04 | offen |
+| G-01 | P0 | Input-System: Actions-Asset, Input-Reader, Input-Lock, Rebinding | – | erledigt |
+| G-02 | P0 | Player Controller und First-Person-Kamera | G-01 | erledigt |
+| G-03 | P0 | Interaktionssystem, Türen und Pickups | G-02, L-07 | erledigt |
+| G-04 | P0 | Item-System und Inventar | – | erledigt |
+| G-05 | P1 | Gesundheit, Verletzungen, Stress | G-02 | erledigt |
+| G-06 | P1 | Wahrnehmung und Geräuschmodell | G-02 | erledigt |
+| G-07 | P1 | KI-Framework, AI-Director (Threat, NearestEnemy) und Listener v1 | G-06 | erledigt |
+| G-08 | P2 | HUD: Interaktionsprompt, Item-Feedback, Rettungsuhr | G-03, G-05, R-08 | erledigt |
+| G-09 | P0 | Kopplung: ICouplingState, Quiet Cap, CouplingChanged | – | erledigt |
+| G-10 | P1 | Watcher v1 und Hunter v1 | G-07, G-09 | erledigt |
+| G-11 | P1 | Contract-Anbindung 0.2.0 | G-04 | erledigt |
+| G-12 | P1 | Contracts 0.5.0 übernehmen | W-11 | erledigt |
+| G-13 | P1 | Todeszähler beim Laden durch den Flow übernehmen | – | offen |
+| G-14 | P2 | SandboxWorldServices auf Editor/Development beschränken | – | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

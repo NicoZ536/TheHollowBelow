@@ -1,0 +1,11 @@
+{
+  "id": "term.z4_reconstruction",
+  "location": "l3_vox_lab",
+  "header": "RECON 0.9 · FORENSIC RE-ASSEMBLY · L3",
+  "login": { "user": "mosei", "password": "kwaku", "hint_doc": "doc.ch04_efua_drawing" },
+  "root": [
+    { "type": "document", "label_en": "Source and fragments", "label_de": "Quelle und Fragmente", "doc": "doc.ch04_reconstruction_terminal" },
+    { "type": "action", "label_en": "Assemble (requires 7/7)", "label_de": "Zusammensetzen (benötigt 7/7)",
+      "effect": "flag.orlik_reconstructed=true", "requires": "counter.orlik_tapes>=7" }
+  ]
+}

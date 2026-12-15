@@ -11,7 +11,7 @@ namespace HollowBelow.World.Spawning
     [DisallowMultipleComponent]
     public sealed class SpawnPoint : MonoBehaviour
     {
-        [SerializeField, Tooltip("Spawn id from FacilityLayout.json, e.g. spawn.z3_watcher_observation")]
+        [SerializeField, Tooltip("Spawn id from FacilityLayout.json, e.g. spawn.z3_watcher_1")]
         private string _spawnId = string.Empty;
 
         private SpawnPointRegistry _registry;

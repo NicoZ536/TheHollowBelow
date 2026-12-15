@@ -257,12 +257,12 @@
     {"id": "spawn.z5_fire_hallway", "room": "room.z5_fire_hallway", "kind": "checkpoint"},
     {"id": "spawn.z6_weather_lock", "room": "room.z6_weather_lock", "kind": "checkpoint"},
     {"id": "spawn.z7_vox_relay", "room": "room.z7_vox_relay", "kind": "checkpoint"},
-    {"id": "spawn.z2_listener_canteen", "room": "room.z2_canteen", "kind": "enemy", "archetype": "listener"},
-    {"id": "spawn.z2_listener_corridor", "room": "room.z2_corridor_a", "kind": "enemy", "archetype": "listener"},
-    {"id": "spawn.z3_watcher_observation", "room": "room.z3_observation", "kind": "enemy", "archetype": "watcher"},
-    {"id": "spawn.z3_watcher_corridor", "room": "room.z3_subject_corridor", "kind": "enemy", "archetype": "watcher"},
-    {"id": "spawn.z6_hunter_gallery", "room": "room.z6_gallery_north", "kind": "enemy", "archetype": "hunter"},
-    {"id": "spawn.z6_hunter_conveyor", "room": "room.z6_conveyor_hall", "kind": "enemy", "archetype": "hunter"},
+    {"id": "spawn.z2_listener_1", "room": "room.z2_canteen", "kind": "enemy", "archetype": "enemy.listener", "position": [-24, -540, 8], "yaw": 90, "route": "route.z2_canteen_round"},
+    {"id": "spawn.z2_listener_2", "room": "room.z2_corridor_a", "kind": "enemy", "archetype": "enemy.listener", "position": [-20, -540, 20], "yaw": 90, "route": "route.z2_corridor_a_sweep"},
+    {"id": "spawn.z3_watcher_1", "room": "room.z3_observation", "kind": "enemy", "archetype": "enemy.watcher", "position": [90, -560, 27], "yaw": 0},
+    {"id": "spawn.z3_watcher_2", "room": "room.z3_subject_corridor", "kind": "enemy", "archetype": "enemy.watcher", "position": [80, -560, 32], "yaw": 270, "route": "route.z3_subject_wing"},
+    {"id": "spawn.z6_hunter_1", "room": "room.z6_gallery_north", "kind": "enemy", "archetype": "enemy.hunter", "position": [180, -600, 11], "yaw": 90, "route": "route.z6_gallery_loop"},
+    {"id": "spawn.z6_hunter_2", "room": "room.z6_conveyor_hall", "kind": "enemy", "archetype": "enemy.hunter", "position": [215, -600, 0], "yaw": 270},
     {"id": "spawn.bench_bm01_p01", "room": "room.z2_reception", "kind": "benchmark", "position": [0, -540, 10], "yaw": 0},
     {"id": "spawn.bench_bm01_p02", "room": "room.z2_corridor_a", "kind": "benchmark", "position": [-6, -540, 20], "yaw": 270},
     {"id": "spawn.bench_bm01_p03", "room": "room.z2_corridor_a", "kind": "benchmark", "position": [-20, -540, 20], "yaw": 270},
@@ -283,6 +283,12 @@
     {"id": "spawn.bench_bm08_p02", "room": "room.z2_corridor_a", "kind": "benchmark", "position": [10, -540, 20], "yaw": 270},
     {"id": "spawn.bench_bm08_p03", "room": "room.z2_corridor_a", "kind": "benchmark", "position": [-10, -540, 20], "yaw": 270},
     {"id": "spawn.bench_bm08_p04", "room": "room.z2_corridor_a", "kind": "benchmark", "position": [-28, -540, 20], "yaw": 270}
+  ],
+  "routes": [
+    {"id": "route.z2_canteen_round", "zone": "zone.z2_level1", "loop": true, "points": [[-28, -540, 4], [-16, -540, 4], [-16, -540, 16], [-28, -540, 16]]},
+    {"id": "route.z2_corridor_a_sweep", "zone": "zone.z2_level1", "loop": false, "points": [[-28, -540, 20], [-10, -540, 20], [0, -540, 20], [14, -540, 20], [28, -540, 20]]},
+    {"id": "route.z3_subject_wing", "zone": "zone.z3_clinical", "loop": false, "points": [[51, -560, 34], [60, -560, 32], [78, -560, 32], [102, -560, 32]]},
+    {"id": "route.z6_gallery_loop", "zone": "zone.z6_galleries", "loop": true, "points": [[162, -600, 11], [198, -600, 11], [206, -600, 4], [190, -600, -4], [185, -600, 11]]}
   ],
   "checkpoints": [
     {"id": "checkpoint.z0_studio_start", "room": "room.z0_studio_main", "forceSave": true},

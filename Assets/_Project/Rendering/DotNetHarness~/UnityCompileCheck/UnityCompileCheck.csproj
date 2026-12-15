@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Offline compile check of the Unity-facing code of rendering-performance (Rendering Runtime/Calibration, Performance
+    Runtime) together with the real Core/Contracts sources – no Unity install needed.
+    References: UnityEngine module reference assemblies 2021.3 (NuGet "UnityEngine.Modules") + URP/RP 17.3 signature
+    stubs (UrpStubs.cs). Editor code is not covered (no UnityEditor references). Run ./run_compile_check.sh.
+    Not a *Tests.csproj on purpose: run_harnesses.py must not pick it up (it has expected Unity-6-API gaps).
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0618;CS0414;CS0169;CS0649;CS0067</NoWarn>
+    <DefineConstants>UNITY_EDITOR;DEVELOPMENT_BUILD;ENABLE_LEGACY_INPUT_MANAGER;HOLLOW_DISABLE_AUTO_BOOTSTRAP</DefineConstants>
+    <UnityRefDir Condition="'$(UnityRefDir)' == ''">$(MSBuildThisFileDirectory)refs/lib/netstandard2.0</UnityRefDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Core/Runtime/**/*.cs" />
+    <Compile Include="../../../Core/Engine/**/*.cs" />
+    <Compile Include="../../../Contracts/Runtime/**/*.cs" />
+    <Compile Include="../../Domain/**/*.cs" />
+    <Compile Include="../../Runtime/**/*.cs" />
+    <Compile Include="../../Calibration/**/*.cs" />
+    <Compile Include="../../../Performance/Runtime/**/*.cs" />
+    <Compile Include="../../../UI/Domain/**/*.cs" />
+    <Compile Include="../../../UI/Runtime/**/*.cs" />
+    <Compile Include="UrpStubs.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(UnityRefDir)/UnityEngine*.dll" />
+  </ItemGroup>
+</Project>

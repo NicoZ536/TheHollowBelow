@@ -1,6 +1,6 @@
 # THE HOLLOW BELOW – Technische Architektur
 
-> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.4.0**.
+> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.6.0**.
 > Änderungen an diesem Dokument nur durch den Lead; Vorschläge per Issue mit Label `interface-change` oder `architecture`.
 
 ## 1. Leitprinzipien
@@ -23,7 +23,8 @@
 | Bereich | Entscheidung | ADR |
 |---------|-------------|-----|
 | Engine | Unity 6.3 LTS, Editor 6000.3.30f1 | ADR-001 |
-| Rendering | URP 17.3, Forward+ Rendering Path, Metal only | ADR-002, ADR-003 |
+| Plattformen | macOS arm64/Metal (Referenz), Windows x64/D3D12 ab M2 | ADR-031 |
+| Rendering | URP 17.3, Forward+ Rendering Path | ADR-003, ADR-031 |
 | Scripting | C# 9, .NET Standard 2.1 API, IL2CPP, Incremental GC | ADR-006 |
 | Input | Input System 1.14 (Actions-Asset, Rebinding) | ADR-007 |
 | KI-Navigation | AI Navigation 2.0 (NavMeshSurface) | ADR-008 |
@@ -31,7 +32,7 @@
 | Level-Streaming | Additive Szenen über `SceneManager.LoadSceneAsync`; Addressables vorerst nicht | ADR-011 |
 | Speicherformat | Eigenes versioniertes JSON (`MiniJson`, `SaveJsonCodec`) | ADR-012 |
 | Lokalisierung | Eigene String-Tabellen (kein Localization-Package) | ADR-013 |
-| Tests | Unity Test Framework (NUnit) + .NET-Harness für engine-freien Code | ADR-005 |
+| Tests | Unity Test Framework (NUnit) + .NET-Harness für engine-freien Code (.NET SDK 8.0.x via `global.json`) | ADR-005, ADR-032 |
 | CI | GitHub Actions: repo-checks (immer), unity-ci via GameCI (wenn Lizenz-Secrets gesetzt) | ADR-009 |
 
 Pakete sind in `Packages/manifest.json` abschließend aufgeführt. Neue Pakete nur per ADR (Interface-Change-Issue).
@@ -43,6 +44,7 @@ Pakete sind in `Packages/manifest.json` abschließend aufgeführt. Neue Pakete n
 ```
 /                         Repo-Root (Owner: lead)
 ├─ CLAUDE.md              Pflichtregeln für jede Session (wird automatisch geladen)
+├─ global.json            .NET-SDK-Pin für alle Harnesses (lead, ADR-032)
 ├─ docs/                  Verbindliche Dokumentation (Root-Dokumente: lead)
 │  ├─ systems/<system>.md Systemdesign je Owner-Session
 │  ├─ status/<session>.md Status/Blocker/Übergaben je Session (nur Owner schreibt)
@@ -212,6 +214,9 @@ einem Manager-Tickable iteriert statt jedes mit eigenem `Update()`.
 | `EquipmentUsed` | gameplay-ai (Input) | story-audio (Feldrekorder, Funk) |
 | `AudioZoneChanged` | world-environment | story-audio (Reverb, Room Tone, Ambience) |
 | `PlayerRoomChanged` | world-environment | story-audio, gameplay-ai (Stress), QA |
+| `ContentViewRequested` | gameplay-ai (Journal, Pickups) | story-audio (Leseansicht, Wiedergabe) |
+| `AudioAnalysisChanged` | gameplay-ai (Analyse-Rätsel) | story-audio (Darstellung der Tonbandanalyse) |
+| `SessionFlowFailed` | lead (Flow) | rendering (Menü-Fehlermeldung), QA |
 | `NearestEnemyChanged` | gameplay-ai (AI-Director) | story-audio (Funkstörung Hunter, Musik), rendering |
 | `EnemyStateChanged` | gameplay-ai | story-audio (Atem/Vokalisation, ADR-029), QA |
 | `TensionPhaseChanged` | gameplay-ai (Spannungsmodell) | story-audio (HorrorDirector, Musik), rendering |
@@ -235,6 +240,8 @@ einem Manager-Tickable iteriert statt jedes mit eigenem `Update()`.
 | `IHumField` | world-environment | gameplay-ai, story-audio |
 | `IPuzzleQuery` | gameplay-ai | story-audio (Terminals), world, QA |
 | `IWorldLayoutQuery` | world-environment | gameplay-ai (Türschlösser), story-audio, QA |
+| `IEnemySpawnMarkers` | world-environment | gameplay-ai (Gegner-Spawns, Patrouillen) |
+| `ISessionFlow` | lead (`HollowBelow.Flow`) | rendering (Hauptmenü/Pause: Neues Spiel, Fortsetzen, Laden, Menü), QA |
 
 ### 5.4 Stable IDs
 Format: Kleinbuchstaben/Ziffern/Unterstrich, Segmente mit `.` getrennt, max. 96 Zeichen (`StableIds.IsValid`).
@@ -279,7 +286,9 @@ Konstanten in `Contracts/Runtime/Ids/CanonIds.cs` (Zonen, Kapitel, Gegner, Unter
 | Reale Gegner und Bedrohung | gameplay-ai AI-Director (ADR-025) | `ThreatLevelChanged`, `NearestEnemyChanged`, `EnemyStateChanged` |
 | Spannungs-/Taktmodell | gameplay-ai (ADR-029) | `TensionPhaseChanged` |
 | Phantome, Mehrdeutigkeit, Kreatur-Vokalisation | story-audio HorrorDirector/Audio (ADR-025, ADR-029) | – (keine `NoiseEvent`s) |
-| Layout, Räume, Schlossdaten | world-environment `FacilityLayout.json` (ADR-030) | `IWorldLayoutQuery`, `PlayerRoomChanged` |
+| Layout, Räume, Schlossdaten, Gegner-Marker | world-environment `FacilityLayout.json` (ADR-030) | `IWorldLayoutQuery`, `IEnemySpawnMarkers`, `PlayerRoomChanged` |
+| Dokument-/Aufnahme-Anzeige | story-audio | gameplay-ai publiziert `ContentViewRequested` |
+| Tonbandanalyse | Logik gameplay-ai, Darstellung story-audio (ADR-023) | `AudioAnalysisChanged` |
 | Ambience (Zone/Raum) | story-audio (S-05, ADR-030) | world liefert Ambience-IDs als Daten |
 | Laufzeit-Frame-Statistik | rendering-performance (`IPerformanceMonitor`) | QA konsumiert; QA-Offline-Analyse (Python) bleibt bei QA |
 | Grafik-Einstellungen speichern | Core `ISettingsService` + `SettingKeys` | keine eigene Persistenz in Sessions |
@@ -290,10 +299,13 @@ Konstanten in `Contracts/Runtime/Ids/CanonIds.cs` (Zonen, Kapitel, Gegner, Unter
 `GameState`: Boot, MainMenu, Loading, Playing, Paused, Cutscene, GameOver, Benchmark. Erlaubte Übergänge sind in
 `GameStateMachine.Allowed` hinterlegt und getestet (jeder Zustand hat einen Ausgang).
 
-Der **Session-Flow** (Task L-04, Assembly `HollowBelow.Flow`, Owner lead) orchestriert ausschließlich über Contracts:
-- *Neues Spiel:* `ResetWorldState` → `Loading` → `RequestActivateZone(zone.z0_studio)` → Spawn an `spawn.z0_start` → `Playing`.
-- *Laden:* `Loading` → `ISaveService.Load(slot)` → Zone aus `LoadedZoneId` aktivieren → Spieler-Position aus Save → `Playing`.
-- *Tod:* `PlayerDied` → `GameOver` → Laden des letzten Checkpoints (`checkpoint`-Slot).
+Der **Session-Flow** (`Assets/_Project/Flow`, Owner lead; Domain `SessionFlowController` mit Tests, Adapter `SessionFlowService`,
+Vertrag `Contracts.Flow.ISessionFlow`) orchestriert ausschließlich über Contracts:
+- *Neues Spiel:* `ResetWorldState` → `Loading` → `RequestActivateZone(zone.z0_studio)` → Spawn an `spawn.z0_studio_start` → `Playing`.
+- *Laden:* `Loading` → `ISaveService.Load(slot)` → Zone aus `LoadedZoneId` aktivieren → Spieler an Fallback-Spawn der Zone
+  (`SessionFlowDefaults`) platzieren, die exakte Position stellt die Save-Sektion `player` von gameplay-ai wieder her → `Playing`.
+- *Tod:* `PlayerDied` → `GameOver` (4 s) → Laden des neuesten Slots aus `checkpoint`/`autosave`, sonst neues Spiel.
+- *Fehler* (Slot unlesbar, Zone-Timeout 60 s, Spawn unbekannt): zurück nach `MainMenu` + `SessionFlowFailed`.
 - *Speichern:* nicht im Flow – ausschließlich CheckpointService von gameplay-ai (ADR-022).
 - Slots: `Contracts.Flow.SaveSlots` (`autosave`, `checkpoint`, `slot_1` … `slot_5`); Settings separat (eigener Ordner).
 
@@ -342,6 +354,8 @@ keine Tests deaktivieren, um CI grün zu bekommen.
 | 0.2.0 | 2026-12-15 | Story-Kanon (ADR-020): `Coupling` (ICouplingState, CouplingChanged, CouplingThresholds), `World.IHumField`/`HumIntensityChanged`/`AudioZoneChanged`, `Ids` (ZoneIds, ChapterIds, EnemyIds, SurfaceIds), `Story.ChapterChanged`, `Flow` (SaveSlots, CheckpointReached), `Puzzles` (IPuzzleQuery, PuzzleSolved), `Inventory.EquipmentUsed`, `Perception.NearestEnemyChanged`; Fakes FakeCouplingState, FakeHumField, FakePuzzles | nein (additiv) |
 | 0.3.0 | 2026-12-15 | `Perception.EnemyBehaviourState`, `EnemyStateChanged`, `TensionPhase`, `TensionPhaseChanged` (ADR-029) | nein (additiv) |
 | 0.4.0 | 2026-12-15 | `World.PlayerRoomChanged`, `World.IWorldLayoutQuery` + `FakeWorldLayout` (ADR-030, #76) | nein (additiv) |
+| 0.6.0 | 2026-12-15 | `Flow.ISessionFlow`, `SessionFlowFailed`, `SessionFlowDefaults` (L-04); `Ids.GameLayers` (Layer-Indizes/-Namen, Kollisionsregel, L-05) | nein (additiv) |
+| 0.5.0 | 2026-12-15 | `Story.ContentViewRequested`, `Puzzles.AudioAnalysisChanged` (#92), `World.IEnemySpawnMarkers`/`EnemySpawnMarker` + Fake, 9 neue `gfx.*`-SettingKeys (#87) | nein (additiv) |
 
 ## 10. Systemarchitektur je Modul
 
@@ -479,14 +493,15 @@ Keys um; QA prüft per Checkliste.
 | 10 | Interactable | Interaktions-Raycasts |
 | 11 | WorldStatic | Statische Geometrie (Kollision, Sicht-/Audio-Okklusion) |
 | 12 | WorldDynamic | Bewegliche Physikobjekte |
-| 13 | Triggers | Trigger-Volumes (Story, Streaming, Ambience) |
+| 13 | Trigger | Trigger-Volumes (Story, Streaming, Ambience, Checkpoints) |
 | 14 | FirstPersonView | Arme/Taschenlampe (eigener Render-Pass gegen Clipping) |
 
 Tags werden nicht verwendet (außer Unity-Standard `MainCamera`). Identifikation über Komponenten/Interfaces.
+Im Code ausschließlich `Contracts.Ids.GameLayers` verwenden (Indizes, Namen, Kollisionsregel) – keine String-Literale.
 
 ### 11.2 Physik und Zeit
 Fixed Timestep 0,02 s (50 Hz), Maximum Allowed Timestep 0,0667 s, Auto-Sync-Transforms aus, Kollisionsmatrix:
-`Triggers` kollidiert nur mit `Player`/`Enemy`; `FirstPersonView` mit nichts.
+`Trigger` kollidiert nur mit `Player`/`Enemy`; `FirstPersonView` mit nichts (`GameLayers.ShouldCollide`).
 
 ### 11.3 Untergründe und Akustikflächen (Surfaces)
 Physik-Materialien `PM_<Surface>` (Owner world, `Environment/PhysicsMaterials/`) auf **allen** Collidern (Böden und Wände).

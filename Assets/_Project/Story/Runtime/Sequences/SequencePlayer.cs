@@ -33,6 +33,9 @@ namespace HollowBelow.Story
         private const float VoOverrunSeconds = 10f;
         private const string InputLockReason = "story.sequence";
 
+        /// <summary>A line can be skipped only after this time, so the Submit that started the scene does not skip line one.</summary>
+        public const float MinSecondsBeforeSkip = 0.3f;
+
         private readonly IServiceRegistry _services;
         private readonly IEventBus _eventBus;
         private readonly List<PendingRequest> _queue = new List<PendingRequest>(8);
@@ -46,6 +49,7 @@ namespace HollowBelow.Story
         private IAudioCueService _audio;
         private IPlayerLocator _player;
         private IPlayerInputLock _inputLock;
+        private IPaAnchorProvider _paAnchors;
         private IDisposable _tickRegistration;
         private DialogueRunner _runner;
 
@@ -98,6 +102,12 @@ namespace HollowBelow.Story
         public string CurrentInnerSequenceId => _running && _runner.CurrentSequence != null ? _runner.CurrentSequence.Id : null;
 
         public StoryPriority CurrentPriority => _rootPriority;
+
+        /// <summary>True while a sequence with <c>@lock_input true</c> holds the player input lock (overlay offers Skip).</summary>
+        public bool IsLockingInput => _running && _inputLockToken != null;
+
+        /// <summary>True while a subtitle line is shown and can be skipped (<see cref="SkipLine"/>).</summary>
+        public bool CanSkipLine => _running && _mode == Mode.Line && _lineActive && _lineElapsed >= MinSecondsBeforeSkip;
 
         public int QueuedCount => _queue.Count;
 
@@ -262,6 +272,22 @@ namespace HollowBelow.Story
 
             string optionId = _choice.Options[optionIndex].Id;
             ResolveChoice(optionId, false);
+            return true;
+        }
+
+        /// <summary>
+        /// Ends the current line now (VO fades out, subtitle cleared) and continues with the next action. Waits, SFX and
+        /// choices are not skipped: timed beats stay intact and decisions stay deliberate. Returns false if nothing was skipped.
+        /// </summary>
+        public bool SkipLine()
+        {
+            if (!CanSkipLine)
+            {
+                return false;
+            }
+
+            EndLine();
+            _mode = Mode.Advance;
             return true;
         }
 
@@ -662,7 +688,30 @@ namespace HollowBelow.Story
                 return BuildSpatialRequest(cueId);
             }
 
-            // inner, radio, pa (no PaSpeakerMarker access from Story), log, memory, echo: 2D.
+            if (string.Equals(channel, "pa", StringComparison.Ordinal))
+            {
+                return BuildPaRequest(cueId);
+            }
+
+            // inner, radio, log, memory, echo: 2D.
+            return AudioCueRequest.UI(cueId);
+        }
+
+        // PA announcements come from the nearest powered wall speaker (Audio implements IPaAnchorProvider with PaSpeakerMarker).
+        // Without a speaker in range the line stays 2D so it is never lost.
+        private AudioCueRequest BuildPaRequest(string cueId)
+        {
+            if (_anchor != null)
+            {
+                return AudioCueRequest.Attached(cueId, _anchor);
+            }
+
+            if (_paAnchors != null && _player != null && _player.TryGetPose(out PlayerPose pose) &&
+                _paAnchors.TryGetPaAnchor(pose.EyePosition, out Transform speaker))
+            {
+                return AudioCueRequest.Attached(cueId, speaker);
+            }
+
             return AudioCueRequest.UI(cueId);
         }
 
@@ -875,6 +924,11 @@ namespace HollowBelow.Story
             if (_inputLock == null)
             {
                 _services.TryResolve(out _inputLock);
+            }
+
+            if (_paAnchors == null)
+            {
+                _services.TryResolve(out _paAnchors);
             }
         }
 

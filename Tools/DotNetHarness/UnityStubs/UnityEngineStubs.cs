@@ -50,3 +50,12 @@ namespace UnityEngine
     {
     }
 }
+
+namespace UnityEngine.Scripting
+{
+    /// <summary>Stub of Unity's linker attribute (installer classes are preserved for reflection).</summary>
+    [System.AttributeUsage(System.AttributeTargets.All, Inherited = false)]
+    public sealed class PreserveAttribute : System.Attribute
+    {
+    }
+}

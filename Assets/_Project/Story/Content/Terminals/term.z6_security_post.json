@@ -1,0 +1,10 @@
+{
+  "id": "term.z6_security_post",
+  "location": "l4_security_post",
+  "header": "SITEGUARD 5 · SECURITY POST L4",
+  "login": { "user": "tell", "password": "kalt1", "hint_doc": "doc.ch06_tell_notes" },
+  "root": [
+    { "type": "document", "label_en": "Cameras, radio, door log", "label_de": "Kameras, Funk, Türprotokoll", "doc": "doc.ch06_security_post_terminal" },
+    { "type": "document", "label_en": "Shift notes", "label_de": "Schichtnotizen", "doc": "doc.ch06_tell_notes" }
+  ]
+}

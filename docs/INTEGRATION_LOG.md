@@ -4,10 +4,20 @@
 > und jede Lead-Änderung an fremden Dateien wird hier festgehalten.
 > Format: Datum – Ereignis – Branch/PR – Ergebnis – Prüfungen – offene Punkte.
 
-## Verifikationsstand (Zyklus 2)
+## Verifikationsstand (Zyklus 3, main nach PR #90/#91/#93)
 
 | Bereich | Harness (.NET) | Unity-Compile | Unity-Tests | MacBook Neo |
 |---------|----------------|---------------|-------------|-------------|
+| Core + Contracts 0.5.0 | ✅ 108 Tests | ⏳ H-01 | ⏳ H-03 | – |
+| gameplay-ai | ✅ 123 Domain + 6 Contract-Parität | ⏳ H-01 | ⏳ H-03 | – |
+| rendering-performance | ✅ 78 Tests (+ eigener Shader-/Stub-Compile-Check) | ⏳ H-01 (#89) | ⏳ H-03 | ⏳ #89 |
+| story-audio | ✅ 120 Tests | ⏳ H-01 | ⏳ H-03 | – |
+| world-environment | ✅ 53 Tests | ⏳ H-01 (#75) | ⏳ H-03 | – |
+| qa-integration (Branch) | ❌ im Verbund: Abnahmetests referenzieren alte Rendering-Pfade (Q-08) | ⏳ | ⏳ | – |
+
+Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
+
+---------|----------------|---------------|-------------|-------------|
 | Core + Contracts 0.2.0 (main) | ✅ 104 Tests | ⏳ H-01 | ⏳ H-03 | – |
 | gameplay-ai (Branch) | ✅ 101 Tests | ⏳ H-01 | ⏳ H-03 | – |
 | qa-integration (Branch) | ✅ 70 Tests | ⏳ H-01 | ⏳ H-03 | – |
@@ -25,6 +35,71 @@ Legende: ✅ verifiziert · ⚠️ teilweise · ⏳ ausstehend (Task) · ❌ feh
 | Packages/manifest.json Versionen | – | ⏳ H-01 (Auflösung prüfen) | – | – |
 
 Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
+
+---
+
+## 2026-12-15 – Zyklus 4b: Merge #107/#112/#113, Konsistenz-Audit, SDK-Pin
+- **Gesamt-Simulation** #106, #107, #112, #113 mit main: konfliktfrei, 47 Assemblies, 8/8 Harnesses, 672 Tests grün.
+- **Gemergt nach vollständig grüner CI:** #113 (rendering, R-08 UI-Theme), #112 (gameplay, G-12 + HUD G-08), #107 (world, W-11 Gegnermarker,
+  Patrouillen, Greybox-Generator W-03/04/05). **main:** 7/7 Harnesses, 545 Tests, 41 Assemblies, Struktur fehlerfrei.
+- **#106 (QA) nicht gemergt:** Der Workflow `qa-static` scheitert, weil der Runner ohne `setup-dotnet` SDK **11.0.100** verwendet. Damit werden die
+  UnityEngine-Referenzen nicht aufgelöst (lokal mit SDK 8 grün). → **ADR-032**: Root-`global.json` pinnt .NET SDK 8.0.x. QA ergänzt
+  `setup-dotnet 8.0.x` im eigenen Workflow.
+- **Konsistenz-Audit (Phase 6)** über alle Contracts auf main:
+  - Jedes Service-Interface hat genau einen Produktions-Owner mit Registrierung (19/19). Ausnahme mit Absicherung: gameplay
+    `SandboxWorldServices` registriert `IPowerGridService` nur, wenn keiner existiert (Testszenen-Ersatz). → G-14: auf
+    Editor/Development-Builds beschränken.
+  - Mehrfach-Publisher sind fachlich korrekt (`CheckpointReached`: Volumen von world + Speicherterminal von gameplay;
+    `StoryTriggerActivated`: world + gameplay-Interaktionen; `NoiseEvent`: gameplay + world).
+  - Events ohne Konsumenten auf main, jeweils mit offener Aufgabe hinterlegt: `EquipmentUsed` (S-10), `ContentViewRequested`/
+    `AudioAnalysisChanged` (S-11), `PerceptionDistortionRequested`/`QualityTierChanged`/`PlayerVitalsChanged` (R-05), `SessionFlowFailed` (R-10),
+    `HumIntensityChanged`/`PlayerRoomChanged` (S-05).
+
+---
+
+## 2026-12-15 – Zyklus 4: Freigabe des Nutzers, Merge #103/#105, Lead-Aufgaben L-04/L-05/L-09/L-11
+- **Nutzerfreigabe:** QA-PR erlaubt, alle Sessions arbeiten ohne weitere Rückfragen durch.
+- **Gemergt:** PR #103 (rendering, R-09 gfx-Keys) und PR #105 (story-audio, CueManifest lehnt nicht-endliche Zahlen ab, #104).
+- **PR #106 (qa-integration):** Der eigene Workflow `qa-static` ist rot. Der Unity-Compile-Check findet die UnityEngine-Referenzen in
+  GitHub Actions nicht. Merge erst nach Fix (an QA gemeldet). Alle übrigen Prüfungen sind grün.
+- **L-04 Session-Flow umgesetzt** (`Assets/_Project/Flow`): engine-freier `SessionFlowController` (neues Spiel, Laden,
+  Tod → neuester Checkpoint/Autosave, Fehlerpfade, Rückkehr ins Menü; schreibt nie Spielstände) mit 17 Tests, Adapter
+  `SessionFlowService` auf Contracts (gegen Stubs kompiliert) und Contract `ISessionFlow` für die Menüs (R-06).
+  Ein Test prüft die Fallback-Spawns gegen world-environments `FacilityLayout.json`.
+- **L-05:** `ProjectSettingsGuard` validiert und setzt Layer, Kollisionsmatrix (`Contracts.Ids.GameLayers.ShouldCollide`),
+  Fixed Timestep 0,02 s, Max. Timestep 0,0667 s und Auto-Sync-Transforms aus. Der Layer-Name ist jetzt **`Trigger`** (Singular),
+  wie bereits in world-environments Generator verwendet; zuvor hieß er in ARCHITECTURE `Triggers`.
+- **L-11 (vorgezogen):** Der Guard setzt und prüft Windows = nur Direct3D12. Das Build-Profil folgt mit QA (Q-04).
+- **L-09 Kanon-Abgleich:** STORY_BIBLE (docs/narrative) ist konsistent mit GDD §3, `ZoneIds`/`ChapterIds`/`EnemyIds` und den
+  Lead-Auflagen (Fichtenwald CH01, Forschungsarchiv CH04, Wartungstunnel/Stromversorgung CH06). Enden und Story-Variablen
+  decken sich mit der GDD-Zusammenfassung. Keine Widersprüche.
+- **Doppelungs-Prüfung:** gameplay-ai `CheckpointService.ReloadLatest()` (ungenutzt) überschneidet sich mit dem Flow-Laden.
+  Der Flow lädt nach dem Tod nach derselben Regel (neuester Slot). gameplay übernimmt den Todeszähler bei `LoadCompleted` (G-13).
+- **Nicht verifiziert:** Unity-Kompilierung von `ProjectSettingsGuard` (Layer-/Physik-/Windows-APIs) und `HollowBelow.Flow` (H-01).
+
+---
+
+## 2026-12-15 – Zyklus 3b: QA verifiziert, Spawn-ID-Schema
+- **qa-integration @ 0e74a9b** (Q-08 erledigt): Lead-Simulation PR-Merge mit main ergibt keine Konflikte, Besitz 0 Verstöße, Meta/Assemblies/Layout
+  fehlerfrei, **7/7 Harnesses, 566 Tests grün**. Der PR wartet ausschließlich auf die Freigabe durch den Projektinhaber (Arbeitsregel der Session).
+- **Spawn-IDs:** world verwendet bereits `spawn.<zone>_<archetype>_<n>` (z. B. `spawn.z2_listener_1`). Der Contract-Kommentar
+  von `EnemySpawnMarker` wurde daran angepasst, eine Umbenennung entfällt.
+- world-environment und QA warten vor neuen Arbeitspaketen auf die Freigabe ihres Nutzers.
+
+---
+
+## 2026-12-15 – Koordinationszyklus 3: Merge rendering (#90), story-audio (#91), gameplay-ai (#93); Contracts 0.5.0
+- **Simulierter Gesamt-Merge** main + gameplay + rendering + story + qa: konfliktfrei; 41 Assemblies, Meta- und Layout-Check fehlerfrei.
+  Rendering ist vollständig nach `Assets/_Project/Rendering|Performance` umgezogen (#51 erledigt). Der doppelte Assembly-Name ist weg.
+- **Gemergt nach grüner CI:** PR #90 (rendering-performance, 152 Dateien), PR #91 (story-audio, 363 Dateien inkl. Kanon CH00–CH07 DE/EN),
+  PR #93 (gameplay-ai, 243 Dateien). **main danach:** 6/6 Harnesses, **488 Tests grün**, 35 Assemblies, Strukturprüfungen fehlerfrei.
+- **qa-integration** (nicht als PR gestellt, wartet auf Nutzerfreigabe): Die Abnahmetests kompilieren Rendering-Code über die alten Pfade
+  und Namensräume (`HollowBelow.Rendering.Core`). Auf dem neuen main bricht das. → Q-08.
+- **Entscheidungen:** #87 (9 `gfx.*`-Keys) und #92 (`ContentViewRequested`, `AudioAnalysisChanged`) übernommen. Neu und proaktiv
+  ist `IEnemySpawnMarkers`: gameplay meldete die Gegner-Spawns aus world-Markern als offen, einen Vertrag gab es noch nicht.
+  Daraus wird **Contracts 0.5.0**. #88: `enableFrameTimingStats` im ProjectSettingsGuard. **ADR-031:** Windows/D3D12 wird Zweitplattform ab M2
+  (Nutzerauftrag an rendering), macOS/Metal/Neo bleibt Referenz.
+- **Aufgeräumt:** #79 (verwaiste .meta, auf main 0 Fehler) und #28 (W-01, durch PR #77/ADR-030) geschlossen.
 
 ---
 

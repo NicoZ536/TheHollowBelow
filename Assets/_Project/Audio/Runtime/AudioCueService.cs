@@ -66,6 +66,9 @@ namespace HollowBelow.Audio
 
         internal AudioCueLibrary Library => _library;
 
+        /// <summary>Microphone of the field recorder (S-10): sees every spatial sound that starts playing.</summary>
+        internal IAudioTap Tap { get; set; }
+
         internal bool TryGetListener(out Vector3 position, out Vector3 forward)
         {
             position = _listenerPosition;
@@ -97,7 +100,10 @@ namespace HollowBelow.Audio
 
         public bool HasCue(string cueId) => _library != null && _library.TryGet(cueId, out var def) && def.Clips != null && def.Clips.Length > 0;
 
-        public AudioHandle Play(in AudioCueRequest request)
+        public AudioHandle Play(in AudioCueRequest request) => Play(request, false);
+
+        /// <summary>Plays a cue; <paramref name="phantom"/> marks sounds that exist only in Ada's perception (never recorded).</summary>
+        internal AudioHandle Play(in AudioCueRequest request, bool phantom)
         {
             if (!_library.TryGet(request.CueId, out var def))
             {
@@ -165,6 +171,7 @@ namespace HollowBelow.Audio
             voice.GameObject.SetActive(true);
             ApplyVolume(voice, 0f);
             source.Play();
+            if (Tap != null && !is2D) Tap.OnSpatialSoundPlayed(spec.Id, voice.Transform.position, voice.CueLinear * voice.ExternalVolume, phantom);
             return new AudioHandle(voice.Handle);
         }
 
@@ -182,6 +189,16 @@ namespace HollowBelow.Audio
         }
 
         public bool IsPlaying(AudioHandle handle) => Find(handle) != null;
+
+        /// <summary>Signed pitch and band limits of a playing cue (tape analysis). Negative pitch plays backwards.</summary>
+        internal void SetVoiceShape(AudioHandle handle, float pitch, float lowPassHz, float highPassHz)
+        {
+            var voice = Find(handle);
+            if (voice == null) return;
+            voice.Source.pitch = pitch;
+            voice.MaxLowPassHz = Mathf.Clamp(lowPassHz, 10f, 22000f);
+            voice.HighPass.cutoffFrequency = Mathf.Clamp(highPassHz, 10f, 22000f);
+        }
 
         /// <summary>Changes the instance volume (0..1) of a playing cue, e.g. ambience layer weights.</summary>
         internal void SetVolume(AudioHandle handle, float volume01)
@@ -273,6 +290,7 @@ namespace HollowBelow.Audio
                 }
             }
             if (!_bus.UsesMixer && AudioBusMixer.IsWorld(def.Group) && _bus.WorldLowPassHz < cutoff) cutoff = _bus.WorldLowPassHz;
+            if (voice.MaxLowPassHz < cutoff) cutoff = voice.MaxLowPassHz;
             voice.Source.volume = Mathf.Clamp01(gain);
             voice.LowPass.cutoffFrequency = cutoff;
         }
@@ -425,5 +443,11 @@ namespace HollowBelow.Audio
             limits[AudioCategory.Ambience] = 6;
             return limits;
         }
+    }
+
+    /// <summary>Listens to spatial sounds as they start (field recorder microphone).</summary>
+    internal interface IAudioTap
+    {
+        void OnSpatialSoundPlayed(string cueId, Vector3 position, float level01, bool phantom);
     }
 }
