@@ -1,0 +1,21 @@
+{
+    "name": "HollowBelow.World.Editor",
+    "rootNamespace": "HollowBelow.World.Editor",
+    "references": [
+        "HollowBelow.Core",
+        "HollowBelow.Contracts",
+        "HollowBelow.World.Domain",
+        "HollowBelow.World"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
