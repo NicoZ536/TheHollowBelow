@@ -27,12 +27,13 @@
 - R-05 Wahrnehmungseffekte, R-06 UI-Shell, R-07 LightProfile-Prefabs, R-08 UI-Theme – nicht begonnen.
 
 ## Blocker / benötigt von anderen
-- **lead:** neue Setting-Keys für Custom-Profil, Motion Blur, Profil-Override und Kalibrierungs-Merker (Interface-Change-Issue).
-- **lead:** `PlayerSettings.enableFrameTimingStats = true` im ProjectSettingsGuard (ohne GPU-Timings nur Fallback).
-- **lead:** Entscheidung Windows-Unterstützung (Nutzerauftrag) vs. ADR-002 (nur macOS/Metal).
+- **lead:** neue Setting-Keys für Custom-Profil, Motion Blur und Kalibrierungs-Merker – #87.
+- **lead:** `PlayerSettings.enableFrameTimingStats = true` im ProjectSettingsGuard (ohne GPU-Timings nur Fallback) – #88.
+- **lead:** Entscheidung Windows-Unterstützung (Nutzerauftrag) vs. ADR-002 (nur macOS/Metal) – #88.
 - **qa-integration:** QA-Akzeptanztests auf neuen Namespace `HollowBelow.Rendering.Domain` umstellen (Pfad `Rendering/Domain`).
 
 ## Benötigte Mensch-Schritte
+- Siehe #89 (Anleitung).
 - Unity 6.3: Projekt öffnen, Konsole prüfen, *Hollow Below/Rendering/Generate Pipeline Assets* ausführen, generierte Assets committen.
 - MacBook Neo: Release-Build, *Run Calibration (Full)*, Ordner `calibration/<Zeitstempel>` übergeben (Neo-Profil kalibrieren).
 

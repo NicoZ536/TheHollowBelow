@@ -248,11 +248,11 @@ und ordnet Quality-Levels namens Low/Medium/High/Ultra zu. Player Settings (lead
 ## 11. Bekannte Einschränkungen
 
 - Keine Messwerte – weder in Unity noch auf dem MacBook Neo.
-- Custom-Profil, Motion-Blur-Schalter und „Kalibrierung erledigt“-Merker brauchen neue Setting-Keys (Interface-Change-Issue);
+- Custom-Profil, Motion-Blur-Schalter und „Kalibrierung erledigt“-Merker brauchen neue Setting-Keys (#87);
   bis dahin: Custom nicht wählbar, Motion Blur aus, Kalibrierungsbedarf = „kein Tier gespeichert“.
 - Helligkeit (`gfx.brightness`) ersetzt bei ≠ 1 die Post Exposure der Level-Volumes (Volume-Overrides addieren nicht).
 - Volumetrik: Zusatzlichter ohne Schattenabtastung (Sichtlinien-Fade statt Schattenkarte).
 - Contact Shadows nur in WeatheredLit-Materialien (nicht in URP/Lit).
-- Frame Timing Stats müssen in den (lead-eigenen) Player Settings aktiv sein, sonst arbeitet die adaptive Qualität mit Frame-Zeiten (Fallback).
+- Frame Timing Stats müssen in den (lead-eigenen) Player Settings aktiv sein (#88), sonst arbeitet die adaptive Qualität mit Frame-Zeiten (Fallback).
 - Forward+ (ADR-003) ist nicht gegen Deferred+ gemessen (R-02, braucht Hardware).
-- Windows: ADR-002 legt macOS/Metal fest; der Code ist API-neutral (Frage an lead im Issue).
+- Windows: ADR-002 legt macOS/Metal fest; der Code ist API-neutral (Frage an lead: #88).

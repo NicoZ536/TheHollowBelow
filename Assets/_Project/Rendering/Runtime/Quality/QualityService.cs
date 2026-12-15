@@ -283,7 +283,7 @@ namespace HollowBelow.Rendering
             o.brightness = Definition(SettingKeys.Brightness).Clamp(m_Settings.GetFloat(SettingKeys.Brightness, Definition(SettingKeys.Brightness).DefaultNumber));
             o.reduceMotion = m_Settings.GetBool(SettingKeys.ReduceMotion, Definition(SettingKeys.ReduceMotion).DefaultBool);
             o.refreshRateHz = m_Hardware.refreshRateHz;
-            // TODO(interface-change): motion blur, Custom profile details and an explicit profile override need
+            // TODO(interface-change #87): motion blur, Custom profile details and an explicit profile override need
             // new gfx.* keys (requested in the rendering-performance interface-change issue). Until then motion blur stays off.
             return o;
         }
