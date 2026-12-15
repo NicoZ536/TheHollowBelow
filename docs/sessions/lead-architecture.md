@@ -54,6 +54,7 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | L-11 | P2 | Windows-Zweitplattform vorbereiten (ADR-031) | – | in Arbeit |
 | L-12 | P1 | Contracts 0.5.0 (#87, #88, #92, IEnemySpawnMarkers) und ADR-031 | – | erledigt |
 | L-13 | P1 | Session-Flow, Guard-Erweiterungen, Kanon-Abgleich (Zyklus 4) | – | erledigt |
+| L-14 | P1 | Konsistenz-Audit und SDK-Pin (ADR-032) | – | erledigt |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

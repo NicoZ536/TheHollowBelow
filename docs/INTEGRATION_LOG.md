@@ -38,6 +38,25 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Zyklus 4b: Merge #107/#112/#113, Konsistenz-Audit, SDK-Pin
+- **Gesamt-Simulation** #106, #107, #112, #113 mit main: konfliktfrei, 47 Assemblies, 8/8 Harnesses, 672 Tests grün.
+- **Gemergt nach vollständig grüner CI:** #113 (rendering, R-08 UI-Theme), #112 (gameplay, G-12 + HUD G-08), #107 (world, W-11 Gegnermarker,
+  Patrouillen, Greybox-Generator W-03/04/05). **main:** 7/7 Harnesses, 545 Tests, 41 Assemblies, Struktur fehlerfrei.
+- **#106 (QA) nicht gemergt:** Der Workflow `qa-static` scheitert, weil der Runner ohne `setup-dotnet` SDK **11.0.100** verwendet. Damit werden die
+  UnityEngine-Referenzen nicht aufgelöst (lokal mit SDK 8 grün). → **ADR-032**: Root-`global.json` pinnt .NET SDK 8.0.x. QA ergänzt
+  `setup-dotnet 8.0.x` im eigenen Workflow.
+- **Konsistenz-Audit (Phase 6)** über alle Contracts auf main:
+  - Jedes Service-Interface hat genau einen Produktions-Owner mit Registrierung (19/19). Ausnahme mit Absicherung: gameplay
+    `SandboxWorldServices` registriert `IPowerGridService` nur, wenn keiner existiert (Testszenen-Ersatz). → G-14: auf
+    Editor/Development-Builds beschränken.
+  - Mehrfach-Publisher sind fachlich korrekt (`CheckpointReached`: Volumen von world + Speicherterminal von gameplay;
+    `StoryTriggerActivated`: world + gameplay-Interaktionen; `NoiseEvent`: gameplay + world).
+  - Events ohne Konsumenten auf main, jeweils mit offener Aufgabe hinterlegt: `EquipmentUsed` (S-10), `ContentViewRequested`/
+    `AudioAnalysisChanged` (S-11), `PerceptionDistortionRequested`/`QualityTierChanged`/`PlayerVitalsChanged` (R-05), `SessionFlowFailed` (R-10),
+    `HumIntensityChanged`/`PlayerRoomChanged` (S-05).
+
+---
+
 ## 2026-12-15 – Zyklus 4: Freigabe des Nutzers, Merge #103/#105, Lead-Aufgaben L-04/L-05/L-09/L-11
 - **Nutzerfreigabe:** QA-PR erlaubt, alle Sessions arbeiten ohne weitere Rückfragen durch.
 - **Gemergt:** PR #103 (rendering, R-09 gfx-Keys) und PR #105 (story-audio, CueManifest lehnt nicht-endliche Zahlen ab, #104).

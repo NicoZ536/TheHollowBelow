@@ -245,6 +245,15 @@ Windows-PCs** deutlich bessere Grafik zeigt. ADR-002 schloss Windows aus.
   Build-Profil definiert (L-11/Q-04, M2).
 - Abnahme auf Windows: QA definiert in M2 eine PC-Referenzkonfiguration (OPEN-07).
 
+### ADR-032 – .NET SDK für alle Harnesses auf 8.0.x festgelegt
+**Status:** Akzeptiert (Zyklus 4)
+**Kontext:** GitHub-Runner bringen neuere SDKs mit (beobachtet: 11.0.100). Ohne `setup-dotnet` lief QAs Unity-Compile-Check mit
+SDK 11 und löste die UnityEngine-Referenzassemblies nicht auf. Lokal (SDK 8) war er grün. Ergebnisse durften nicht vom
+Runner-Image abhängen.
+**Entscheidung:** Die Root-`global.json` pinnt das SDK auf 8.0.x (`rollForward: latestFeature`). Jeder Workflow, der `dotnet` aufruft,
+installiert vorher `actions/setup-dotnet` mit `8.0.x`. Ein Wechsel auf ein neueres SDK erfolgt nur per ADR, zusammen mit einem Lauf
+aller Harnesses.
+
 ---
 
 ## Offene Entscheidungen (Nutzer)
