@@ -15,6 +15,12 @@ namespace HollowBelow.Story.EditorTools
     public static class StoryContentSetBuilder
     {
         public const string ContentRoot = "Assets/_Project/Story/Content";
+
+        /// <summary>
+        /// Localization tables other sessions generate and maintain themselves (read-only here, never copied):
+        /// rendering-performance's UI shell writes ui_shell.tsv (keys ui.shell.*, ui.option.*; #135).
+        /// </summary>
+        public const string SharedLocalizationRoot = "Assets/_Project/UI/Localization";
         public const string ResourcesFolder = "Assets/_Project/Story/Resources/HollowBelow";
         public const string ContentSetPath = ResourcesFolder + "/StoryContentSet.asset";
         public const string SpeakersPath = ContentRoot + "/speakers.tsv";
@@ -64,6 +70,7 @@ namespace HollowBelow.Story.EditorTools
             Collect(ContentRoot + "/Dialogue", "*.hollow", SearchOption.AllDirectories, result.Dialogue);
             Collect(ContentRoot + "/Documents", "*.md", SearchOption.AllDirectories, result.Documents);
             Collect(ContentRoot + "/Localization", "*.tsv", SearchOption.TopDirectoryOnly, result.Localization);
+            Collect(SharedLocalizationRoot, "*.tsv", SearchOption.TopDirectoryOnly, result.Localization);
             Collect(ContentRoot + "/Terminals", "*.json", SearchOption.TopDirectoryOnly, result.Terminals);
             result.Speakers = File.Exists(SpeakersPath)
                 ? new StoryContentFile(SpeakersPath, File.ReadAllText(SpeakersPath, Encoding.UTF8))

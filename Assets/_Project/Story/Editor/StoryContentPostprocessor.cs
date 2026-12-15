@@ -33,10 +33,11 @@ namespace HollowBelow.Story.EditorTools
             }
 
             string prefix = StoryContentSetBuilder.ContentRoot + "/";
+            string sharedPrefix = StoryContentSetBuilder.SharedLocalizationRoot + "/";
             for (int i = 0; i < paths.Length; i++)
             {
                 string path = paths[i];
-                if (path != null && path.StartsWith(prefix, StringComparison.Ordinal))
+                if (path != null && (path.StartsWith(prefix, StringComparison.Ordinal) || path.StartsWith(sharedPrefix, StringComparison.Ordinal)))
                 {
                     return true;
                 }
