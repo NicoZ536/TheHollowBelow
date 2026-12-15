@@ -48,6 +48,9 @@ namespace HollowBelow.Audio.Domain
             if (!StableIds.IsValid(Id)) return $"'{Id}' is not a valid Stable ID (e.g. sfx.door_metal_open).";
             string category = StableIds.GetCategory(Id);
             if (category != "sfx" && category != "vo" && category != "amb" && category != "mus") return $"{Id}: cue ids use category sfx, vo, amb or mus.";
+            if (!IsFinite(VolumeDb) || !IsFinite(VolumeRandomDb) || !IsFinite(PitchSemitones) || !IsFinite(PitchRandomSemitones)
+                || !IsFinite(MinDistance) || !IsFinite(MaxDistance) || !IsFinite(OcclusionStrength) || !IsFinite(CooldownSeconds) || !IsFinite(NoiseLoudness))
+                return $"{Id}: all numeric values must be finite.";
             if (MaxDistance <= MinDistance && Spatial != SpatialMode.TwoD) return $"{Id}: MaxDistance must be greater than MinDistance.";
             if (MinDistance <= 0f && Spatial != SpatialMode.TwoD) return $"{Id}: MinDistance must be positive.";
             if (MaxInstances < 1) return $"{Id}: MaxInstances must be at least 1.";
@@ -56,6 +59,8 @@ namespace HollowBelow.Audio.Domain
             if (NoRepeatDepth < 0) return $"{Id}: NoRepeatDepth must not be negative.";
             return null;
         }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         /// <summary>Rolls the per-instance volume (dB) and pitch ratio.</summary>
         public void RollInstance(IRandomSource random, out float volumeDb, out float pitchRatio)
