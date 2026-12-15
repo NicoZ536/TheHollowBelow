@@ -1,0 +1,758 @@
+# THE HOLLOW BELOW – Creature barks and Ada's sound labels
+# One short sequence per bark so AI / horror director can pick at random from a pool.
+# Pools (see @pool): listener_vox, watcher, hunter_search, hunter_alert, hunter_chase, hunter_lost, ada_label_correct, ada_label_unsure.
+# Rules (VOICE_AND_DIALOGUE_GUIDE): HUNTER never speaks full sentences; WATCHER only camera numbers and timestamps;
+# VOX_TEO via speakers, slow and warm, mixes up I/you. Ada labels: object – direction – distance – exclusion.
+# DE: "Not this one." from the HUNTER is translated ("Der nicht."); it is not a quoted recording.
+# ada_label_correct: Act 1 / uncoupled, always right. ada_label_unsure: coupled phase (from CH05), unreliable.
+
+@chapter BARKS
+
+=== seq.bark_listener_vox_01
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_001 (hushed, pleased): Shh. I'm listening. You're listening.
+de: Pst. Ich hör zu. Du hörst zu.
+
+=== seq.bark_listener_vox_02
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_002 (warm, too slow): There you are. Very quiet. Very nice.
+de: Da bist du ja. Ganz leise. Sehr schön.
+
+=== seq.bark_listener_vox_03
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_003 (kindly, a professional opinion): Your heart's a little flat. I can fix that.
+de: Dein Herz ist ein bisschen zu tief. Das krieg ich hin.
+
+=== seq.bark_listener_vox_04
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_004 (coaxing): Come closer. I only want to hear the middle.
+de: Komm näher. Ich will nur die Mitte hören.
+
+=== seq.bark_listener_vox_05
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_005 (granular stutter on the name): Ada— Ada. Hold still. I'm tuning.
+de: Ada – Ada. Halt still. Ich stimme gerade.
+
+=== seq.bark_listener_vox_06
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_006 (fretful, to nobody): Forty, forty, forty. Somebody turn the soup down.
+de: Vierzig, vierzig, vierzig. Kann mal jemand die Suppe kleiner drehen?
+
+=== seq.bark_listener_vox_07
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_007 (dreamy, pronouns sliding): You counted the stairs. I counted the stairs. Same number.
+de: Du hast die Stufen gezählt. Ich hab die Stufen gezählt. Gleiche Zahl.
+
+=== seq.bark_listener_vox_08
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_008 (a gentle warning): Don't be loud. Loud is burnt.
+de: Nicht laut sein. Laut ist angebrannt.
+
+=== seq.bark_listener_vox_09
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_009 (delighted, tumbling): I heard that. Did you hear that? I heard you hear that.
+de: Das hab ich gehört. Hast du das gehört? Ich hab gehört, dass du's gehört hast.
+
+=== seq.bark_listener_vox_10
+@context Listener nearby. Teo's inner voice through the nearest unpowered speaker, in Ada's voice (VOX chain). Warm, 20–30 % slower than Ada.
+@channel pa
+@priority low
+@interruptible true
+@pool listener_vox
+SFX sfx.env.pa_speaker_pop
+VOX_TEO sub.bark_listener_vox_010 (trusting, almost pleading): Tell me what's really there. You always know.
+de: Sag mir, was wirklich da ist. Du weißt es doch immer.
+
+=== seq.bark_watcher_01
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_001 (toneless whisper): Camera four. Camera four.
+de: Kamera vier. Kamera vier.
+
+=== seq.bark_watcher_02
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_002 (whisper, scanning): Camera two. Corridor. Nobody. Nobody. Somebody.
+de: Kamera zwei. Gang. Niemand. Niemand. Jemand.
+
+=== seq.bark_watcher_03
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_003 (whisper, a log entry): Oh-five-eleven. And thirty.
+de: Null-fünf-elf. Und dreißig.
+
+=== seq.bark_watcher_04
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_004 (whisper, faster): Camera nine. She's looking. She's looking at nine.
+de: Kamera neun. Sie schaut. Sie schaut auf neun.
+
+=== seq.bark_watcher_05
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_005 (whisper, exact): Door. Four centimetres. Oh-five-twenty.
+de: Tür. Vier Zentimeter. Null-fünf-zwanzig.
+
+=== seq.bark_watcher_06
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_006 (whisper, something old surfacing): Camera one. Looked away. Camera one.
+de: Kamera eins. Weggeschaut. Kamera eins.
+
+=== seq.bark_watcher_07
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_007 (whisper, almost tender): Twenty-one fourteen. Twenty-one fourteen.
+de: Einundzwanzig-vierzehn. Einundzwanzig-vierzehn.
+
+=== seq.bark_watcher_08
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_008 (whisper): Camera six. Blind spot. Camera six is blind.
+de: Kamera sechs. Toter Winkel. Kamera sechs ist blind.
+
+=== seq.bark_watcher_09
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_009 (whisper, proud, a little lost): Forty monitors. Forty. I see all forty.
+de: Vierzig Monitore. Vierzig. Ich seh alle vierzig.
+
+=== seq.bark_watcher_10
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_010 (whisper, correcting herself): Camera eleven. Stairwell. Empty. Was empty.
+de: Kamera elf. Treppenhaus. Leer. War leer.
+
+=== seq.bark_watcher_11
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_011 (whisper, urgent, to herself): Don't— camera three. Don't look away.
+de: Nicht – Kamera drei. Nicht wegschauen.
+
+=== seq.bark_watcher_12
+@context Watcher (Ines Wahl) near Ada, unseen. Barely audible whisper of camera numbers and timestamps; often preceded by the shutter-like tongue click.
+@channel creature
+@priority low
+@interruptible true
+@pool watcher
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.bark_watcher_012 (whisper, stuck): Oh-five-oh-two. Oh-five-oh-two. Still oh-five-oh-two.
+de: Null-fünf-null-zwei. Null-fünf-null-zwei. Immer noch null-fünf-null-zwei.
+
+=== seq.bark_hunter_search_01
+@context Hunter (Rasmus Tell) searching, unaware of Ada. Hoarse, heavy breath, keys, baton. Fragments only; never full sentences.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_search
+SFX sfx.enemy.hunter.keys
+HUNTER sub.bark_hunter_search_001 (muttered, checking a door): Not this one.
+de: Der nicht.
+
+=== seq.bark_hunter_search_02
+@context Hunter (Rasmus Tell) searching, unaware of Ada. Hoarse, heavy breath, keys, baton. Fragments only; never full sentences.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_search
+SFX sfx.enemy.hunter.radio_chirp
+HUNTER sub.bark_hunter_search_002 (into the shoulder radio, then waiting): Control, Tell. Sweeping level four. ...Control?
+de: Zentrale, Tell. Durchsuche Ebene vier. … Zentrale?
+
+=== seq.bark_hunter_search_03
+@context Hunter (Rasmus Tell) searching, unaware of Ada. Hoarse, heavy breath, keys, baton. Fragments only; never full sentences.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_search
+HUNTER sub.bark_hunter_search_003 (calling, then flat): Malik? ...Not this one.
+de: Malik? … Der nicht.
+
+=== seq.bark_hunter_search_04
+@context Hunter (Rasmus Tell) searching, unaware of Ada. Hoarse, heavy breath, keys, baton. Fragments only; never full sentences.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_search
+HUNTER sub.bark_hunter_search_004 (sniffing, confused): Smells like smoke. No smoke. Smells like smoke.
+de: Riecht nach Rauch. Kein Rauch. Riecht nach Rauch.
+
+=== seq.bark_hunter_search_05
+@context Hunter (Rasmus Tell) searching, unaware of Ada. Hoarse, heavy breath, keys, baton. Fragments only; never full sentences.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_search
+HUNTER sub.bark_hunter_search_005 (protective, to someone not there): Lotte. Stay in the room, Lotte.
+de: Lotte. Bleib im Raum, Lotte.
+
+=== seq.bark_hunter_search_06
+@context Hunter (Rasmus Tell) searching, unaware of Ada. Hoarse, heavy breath, keys, baton. Fragments only; never full sentences.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_search
+SFX sfx.enemy.hunter.baton_scrape
+HUNTER sub.bark_hunter_search_006 (procedural, under his breath): Door four, clear. Door five.
+de: Tür vier, sauber. Tür fünf.
+
+=== seq.bark_hunter_alert_01
+@context Hunter has heard something and is closing in. Hoarse, pressed, loud breath. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_alert
+HUNTER sub.bark_hunter_alert_001 (low, certain): I hear you.
+de: Ich hör dich.
+
+=== seq.bark_hunter_alert_02
+@context Hunter has heard something and is closing in. Hoarse, pressed, loud breath. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_alert
+HUNTER sub.bark_hunter_alert_002 (police voice, hoarse): Hands where I can see them.
+de: Hände. Ich will die Hände sehen.
+
+=== seq.bark_hunter_alert_03
+@context Hunter has heard something and is closing in. Hoarse, pressed, loud breath. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_alert
+SFX sfx.enemy.hunter.radio_chirp
+HUNTER sub.bark_hunter_alert_003 (into the radio): Contact. Level four. Contact.
+de: Kontakt. Ebene vier. Kontakt.
+
+=== seq.bark_hunter_alert_04
+@context Hunter has heard something and is closing in. Hoarse, pressed, loud breath. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_alert
+HUNTER sub.bark_hunter_alert_004 (suspicious, closing in): Not staff. That's not staff.
+de: Kein Personal. Das ist kein Personal.
+
+=== seq.bark_hunter_alert_05
+@context Hunter has heard something and is closing in. Hoarse, pressed, loud breath. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_alert
+HUNTER sub.bark_hunter_alert_005 (command): Step out. Now.
+de: Rauskommen. Sofort.
+
+=== seq.bark_hunter_chase_01
+@context Hunter in pursuit. Shouted, running breath, keys jangling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_chase
+HUNTER sub.bark_hunter_chase_001 (shouted, old reflex): Stop. Police!
+de: Stehen bleiben. Polizei!
+
+=== seq.bark_hunter_chase_02
+@context Hunter in pursuit. Shouted, running breath, keys jangling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_chase
+SFX sfx.enemy.hunter.radio_chirp
+HUNTER sub.bark_hunter_chase_002 (shouted into the radio, running): Control! Pursuit, north gallery!
+de: Zentrale! Verfolgung, Nordstollen!
+
+=== seq.bark_hunter_chase_03
+@context Hunter in pursuit. Shouted, running breath, keys jangling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_chase
+HUNTER sub.bark_hunter_chase_003 (roaring): Down! Get down!
+de: Runter! Auf den Boden!
+
+=== seq.bark_hunter_chase_04
+@context Hunter in pursuit. Shouted, running breath, keys jangling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_chase
+HUNTER sub.bark_hunter_chase_004 (breathless, rising): I hear you. I hear you!
+de: Ich hör dich. Ich hör dich!
+
+=== seq.bark_hunter_chase_05
+@context Hunter in pursuit. Shouted, running breath, keys jangling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_chase
+HUNTER sub.bark_hunter_chase_005 (through his teeth): Not again. Not this time.
+de: Nicht noch mal. Diesmal nicht.
+
+=== seq.bark_hunter_lost_01
+@context Hunter has lost Ada and returns to patrol. Breath settling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_lost
+HUNTER sub.bark_hunter_lost_001 (muttered, resigned): Not this one. Not this one.
+de: Der nicht. Der nicht.
+
+=== seq.bark_hunter_lost_02
+@context Hunter has lost Ada and returns to patrol. Breath settling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_lost
+SFX sfx.enemy.hunter.radio_chirp
+HUNTER sub.bark_hunter_lost_002 (into the radio, waiting): Control, lost contact. ...Control?
+de: Zentrale, Kontakt verloren. … Zentrale?
+
+=== seq.bark_hunter_lost_03
+@context Hunter has lost Ada and returns to patrol. Breath settling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_lost
+SFX sfx.enemy.hunter.radio_chirp
+HUNTER sub.bark_hunter_lost_003 (radio discipline, automatic): Copy. Tell out.
+de: Verstanden. Tell Ende.
+
+=== seq.bark_hunter_lost_04
+@context Hunter has lost Ada and returns to patrol. Breath settling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_lost
+HUNTER sub.bark_hunter_lost_004 (reporting, loyal): Doctor Saal. Area clear, Doctor Saal.
+de: Frau Doktor Saal. Bereich sauber, Frau Doktor.
+
+=== seq.bark_hunter_lost_05
+@context Hunter has lost Ada and returns to patrol. Breath settling. Fragments only.
+@channel creature
+@priority low
+@interruptible true
+@pool hunter_lost
+HUNTER sub.bark_hunter_lost_005 (quiet, almost grieving): Still in here. Still in the fire.
+de: Noch hier drin. Noch im Feuer.
+
+=== seq.ada_label_correct_01
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_001 (low, quick, automatic): Metal. Left. Three metres. Not a footstep.
+de: Metall. Links. Drei Meter. Kein Schritt.
+
+=== seq.ada_label_correct_02
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_002 (low, clinical): Water. Behind. Dripping on steel. Pipe joint, not a tap.
+de: Wasser. Hinten. Tropft auf Stahl. Rohrverbindung, kein Hahn.
+
+=== seq.ada_label_correct_03
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_003 (half-whispered): Ventilation. Above. Dry fan bearing. Not a voice.
+de: Lüftung. Oben. Trockenes Lüfterlager. Keine Stimme.
+
+=== seq.ada_label_correct_04
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_004 (low): Door. Right. Far. Settling, not opening.
+de: Tür. Rechts. Weit weg. Setzt sich, geht nicht auf.
+
+=== seq.ada_label_correct_05
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_005 (dry): Salt. Ceiling. Cracking. Thermal, not structural. Probably.
+de: Salz. Decke. Knackt. Temperatur, nicht Statik. Vermutlich.
+
+=== seq.ada_label_correct_06
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_006 (low, almost relieved): Ballast. Overhead. Fluorescent tube. Not the other hum.
+de: Vorschaltgerät. Über mir. Leuchtstoffröhre. Nicht das andere Brummen.
+
+=== seq.ada_label_correct_07
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_007 (quick): Paper. Right. Draught. Nobody turning pages.
+de: Papier. Rechts. Luftzug. Keiner blättert.
+
+=== seq.ada_label_correct_08
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_008 (listening): Glass. Below. Rolling. Small bottle, slowing down.
+de: Glas. Unten. Rollt. Kleine Flasche, wird langsamer.
+
+=== seq.ada_label_correct_09
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_009 (quiet, steadying): Breathing. Mine. Only mine.
+de: Atem. Meiner. Nur meiner.
+
+=== seq.ada_label_correct_10
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_010 (low, precise): Click. Behind the wall. Relay. Timer, not a lock.
+de: Klicken. Hinter der Wand. Relais. Zeitschaltung, kein Schloss.
+
+=== seq.ada_label_correct_11
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_011 (low, quick, automatic): Rat. Left. Small. Busy. Good for you.
+de: Ratte. Links. Klein. Fleißig. Schön für dich.
+
+=== seq.ada_label_correct_12
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_012 (low, clinical): Cable tray. Above. Ticking as it cools.
+de: Kabeltrasse. Oben. Tickt beim Abkühlen.
+
+=== seq.ada_label_correct_13
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_013 (half-whispered): Floor. Right. One creak. Old board settling. No weight on it.
+de: Boden. Rechts. Einmal Knarzen. Altes Brett, das sich setzt. Kein Gewicht drauf.
+
+=== seq.ada_label_correct_14
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_014 (low): Drip. Ahead. Into a bucket. Half full. Someone put that bucket there.
+de: Tropfen. Vorne. In einen Eimer. Halb voll. Den Eimer hat jemand hingestellt.
+
+=== seq.ada_label_correct_15
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_015 (dry): Hum's shifted. Up. Two hertz. Maybe three.
+de: Das Brummen hat sich verschoben. Nach oben. Zwei Hertz. Vielleicht drei.
+
+=== seq.ada_label_correct_16
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_016 (low, almost relieved): Thud. Below. Far. Heavy door. Not close.
+de: Dumpfer Schlag. Unten. Weit weg. Schwere Tür. Nicht nah.
+
+=== seq.ada_label_correct_17
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_017 (quick): Air. Ahead. Moving. That's a shaft. That's a way through.
+de: Luft. Vorne. Sie zieht. Das ist ein Schacht. Da geht's durch.
+
+=== seq.ada_label_correct_18
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_018 (listening): Plastic. Underfoot. Mine. Sorry.
+de: Plastik. Unterm Fuß. Meins. Entschuldigung.
+
+=== seq.ada_label_correct_19
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_019 (quiet, steadying): Hiss. Left. No smell. Air line, not gas.
+de: Zischen. Links. Kein Geruch. Druckluft, kein Gas.
+
+=== seq.ada_label_correct_20
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_020 (low, precise): Tin can. Rolling. Right. I kicked it. Brilliant.
+de: Dose. Rollt. Rechts. Hab ich getreten. Großartig.
+
+=== seq.ada_label_correct_21
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_021 (low, quick, automatic): Footsteps. Behind. Mine, off the far wall. Long room.
+de: Schritte. Hinten. Meine, von der Rückwand. Langer Raum.
+
+=== seq.ada_label_correct_22
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_022 (low, clinical): Chain. Above. Swinging. Something brushed it. Something's gone.
+de: Kette. Oben. Schwingt. Da hat was gestreift. Und ist weg.
+
+=== seq.ada_label_correct_23
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_023 (half-whispered): Water. Under the grating. Moving. Pump, not a person.
+de: Wasser. Unter dem Gitter. Fließt. Pumpe, kein Mensch.
+
+=== seq.ada_label_correct_24
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_024 (low): Radio. Mine. Static. Nobody talking. Good.
+de: Funkgerät. Meins. Rauschen. Keiner spricht. Gut.
+
+=== seq.ada_label_correct_25
+@context Ada's forensic sound label after a real, harmless or identifiable sound (Act 1 reliability). Half-voiced, like dictating a report. Never over creature sounds.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_correct
+ADA sub.ada_label_correct_025 (dry): Whistle. Right. Draught under a door. Not a tune.
+de: Pfeifen. Rechts. Zug unter einer Tür. Keine Melodie.
+
+=== seq.ada_label_unsure_01
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_001 (starting clinical, then losing it): Footstep. Behind— no. Nothing.
+de: Schritt. Hinten – nein. Nichts.
+
+=== seq.ada_label_unsure_02
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_002 (whispered, correcting fast): Voice. Left. A woman— that's the vent. It's the vent.
+de: Stimme. Links. Eine Frau – das ist die Lüftung. Das ist die Lüftung.
+
+=== seq.ada_label_unsure_03
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_003 (whispered, then flat): Television. Somewhere close. ...There's no television down here.
+de: Ein Fernseher. Irgendwo nah. … Hier unten gibt's keinen Fernseher.
+
+=== seq.ada_label_unsure_04
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_004 (whispered, disoriented): Door. Right. Three metres. ...Which right?
+de: Tür. Rechts. Drei Meter. … Welches Rechts?
+
+=== seq.ada_label_unsure_05
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_005 (barely audible): Someone breathing. Close. ...That's me. Is that me?
+de: Jemand atmet. Nah. … Das bin ich. Bin das ich?
+
+=== seq.ada_label_unsure_06
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_006 (whispered, rattled): Keys. Behind. Two— I don't know. I don't know where.
+de: Schlüssel. Hinten. Zwei – ich weiß nicht. Ich weiß nicht, wo.
+
+=== seq.ada_label_unsure_07
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_007 (whispered, forcing the label): Laughter. An audience— no. Water. Water in a pipe.
+de: Lachen. Ein Publikum – nein. Wasser. Wasser in einem Rohr.
+
+=== seq.ada_label_unsure_08
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_008 (whispered, insisting): Metal. Left. Or right. It was left. It was.
+de: Metall. Links. Oder rechts. Es war links. Es war links.
+
+=== seq.ada_label_unsure_09
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_009 (whispered, slowly): Footsteps. Mine. ...Too many for mine.
+de: Schritte. Meine. … Zu viele für meine.
+
+=== seq.ada_label_unsure_10
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_010 (whispered, breaking off): My name. Someone said my— nobody said anything.
+de: Mein Name. Jemand hat meinen – keiner hat was gesagt.
+
+=== seq.ada_label_unsure_11
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_011 (whispered, dry despite herself): Smoke. I can hear smoke. You can't hear smoke, Ada.
+de: Rauch. Ich höre Rauch. Rauch kann man nicht hören, Ada.
+
+=== seq.ada_label_unsure_12
+@context Coupled phase (Act 2 onwards, high coupling): Ada labels a sound that may be a Choir prediction and loses confidence mid-label. Captions mark the sound with '?'.
+@channel inner
+@priority low
+@interruptible true
+@pool ada_label_unsure
+ADA sub.ada_label_unsure_012 (whispered, giving numbers like a witness): Metal, eighty percent. Left, maybe sixty. ...Never a hundred.
+de: Metall, achtzig Prozent. Links, vielleicht sechzig. … Nie hundert.

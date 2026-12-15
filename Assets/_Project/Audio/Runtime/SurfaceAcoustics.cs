@@ -1,28 +1,32 @@
 using HollowBelow.Audio.Domain;
+using HollowBelow.Contracts.Ids;
 
 namespace HollowBelow.Audio
 {
     /// <summary>
-    /// Maps physics materials (PM_&lt;Surface&gt;, ARCHITECTURE §11.3) to acoustic transmission classes for occlusion.
-    /// "PM_Shielded" marks Quiet Room walls (world-environment, see docs/systems/audio.md §4.2).
+    /// Maps physics materials (PM_&lt;Surface&gt; → SurfaceIds, ARCHITECTURE §11.3) to acoustic transmission classes for occlusion.
+    /// Quiet Room walls use PM_Shielded_Wall (surface.shielded_wall).
     /// </summary>
     internal static class SurfaceAcoustics
     {
-        public static AcousticMaterialType FromPhysicsMaterialName(string name)
+        public static AcousticMaterialType FromPhysicsMaterialName(string materialName)
         {
-            if (string.IsNullOrEmpty(name)) return AcousticMaterialType.Concrete;
-            string n = name.ToLowerInvariant();
-            if (n.Contains("shield")) return AcousticMaterialType.ShieldedWall;
-            if (n.Contains("metal_grate")) return AcousticMaterialType.Air;
-            if (n.Contains("metal")) return AcousticMaterialType.Metal;
-            if (n.Contains("glass")) return AcousticMaterialType.Glass;
-            if (n.Contains("wood")) return AcousticMaterialType.Wood;
-            if (n.Contains("door")) return AcousticMaterialType.Door;
-            if (n.Contains("carpet") || n.Contains("snow") || n.Contains("fabric")) return AcousticMaterialType.Fabric;
-            if (n.Contains("water")) return AcousticMaterialType.Water;
-            if (n.Contains("drywall") || n.Contains("plaster")) return AcousticMaterialType.Drywall;
-            if (n.Contains("salt")) return AcousticMaterialType.Salt;
-            return AcousticMaterialType.Concrete;
+            switch (SurfaceIds.FromPhysicsMaterialName(materialName))
+            {
+                case SurfaceIds.ShieldedWall: return AcousticMaterialType.ShieldedWall;
+                case SurfaceIds.MetalGrate: return AcousticMaterialType.Air;
+                case SurfaceIds.MetalSolid: return AcousticMaterialType.Metal;
+                case SurfaceIds.Glass:
+                case SurfaceIds.GlassDebris: return AcousticMaterialType.Glass;
+                case SurfaceIds.Wood: return AcousticMaterialType.Wood;
+                case SurfaceIds.Door: return AcousticMaterialType.Door;
+                case SurfaceIds.Carpet:
+                case SurfaceIds.Snow: return AcousticMaterialType.Fabric;
+                case SurfaceIds.WaterShallow: return AcousticMaterialType.Water;
+                case SurfaceIds.Drywall: return AcousticMaterialType.Drywall;
+                case SurfaceIds.Salt: return AcousticMaterialType.Salt;
+                default: return AcousticMaterialType.Concrete;
+            }
         }
     }
 }

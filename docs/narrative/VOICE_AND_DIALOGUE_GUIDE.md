@@ -100,7 +100,11 @@ Sanfter Tenor, höflich, bürokratisch, nie laut. Je schlimmer der Inhalt, desto
 
 Telefonate laufen über `radio` (gleiche Bandbegrenzung, Codec statt Squelch). Anrufbeantworter, Fernsehton und Gerichtsarchiv laufen über `log` (Wiedergabegerät) bzw. `memory` (in Erinnerungssequenzen); die Klangfärbung ergibt sich aus Sprecher und Cue.
 
-## 4. Untertitel-Konventionen
+## 4. Motiv „Not this one.“ auf Deutsch
+
+Zitierte Aufnahmen (Notruf, Anrufbeantworter, Quizshow) bleiben im deutschen Text englisch: „Not this one.“. Wo eine Figur den Satz selbst spricht (Hunter, Ada, Choir), lautet die deutsche Fassung einheitlich **„Der nicht.“**
+
+## 5. Untertitel-Konventionen
 
 - Sprechername immer anzeigen, außer bei `inner`. VOX_TEO wird als **„Ada?“** angezeigt, bis CH04 die Quelle enthüllt (`flag.vox_source_revealed`); danach als **„VOX (Teo)“** (Sprecher-Register `Assets/_Project/Story/Content/speakers.tsv`).
 - Geräusch-Untertitel (Closed Captions) in eckigen Klammern, mit Richtung, wenn diese spielrelevant ist: „[Footsteps — behind]“. Bei Phantomgeräuschen wird das Fragezeichen genutzt: „[Footsteps?]“. Captions lügen nie, aber sie wissen nicht mehr als Ada.

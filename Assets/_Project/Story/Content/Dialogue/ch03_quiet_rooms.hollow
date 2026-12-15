@@ -1,0 +1,317 @@
+# THE HOLLOW BELOW – CH03 Quiet Rooms
+# Level -2 (-560 m): clinical wing, subject rooms S01–S11, observation, Quiet Rooms 1 and 2. Canon: STORY_BIBLE §6.2, LEVEL_NARRATIVE_BEATS CH03.
+# Lotte guides by radio, then in person (the only face-to-face meeting with a living person). Watcher introduction.
+# Turn 2: the subjects carry Ada's memory ("They all say sorry to a man named Pavel.") – shock only, no explanation.
+
+@chapter CH03
+
+=== seq.ch03_airlock_lotte
+@context L2 airlock (MEG shielding). It opens only after 6 s without player noise above 1.5 m radius (story event evaluates). Lotte talks Ada through it by radio: brisk nurse instructions, then she goes quiet too, which costs her something.
+@channel radio
+@priority high
+@interruptible true
+@trigger trigger.l2_airlock
+
+SFX sfx.player.radio_squelch
+LOTTE sub.ch03_airlock_001: You at the airlock? Green door, fat rubber seal. Looks like a fridge.
+de: Bist du an der Schleuse? Grüne Tür, dicke Gummidichtung. Sieht aus wie ein Kühlschrank.
+ADA sub.ch03_airlock_002: It does look like a fridge.
+de: Sieht tatsächlich aus wie ein Kühlschrank.
+LOTTE sub.ch03_airlock_003: It listens. Malik's idea. Six seconds of quiet and it opens.
+de: Die hört zu. Maliks Idee. Sechs Sekunden Ruhe, dann geht sie auf.
+LOTTE sub.ch03_airlock_004 (dry): Cough, shuffle, rustle, and it sulks.
+de: Husten, schlurfen, rascheln, und sie schmollt.
+ADA sub.ch03_airlock_005: Six seconds.
+de: Sechs Sekunden.
+LOTTE sub.ch03_airlock_006 (the nurse voice): Breathe out first. Then nothing. Stand like furniture.
+de: Erst ausatmen. Dann gar nichts. Steh da wie ein Möbelstück.
+WAIT 1
+LOTTE sub.ch03_airlock_007 (rueful): I'll be quiet too. That's the hard part for me.
+de: Ich bin auch still. Das ist für mich der schwierige Teil.
+SFX sfx.player.radio_squelch
+
+=== seq.ch03_airlock_retry
+@context Played by the airlock story event when the player made too much noise. Lotte, patient, slightly amused. May repeat; keep it short.
+@channel radio
+@priority normal
+@interruptible true
+@trigger trigger.l2_airlock_failed
+@repeat true
+
+SFX sfx.player.radio_squelch
+LOTTE sub.ch03_airlock_retry_001: That was your jacket. Again. Out-breath, then furniture.
+de: Das war deine Jacke. Noch mal. Ausatmen, dann Möbelstück.
+SFX sfx.player.radio_squelch
+
+=== seq.ch03_airlock_open
+@context Played by the airlock story event when the door opens.
+@channel radio
+@priority normal
+@interruptible true
+@on_puzzle puzzle.z3_airlock
+
+SFX sfx.env.airlock_cycle
+WAIT 2
+SFX sfx.player.radio_squelch
+LOTTE sub.ch03_airlock_open_001 (a little proud, a little jealous): There. It likes you better than me.
+de: Na bitte. Dich mag sie lieber als mich.
+SFX sfx.player.radio_squelch
+
+=== seq.ch03_watcher_intro
+@context Observation room. A wall of monitors shows Ada from cameras around the room, one from directly behind her. Ines Wahl (the Watcher) is in the room, perceiving through what is watched. Room tone drops in pitch, reverb tails run backwards. Ines whispers camera numbers and timestamps; one of them is 21:14, the minute of the 2017 fire. Lotte on the radio, very low: Ada must not look for her. Ada whispers only.
+@channel creature
+@priority critical
+@interruptible false
+@trigger trigger.l2_observation_watcher
+
+MUSIC suspense
+SFX sfx.env.crt_monitor_whine
+WAIT 2
+ADA sub.ch03_watcher_001 (whispered): That's me. Screen four. From behind.
+de: Das bin ich. Bildschirm vier. Von hinten.
+SFX sfx.enemy.watcher.distortion_field
+WAIT 2
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.ch03_watcher_002 (whisper, close, behind, toneless): Camera four. Camera four.
+de: Kamera vier. Kamera vier.
+SET flag.met_watcher = true
+STRESS 0.35
+WAIT 2
+ADA sub.ch03_watcher_003 (whispered, holding on to facts): Room tone just dropped. A semitone. Rooms don't do that.
+de: Der Raumton ist gerade abgesackt. Einen Halbton. Das machen Räume nicht.
+SFX sfx.player.radio_squelch
+LOTTE sub.ch03_watcher_004 (radio, barely audible): Ada. Is the room going down? The sound?
+de: Ada. Sackt der Raum ab? Der Klang?
+ADA sub.ch03_watcher_005 (whispered): Yes.
+de: Ja.
+LOTTE sub.ch03_watcher_006 (radio, careful): That's Ines. Don't look for her. Look at the floor.
+de: Das ist Ines. Such sie nicht. Schau auf den Boden.
+WAIT 1
+LOTTE sub.ch03_watcher_007 (radio): If you see her, she sees you. Floor, and walk.
+de: Wenn du sie siehst, sieht sie dich. Boden, und geh.
+SFX sfx.enemy.watcher.reposition
+WATCHER sub.ch03_watcher_008 (whisper, somewhere else now): Oh-five-oh-two. And nine.
+de: Null-fünf-null-zwei. Und neun.
+WAIT 3
+SFX sfx.enemy.watcher.shutter_click
+WATCHER sub.ch03_watcher_009 (whisper, almost tender): Twenty-one fourteen.
+de: Einundzwanzig-vierzehn.
+WAIT 2
+ADA sub.ch03_watcher_010 (whispered, eyes down, counting her steps): Floor. One. Two. Three.
+de: Boden. Eins. Zwei. Drei.
+MUSIC release
+
+=== seq.ch03_quiet_room_silence
+@context Quiet Room 1, an MEG chamber: magnetically and acoustically shielded, the door seals. Absolute silence. No hum, no radio. Only Ada's heartbeat, swallowing, and the 6 kHz tinnitus in her left ear, which swells to fill the space. Very few words; most of the scene is listening. Safe room / save point.
+@channel inner
+@priority high
+@interruptible true
+@trigger trigger.l2_quiet_room_1
+
+SFX sfx.env.quiet_room_door_seal
+MUSIC silence
+SFX amb.quiet_room.body
+WAIT 4
+SFX sfx.player.tinnitus_left
+WAIT 4
+ADA sub.ch03_quiet_room_001 (barely audible): There you are.
+de: Da bist du ja.
+WAIT 5
+SFX sfx.player.heartbeat
+ADA sub.ch03_quiet_room_002 (almost fond): Left ear. Six K. Old friend.
+de: Linkes Ohr. Sechs K. Alter Freund.
+WAIT 6
+SFX sfx.player.swallow
+ADA sub.ch03_quiet_room_003: No hum.
+de: Kein Brummen.
+WAIT 3
+ADA sub.ch03_quiet_room_004: Nothing at all.
+de: Gar nichts.
+AUTOSAVE save.ch03_quiet_room_1
+MUSIC release
+
+=== seq.ch03_log_teo_last
+@context Cassette recorder in room S04 (Teo), between his tuning forks. Last message to Lotte, Tuesday 8 Sept 2026, the night before the Long Tone. Teo's own voice, but slower, searching; he loses words and swaps "I" and "you" without noticing. Still kind, still funny for a moment. Ends with a tuning fork: one thing that is still where he left it. ~55 s.
+@channel log
+@priority normal
+@interruptible true
+
+SFX sfx.env.cassette_play
+WAIT 1
+TEO sub.ch03_log_teo_last_001 (slow, searching): Lotte. Hi. It's Teo. It's— Tuesday? Benedikt says Tuesday.
+de: Lotte. Hallo. Teo hier. Es ist – Dienstag? Benedikt sagt, Dienstag.
+WAIT 1
+TEO sub.ch03_log_teo_last_002: Henrike says tomorrow they turn it up. To make it steady. She said it very nicely.
+de: Henrike sagt, morgen drehen sie es lauter. Damit es stabil wird. Sie hat es sehr nett gesagt.
+WAIT 1.5
+TEO sub.ch03_log_teo_last_003: The soup is boiling all the time now. Forty, forty, forty. I can't find the edge of it.
+de: Die Suppe kocht jetzt die ganze Zeit. Vierzig, vierzig, vierzig. Ich finde den Rand nicht mehr.
+WAIT 1
+TEO sub.ch03_log_teo_last_004 (a small laugh): I was on the stairs today. In my head. Counting. I don't count stairs. I count beats.
+de: Ich war heute auf der Treppe. Im Kopf. Hab gezählt. Ich zähl keine Stufen. Ich zähle Schläge.
+WAIT 2
+TEO sub.ch03_log_teo_last_005 (quieter, puzzled): You were so sure. I was so sure.
+de: Du warst dir so sicher. Ich war mir so sicher.
+WAIT 2
+TEO sub.ch03_log_teo_last_006 (genuinely asking): Who was sure, Lotte?
+de: Wer war sich sicher, Lotte?
+WAIT 3
+TEO sub.ch03_log_teo_last_007 (shaking it off, almost bright): Read me the end of the dog book tomorrow. Before they turn it up. I want to know if the dog lives.
+de: Lies mir morgen das Ende vom Hundebuch vor. Bevor sie es lauter drehen. Ich will wissen, ob der Hund überlebt.
+WAIT 1.5
+TEO sub.ch03_log_teo_last_008: Okay. One more thing.
+de: Okay. Noch was.
+SFX sfx.env.tuning_fork
+WAIT 4
+TEO sub.ch03_log_teo_last_009 (listening, then relieved): A. Four-forty. Still an A.
+de: A. Vierhundertvierzig. Immer noch ein A.
+WAIT 1.5
+TEO sub.ch03_log_teo_last_010 (very soft): Good. Something's still where I left it.
+de: Gut. Wenigstens etwas ist noch da, wo ich es hingelegt hab.
+SFX sfx.env.cassette_stop
+
+=== seq.ch03_meet_lotte
+@context Quiet Room 2. Lotte has lived here for seventy days: tally marks on the wall, rows of empty peach tins, a camping lamp, a bucket in the corner. No hum in here. First and only face-to-face meeting with a living person. Lotte has heard Ada's voice out of every speaker for seventy days; the face is a shock. Emotional core: Lotte tells Ada that all the subjects dream of a fire and apologise to a man named Pavel. Ada does not cry and does not explain. She asks one forensic question, verifies a detail she should not know, and says "Okay." Play it very quiet and very still. Lotte notices and does not push.
+@channel world
+@priority critical
+@interruptible false
+@lock_input false
+@trigger trigger.l2_quiet_room_2
+
+SFX sfx.env.quiet_room_door_unlock
+SFX sfx.env.quiet_room_door_seal
+MUSIC silence
+SET flag.lotte_met = true
+BEAT beat.ch03_meet_lotte
+WAIT 3
+LOTTE sub.ch03_meet_lotte_001 (after a long look): So there's a face.
+de: Es gibt also ein Gesicht dazu.
+ADA sub.ch03_meet_lotte_002: Most days.
+de: Meistens.
+LOTTE sub.ch03_meet_lotte_003 (not quite managing it): Sorry. Seventy days of that voice, and then it's just— you're shorter.
+de: Entschuldige. Siebzig Tage diese Stimme, und dann ist es einfach – du bist kleiner.
+ADA sub.ch03_meet_lotte_004: Than my voice?
+de: Als meine Stimme?
+LOTTE sub.ch03_meet_lotte_005: Than I'd decided.
+de: Als ich's mir zurechtgelegt hatte.
+WAIT 2
+LOTTE sub.ch03_meet_lotte_006 (brisk again): Sit. Not on that, that's the bucket.
+de: Setz dich. Nicht da drauf, das ist der Eimer.
+WAIT 1.5
+SFX sfx.env.tin_can_set_down
+LOTTE sub.ch03_meet_lotte_007: Peach?
+de: Pfirsich?
+ADA sub.ch03_meet_lotte_008: I've seen your kitchen. You've got a system.
+de: Ich hab deine Küche gesehen. Du hast ein System.
+LOTTE sub.ch03_meet_lotte_009 (gallows): Peaches till they're gone. Then beans. Then I find out who I really am, with the sardines.
+de: Pfirsiche, bis sie alle sind. Dann Bohnen. Dann finde ich mit den Sardinen raus, wer ich wirklich bin.
+WAIT 2
+ADA sub.ch03_meet_lotte_010 (looking at the wall, counting without meaning to): Seventy.
+de: Siebzig.
+LOTTE sub.ch03_meet_lotte_011: Seventy-one at breakfast. If I bother with breakfast.
+de: Einundsiebzig zum Frühstück. Falls ich mir das mit dem Frühstück antue.
+WAIT 2
+LOTTE sub.ch03_meet_lotte_012 (straight at her): Your voice. It's in every speaker down here. Why?
+de: Deine Stimme. Die kommt hier unten aus jedem Lautsprecher. Warum?
+ADA sub.ch03_meet_lotte_013: I came down to ask that.
+de: Das wollte ich hier unten fragen.
+LOTTE sub.ch03_meet_lotte_014 (a short dry laugh): Then we're both lousy witnesses.
+de: Dann sind wir beide miserable Zeuginnen.
+WAIT 3
+ADA sub.ch03_meet_lotte_015 (awkward, trying): Tell me about them. The eleven.
+de: Erzähl mir von ihnen. Den Elf.
+LOTTE sub.ch03_meet_lotte_016 (a correction, gentle but firm): They're not "the eleven".
+de: Das sind nicht „die Elf“.
+WAIT 1.5
+LOTTE sub.ch03_meet_lotte_017: Ruth types on the air. Court stenographer. She'd take down this whole conversation.
+de: Ruth tippt in die Luft. Gerichtsstenografin. Die würde das ganze Gespräch hier mitschreiben.
+LOTTE sub.ch03_meet_lotte_018: Sven holds his breath till he faints. I've caught him twice.
+de: Sven hält die Luft an, bis er umkippt. Ich hab ihn zweimal aufgefangen.
+LOTTE sub.ch03_meet_lotte_019: Ines counts. Doors, seconds, you.
+de: Ines zählt. Türen, Sekunden, dich.
+WAIT 1.5
+LOTTE sub.ch03_meet_lotte_020 (warmer, and then it catches): And Teo explains Brahms to you with soup. Explained.
+de: Und Teo erklärt einem Brahms mit Suppe. Erklärte.
+WAIT 2
+LOTTE sub.ch03_meet_lotte_021 (quiet): You shouldn't have favourites. I had favourites.
+de: Man soll keine Lieblinge haben. Ich hatte Lieblinge.
+WAIT 3
+LOTTE sub.ch03_meet_lotte_022: They dream, you know. All of them. The same dream.
+de: Die träumen, weißt du. Alle. Denselben Traum.
+ADA sub.ch03_meet_lotte_023: What dream?
+de: Was für einen Traum?
+LOTTE sub.ch03_meet_lotte_024: A fire. An old woman's flat. The telly far too loud.
+de: Ein Feuer. Die Wohnung einer alten Frau. Der Fernseher viel zu laut.
+WAIT 1.5
+LOTTE sub.ch03_meet_lotte_025: And they wake up apologising. Every one of them. To the same man.
+de: Und sie wachen auf und entschuldigen sich. Jeder Einzelne. Beim selben Mann.
+WAIT 2.5
+LOTTE sub.ch03_meet_lotte_026 (simply): They all say sorry to a man named Pavel.
+de: Sie entschuldigen sich alle bei einem Mann namens Pavel.
+WAIT 5
+SFX sfx.player.tinnitus_left
+STRESS 0.5
+WAIT 3
+ADA sub.ch03_meet_lotte_027 (very quiet, level, the analyst's voice): Which floor.
+de: Welcher Stock.
+LOTTE sub.ch03_meet_lotte_028: What?
+de: Was?
+ADA sub.ch03_meet_lotte_029: The flat. In the dream. Which floor.
+de: Die Wohnung. In dem Traum. Welcher Stock.
+WAIT 2
+LOTTE sub.ch03_meet_lotte_030 (slowly): Second. Teo always says second.
+de: Der zweite. Teo sagt immer, der zweite.
+WAIT 1
+LOTTE sub.ch03_meet_lotte_031: Why?
+de: Warum?
+WAIT 3
+ADA sub.ch03_meet_lotte_032: No reason.
+de: Nur so.
+WAIT 3
+ADA sub.ch03_meet_lotte_033 (after a while, quieter still): Do they say what he did?
+de: Sagen sie, was er getan hat?
+LOTTE sub.ch03_meet_lotte_034: That's the strange bit. Nobody thinks he did anything.
+de: Das ist ja das Seltsame. Keiner glaubt, dass er irgendwas getan hat.
+WAIT 1.5
+LOTTE sub.ch03_meet_lotte_035: They're just sorry.
+de: Es tut ihnen einfach nur leid.
+WAIT 6
+ADA sub.ch03_meet_lotte_036 (almost no voice): Okay.
+de: Okay.
+WAIT 4
+LOTTE sub.ch03_meet_lotte_037 (watching her): Ada.
+de: Ada.
+WAIT 2
+ADA sub.ch03_meet_lotte_038 (steady, not looking up): Can I have that peach now?
+de: Krieg ich den Pfirsich jetzt?
+WAIT 2.5
+LOTTE sub.ch03_meet_lotte_039 (gently, asking nothing): Have two.
+de: Nimm zwei.
+SFX sfx.env.tin_can_set_down
+STRESS -0.3
+WAIT 5
+SFX sfx.env.quiet_cap_handover
+LOTTE sub.ch03_meet_lotte_040 (practical, a kindness): Here. Malik's. Quiet Cap.
+de: Hier. Von Malik. Die Quiet Cap.
+LOTTE sub.ch03_meet_lotte_041: Keeps the hum out of your head. Mostly. You'll hear like you're under a duvet.
+de: Hält das Brummen aus deinem Kopf raus. Größtenteils. Du hörst dann wie unter einer Bettdecke.
+ADA sub.ch03_meet_lotte_042: Lovely. A duvet.
+de: Wunderbar. Eine Bettdecke.
+LOTTE sub.ch03_meet_lotte_043: On when the hum's loud. Off when you need to hear. You'll learn which.
+de: Auf, wenn das Brummen laut ist. Ab, wenn du hören musst. Du lernst schon, wann was.
+SET flag.has_quiet_cap = true
+WAIT 2
+ADA sub.ch03_meet_lotte_044: Come with me.
+de: Komm mit.
+LOTTE sub.ch03_meet_lotte_045: No.
+de: Nein.
+WAIT 2
+LOTTE sub.ch03_meet_lotte_046 (light, and it isn't): I tried the door on day nine. I'll tell you about day nine some other time.
+de: Ich hab's an Tag neun mit der Tür versucht. Von Tag neun erzähl ich dir ein andermal.
+ADA sub.ch03_meet_lotte_047: Okay.
+de: Okay.
+WAIT 2
+LOTTE sub.ch03_meet_lotte_048 (the nurse again): Lie down for an hour. You won't sleep. Nobody does. Lie down anyway.
+de: Leg dich eine Stunde hin. Schlafen wirst du nicht. Tut hier keiner. Leg dich trotzdem hin.
+AUTOSAVE save.ch03_quiet_room_2
+MUSIC release

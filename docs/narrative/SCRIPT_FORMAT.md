@@ -40,7 +40,9 @@ Jede Zeile wird getrimmt; Leerzeilen werden ignoriert.
 
 Metadaten: `@context` (Pflicht, Autor-/Sprecherhinweis), `@channel` (Pflicht: `world, inner, radio, pa, log, memory, creature, echo`),
 `@priority` (`low, normal, high, critical`), `@interruptible` (`true/false`), `@lock_input` (`true` sperrt Spieler-Input über
-`IPlayerInputLock`), `@trigger` (Trigger-ID aus `LEVEL_NARRATIVE_BEATS.md`).
+`IPlayerInputLock`), `@trigger` (Trigger-ID aus `LEVEL_NARRATIVE_BEATS.md`, `StoryTriggerActivated`), `@on_puzzle` (Rätsel-ID,
+startet bei `PuzzleSolved`), `@repeat true` (darf mehrfach laufen; Standard: einmal pro Spielstand), `@pool <name>` (Bark-Pool für
+zufällige Auswahl, z. B. `hunter_search`).
 
 **Konventionen**
 - `sub.<kapitel>_<thema>_<nnn>`, z. B. `sub.ch02_canteen_004`; `choice.<kapitel>_<thema>_<x>`; `seq.<kapitel>_<thema>`.

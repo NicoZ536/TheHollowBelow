@@ -210,7 +210,7 @@ Spielzeit-Ziel ca. 6–8 Stunden. Kapitel-IDs sind verbindlich für Skripte, Tri
 | ID | Kapitel | Ort (Level-Zuordnung, Abstimmung mit world-environment) | Kreatur-Einführung |
 |---|---|---|---|
 | CH00 | **Playback** | Adas Studio, Velde (Nacht) | – |
-| CH01 | **Descent** | Wald am Fördergerüst, Schachthalle, Förderkorb (−540 m) | – |
+| CH01 | **Descent** | Wald am Fördergerüst, Schachthalle, Förderkorb (Landung Ebene −1, −540 m; Seil 600 m) | – |
 | CH02 | **Room Tone** | Ebene −1: Empfang, Personalquartiere, Kantine | Listener |
 | CH03 | **Quiet Rooms** | Ebene −2: Klinischer Flügel, Probandenzimmer, MEG-Kammern | Watcher |
 | CH04 | **Corpus** | Ebene −3: Signal Lab (VOX, Array-Steuerung, Server) und **Forschungsarchiv** | – |
@@ -291,6 +291,10 @@ Stable IDs (ARCHITECTURE §5.4), Typ laut `IStoryState`: Flags (bool) und Counte
 | `flag.vox_source_revealed` | bool | CH04 (Untertitel-Name „Ada?“ → „VOX (Teo)“) |
 | `flag.final_cut_hum` / `flag.final_take_center` / `flag.final_tell_them` | bool | Entscheidung im Finale (genau eines wird gesetzt) |
 | `flag.met_listener` / `flag.met_watcher` / `flag.met_hunter` | bool | Erste echte Begegnung (schaltet Phantom-Imitationen im Horror-Director frei) |
+| `flag.has_radio` / `flag.has_quiet_cap` | bool | Funkgerät (CH02) bzw. Quiet Cap von Lotte (CH03; gehörte Malik Osei) erhalten |
+| `flag.vox_heard` | bool | Erste VOX-Stimme aus einem toten Lautsprecher (CH02) |
+| `flag.power_l4_restored` | bool | Strom Ebene −4 (CH06) |
+| `flag.played.<sequenz>` | bool | Intern: Sequenz bereits gespielt (Story-Runtime) |
 
 ### 7.2 Endauflösung
 

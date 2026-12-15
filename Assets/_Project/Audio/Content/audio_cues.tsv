@@ -190,3 +190,38 @@ sfx.ui.document_close	UI	2D	no	2	0	0	-22	0	Close reading view	design	missing
 sfx.ui.archive_new	UI	2D	no	2	0	0	-22	0	New archive entry	design	missing
 sfx.ui.choice_appear	UI	2D	no	2	0	0	-22	0	Dialogue choice appears	design	missing
 sfx.ui.save	UI	2D	no	2	0	0	-22	0	Save confirmed	design	missing
+sfx.env.car_door_close	SFX/World	3D	no	2	0.5	15	-18	110	Car door closing in snow	record/CC0	missing
+sfx.env.cassette_play	SFX/World	3D	no	2	0.5	15	-18	110	Cassette deck play	record/CC0	missing
+sfx.env.cassette_stop	SFX/World	3D	no	2	0.5	15	-18	110	Cassette deck stop	record/CC0	missing
+sfx.env.crows_distant	SFX/World	3D	no	2	0.5	15	-18	110	Distant crows	record/CC0	missing
+sfx.env.dictaphone_play	SFX/World	3D	no	2	0.5	15	-18	110	Dictaphone play	record/CC0	missing
+sfx.env.dictaphone_stop	SFX/World	3D	no	2	0.5	15	-18	110	Dictaphone stop	record/CC0	missing
+sfx.env.hunting_hide_creak	SFX/World	3D	no	2	0.5	15	-18	110	Wooden hunting high seat creak	record/CC0	missing
+sfx.env.keypad_press	SFX/World	3D	no	2	0.5	15	-18	110	Keypad button press	record/CC0	missing
+sfx.env.kitchen_timer_crushed	SFX/World	3D	no	2	0.5	15	-18	110	Crushed kitchen timer rattle	record/CC0	missing
+sfx.env.kitchen_timer_ring	SFX/World	3D	no	2	0.5	15	-18	110	Kitchen timer ring	record/CC0	missing
+sfx.env.kitchen_timer_tick	SFX/World	3D	no	2	0.5	15	-18	110	Kitchen timer ticking	record/CC0	missing
+sfx.env.lift_brake_engage	SFX/World	3D	no	2	0.5	15	-18	110	Hoist brake engaging	record/CC0	missing
+sfx.env.lift_brake_release	SFX/World	3D	no	2	0.5	15	-18	110	Hoist brake release	record/CC0	missing
+sfx.env.lift_code_chime	SFX/World	3D	no	2	0.5	15	-18	110	Lift panel code accepted chime	record/CC0	missing
+sfx.env.lift_panel_wake	SFX/World	3D	no	2	0.5	15	-18	110	Lift control panel waking up	record/CC0	missing
+sfx.env.locker_open	SFX/World	3D	no	2	0.5	15	-18	110	Metal locker opening	record/CC0	missing
+sfx.env.phone_call_connect	SFX/World	3D	no	2	0.5	15	-18	110	Phone call connects	record/CC0	missing
+sfx.env.phone_hangup	SFX/World	3D	no	2	0.5	15	-18	110	Phone hang-up	record/CC0	missing
+sfx.env.phone_pickup	SFX/World	3D	no	2	0.5	15	-18	110	Phone pick-up	record/CC0	missing
+sfx.env.phone_ring_remote	SFX/World	3D	no	2	0.5	15	-18	110	Remote ringing tone in the earpiece	record/CC0	missing
+sfx.env.quiet_cap_handover	SFX/World	3D	no	2	0.5	15	-18	110	Headset handed over (fabric, plastic)	record/CC0	missing
+sfx.env.quiet_room_door_seal	SFX/World	3D	no	2	0.5	15	-18	110	Shielded door sealing (rubber, latch)	record/CC0	missing
+sfx.env.quiet_room_door_unlock	SFX/World	3D	no	2	0.5	15	-18	110	Shielded door unlocking	record/CC0	missing
+sfx.env.sleet_on_hood	SFX/World	3D	no	2	0.5	15	-18	110	Sleet on a jacket hood	record/CC0	missing
+sfx.env.studio_door_close	SFX/World	3D	no	2	0.5	15	-18	110	Studio door closing	record/CC0	missing
+sfx.env.teo_hum_fifth_log	SFX/World	3D	no	2	0.5	15	-18	110	Teo humming a fifth on a recording	record/CC0	missing
+sfx.env.timer_spring_roll	SFX/World	3D	no	2	0.5	15	-18	110	Spring of a timer rolling on the floor	record/CC0	missing
+sfx.env.tin_can_set_down	SFX/World	3D	no	2	0.5	15	-18	110	Tin can set down on metal	record/CC0	missing
+sfx.player.phone_codec_degrade_1	SFX/Player	2D	no	2	0	0	-20	80	Phone codec degradation stage 1	record/CC0	missing
+sfx.player.phone_codec_degrade_2	SFX/Player	2D	no	2	0	0	-20	80	Phone codec degradation stage 2	record/CC0	missing
+sfx.player.phone_codec_degrade_3	SFX/Player	2D	no	2	0	0	-20	80	Phone codec degradation stage 3	record/CC0	missing
+sfx.player.phone_codec_grain	SFX/Player	2D	no	2	0	0	-20	80	Phone codec grain bed	record/CC0	missing
+sfx.player.phone_signal_lost	SFX/Player	2D	no	2	0	0	-20	80	Phone signal lost tone	record/CC0	missing
+sfx.player.radio_mic_click	SFX/Player	2D	no	2	0	0	-20	80	Radio push-to-talk click	record/CC0	missing
+sfx.player.recorder_scrub	SFX/Player	2D	no	2	0	0	-20	80	Field recorder scrubbing	record/CC0	missing

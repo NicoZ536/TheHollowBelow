@@ -88,6 +88,7 @@ Orte: `l2_airlock`, `l2_nurse_station`, `l2_subject_wing` (Zimmer S01–S11), `l
 | Samml. | Orlik-Fragment 3 (S11, Benedikts Walkman), 4 (Behandlungsraum) | – | `pickup.orlik_tape_3`, `pickup.orlik_tape_4` |
 | Evidence | E1: Oseis Versteck hinter Lüftungsgitter in S02 | – | `doc.ch03_evidence_consent_forms` (Tag `evidence`) |
 
+Die Sequenzen `seq.ch03_airlock_retry` und `seq.ch03_airlock_open` startet das Rätsel-Ergebnis (gameplay-ai `PuzzleSolved("puzzle.z3_airlock")` → open; Fehlversuch über Trigger `trigger.l2_airlock_failed` → retry).
 Rätsel: Schleuse öffnet nur, wenn der Spieler 6 s lang kein `NoiseEvent` über 1,5 m Radius erzeugt (Atem/Schritte kontrollieren; Gameplay gameplay-ai, Pegel = Summe der `NoiseEvent`-Radien des Spielers im Schleusenraum, ausgewertet durch ein Story-Event).
 
 ## CH04 – Corpus (`l3`: Signal Lab und Forschungsarchiv)
@@ -130,7 +131,7 @@ Orte: `l4_maintenance_tunnel`, `l4_generator_hall` (Dieselaggregat), `l4_switch_
 | 0 | Wartungstunnel: Kabeltrassen, Tropfwasser, Lüfterschächte; Lotte lotst per Funk | `trigger.l4_maintenance_entry` | Seq `seq.ch06_maintenance_lotte`, Dok `doc.ch06_maintenance_log` |
 | 0b | Stromversorgung: Diesel anwerfen (laut, lockt den Hunter), zwei Unterverteilungen umlegen, Schaltwarte quittieren | `trigger.l4_generator_start`, `trigger.l4_switch_room` | Seq `seq.ch06_generator_start`, `seq.ch06_power_restored` (setzt `flag.power_l4_restored`, `BEAT beat.ch06_power_restored`); Strom über `IPowerGridService` durch world (Grid `grid.l4_main`) |
 | 1 | Wetterschleuse klemmt, Lotte will helfen | `trigger.l4_weather_lock` | Seq `seq.ch06_lotte_leaves` |
-| 2 | **Hunter-Einführung**: Schlüssel, Funkknacken, „Not this one.“ | `trigger.l4_hunter_intro` | Seq `seq.ch06_hunter_intro`, Barks `seq.hunter_bark_*`, Musik `threat` → `chase` |
+| 2 | **Hunter-Einführung**: Schlüssel, Funkknacken, „Not this one.“ | `trigger.l4_hunter_intro` | Seq `seq.ch06_hunter_intro`, Barks `seq.bark_hunter_<search|alert|chase|lost>_NN` (Pool-Metadaten `@pool`), Musik `threat` → `chase` |
 | 3 | Sicherheitsposten: Tells Notizen, Kamera-Terminal | – | Terminal `doc.ch06_security_post_terminal`, Dok `doc.ch06_tell_notes`, Log `seq.ch06_log_tell_last_shift` |
 | 4 | Lotte im Hum (Funk, Pluralwechsel) | `trigger.l4_lotte_coupled` | Seq `seq.ch06_lotte_coupled` |
 | 5 | Array-Hauptschalter: Oseis Leiche, letzte Nachricht | `trigger.l4_array_breaker` | Log `seq.ch06_log_osei_last`, Seq `seq.ch06_osei_body` |
