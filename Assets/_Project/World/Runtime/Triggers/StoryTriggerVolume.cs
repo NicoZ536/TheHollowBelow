@@ -1,4 +1,5 @@
 using System;
+using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.Player;
 using HollowBelow.Contracts.Story;
 using HollowBelow.Core.Logging;
@@ -11,7 +12,7 @@ namespace HollowBelow.World.Triggers
     /// Trigger volume for story beats, scares and tension cues ("trigger.*" ids of the facility layout).
     /// Publishes <see cref="StoryTriggerActivated"/> when the player enters; story-audio maps the id to its event,
     /// world reactions (<see cref="Lighting.TriggeredLightReaction"/>) react to the same id.
-    /// Needs a trigger collider on the same GameObject (layer "Trigger"; physics matrix: collides with the player only).
+    /// Needs a trigger collider on the same GameObject (layer GameLayers.Trigger, set in Awake; collision matrix: Player and Enemy only).
     /// </summary>
     [RequireComponent(typeof(Collider))]
     [DisallowMultipleComponent]
@@ -45,6 +46,7 @@ namespace HollowBelow.World.Triggers
 
         private void Awake()
         {
+            gameObject.layer = GameLayers.Trigger;
             Collider volume = GetComponent<Collider>();
             if (!volume.isTrigger)
             {
