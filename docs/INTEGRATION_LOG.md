@@ -18,6 +18,27 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Foundation gemergt, Sessions koordiniert, CI für Session-Harnesses (PR #49, PR #50)
+- **PR #49** (Foundation) nach grüner CI (`Structure`, `Engine-free C#`) per Merge-Commit `4b8030e` auf `main`.
+  Branches `agent/world-environment` und `agent/story-audio` auf main-Stand angelegt; `agent/gameplay-ai`,
+  `agent/rendering-performance`, `agent/qa-integration` existierten bereits (nicht verändert).
+- **Neuer Befund gameplay-ai** (3 Commits, ~7.700 Zeilen): Code in `Gameplay/Runtime` (liegt damit in `HollowBelow.Gameplay`),
+  Tests in `Gameplay/Tests/Domain` ohne Test-asmdef, keine `.meta`, eigener Harness `Gameplay/DotNetHarness~`,
+  eigene Checkpoint-Speicherung (Doppelung zu `ISaveService`).
+- **Simulierter Gesamt-Merge** main + qa + rendering + gameplay: konfliktfrei; Harnesses 4/4 grün (87 + 56 + 40 + Gameplay-Runner);
+  Meta-Check 74 Fehler (fehlende `.meta` bei gameplay/rendering); Assembly-Regeln 0 Fehler.
+- **PR #50:** CI führt alle Session-Harnesses (`*Tests.csproj`) über `Tools/ci/run_harnesses.py` aus; Lead-Harness testet nur
+  Core/Contracts; `.gitignore` deckt alle Harness-Build-Ausgaben ab.
+- **Umgebungsbefund:** Der Git-LFS-Host ist aus Cloud-Sessions gesperrt – LFS-Binärdateien können von dort nicht gepusht werden
+  (ein versehentlich mitcommitteter Harness-Build wurde dadurch abgewiesen und vor dem Push entfernt). Binär-Assets kommen
+  ausschließlich vom Menschen (ASSET_PIPELINE §8).
+- **Koordination:** Integrations-Issues #51 (rendering), #52 (qa), #53 (gameplay), #54 (world), #55 (story) angelegt; allen fünf
+  Sessions wurde eine Nachricht mit Merge-Anweisung, Briefing, Prüfbefehlen und spezifischen Angleichungen zugestellt.
+- **Entscheidung Journal/Dokumente:** Journal-Modell (gesammelte Dokument-IDs) bleibt bei gameplay-ai; Dokumentinhalte,
+  Leseansicht und Lokalisierung liefert story-audio (S-07).
+
+---
+
 ## 2026-12-15 – Parallelstart erkannt: qa-integration und rendering-performance vor der Foundation
 - **Befund:** `agent/qa-integration` (2 Commits) und `agent/rendering-performance` (1 Commit) wurden vom leeren
   Initial-Commit aus begonnen, bevor Architektur und Protokoll existierten.

@@ -117,9 +117,15 @@ python3 Tools/meta/unity_meta.py generate        # .meta für neue Dateien/Ordne
 python3 Tools/meta/unity_meta.py check           # keine fehlenden/verwaisten Metas, eindeutige GUIDs
 python3 Tools/ci/check_repo.py asmdefs           # Assembly-Abhängigkeitsregeln
 python3 Tools/ci/check_repo.py ownership agent/<rolle> origin/main
-dotnet test Tools/DotNetHarness/Tests/HollowBelow.Pure.Tests.csproj   # engine-freier Code + Tests
+python3 Tools/ci/run_harnesses.py                # alle .NET-Harness-Projekte (wie CI)
 ```
 .NET SDK installieren (falls nötig): `apt-get install -y dotnet-sdk-8.0`.
+
+**Harness je Session:** Der Lead-Harness (`Tools/DotNetHarness`) baut `Core`, `Contracts` und alle `<Area>/Domain`-Assemblies
+und testet Core/Contracts. Jede Session betreibt für ihre engine-freien Tests ein eigenes Testprojekt
+(`*Tests.csproj`) entweder in `Assets/_Project/<Area>/DotNetHarness~/` (Unity ignoriert `~`-Ordner) oder in
+`Tools/<Name>Tests/`. `Tools/ci/run_harnesses.py` findet und startet alle; die CI ist nur grün, wenn alle grün sind.
+Testcode unter `Assets/` braucht zusätzlich eine Test-asmdef (sonst landet er in Assembly-CSharp ohne NUnit).
 
 Unity-abhängiger Code wird durch `unity-ci.yml` geprüft, sobald die Secrets `UNITY_LICENSE`, `UNITY_EMAIL`,
 `UNITY_PASSWORD` gesetzt sind (Human-Task H-03). Bis dahin: im PR als „nicht im Editor kompiliert“ kennzeichnen und

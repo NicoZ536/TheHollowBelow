@@ -35,6 +35,18 @@ H-03 CI-Secrets ──► Q-02 Unity-CI (automatische Unity-Verifikation aller P
 - **qa-integration:** Q-01 [#43](https://github.com/NicoZ536/TheHollowBelow/issues/43) (P0), Q-06 [#48](https://github.com/NicoZ536/TheHollowBelow/issues/48) (P2)
 - **human:** H-01 [#8](https://github.com/NicoZ536/TheHollowBelow/issues/8) (P0), H-02 [#9](https://github.com/NicoZ536/TheHollowBelow/issues/9) (P1), H-03 [#10](https://github.com/NicoZ536/TheHollowBelow/issues/10) (P0), H-04 [#11](https://github.com/NicoZ536/TheHollowBelow/issues/11) (P1)
 
+## Integration laufender Arbeit (P0)
+
+Fünf Sessions haben vor bzw. parallel zur Foundation begonnen. Angleichung je Session:
+
+| Session | Issue | Stand beim Lead-Review |
+|---------|-------|------------------------|
+| rendering-performance | [#51](https://github.com/NicoZ536/TheHollowBelow/issues/51) | 1 Commit; zweite Wurzel `Assets/HollowBelow/`, keine .meta; eigener Harness grün (56 Tests) |
+| qa-integration | [#52](https://github.com/NicoZ536/TheHollowBelow/issues/52) | 2 Commits; QA-Tooling, unity-ci/qa-static; Harness grün (40 Tests) |
+| gameplay-ai | [#53](https://github.com/NicoZ536/TheHollowBelow/issues/53) | 3 Commits; Spieler, Interaktion, Inventar, Rätsel; keine .meta/Test-asmdef; eigener Harness grün |
+| world-environment | [#54](https://github.com/NicoZ536/TheHollowBelow/issues/54) | noch nicht gepusht |
+| story-audio | [#55](https://github.com/NicoZ536/TheHollowBelow/issues/55) | noch nicht gepusht |
+
 ## Aufgaben je Session (M0)
 
 ### Lead Architecture (`lead-architecture`, Label `agent:lead`)
