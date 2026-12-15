@@ -3,7 +3,7 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- #112 gemergt (G-12, G-08); PR #115 (G-13, HUD auf UI-Theme R-08). Danach: Unity-Sichtung und Messungen auf dem MacBook Neo (human-required).
+- #112/#115 gemergt (G-12, G-08, G-13, G-14). G-15 (#131) Taschenlampe nach Rendering-Spec im PR. Danach: Unity-Sichtung und Messungen auf dem MacBook Neo (human-required).
 
 ## Erledigt
 - G-01 Input: Actions-Asset (Player/UI/Debug, Tastatur+Maus/Gamepad, generiert), `PlayerInputReader`, Rebinding + Persistenz, Input-Lock.
@@ -20,6 +20,7 @@
 - PR #93 gemergt (G-01..G-07, G-09..G-11).
 - G-12: `ContentViewRequested`/`AudioAnalysisChanged` als Contracts (keine lokalen Duplikate), Spawns über `IEnemySpawnMarkers` (getestet mit `FakeEnemySpawnMarkers`).
 - G-13: Lade-Logik entfernt (Session-Flow lädt), Todeszähler wird nach Tod + LoadCompleted übernommen; Layer über `GameLayers`.
+- G-15: Taschenlampe nach #124 (LP_Flashlight bzw. Spec-Spot, Montage 0,18/−0,12/0,25 m, Untergrenze 15 %, max. 3 Umschaltungen/s, `a11y.reduce_flashing`), Domain-Tests.
 - G-14: `SandboxWorldServices` (Ersatz-Stromnetz für Testszenen) nur in Editor- und Development-Builds.
 - G-08: HUD (Prompt mit Halte-Fortschritt, Rettungsuhr mit Vitalwerten, Item-Feedback, Speicheranzeige), gestylt mit dem UI-Theme R-08 (a11y über ThemedDocument).
 
