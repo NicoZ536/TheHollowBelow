@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.World;
 using HollowBelow.Core.Events;
 using HollowBelow.World.Domain;
 using HollowBelow.Core.Save;
+using HollowBelow.World.Hum;
 using HollowBelow.World.Power;
 using HollowBelow.World.Triggers;
 using HollowBelow.World.Streaming;
@@ -202,6 +205,99 @@ namespace HollowBelow.World.Tests
             restored.Restore(new SaveSection(service.SaveVersion));
             Assert.That(restored.IsPowered("grid.lab_main"), Is.False);
             Assert.That(events.Count, Is.EqualTo(2));
+        }
+    }
+
+    public sealed class HumFieldServiceTests
+    {
+        [Test]
+        public void ImplementsTheContract_WithQuietRoomsAndGlobalIntensity()
+        {
+            var bus = new EventBus();
+            var events = new List<HumIntensityChanged>();
+            bus.Subscribe<HumIntensityChanged>(e => events.Add(e));
+            FacilityLayout layout = LayoutTestUtility.LoadShippedLayout();
+            IHumField field = new HumFieldService(layout, bus, null);
+
+            layout.TryGetRoom("room.z3_quiet_room_1", out RoomDefinition quiet);
+            var inQuiet = new UnityEngine.Vector3(quiet.Rect.CenterX, quiet.Floor + 1.6f, quiet.Rect.CenterZ);
+            layout.TryGetRoom("room.z6_gallery_north", out RoomDefinition gallery);
+            var inGallery = new UnityEngine.Vector3(gallery.Rect.CenterX, gallery.Floor + 1.6f, gallery.Rect.CenterZ);
+
+            Assert.That(field.IsQuietRoom(inQuiet), Is.True);
+            Assert.That(field.GetPresence(inQuiet), Is.EqualTo(0f));
+            Assert.That(field.GetPresence(inGallery), Is.GreaterThan(0.5f));
+
+            field.SetGlobalIntensity(0f);
+            Assert.That(field.GetPresence(inGallery), Is.EqualTo(0f));
+            Assert.That(events.Count, Is.EqualTo(1));
+            Assert.That(events[0].Intensity01, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void GlobalIntensity_SurvivesSaveAndLoad()
+        {
+            var bus = new EventBus();
+            FacilityLayout layout = LayoutTestUtility.LoadShippedLayout();
+            var service = new HumFieldService(layout, bus, null);
+            service.SetGlobalIntensity(0.25f);
+            var section = new SaveSection(service.SaveVersion);
+            service.Capture(section);
+
+            var loaded = new HumFieldService(layout, bus, null);
+            var events = new List<HumIntensityChanged>();
+            bus.Subscribe<HumIntensityChanged>(e => events.Add(e));
+            loaded.Restore(section);
+
+            Assert.That(loaded.GlobalIntensity01, Is.EqualTo(0.25f).Within(1e-5f));
+            Assert.That(events.Count, Is.EqualTo(1), "restore always resynchronises listeners");
+        }
+    }
+
+    public sealed class SurfaceAndAudioZoneContractTests
+    {
+        [Test]
+        public void LayoutSurfaces_AreKnownSurfaceIds()
+        {
+            foreach (RoomDefinition room in LayoutTestUtility.LoadShippedLayout().Rooms)
+            {
+                Assert.That(SurfaceIds.All, Does.Contain(room.FloorSurface), room.Id);
+                Assert.That(SurfaceIds.All, Does.Contain(room.WallSurface), room.Id);
+            }
+        }
+
+        [Test]
+        public void LayoutZones_AreTheCanonicalZoneIds()
+        {
+            FacilityLayout layout = LayoutTestUtility.LoadShippedLayout();
+            Assert.That(ZoneIds.All, Is.EquivalentTo(layout.Zones.Select(z => z.Id)));
+        }
+
+        [Test]
+        public void StreamingService_PublishesAudioZoneChanges()
+        {
+            var bus = new EventBus();
+            var events = new List<AudioZoneChanged>();
+            bus.Subscribe<AudioZoneChanged>(e => events.Add(e));
+            var service = new LevelStreamingService(LayoutTestUtility.LoadShippedLayout(), bus, new NullLoader(), StreamingBudget.MacBookNeo, null);
+
+            service.UpdatePlayerPosition(-22f, -538.4f, 10f); // canteen
+            service.UpdatePlayerPosition(-27f, -538.4f, 25f); // quarters 01
+            service.UpdatePlayerPosition(-21f, -538.4f, 25f); // quarters 02: same acoustic zone, no event
+
+            Assert.That(events.Select(e => e.AudioZoneId).ToArray(), Is.EqualTo(new[] { "audiozone.z2_canteen", "audiozone.z2_quarters_room" }));
+            Assert.That(events[1].PreviousAudioZoneId, Is.EqualTo("audiozone.z2_canteen"));
+        }
+
+        private sealed class NullLoader : ISceneLoader
+        {
+            public bool CanLoad(string sceneName) => false;
+
+            public bool IsLoaded(string sceneName) => false;
+
+            public void LoadAdditive(string sceneName, Action onComplete) => onComplete();
+
+            public void Unload(string sceneName, Action onComplete) => onComplete();
         }
     }
 

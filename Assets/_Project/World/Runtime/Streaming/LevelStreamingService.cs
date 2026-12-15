@@ -125,7 +125,8 @@ namespace HollowBelow.World.Streaming
                 return;
             }
 
-            UpdatePlayerPosition(pose.Position.x, pose.Position.y, pose.Position.z);
+            // Eye position: the audio listener sits on the camera (AudioZoneChanged contract).
+            UpdatePlayerPosition(pose.EyePosition.x, pose.EyePosition.y, pose.EyePosition.z);
         }
 
         /// <summary>Feeds a player position (called by <see cref="Tick"/>; public for tests and scripted teleports).</summary>
@@ -142,8 +143,13 @@ namespace HollowBelow.World.Streaming
             }
 
             string previous = _currentRoom != null ? _currentRoom.Id : string.Empty;
+            string previousAudioZone = _currentRoom != null ? _currentRoom.AudioZoneId : string.Empty;
             _currentRoom = room;
             _eventBus.Publish(new PlayerRoomChanged(previous, room.Id, room.ZoneId));
+            if (!string.Equals(previousAudioZone, room.AudioZoneId, StringComparison.Ordinal))
+            {
+                _eventBus.Publish(new AudioZoneChanged(previousAudioZone, room.AudioZoneId));
+            }
             Activate(room.ZoneId, new WorldPoint(x, y, z));
         }
 

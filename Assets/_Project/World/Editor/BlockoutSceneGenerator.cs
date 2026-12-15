@@ -16,7 +16,8 @@ namespace HollowBelow.World.Editor
     /// <summary>
     /// Generates one greybox scene per streaming zone ("GB_{prefix}.unity" in Levels/Greybox) from FacilityLayout.json:
     /// floors/walls/ceilings with door openings, switchback stairs, door frames + sockets, shaft markers, spawn points,
-    /// story trigger volumes, reverb zones and a first lighting pass from the lighting profiles.
+    /// story trigger volumes, checkpoint volumes, PM_ surface physics materials, reverb zones and a first lighting pass
+    /// from the lighting profiles.
     /// Everything generated is greybox (GB_ prefix on scenes and materials, ASSET_PIPELINE §3) and is replaced by the zone's
     /// art scene "{prefix}". Re-running overwrites only GB_ scenes; art scenes are never touched.
     /// </summary>
@@ -164,7 +165,10 @@ namespace HollowBelow.World.Editor
                 if (layout.TryGetRoom(spawn.RoomId, out RoomDefinition room) && room.ZoneId == zone.Id)
                 {
                     var go = Child(markers, spawn.Id);
-                    go.transform.position = new Vector3(room.Rect.CenterX, room.Floor, room.Rect.CenterZ);
+                    go.transform.position = spawn.HasPosition
+                        ? new Vector3(spawn.X, spawn.Y, spawn.Z)
+                        : new Vector3(room.Rect.CenterX, room.Floor, room.Rect.CenterZ);
+                    go.transform.rotation = Quaternion.Euler(0f, spawn.YawDegrees, 0f);
                     go.AddComponent<SpawnPoint>().EditorConfigure(spawn.Id);
                 }
             }
@@ -189,6 +193,25 @@ namespace HollowBelow.World.Editor
                 }
             }
 
+            foreach (CheckpointDefinition checkpoint in layout.Checkpoints)
+            {
+                if (layout.TryGetRoom(checkpoint.RoomId, out RoomDefinition room) && room.ZoneId == zone.Id)
+                {
+                    var go = Child(markers, checkpoint.Id);
+                    float height = Math.Min(room.Height, 3f);
+                    go.transform.position = new Vector3(room.Rect.CenterX, room.Floor + height * 0.5f, room.Rect.CenterZ);
+                    if (triggerLayer >= 0)
+                    {
+                        go.layer = triggerLayer;
+                    }
+
+                    BoxCollider box = go.AddComponent<BoxCollider>();
+                    box.isTrigger = true;
+                    box.size = new Vector3(Math.Max(1f, room.Rect.Width - 1f), height, Math.Max(1f, room.Rect.Depth - 1f));
+                    go.AddComponent<CheckpointVolume>().EditorConfigure(checkpoint.Id, checkpoint.ForceSave);
+                }
+            }
+
             root.AddComponent<ZoneSceneRoot>().EditorConfigure(zone.Id, new[] { lights });
 
             string path = SceneFolder + "/" + LevelStreamingService.GreyboxPrefix + zone.ScenePrefix + ".unity";
@@ -207,7 +230,9 @@ namespace HollowBelow.World.Editor
             foreach (BlockoutBox box in BlockoutGeometry.BuildRoomShell(layout, room))
             {
                 Material material = box.Part == BlockoutPart.Floor ? floor : box.Part == BlockoutPart.Landing ? GetMaterial("GB_M_Stair", new Color(0.85f, 0.75f, 0.2f)) : shell;
-                CreateBox(roomRoot, box.Part.ToString(), box, material);
+                GameObject part = CreateBox(roomRoot, box.Part.ToString(), box, material);
+                string surface = box.Part == BlockoutPart.Floor ? room.FloorSurface : box.Part == BlockoutPart.Landing ? "surface.metal_grate" : room.WallSurface;
+                part.GetComponent<BoxCollider>().sharedMaterial = PhysicsMaterialLibrary.Get(surface);
             }
 
             if (room.Type == "stairwell" && StairwellPlanner.TryPlan(layout, room, out StairwellPlan plan, out _))
@@ -340,9 +365,10 @@ namespace HollowBelow.World.Editor
                 ? new BlockoutBox(BlockoutPart.Wall, new WorldPoint(anchor.X + along, anchor.Y + y, anchor.Z), sizeAlong, sizeY, depth)
                 : new BlockoutBox(BlockoutPart.Wall, new WorldPoint(anchor.X, anchor.Y + y, anchor.Z + along), depth, sizeY, sizeAlong);
 
-            CreateBox(go, "Frame L", Frame(-width * 0.5f - Post * 0.5f, height * 0.5f, Post, height), material);
-            CreateBox(go, "Frame R", Frame(width * 0.5f + Post * 0.5f, height * 0.5f, Post, height), material);
-            CreateBox(go, "Frame Top", Frame(0f, height + Post * 0.5f, width + Post * 2f, Post), material);
+            PhysicsMaterial doorSurface = PhysicsMaterialLibrary.Get("surface.door");
+            CreateBox(go, "Frame L", Frame(-width * 0.5f - Post * 0.5f, height * 0.5f, Post, height), material).GetComponent<BoxCollider>().sharedMaterial = doorSurface;
+            CreateBox(go, "Frame R", Frame(width * 0.5f + Post * 0.5f, height * 0.5f, Post, height), material).GetComponent<BoxCollider>().sharedMaterial = doorSurface;
+            CreateBox(go, "Frame Top", Frame(0f, height + Post * 0.5f, width + Post * 2f, Post), material).GetComponent<BoxCollider>().sharedMaterial = doorSurface;
 
             var socket = Child(go, "DoorSocket");
             socket.transform.localPosition = Vector3.zero;
@@ -399,6 +425,7 @@ namespace HollowBelow.World.Editor
                 ? new Vector3(slopeLength, StairwellPlanner.SlabThickness, ramp.Width)
                 : new Vector3(ramp.Width, StairwellPlanner.SlabThickness, slopeLength);
             go.GetComponent<MeshRenderer>().sharedMaterial = GetMaterial("GB_M_Stair", new Color(0.85f, 0.75f, 0.2f));
+            go.GetComponent<BoxCollider>().sharedMaterial = PhysicsMaterialLibrary.Get("surface.metal_grate");
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ContributeGI);
         }
 
@@ -495,6 +522,9 @@ namespace HollowBelow.World.Editor
                 default: return size > 14f ? AudioReverbPreset.Stoneroom : AudioReverbPreset.Room;
             }
         }
+
+        /// <summary>Creates the folder chain under Assets/ if missing (shared with other world editor tools).</summary>
+        public static void EnsureFolderPublic(string path) => EnsureFolder(path);
 
         private static void EnsureFolder(string path)
         {

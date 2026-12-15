@@ -62,7 +62,8 @@ namespace HollowBelow.World.Domain
                 GetString(o, "scenePrefix", p),
                 GetString(o, "grid", p, false),
                 GetString(o, "ambience", p, false),
-                (int)GetNumber(o, "memoryBudgetMB", p))));
+                (int)GetNumber(o, "memoryBudgetMB", p),
+                (float)GetNumber(o, "hum", p, 0))));
 
             var rooms = new List<RoomDefinition>();
             ForEachObject(root, "rooms", (o, p) => rooms.Add(ReadRoom(o, p)));
@@ -75,8 +76,7 @@ namespace HollowBelow.World.Domain
                 GetString(o, "id", p), GetBool(o, "initiallyPowered", p), GetString(o, "note", p, false))));
 
             var spawns = new List<SpawnDefinition>();
-            ForEachObject(root, "spawns", (o, p) => spawns.Add(new SpawnDefinition(
-                GetString(o, "id", p), GetString(o, "room", p), ParseSpawnKind(GetString(o, "kind", p), p), GetString(o, "archetype", p, false))));
+            ForEachObject(root, "spawns", (o, p) => spawns.Add(ReadSpawn(o, p)));
 
             var triggers = new List<TriggerDefinition>();
             ForEachObject(root, "triggers", (o, p) => triggers.Add(new TriggerDefinition(
@@ -91,6 +91,10 @@ namespace HollowBelow.World.Domain
                 GetString(o, "behavior", p, false),
                 GetString(o, "description", p, false))));
 
+            var checkpoints = new List<CheckpointDefinition>();
+            ForEachObject(root, "checkpoints", (o, p) => checkpoints.Add(new CheckpointDefinition(
+                GetString(o, "id", p), GetString(o, "room", p), o.TryGetValue("forceSave", out object force) && force is bool b && b)));
+
             return new FacilityLayout(
                 GetString(root, "startRoom", "$"),
                 GetString(root, "goalRoom", "$"),
@@ -101,7 +105,8 @@ namespace HollowBelow.World.Domain
                 grids,
                 spawns,
                 triggers,
-                lighting);
+                lighting,
+                checkpoints);
         }
 
         private static LightSpec ReadLightSpec(Dictionary<string, object> o, string path)
@@ -164,6 +169,15 @@ namespace HollowBelow.World.Domain
                     requires);
             }
 
+            string surfaceFloor = string.Empty;
+            string surfaceWall = string.Empty;
+            if (o.TryGetValue("surface", out object surfaceValue) && surfaceValue != null)
+            {
+                Dictionary<string, object> surface = AsObject(surfaceValue, path + ".surface");
+                surfaceFloor = GetString(surface, "floor", path + ".surface", false);
+                surfaceWall = GetString(surface, "wall", path + ".surface", false);
+            }
+
             return new RoomDefinition(
                 GetString(o, "id", path),
                 GetString(o, "zone", path),
@@ -175,7 +189,11 @@ namespace HollowBelow.World.Domain
                 GetString(o, "light", path, false),
                 GetStringList(o, "tags", path),
                 grants,
-                (int)GetNumber(o, "area", path, 0));
+                (int)GetNumber(o, "area", path, 0),
+                (float)GetNumber(o, "hum", path, -1),
+                GetString(o, "audioZone", path, false),
+                surfaceFloor,
+                surfaceWall);
         }
 
         private static ConnectionDefinition ReadConnection(Dictionary<string, object> o, string path)
@@ -224,6 +242,36 @@ namespace HollowBelow.World.Domain
                 GetStringList(o, "tags", path));
         }
 
+        private static SpawnDefinition ReadSpawn(Dictionary<string, object> o, string path)
+        {
+            bool hasPosition = false;
+            float x = 0f, y = 0f, z = 0f;
+            if (o.TryGetValue("position", out object positionValue) && positionValue != null)
+            {
+                List<object> position = AsArray(positionValue, path + ".position");
+                if (position.Count != 3)
+                {
+                    throw new LayoutFormatException(path + ".position", "expected [x, y, z]");
+                }
+
+                x = (float)AsNumber(position[0], path + ".position[0]");
+                y = (float)AsNumber(position[1], path + ".position[1]");
+                z = (float)AsNumber(position[2], path + ".position[2]");
+                hasPosition = true;
+            }
+
+            return new SpawnDefinition(
+                GetString(o, "id", path),
+                GetString(o, "room", path),
+                ParseSpawnKind(GetString(o, "kind", path), path),
+                GetString(o, "archetype", path, false),
+                hasPosition,
+                x,
+                y,
+                z,
+                (float)GetNumber(o, "yaw", path, 0));
+        }
+
         private static Requirement ReadRequirement(object value, string path)
         {
             Dictionary<string, object> o = AsObject(value, path);
@@ -237,6 +285,7 @@ namespace HollowBelow.World.Domain
                 case "player": return SpawnKind.Player;
                 case "checkpoint": return SpawnKind.Checkpoint;
                 case "enemy": return SpawnKind.Enemy;
+                case "benchmark": return SpawnKind.Benchmark;
                 default: throw new LayoutFormatException(path + ".kind", "unknown spawn kind '" + value + "'");
             }
         }

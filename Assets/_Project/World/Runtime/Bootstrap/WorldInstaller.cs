@@ -5,6 +5,7 @@ using HollowBelow.Core.Services;
 using HollowBelow.World.Audio;
 using HollowBelow.World.Bootstrap;
 using HollowBelow.World.Domain;
+using HollowBelow.World.Hum;
 using HollowBelow.World.Lighting;
 using HollowBelow.World.Power;
 using HollowBelow.World.Spawning;
@@ -18,7 +19,7 @@ namespace HollowBelow.World.Bootstrap
 {
     /// <summary>
     /// Registers the world-environment services. Contracts: <see cref="ILevelStreamingService"/>, <see cref="ISpawnPointRegistry"/>,
-    /// <see cref="IPowerGridService"/>. Additional world services (resolvable by concrete type): <see cref="FacilityLayout"/>,
+    /// <see cref="IPowerGridService"/>, <see cref="IHumField"/>. Additional world services (resolvable by concrete type): <see cref="FacilityLayout"/>,
     /// <see cref="TriggerMemory"/>, <see cref="FlickerDriver"/>, <see cref="ZoneAmbienceDirector"/>.
     /// </summary>
     public sealed class WorldInstaller : IServiceInstaller
@@ -33,6 +34,10 @@ namespace HollowBelow.World.Bootstrap
 
             var power = new PowerGridService(layout, context.EventBus, registry);
             registry.Register<IPowerGridService>(power);
+
+            var hum = new HumFieldService(layout, context.EventBus, registry);
+            registry.Register<IHumField>(hum);
+            registry.Register(hum);
 
             var spawns = new SpawnPointRegistry(layout);
             registry.Register<ISpawnPointRegistry>(spawns);

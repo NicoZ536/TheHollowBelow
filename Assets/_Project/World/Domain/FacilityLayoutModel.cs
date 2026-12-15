@@ -232,8 +232,9 @@ namespace HollowBelow.World.Domain
 
     public sealed class ZoneDefinition
     {
-        public ZoneDefinition(string id, string chapter, string name, string scenePrefix, string gridId, string ambienceCueId, int memoryBudgetMb)
+        public ZoneDefinition(string id, string chapter, string name, string scenePrefix, string gridId, string ambienceCueId, int memoryBudgetMb, float humPresence = 0f)
         {
+            HumPresence = humPresence;
             Id = id;
             Chapter = chapter ?? string.Empty;
             Name = name ?? string.Empty;
@@ -262,6 +263,9 @@ namespace HollowBelow.World.Domain
 
         /// <summary>Estimated resident memory of the zone's scenes when loaded (MB). Used by the streaming planner.</summary>
         public int MemoryBudgetMb { get; }
+
+        /// <summary>Default Hum presence 0..1 of the zone's rooms (rooms may override; Quiet Rooms are always 0).</summary>
+        public float HumPresence { get; }
     }
 
     public sealed class RoomDefinition
@@ -277,11 +281,19 @@ namespace HollowBelow.World.Domain
             string lightingId,
             IReadOnlyList<string> tags,
             Grants grants,
-            int area = 0)
+            int area = 0,
+            float humOverride = -1f,
+            string audioZoneId = null,
+            string floorSurface = null,
+            string wallSurface = null)
         {
             Id = id;
             ZoneId = zoneId;
             Area = area;
+            HumOverride = humOverride;
+            AudioZoneId = string.IsNullOrEmpty(audioZoneId) ? DefaultAudioZoneId(id) : audioZoneId;
+            FloorSurface = string.IsNullOrEmpty(floorSurface) ? SurfaceDefaults.FloorFor(type, SafeTags(tags)) : floorSurface;
+            WallSurface = string.IsNullOrEmpty(wallSurface) ? SurfaceDefaults.WallFor(type, SafeTags(tags)) : wallSurface;
             Name = name ?? string.Empty;
             Type = type ?? string.Empty;
             Floor = floor;
@@ -324,6 +336,31 @@ namespace HollowBelow.World.Domain
 
         public Grants Grants { get; }
 
+        /// <summary>Hum presence override 0..1, or a negative value to use the zone default.</summary>
+        public float HumOverride { get; }
+
+        /// <summary>Acoustic zone id ("audiozone.*") published via AudioZoneChanged. Default: the room id with category "audiozone".</summary>
+        public string AudioZoneId { get; }
+
+        /// <summary>Surface id of the floor ("surface.*", Contracts.Ids.SurfaceIds) → physics material PM_&lt;Surface&gt;.</summary>
+        public string FloorSurface { get; }
+
+        /// <summary>Surface id of walls and ceiling.</summary>
+        public string WallSurface { get; }
+
+        public bool IsQuietRoom => HasTag("quiet_room");
+
+        public static string DefaultAudioZoneId(string roomId)
+        {
+            if (string.IsNullOrEmpty(roomId))
+            {
+                return string.Empty;
+            }
+
+            int dot = roomId.IndexOf('.');
+            return "audiozone." + (dot >= 0 ? roomId.Substring(dot + 1) : roomId);
+        }
+
         public bool HasTag(string tag)
         {
             for (int i = 0; i < Tags.Count; i++)
@@ -336,6 +373,8 @@ namespace HollowBelow.World.Domain
 
             return false;
         }
+
+        private static IReadOnlyList<string> SafeTags(IReadOnlyList<string> tags) => tags ?? Array.Empty<string>();
 
         public bool Contains(float x, float y, float z) => Rect.Contains(x, z) && y >= Floor - 0.5f && y <= Ceiling;
     }
@@ -429,18 +468,43 @@ namespace HollowBelow.World.Domain
         Checkpoint = 1,
 
         /// <summary>Enemy placement marker (owned by gameplay-ai; archetype is a hint).</summary>
-        Enemy = 2
+        Enemy = 2,
+
+        /// <summary>Benchmark camera path point "spawn.bench_bm&lt;NN&gt;_p&lt;MM&gt;" (PERFORMANCE_REQUIREMENTS §10.1).</summary>
+        Benchmark = 3
     }
 
     public sealed class SpawnDefinition
     {
         public SpawnDefinition(string id, string roomId, SpawnKind kind, string archetype)
+            : this(id, roomId, kind, archetype, false, 0f, 0f, 0f, 0f)
+        {
+        }
+
+        public SpawnDefinition(string id, string roomId, SpawnKind kind, string archetype, bool hasPosition, float x, float y, float z, float yawDegrees)
         {
             Id = id;
             RoomId = roomId;
             Kind = kind;
             Archetype = archetype ?? string.Empty;
+            HasPosition = hasPosition;
+            X = x;
+            Y = y;
+            Z = z;
+            YawDegrees = yawDegrees;
         }
+
+        /// <summary>True if the data defines an exact position; otherwise the room centre on the floor is used.</summary>
+        public bool HasPosition { get; }
+
+        public float X { get; }
+
+        public float Y { get; }
+
+        public float Z { get; }
+
+        /// <summary>Facing around Y in degrees: 0 = north (+Z), 90 = east (+X).</summary>
+        public float YawDegrees { get; }
 
         public string Id { get; }
 
@@ -473,6 +537,97 @@ namespace HollowBelow.World.Domain
         public string RoomId { get; }
 
         public TriggerKind Kind { get; }
+    }
+
+    /// <summary>Checkpoint volume ("checkpoint.*") placed by world; publishes Contracts.Flow.CheckpointReached.</summary>
+    public sealed class CheckpointDefinition
+    {
+        public CheckpointDefinition(string id, string roomId, bool forceSave)
+        {
+            Id = id;
+            RoomId = roomId;
+            ForceSave = forceSave;
+        }
+
+        public string Id { get; }
+
+        public string RoomId { get; }
+
+        /// <summary>Ignore the minimum autosave interval (chapter starts, before chases).</summary>
+        public bool ForceSave { get; }
+    }
+
+    /// <summary>
+    /// Default footstep/acoustic surfaces per room type (ids mirror Contracts.Ids.SurfaceIds; the domain stays engine-free,
+    /// EditMode tests check every value against SurfaceIds.All). Rooms override with "surface": { "floor", "wall" }.
+    /// </summary>
+    public static class SurfaceDefaults
+    {
+        public const string Concrete = "surface.concrete";
+        public const string Tile = "surface.tile";
+        public const string MetalSolid = "surface.metal_solid";
+        public const string MetalGrate = "surface.metal_grate";
+        public const string Wood = "surface.wood";
+        public const string Carpet = "surface.carpet";
+        public const string Gravel = "surface.gravel";
+        public const string Dirt = "surface.dirt";
+        public const string WaterShallow = "surface.water_shallow";
+        public const string Salt = "surface.salt";
+        public const string Drywall = "surface.drywall";
+        public const string ShieldedWall = "surface.shielded_wall";
+        public const string Door = "surface.door";
+
+        public static string FloorFor(string roomType, IReadOnlyList<string> tags)
+        {
+            switch (roomType)
+            {
+                case "exterior": return Dirt;
+                case "office":
+                case "bedroom":
+                case "archive":
+                case "chamber": return Carpet;
+                case "studio":
+                case "apartment":
+                case "chapel": return Wood;
+                case "industrial":
+                case "storage":
+                case "locker":
+                case "workshop": return Concrete;
+                case "airlock":
+                case "server": return MetalSolid;
+                case "stairwell": return MetalGrate;
+                case "tunnel":
+                case "cavern": return Salt;
+                default: return Tile;
+            }
+        }
+
+        public static string WallFor(string roomType, IReadOnlyList<string> tags)
+        {
+            for (int i = 0; i < tags.Count; i++)
+            {
+                if (tags[i] == "quiet_room")
+                {
+                    return ShieldedWall;
+                }
+            }
+
+            switch (roomType)
+            {
+                case "exterior":
+                case "industrial":
+                case "storage":
+                case "stairwell":
+                case "chapel": return Concrete;
+                case "airlock":
+                case "locker": return MetalSolid;
+                case "washroom":
+                case "kitchen": return Tile;
+                case "tunnel":
+                case "cavern": return Salt;
+                default: return Drywall;
+            }
+        }
     }
 
     /// <summary>Light state of a profile for one power condition. Colour is linear-agnostic sRGB (0..1).</summary>

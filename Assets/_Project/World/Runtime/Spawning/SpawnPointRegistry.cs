@@ -17,6 +17,7 @@ namespace HollowBelow.World.Spawning
         private readonly FacilityLayout _layout;
         private readonly Dictionary<string, Transform> _points = new Dictionary<string, Transform>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _roomBySpawn = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, SpawnDefinition> _definitions = new Dictionary<string, SpawnDefinition>(StringComparer.Ordinal);
 
         public SpawnPointRegistry(FacilityLayout layout)
         {
@@ -24,6 +25,7 @@ namespace HollowBelow.World.Spawning
             foreach (SpawnDefinition spawn in layout.Spawns)
             {
                 _roomBySpawn[spawn.Id] = spawn.RoomId;
+                _definitions[spawn.Id] = spawn;
             }
         }
 
@@ -64,7 +66,7 @@ namespace HollowBelow.World.Spawning
             return TryGetLayoutFallback(spawnId, out position, out rotation);
         }
 
-        /// <summary>Approximate position from the layout (room centre, on the floor). Zone of the spawn: see <see cref="TryGetZoneOfSpawn"/>.</summary>
+        /// <summary>Position from the layout: exact data position/yaw if defined, otherwise the room centre on the floor. Zone of the spawn: see <see cref="TryGetZoneOfSpawn"/>.</summary>
         public bool TryGetLayoutFallback(string spawnId, out Vector3 position, out Quaternion rotation)
         {
             rotation = Quaternion.identity;
@@ -72,6 +74,13 @@ namespace HollowBelow.World.Spawning
             if (spawnId == null || !_roomBySpawn.TryGetValue(spawnId, out string roomId) || !_layout.TryGetRoom(roomId, out RoomDefinition room))
             {
                 return false;
+            }
+
+            if (_definitions.TryGetValue(spawnId, out SpawnDefinition definition) && definition.HasPosition)
+            {
+                position = new Vector3(definition.X, definition.Y, definition.Z);
+                rotation = Quaternion.Euler(0f, definition.YawDegrees, 0f);
+                return true;
             }
 
             position = new Vector3(room.Rect.CenterX, room.Floor + 0.05f, room.Rect.CenterZ);

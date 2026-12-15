@@ -145,6 +145,52 @@ namespace HollowBelow.World.Domain
                 Check(profile.Id, "lighting");
             }
 
+            foreach (CheckpointDefinition checkpoint in layout.Checkpoints)
+            {
+                Check(checkpoint.Id, "checkpoint");
+                if (!layout.TryGetRoom(checkpoint.RoomId, out _))
+                {
+                    Error(issues, "ref.room", checkpoint.Id, "unknown room " + checkpoint.RoomId);
+                }
+            }
+
+            var audioZones = new HashSet<string>(StringComparer.Ordinal);
+            foreach (RoomDefinition room in layout.Rooms)
+            {
+                if (!StableIds.IsValid(room.AudioZoneId) || StableIds.GetCategory(room.AudioZoneId) != "audiozone")
+                {
+                    Error(issues, "id.category", room.Id, "audio zone '" + room.AudioZoneId + "' must be a valid 'audiozone.*' id");
+                }
+
+                foreach (string surface in new[] { room.FloorSurface, room.WallSurface })
+                {
+                    if (!StableIds.IsValid(surface) || StableIds.GetCategory(surface) != "surface")
+                    {
+                        Error(issues, "id.category", room.Id, "surface '" + surface + "' must be a valid 'surface.*' id");
+                    }
+                }
+
+                if (room.HumOverride > 1f)
+                {
+                    Error(issues, "room.hum", room.Id, "hum override must be within 0..1");
+                }
+
+                if (room.IsQuietRoom && room.HumOverride > 0f)
+                {
+                    Error(issues, "room.hum", room.Id, "a Quiet Room is shielded: hum must be 0");
+                }
+
+                audioZones.Add(room.AudioZoneId);
+            }
+
+            foreach (ZoneDefinition zone in layout.Zones)
+            {
+                if (zone.HumPresence < 0f || zone.HumPresence > 1f)
+                {
+                    Error(issues, "zone.hum", zone.Id, "hum presence must be within 0..1");
+                }
+            }
+
             foreach (TriggerDefinition trigger in layout.Triggers)
             {
                 Check(trigger.Id, "trigger");
@@ -219,9 +265,18 @@ namespace HollowBelow.World.Domain
 
             foreach (SpawnDefinition spawn in layout.Spawns)
             {
-                if (!layout.TryGetRoom(spawn.RoomId, out _))
+                if (!layout.TryGetRoom(spawn.RoomId, out RoomDefinition spawnRoom))
                 {
                     Error(issues, "ref.room", spawn.Id, "unknown room " + spawn.RoomId);
+                }
+                else if (spawn.HasPosition && !spawnRoom.Contains(spawn.X, spawn.Y + 0.1f, spawn.Z))
+                {
+                    Error(issues, "spawn.position", spawn.Id, "position lies outside its room " + spawnRoom.Id);
+                }
+
+                if (spawn.Kind == SpawnKind.Benchmark && !spawn.Id.StartsWith("spawn.bench_bm", StringComparison.Ordinal))
+                {
+                    Error(issues, "spawn.benchmark_id", spawn.Id, "benchmark points use spawn.bench_bm<NN>_p<MM>");
                 }
             }
 

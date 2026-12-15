@@ -1,7 +1,7 @@
 # System: World & Environment (`world-environment`)
 
-**Owner:** world-environment · **Branch:** `agent/world-environment` · **Contracts:** 0.1.0 (0.2.0 angekündigt, siehe §9)
-**Kanon:** ADR-020 (Grube Kaltbrunn, Zonen `z0_studio` … `z7_choir`), `STORY_BIBLE.md` §3/§6, `LEVEL_NARRATIVE_BEATS.md` (story-audio)
+**Owner:** world-environment · **Branch:** `agent/world-environment` · **Contracts:** 0.2.0
+**Kanon:** ADR-020 … ADR-028 (Grube Kaltbrunn, Zonen `z0_studio` … `z7_choir`), `STORY_BIBLE.md` §3/§6, `LEVEL_NARRATIVE_BEATS.md` (story-audio)
 
 Weiterführend (im eigenen Bereich, von Unity ignoriert):
 - Leveldesign und Environmental Storytelling je Zone: [`Assets/_Project/World/Documentation~/LEVEL_DESIGN.md`](../../Assets/_Project/World/Documentation~/LEVEL_DESIGN.md)
@@ -17,7 +17,7 @@ Weiterführend (im eigenen Bereich, von Unity ignoriert):
 | `HollowBelow.World.Domain` | `World/Domain/` | Engine-frei: Parser, Validator, Progressions-Solver, Zonen-Graph, Streaming-Planer, Treppenplaner, Greybox-Geometrie, Flackermuster |
 | `HollowBelow.World` | `World/Runtime/` | Unity-Schicht: Services (Streaming, Strom, Spawns, Trigger-Gedächtnis, Flicker-Treiber, Zonen-Ambience) und Komponenten |
 | `HollowBelow.World.Editor` | `World/Editor/` | Greybox-Generator, Layout-Validierung, Szenen-Audit, Build-Settings-Helfer |
-| Tests | `World/Tests/Domain` (Unity + .NET-Harness), `World/Tests/EditMode` (Unity) | 40 Domain- und 9 Service-Tests |
+| Tests | `World/Tests/Domain` (Unity + .NET-Harness), `World/Tests/EditMode` (Unity) | 53 Domain- und 14 Service-Tests |
 | Harness | `World/Tests/DotNetHarness~/WorldDomainTests.csproj` | `dotnet test` außerhalb Unity, von `Tools/ci/run_harnesses.py` gefunden |
 
 **Abweichung von ARCHITECTURE §10.11 (begründet):** Statt je Zone einer `ZoneDefinition`-ScriptableObject-Instanz liegen die Zonendaten (ID, Szene, Nachbarn implizit über Verbindungen, Ambience-ID, Speicherbudget) in `FacilityLayout.json`. Grund: Cloud-Sessions können keine `.asset`-Instanzen zuverlässig erzeugen, die JSON-Datei ist diff- und reviewbar und wird vollständig automatisch validiert. Ein SO-Wrapper kann ergänzt werden, falls Designer im Inspector arbeiten sollen (Vorschlag an lead per Issue).
@@ -94,6 +94,9 @@ IDs/Kategorien/Duplikate · Referenzen · Rechtecke/Höhen · 3D-Überschneidung
 | `PowerGridService` | `IPowerGridService`, `ISaveable("world.power")` | Netze aus dem Layout; speichert nur Abweichungen vom Startzustand; `PowerStateChanged` bei jeder wirksamen Änderung, auch beim Laden/Neues Spiel. |
 | `SpawnPointRegistry`, `SpawnPoint` | `ISpawnPointRegistry` | Exakte Transforms aus geladenen Szenen; Fallback auf Raummitte aus dem Layout, damit der Session-Flow beim Laden zuerst die Zone streamen kann (`TryGetZoneOfSpawn`). |
 | `StoryTriggerVolume`, `TriggerMemory` | publiziert `StoryTriggerActivated`; `ISaveable("world.triggers")` | Einmalig/wiederholbar, Verweilzeit, Pflicht-/Sperr-Flags (`IStoryState`). Einmalige Trigger bleiben nach dem Laden verbraucht. Spielererkennung über `IPlayerLocator.PlayerRoot`. |
+| `HumFieldService`, `HumVolumeComponent` | `IHumField`, `ISaveable("world.hum")`, publiziert `HumIntensityChanged` | Hum-Präsenz und Quiet Rooms, §5a. |
+| `CheckpointVolume` | publiziert `CheckpointReached` | Checkpoint-Trigger, §5b. |
+| (in `LevelStreamingService`) | publiziert `AudioZoneChanged` | Akustische Zone des Raums an der Augenposition, §5b. |
 | `PoweredLightGroup` | nutzt `IPowerGridService`, `PowerStateChanged` | Hauptlichter + Emission bei Strom, Notlichter ohne Strom. |
 | `FaultyLight`, `FlickerDriver` | nutzt `ISettingsService` (`a11y.reduce_flashing`) | Ein Tick für alle defekten Leuchten, Distanz-Culling 30 m, allokationsfrei; `FlickerPattern` (Domain) deterministisch, photosensitiv-sicher. |
 | `TriggeredLightReaction` | `StoryTriggerActivated` | Licht-Schockmomente (Blackout, Surge, Chase) auf eine Lichtgruppe, danach Rückkehr zum echten Stromzustand. |
@@ -113,6 +116,86 @@ Installer: `WorldInstaller` (`ServiceInstallOrder.World`), lädt das Layout aus 
 | `grid.galleries` | an | Grubenbeleuchtung −600 m | – |
 | `grid.array` | an | Hum / Resonance Chamber | nur Finale (`cut_hum`, story-audio löst über `IPowerGridService` aus) |
 
+## 5a. Hum-Feld und Quiet Rooms (`IHumField`, W-08)
+
+Implementierung: `HumFieldService` (Runtime) auf `HumField` (Domain). Abfragen `GetPresence`/`IsQuietRoom` iterieren ein festes Array (keine Allokation, ~80 Volumen, deutlich unter 0,01 ms) und dürfen jeden Frame laufen. `SetGlobalIntensity` (story-audio: Long Tone, Enden) klemmt auf 0..1 und publiziert `HumIntensityChanged`; die globale Intensität wird in der Save-Sektion `world.hum` gespeichert und nach Laden/Neues Spiel immer neu publiziert.
+
+**Platzierungsregeln**
+1. Jeder Raum ist ein Feldvolumen (Boden bis Decke) mit der Präsenz seiner Zone oder einem Raumwert (`"hum"` im Layout). Außerhalb eines Volumens klingt die Präsenz linear über 3 m ab (Abklingkante): das Feld dringt leicht durch Türen und Wände, Übergänge sind weich.
+2. Räume mit Tag `quiet_room` sind geschirmt: Präsenz exakt 0, unabhängig von Nachbarn. Validator erzwingt `hum` 0 und Wandoberfläche `surface.shielded_wall`.
+3. Zusätzliche Volumen (Wandler-Arrays mit höherer Präsenz, weitere geschirmte Kabinen) als `HumVolumeComponent` in der Zonenszene; achsparallel, eindeutige ID `hum.<zone>_<name>`.
+4. Präsenz steigt mit der Tiefe (Test `Presence_RisesWithDepth`); Oberfläche, Studio und Erinnerung haben 0 (die erste Hörbarkeit bei −300 m gehört zur Korbfahrt-Sequenz von story-audio).
+
+| Zone | Standard-Präsenz |
+|---|---|
+| `zone.z0_studio` | 0.00 |
+| `zone.z1_headframe` | 0.00 |
+| `zone.z2_level1` | 0.35 |
+| `zone.z3_clinical` | 0.50 |
+| `zone.z4_signal_lab` | 0.60 |
+| `zone.z5_memory` | 0.00 |
+| `zone.z6_galleries` | 0.70 |
+| `zone.z7_choir` | 1.00 |
+
+Raumwerte: `room.z1_shaft_hall` 0.05, `room.z2_lift_landing` 0.25, `room.z4_array_control` 0.85, `room.z4_server_hall` 0.50, `room.z4_recall_booth` 0.75, `room.z6_weather_lock` 0.45, `room.z6_array_breaker` 0.90, `room.z6_old_drift` 0.55, `room.z6_drift_cross` 0.55, `room.z6_pump_station` 0.55, `room.z6_descent_ramp` 0.85, `room.z7_ramp_bottom` 0.90, `room.z7_vox_relay` 0.80.
+
+## 5b. Audio-Zonen, Checkpoints, Oberflächen, Benchmark-Pfade (W-09, W-10)
+
+**Audio-Zonen** (`AudioZoneChanged`): Der `LevelStreamingService` ortet die Augenposition des Spielers (Audio-Listener) und publiziert beim Wechsel der akustischen Zone. Standard-ID = Raum-ID mit Kategorie `audiozone`; gleichartige Räume teilen eine ID (Probandenzimmer, Quartiere). Vollständige Liste:
+
+| Zone | Audio-Zonen-IDs |
+|---|---|
+| `zone.z0_studio` | `audiozone.z0_studio_stairs`, `audiozone.z0_studio_main`, `audiozone.z0_studio_booth`, `audiozone.z0_studio_kitchen` |
+| `zone.z1_headframe` | `audiozone.z1_forest_road`, `audiozone.z1_fence`, `audiozone.z1_guard_hut`, `audiozone.z1_yard`, `audiozone.z1_shaft_hall`, `audiozone.z1_lamp_room` |
+| `zone.z2_level1` | `audiozone.z2_lift_landing`, `audiozone.z2_checkpoint`, `audiozone.z2_security_locker`, `audiozone.z2_reception`, `audiozone.z2_admin_office`, `audiozone.z2_corridor_a`, `audiozone.z2_quarters_room`, `audiozone.z2_washroom`, `audiozone.z2_canteen`, `audiozone.z2_kitchen`, `audiozone.z2_cold_store`, `audiozone.z2_stairwell` |
+| `zone.z3_clinical` | `audiozone.z3_airlock`, `audiozone.z3_nurse_station`, `audiozone.z3_subject_corridor`, `audiozone.z3_subject_room`, `audiozone.z3_observation`, `audiozone.z3_quiet_room_1`, `audiozone.z3_quiet_room_2`, `audiozone.z3_treatment`, `audiozone.z3_records`, `audiozone.z3_bio_lab`, `audiozone.z3_cold_storage`, `audiozone.z3_service_stair` |
+| `zone.z4_signal_lab` | `audiozone.z4_lobby`, `audiozone.z4_corridor`, `audiozone.z4_vox_lab`, `audiozone.z4_corpus_archive`, `audiozone.z4_osei_office`, `audiozone.z4_array_control`, `audiozone.z4_shaft_station`, `audiozone.z4_security_gate`, `audiozone.z4_server_hall`, `audiozone.z4_recall_booth` |
+| `zone.z5_memory` | `audiozone.z5_fire_hallway`, `audiozone.z5_fire_living`, `audiozone.z5_lab_2020`, `audiozone.z5_chapel` |
+| `zone.z6_galleries` | `audiozone.z6_shaft_bottom`, `audiozone.z6_weather_lock`, `audiozone.z6_gallery_north`, `audiozone.z6_security_post`, `audiozone.z6_substation`, `audiozone.z6_array_breaker`, `audiozone.z6_conveyor_hall`, `audiozone.z6_brine_pool`, `audiozone.z6_old_drift`, `audiozone.z6_drift_cross`, `audiozone.z6_pump_station`, `audiozone.z6_descent_ramp` |
+| `zone.z7_choir` | `audiozone.z7_ramp_bottom`, `audiozone.z7_resonance_chamber`, `audiozone.z7_center`, `audiozone.z7_vox_relay` |
+
+**Checkpoints** (`CheckpointReached`, Volumen `CheckpointVolume`, Entscheidung über das Speichern trifft der CheckpointService von gameplay-ai):
+
+| ID | Raum | forceSave |
+|---|---|---|
+| `checkpoint.z0_studio_start` | `room.z0_studio_main` | ja |
+| `checkpoint.z1_shaft_hall` | `room.z1_shaft_hall` | ja |
+| `checkpoint.z2_lift_landing` | `room.z2_lift_landing` | ja |
+| `checkpoint.z2_canteen_exit` | `room.z2_corridor_a` | nein |
+| `checkpoint.z3_airlock` | `room.z3_airlock` | ja |
+| `checkpoint.z3_quiet_room_2` | `room.z3_quiet_room_2` | nein |
+| `checkpoint.z4_lobby` | `room.z4_lobby` | ja |
+| `checkpoint.z4_recall_return` | `room.z4_recall_booth` | ja |
+| `checkpoint.z6_weather_lock` | `room.z6_weather_lock` | ja |
+| `checkpoint.z6_before_chase` | `room.z6_gallery_north` | ja |
+| `checkpoint.z7_ramp_bottom` | `room.z7_ramp_bottom` | ja |
+
+**Oberflächen** (`SurfaceIds`, Physik-Materialien `PM_<Surface>`): *Hollow Below → World → Create Surface Physics Materials* legt für alle 16 SurfaceIds ein `PM_`-Asset in `Environment/Physics/` an (idempotent). Der Greybox-Generator weist Böden, Wänden/Decken, Treppen (`PM_Metal_Grate`) und Türrahmen (`PM_Door`) das Material zu. Standard je Raumtyp in `SurfaceDefaults` (Domain), Raum-Abweichungen im Layout (`"surface": { "floor", "wall" }`). Beispiele: Flur A Teppich (Listener: leise Route), Kantine Fliese (laut), Förderhalle Gitterrost, Solebecken `surface.water_shallow`, Salzstrecken `surface.salt`, Quiet Rooms `surface.shielded_wall`.
+
+**Benchmark-Kamerapfade** (`spawn.bench_bm<NN>_p<MM>`, Typ `benchmark`, exakte Position + Blickrichtung; Yaw 0 = Nord, 90 = Ost; y = Boden, die Kamerahöhe setzt der Benchmark-Runner):
+
+| ID | Raum | Position (x, y, z) | Blick (Yaw) |
+|---|---|---|---|
+| `spawn.bench_bm01_p01` | `room.z2_reception` | 0, -540, 10 | 0° |
+| `spawn.bench_bm01_p02` | `room.z2_corridor_a` | -6, -540, 20 | 270° |
+| `spawn.bench_bm01_p03` | `room.z2_corridor_a` | -20, -540, 20 | 270° |
+| `spawn.bench_bm01_p04` | `room.z2_canteen` | -18, -540, 12 | 225° |
+| `spawn.bench_bm01_p05` | `room.z2_canteen` | -27, -540, 5 | 180° |
+| `spawn.bench_bm02_p01` | `room.z3_nurse_station` | 51, -560, 34 | 90° |
+| `spawn.bench_bm02_p02` | `room.z3_subject_corridor` | 66, -560, 32 | 90° |
+| `spawn.bench_bm02_p03` | `room.z3_subject_04` | 78, -560, 37 | 0° |
+| `spawn.bench_bm02_p04` | `room.z3_subject_corridor` | 90, -560, 32 | 90° |
+| `spawn.bench_bm02_p05` | `room.z3_observation` | 90, -560, 27 | 90° |
+| `spawn.bench_bm05_p01` | `room.z1_forest_road` | 0, 0, -150 | 0° |
+| `spawn.bench_bm05_p02` | `room.z1_forest_road` | 5, 0, -110 | 0° |
+| `spawn.bench_bm05_p03` | `room.z1_fence` | 0, 0, -90 | 0° |
+| `spawn.bench_bm05_p04` | `room.z1_yard` | -10, 0, -60 | 30° |
+| `spawn.bench_bm05_p05` | `room.z1_yard` | 15, 0, -30 | 300° |
+| `spawn.bench_bm08_p01` | `room.z2_corridor_a` | 28, -540, 20 | 270° |
+| `spawn.bench_bm08_p02` | `room.z2_corridor_a` | 10, -540, 20 | 270° |
+| `spawn.bench_bm08_p03` | `room.z2_corridor_a` | -10, -540, 20 | 270° |
+| `spawn.bench_bm08_p04` | `room.z2_corridor_a` | -28, -540, 20 | 270° |
+
 ## 6. Schnittstellen zu anderen Sessions (Vereinbarungsvorschläge)
 
 Kanal laut AGENT_PROTOCOL: GitHub-Issues. Die folgenden Punkte gehen als Issues an die Owner; bis zur Bestätigung gelten sie als Vorschlag.
@@ -128,7 +211,7 @@ Kanal laut AGENT_PROTOCOL: GitHub-Issues. Die folgenden Punkte gehen als Issues 
 - world besitzt Trigger-Volumen (`StoryTriggerVolume`) und publiziert `StoryTriggerActivated(triggerId)`; story-audio mappt IDs auf Sequenzen. Liste: `triggers` im Layout (41 IDs, aus `LEVEL_NARRATIVE_BEATS`).
 - Zeitgesteuerte Trigger ohne Ort (z. B. `trg_lift_depth_300` während der Korbfahrt) löst die jeweilige Sequenz selbst aus.
 - Umwelt-Reaktionen (Licht-Blackout, Surge, „Licht geht voraus“) hängen world-seitig an denselben IDs (`TriggeredLightReaction`) – keine zweite Ereigniskette.
-- Gameplay-Trigger (Checkpoint, Audio-Zone) folgen mit Contracts 0.2.0 (`CheckpointReached`, `AudioZoneChanged`, W-09 #68).
+- Gameplay-Trigger: `CheckpointReached` (Checkpoint-Volumen) und `AudioZoneChanged` (Raumortung) siehe §5b.
 
 ### 6.3 Gegner-Spawns (gameplay-ai)
 - Marker `spawn.*` mit `kind: enemy` und `archetype` (listener, watcher, hunter) in den Räumen laut Manifest; gameplay-ai entscheidet über Aktivierung, Routen, Anzahl (≤ 4 aktiv).
@@ -136,8 +219,8 @@ Kanal laut AGENT_PROTOCOL: GitHub-Issues. Die folgenden Punkte gehen als Issues 
 
 ### 6.4 Audio-Zonen (story-audio)
 - Zonen-Ambience-ID je Zone (§2). Raumakustik: `AudioReverbZone` je Raum mit Preset aus dem Raumtyp (Generator, `ReverbFor`). Story-audio kann Presets/Mixer-Snapshots überschreiben.
-- Audio-Zonen-IDs je Raum (W-09): Vorschlag `audiozone.<zone>_<raumtyp>` sobald `AudioZoneChanged` in Contracts 0.2.0 existiert; bis dahin liefert `PlayerRoomChanged` (world-Event) Raum- und Zonen-ID.
-- Quiet Rooms (`quiet_room`-Tag): Volumen für `IHumField` (W-08 #67), sobald der Contract veröffentlicht ist.
+- Audio-Zonen-IDs je Raum: §5b (`AudioZoneChanged`). Zusätzlich `PlayerRoomChanged` (world-Event) mit Raum- und Zonen-ID.
+- Hum: `IHumField` (§5a); Quiet Rooms sind geschirmte Volumen.
 
 ### 6.5 Beleuchtungszonen (rendering-performance)
 - rendering besitzt Technik (URP-Asset, LightProfile-Prefabs, Post, Volumes-Profile); world platziert nur erlaubte Lichttypen.
@@ -337,6 +420,6 @@ Für jede Aufgabe gilt: Maßstab 1 m, Y-up-Export (FBX, „Apply Transform“), 
 | B-10 | Kaverne Resonance Chamber | Abbaukammern Salz | segmentiert für Culling |
 
 ## 9. Offene Punkte und Abhängigkeiten
-- **Contracts 0.2.0** (angekündigt von lead, ADR-020 ff.): `IHumField` (W-08 #67), `CheckpointReached`/`AudioZoneChanged`, SurfaceIds/PM_ (W-09 #68). Daten sind vorbereitet (`quiet_room`-Tags, Checkpoint-Spawns, Ambience je Zone); Implementierung folgt nach Veröffentlichung.
+- **Contracts 0.2.0** umgesetzt: `IHumField`/`HumIntensityChanged` (§5a), `AudioZoneChanged`, `CheckpointReached`, `SurfaceIds`/`PM_` (§5b). Die `PM_`-Assets entstehen per Editor-Menü (kein Editor in der Cloud-Session).
 - **Unity-Editor nicht verfügbar** in Cloud-Sessions: Generator, Szenen, Bakes und Unity-Kompilierung → human-required-Issue (Abschnitt 7.5). Code ist gegen Contracts/Core und Unity-API-Stubs kompiliert und getestet, nicht im Editor.
 - **Kanon-Details** (Zimmerbelegung Malik/Tell, Probenlabor-Dokumente) als Vorschlag an story-audio.

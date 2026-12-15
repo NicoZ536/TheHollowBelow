@@ -29,8 +29,10 @@ namespace HollowBelow.World.Domain
             IReadOnlyList<PowerGridDefinition> powerGrids,
             IReadOnlyList<SpawnDefinition> spawns,
             IReadOnlyList<TriggerDefinition> triggers,
-            IReadOnlyList<LightingProfileDefinition> lightingProfiles = null)
+            IReadOnlyList<LightingProfileDefinition> lightingProfiles = null,
+            IReadOnlyList<CheckpointDefinition> checkpoints = null)
         {
+            Checkpoints = checkpoints ?? Array.Empty<CheckpointDefinition>();
             StartRoomId = startRoomId ?? string.Empty;
             GoalRoomId = goalRoomId ?? string.Empty;
             Levels = levels ?? Array.Empty<LevelDefinition>();
@@ -103,6 +105,24 @@ namespace HollowBelow.World.Domain
         public IReadOnlyList<TriggerDefinition> Triggers { get; }
 
         public IReadOnlyList<LightingProfileDefinition> LightingProfiles { get; }
+
+        public IReadOnlyList<CheckpointDefinition> Checkpoints { get; }
+
+        /// <summary>Hum presence 0..1 of a room before global intensity (0 for Quiet Rooms).</summary>
+        public float GetRoomHumPresence(RoomDefinition room)
+        {
+            if (room == null || room.IsQuietRoom)
+            {
+                return 0f;
+            }
+
+            if (room.HumOverride >= 0f)
+            {
+                return room.HumOverride;
+            }
+
+            return TryGetZone(room.ZoneId, out ZoneDefinition zone) ? zone.HumPresence : 0f;
+        }
 
         /// <summary>Ids that occurred more than once within their collection (reported by the validator).</summary>
         public IReadOnlyList<string> DuplicateIds => _duplicateIds;
