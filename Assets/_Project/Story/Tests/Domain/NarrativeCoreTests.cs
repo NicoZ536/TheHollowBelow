@@ -291,6 +291,18 @@ A sub.q_001: ...
         }
     }
 
+    public class ChapterCouplingFloorTests
+    {
+        [Test]
+        public void FloorsRiseTowardsTheFinale()
+        {
+            Assert.That(ChapterCouplingFloors.For("chapter.ch00_playback"), Is.EqualTo(0f));
+            Assert.That(ChapterCouplingFloors.For("chapter.ch03_quiet_rooms"), Is.LessThan(ChapterCouplingFloors.For("chapter.ch05_engram_k7")));
+            Assert.That(ChapterCouplingFloors.For("chapter.ch07_choir"), Is.EqualTo(0.6f));
+            Assert.That(ChapterCouplingFloors.For("unknown"), Is.EqualTo(0f));
+        }
+    }
+
     public class SubtitleFormatterTests
     {
         [Test]

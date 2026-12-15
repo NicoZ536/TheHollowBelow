@@ -52,6 +52,8 @@ namespace HollowBelow.Audio.Domain
         public float CooldownSeconds = 120f;
         /// <summary>Story flag that must be set (empty = always), e.g. "flag.met_listener".</summary>
         public string RequiresFlag = string.Empty;
+        /// <summary>Sound caption key (cap.*), shown with a question mark because the source is uncertain.</summary>
+        public string CaptionKey = string.Empty;
         public bool RequiresPlayerMoving;
         public bool RequiresPlayerStill;
     }

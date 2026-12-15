@@ -124,7 +124,9 @@ Fehlerhafte Inhalte (unbekannte Sprungziele, Endlosschleifen) brechen nur die be
 | `@on_puzzle puzzle.x` | `PuzzleSolved("puzzle.x")` (gameplay-ai) | wie `@trigger`. |
 | `@repeat true` | – | ignoriert das Played-Flag (z. B. `seq.ch03_airlock_retry`). |
 | `@pool name` | `StoryDirector.PlayFromPool(name, anchor)` | zufällige Sequenz des Pools, nie zweimal hintereinander dieselbe; keine Played-Flags. |
-| `@chapter CHnn` (Datei) | Start einer Sequenz | Kapitelwechsel vorwärts, siehe §3. |
+| `@on_flag flag.x` | `StoryFlagChanged(flag.x, true)` | wie `@trigger` (z. B. `seq.ch04_reconstruction_complete`). |
+| `@chapter CHnn` (Datei) | Start einer Sequenz | Kapitelwechsel vorwärts, siehe §3; bei `ChapterChanged` setzt der `StoryDirector` den Kopplungs-Floor über `ICouplingState.SetStoryFloor` (`ChapterCouplingFloors`, ADR-021). |
+| `@pool` per Kreatur | `CreatureBarkRequested(pool, follow)` (Audio-`CreatureAudioDirector`) | spielt eine Bark-Zeile des Pools an der Kreatur. |
 
 Die Zuordnung wird beim Boot aus allen Skripten aufgebaut (Dateireihenfolge, Sequenzreihenfolge). Ungültige IDs
 (`@trigger` ohne `trigger.`-Präfix usw.) werden geloggt und ignoriert. Weitere API für eigene Komponenten:
@@ -151,7 +153,7 @@ Die Zuordnung wird beim Boot aus allen Skripten aufgebaut (Dateireihenfolge, Seq
 - Einstellungen, live über `SettingChanged`: `a11y.subtitles_enabled` (Untertitel ein/aus; VO und Zeitablauf laufen weiter),
   `a11y.subtitle_scale` (0,75–2, Basis 30 px bei 1920×1080), `a11y.subtitle_background` (Deckkraft 0–1),
   `a11y.speaker_names`, `a11y.sound_captions`.
-- Geräusch-Untertitel: `SoundCaptionRaised(captionKey, directionKey, uncertain)` (publiziert Audio). Nur bei
+- Geräusch-Untertitel: `SoundCaptionRaised(captionKey, directionKey, uncertain)` (publiziert Audio: Horror-Ereignisse unsicher, Kreatur-Zustandswechsel mit Richtung; Texte `Content/Localization/captions.tsv`). Nur bei
   `a11y.sound_captions`; Text `SubtitleFormatter.Caption` („[Schritte — hinten]“, unsicher „[Schritte?]“), eine Zeile
   oberhalb der Untertitel, 3 s (unskaliert), die neueste ersetzt die vorige.
 - Choices: Buttons (max. 6) mit Tastatur-/Gamepad-Fokusnavigation (erster Button erhält Fokus nach dem Layout),
@@ -225,7 +227,9 @@ erscheint eine Warnung mit Verweis auf das Menü; die Logik läuft trotzdem (nur
 ## 14. Tests
 
 - Engine-frei (`Story/Tests/Domain`, Harness `Story/DotNetHarness~`): Parser, Runner, StoryState, Lokalisierung,
-  Formatter, Inhaltsvalidierung aller Content-Dateien.
+  Formatter, Inhaltsvalidierung aller Content-Dateien, Kopplungs-Floors je Kapitel, Finale gegen `EndingResolver`.
+- Kompilier-Check (lokal, außerhalb des Repos): Story- und Audio-Runtime sowie beide Editor-Assemblies gemeinsam gegen
+  Unity-API-Stubs – 0 Fehler.
 - Runtime-Schicht: noch keine Unity-EditMode/PlayMode-Tests. Lokal wurde die Runtime gegen API-Stubs kompiliert und
   per Konsolen-Harness durchgespielt (Trigger → Sequenz, VO/Schätzdauer, Seitenumbruch, Choice mit Token, Prioritäten,
   Bark-Pool, `PuzzleSolved`, Speichern/Laden inkl. Flag-/Kapitel-Events, Dokumente, 0 B/Tick). Das ersetzt keine
@@ -246,8 +250,6 @@ Nicht verifiziert (kein Unity-Compile in dieser Umgebung):
 - Frame-Kosten auf dem MacBook Neo (Budget 0,3 ms).
 
 Offene Punkte:
-- `.meta`-Dateien der neuen Dateien/Ordner sind mit `Tools/meta/unity_meta.py generate` zu erzeugen.
-- Audio-Runtime muss `StoryScriptEventRaised` (MUSIC → Musikzustand) abonnieren und `SoundCaptionRaised` publizieren.
 - `pa`-Zeilen laufen 2D; Ortung am `PaSpeakerMarker` braucht eine Schnittstelle zwischen Story und Audio.
 - Terminals (ADR-023, `TerminalModel`) und Feldrekorder/Funk (ADR-024) haben noch keine Laufzeitschicht.
 - Dokument-Archiv vs. Dokument-Journal von gameplay-ai (ARCHITECTURE §5.6) abstimmen.

@@ -119,7 +119,10 @@ namespace HollowBelow.Audio
                     position = listener + Quaternion.AngleAxis(_random.Range(0f, 360f), Vector3.up) * forward * _random.Range(12f, 25f);
                     break;
             }
-            _cues.Play(AudioCueRequest.At(spec.AudioEventId, position));
+            if (_cues.Play(AudioCueRequest.At(spec.AudioEventId, position)).IsValid)
+            {
+                SoundCaptions.Publish(_events, _cues, spec.CaptionKey, position, true);
+            }
         }
     }
 }

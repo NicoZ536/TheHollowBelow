@@ -18,6 +18,44 @@ namespace HollowBelow.Audio.Domain
 
         public static List<HorrorEventSpec> CreateDefault()
         {
+            var list = CreateSpecs();
+            for (int i = 0; i < list.Count; i++) list[i].CaptionKey = CaptionFor(list[i].Id);
+            return list;
+        }
+
+        /// <summary>Caption key per event (cap.*, localized in Story/Content/Localization/captions.tsv). Empty for drop-outs.</summary>
+        public static string CaptionFor(string eventId)
+        {
+            switch (eventId)
+            {
+                case "player_echo_steps": return "cap.footsteps";
+                case "distant_metal": return "cap.metal";
+                case "floor_thud":
+                case "heavy_slam": return "cap.thud";
+                case "pipe_knock": return "cap.knocking";
+                case "pump_start": return "cap.machine";
+                case "rock_settle": return "cap.crack";
+                case "whisper_unintelligible":
+                case "name_whisper":
+                case "not_this_one_whisper": return "cap.whisper";
+                case "breath_near_ear": return "cap.breathing";
+                case "wall_scratch": return "cap.scratching";
+                case "door_handle_adjacent": return "cap.door_handle";
+                case "pa_breath_unpowered":
+                case "pa_voice_unpowered": return "cap.speaker_voice";
+                case "radio_own_name": return "cap.radio_static";
+                case "answering_machine_beep": return "cap.beep";
+                case "tv_laughter": return "cap.laughter";
+                case "choir_swell": return "cap.voices";
+                case "listener_click_phantom":
+                case "watcher_click_phantom": return "cap.clicking";
+                case "hunter_keys_phantom": return "cap.keys";
+                default: return string.Empty;
+            }
+        }
+
+        private static List<HorrorEventSpec> CreateSpecs()
+        {
             return new List<HorrorEventSpec>
             {
                 // --- Level 1: subtle. The player is not sure anything happened. ---

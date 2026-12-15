@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HollowBelow.Contracts.Coupling;
 using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.Puzzles;
 using HollowBelow.Contracts.Story;
@@ -31,9 +32,10 @@ namespace HollowBelow.Story
         private readonly Dictionary<string, List<DialogueSequence>> _byTrigger = new Dictionary<string, List<DialogueSequence>>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<DialogueSequence>> _byPuzzle = new Dictionary<string, List<DialogueSequence>>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<DialogueSequence>> _byPool = new Dictionary<string, List<DialogueSequence>>(StringComparer.Ordinal);
+        private readonly Dictionary<string, List<DialogueSequence>> _byFlag = new Dictionary<string, List<DialogueSequence>>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _lastFromPool = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _chapterBySequence = new Dictionary<string, string>(StringComparer.Ordinal);
-        private readonly List<IDisposable> _subscriptions = new List<IDisposable>(3);
+        private readonly List<IDisposable> _subscriptions = new List<IDisposable>(6);
         private readonly System.Random _random = new System.Random();
         private StoryContentService _content;
         private StoryStateService _state;
@@ -64,7 +66,24 @@ namespace HollowBelow.Story
             _subscriptions.Add(_eventBus.Subscribe<StoryTriggerActivated>(OnTriggerActivated));
             _subscriptions.Add(_eventBus.Subscribe<PuzzleSolved>(OnPuzzleSolved));
             _subscriptions.Add(_eventBus.Subscribe<StorySequenceStarted>(OnSequenceStarted));
+            _subscriptions.Add(_eventBus.Subscribe<StoryFlagChanged>(OnFlagChanged));
+            _subscriptions.Add(_eventBus.Subscribe<ChapterChanged>(OnChapterChanged));
+            _subscriptions.Add(_eventBus.Subscribe<CreatureBarkRequested>(OnCreatureBark));
         }
+
+        // @on_flag: start sequences when a flag becomes true (e.g. reconstruction complete).
+        private void OnFlagChanged(StoryFlagChanged evt)
+        {
+            if (evt.Value) StartAll(_byFlag, evt.FlagId);
+        }
+
+        // ADR-021: story sets the coupling floor per chapter; the authoritative value stays with gameplay-ai.
+        private void OnChapterChanged(ChapterChanged evt)
+        {
+            if (_services.TryResolve(out ICouplingState coupling)) coupling.SetStoryFloor(ChapterCouplingFloors.For(evt.ChapterId));
+        }
+
+        private void OnCreatureBark(CreatureBarkRequested evt) => PlayFromPool(evt.Pool, evt.Follow);
 
         public void Dispose()
         {
@@ -244,6 +263,7 @@ namespace HollowBelow.Story
             _byTrigger.Clear();
             _byPuzzle.Clear();
             _byPool.Clear();
+            _byFlag.Clear();
             _chapterBySequence.Clear();
             if (_content == null)
             {
@@ -276,6 +296,7 @@ namespace HollowBelow.Story
                     AddMapped(_byTrigger, sequence, "trigger", "trigger");
                     AddMapped(_byPuzzle, sequence, "on_puzzle", "puzzle");
                     AddMapped(_byPool, sequence, "pool", null);
+                    AddMapped(_byFlag, sequence, "on_flag", "flag");
                 }
             }
         }

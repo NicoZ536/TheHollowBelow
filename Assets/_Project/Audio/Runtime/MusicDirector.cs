@@ -4,6 +4,7 @@ using HollowBelow.Contracts.Audio;
 using HollowBelow.Core.Events;
 using HollowBelow.Core.Services;
 using HollowBelow.Core.Ticking;
+using HollowBelow.Story;
 using UnityEngine;
 
 namespace HollowBelow.Audio
@@ -25,6 +26,7 @@ namespace HollowBelow.Audio
 
         private IDisposable _tick;
         private IDisposable _requestSub;
+        private IDisposable _scriptSub;
         private MusicState? _override;
         private AudioHandle _a, _b;
         private float _bLevel;
@@ -53,6 +55,7 @@ namespace HollowBelow.Audio
         {
             _machine.StateChanged += OnStateChanged;
             _requestSub = _events.Subscribe<MusicStateRequested>(OnRequest);
+            _scriptSub = _events.Subscribe<StoryScriptEventRaised>(OnScriptEvent);
             if (_services.TryResolve(out ITickScheduler scheduler)) _tick = scheduler.Register(this, TickPhase.LateUpdate, 120, 0.1f);
         }
 
@@ -85,7 +88,14 @@ namespace HollowBelow.Audio
         {
             _tick?.Dispose();
             _requestSub?.Dispose();
+            _scriptSub?.Dispose();
             _machine.StateChanged -= OnStateChanged;
+        }
+
+        // MUSIC commands of dialogue scripts (Story publishes them as StoryScriptEventRaised).
+        private void OnScriptEvent(StoryScriptEventRaised evt)
+        {
+            if (evt.Kind == StoryScriptEventKind.Music) OnRequest(new MusicStateRequested(evt.Argument));
         }
 
         private void OnRequest(MusicStateRequested request)

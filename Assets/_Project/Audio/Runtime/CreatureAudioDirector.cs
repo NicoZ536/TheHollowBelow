@@ -5,6 +5,7 @@ using HollowBelow.Contracts.Perception;
 using HollowBelow.Core.Events;
 using HollowBelow.Core.Services;
 using HollowBelow.Core.Ticking;
+using HollowBelow.Story;
 using UnityEngine;
 
 namespace HollowBelow.Audio
@@ -115,6 +116,10 @@ namespace HollowBelow.Audio
             }
 
             if (!string.IsNullOrEmpty(c.Settings.EnterCue)) PlayReal(c.Settings.EnterCue, c.Follow);
+            if (evt.Previous != evt.Current && c.Follow != null)
+            {
+                SoundCaptions.Publish(_events, _cues, CreatureVoiceRules.CaptionFor(archetype, c.State), c.Follow.position, false);
+            }
 
             if (!string.Equals(c.LoopCue, c.Settings.LoopCue, StringComparison.Ordinal))
             {
@@ -157,19 +162,5 @@ namespace HollowBelow.Audio
             c.Active = false;
             c.Follow = null;
         }
-    }
-
-    /// <summary>A creature wants to vocalise a line from a bark pool (dialogue sequences with @pool). Played by Story with subtitles.</summary>
-    public readonly struct CreatureBarkRequested
-    {
-        public CreatureBarkRequested(string pool, Transform follow)
-        {
-            Pool = pool ?? string.Empty;
-            Follow = follow;
-        }
-
-        public string Pool { get; }
-
-        public Transform Follow { get; }
     }
 }

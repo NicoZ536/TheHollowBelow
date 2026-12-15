@@ -68,6 +68,22 @@ namespace HollowBelow.Audio.Domain
         public static string HoldReleaseCue(CreatureArchetype a) =>
             a == CreatureArchetype.Listener ? "sfx.enemy.listener.breath_hold_release" : string.Empty;
 
+        /// <summary>Caption for a creature's state change (cap.*), empty = none. Real sources: shown without a question mark.</summary>
+        public static string CaptionFor(CreatureArchetype archetype, CreatureState state)
+        {
+            switch (archetype)
+            {
+                case CreatureArchetype.Listener:
+                    return state == CreatureState.Listen ? "cap.breathing_stops" : state == CreatureState.Chase ? "cap.running_barefoot" : string.Empty;
+                case CreatureArchetype.Watcher:
+                    return state == CreatureState.Stalk ? "cap.clicking" : string.Empty;
+                case CreatureArchetype.Hunter:
+                    return state == CreatureState.Chase ? "cap.radio_static" : state == CreatureState.Search ? "cap.keys" : string.Empty;
+                default:
+                    return string.Empty;
+            }
+        }
+
         public static CreatureVoiceSettings For(CreatureArchetype archetype, CreatureState state)
         {
             var s = new CreatureVoiceSettings { Breathes = true, Irregularity = 0.5f, BarkPool = string.Empty, LoopCue = string.Empty, EnterCue = string.Empty };

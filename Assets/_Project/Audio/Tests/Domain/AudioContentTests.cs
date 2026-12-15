@@ -136,6 +136,25 @@ namespace HollowBelow.Audio.Tests
         }
 
         [Test]
+        public void EveryCaptionKeyIsLocalized()
+        {
+            var table = new LocalizationTable();
+            table.AddTsv(File.ReadAllText(Path.Combine(ProjectArea("Story"), "Content", "Localization", "captions.tsv")), "captions.tsv");
+            Assert.That(table.Diagnostics, Is.Empty);
+            foreach (var spec in HorrorCatalog.CreateDefault())
+            {
+                if (spec.CaptionKey.Length > 0) Assert.That(table.Contains(spec.CaptionKey), spec.CaptionKey);
+            }
+            foreach (CreatureArchetype a in Enum.GetValues(typeof(CreatureArchetype)))
+            foreach (CreatureState st in Enum.GetValues(typeof(CreatureState)))
+            {
+                string key = CreatureVoiceRules.CaptionFor(a, st);
+                if (key.Length > 0) Assert.That(table.Contains(key), key);
+            }
+            foreach (var dir in new[] { "left", "right", "behind", "ahead", "above", "below" }) Assert.That(table.Contains("cap.dir." + dir), dir);
+        }
+
+        [Test]
         public void FileNamesFollowAssetPipeline()
         {
             var entry = new CueManifestEntry { Id = "sfx.enemy.hunter.keys" };
