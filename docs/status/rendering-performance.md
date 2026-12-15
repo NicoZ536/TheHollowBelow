@@ -3,8 +3,8 @@
 > Nur diese Session schreibt in diese Datei. Lead liest sie bei jedem Integrationszyklus.
 
 ## Aktuell
-- PR #90 und #103 (R-09) gemergt. **PR #113 offen:** R-08 UI-Theme, R-05 Wahrnehmungseffekte, R-07 Lichtrichtlinien, R-02 Evaluation
-  (Werkzeuge), R-06 UI-Shell. origin/main eingemergt (inkl. `ISessionFlow`).
+- PR #90, #103 (R-09) und #113 (nur R-08) gemergt. **Neuer PR:** R-05, R-07, R-02 (Werkzeuge), R-06 + R-10 (Menüs über
+  `ISessionFlow`, Test mit Fake-Flow), `PlayerVitalsChanged` als Eingang der Wahrnehmungseffekte. origin/main eingemergt.
 - Keine Messwerte vorhanden (weder Unity noch MacBook Neo in der Cloud-Session).
 
 ## Erledigt
@@ -14,18 +14,19 @@
 - **R-03:** `QualityService`, Tier↔Profil, adaptive Qualität, „Ziel unerreichbar“, Kalibrierungs-Benchmark mit Validierungsplan.
 - **R-04:** `PerformanceMonitor` (0 B GC), F3-Overlay (Development).
 - **R-09 (#97):** Custom-Profil, Motion Blur, Kalibrierungs-Fingerabdruck.
-- **R-08 (#63, PR #113):** UI-Theme: Tokens (generiert), Komponentenklassen, Hochkontrast + Protan/Deutan/Tritan-Varianten (WCAG-Kontrast
+- **R-08 (#63, PR #113 gemergt):** UI-Theme: Tokens (generiert), Komponentenklassen, Hochkontrast + Protan/Deutan/Tritan-Varianten (WCAG-Kontrast
   und CVD-Unterscheidbarkeit getestet), UI-Skalierung, `UiThemeService`, `ThemedDocument`; `docs/systems/ui.md`.
-- **R-05 (#17, PR #113):** `PerceptionEffectMixer` (alle `DistortionKind`, Kopplungsstufen, a11y-Regeln, allokationsfrei),
+- **R-05 (#17):** `PerceptionEffectMixer` (alle `DistortionKind`, Kopplungsstufen, a11y-Regeln, allokationsfrei),
   `PerceptionEffectsService` (3 Volumes), `PerceptionFeature` + Shader (Blur/Doppelbild/Glitch), GPU-Kosten analysiert (rendering.md §5).
-- **R-07 (#19, PR #113):** `LightFixtureCatalog` (14 `LP_*`-Prefabs), `LightingRules` (Slots je Tier, Punktlicht = 3 Slots, Raumlimits),
+- **R-07 (#19):** `LightFixtureCatalog` (14 `LP_*`-Prefabs), `LightingRules` (Slots je Tier, Punktlicht = 3 Slots, Raumlimits),
   `FlashlightSpec`, Mapping aller 38 World-Lichtprofile (Test gegen `FacilityLayout.json`), Prefab-Generator, `HollowBelowFog`-Volume,
   `ManagedLight` übernimmt direkte Schreibzugriffe von world. Übergaben #123 (world), #124 (gameplay).
-- **R-02 (#14, Werkzeuge in PR #113):** Versuchsplan/Entscheidungsregeln/ADR-Entwurf (engine-frei, getestet), Korridorszene 8/16/32 Lichter,
+- **R-02 (#14, Werkzeuge):** Versuchsplan/Entscheidungsregeln/ADR-Entwurf (engine-frei, getestet), Korridorszene 8/16/32 Lichter,
   Runner (Menü + `-hb-r02 -hb-quit`), Messplan `docs/perf-reports/rendering-r02-plan.md`. Befund: WeatheredLit hat keinen GBuffer-Pass.
-- **R-06 (#18, PR #113):** UI-Shell: Warnung, Hauptmenü, Pause, Optionen (aus `SettingKeys.All` generiert, alle Keys bedienbar – getestet),
+- **R-10 (#110):** Menüs nur über `ISessionFlow` (`ShellController` + `SessionFlowPort`), Fehlerhinweis bei `SessionFlowFailed`, Tests mit Fake-`ISessionFlow` und Quellcode-Prüfung „kein `ISaveService.Load`“.
+- **R-06 (#18):** UI-Shell: Warnung, Hauptmenü, Pause, Optionen (aus `SettingKeys.All` generiert, alle Keys bedienbar – getestet),
   Laden, Bestätigungen, Gamepad-/Tastatur-Navigation, Input-Lock, Cursor, `timeScale` in Pause; Texte EN/DE + `ui_shell.tsv`.
-- Prüfungen (Stand PR #113): Rendering-Harness 137/137, UI-Harness 24/24, alle 8 Harness-Projekte grün, Meta/Assemblies/Layout/Ownership
+- Prüfungen: Rendering-Harness 140/140, UI-Harness 34/34, alle 8 Harness-Projekte grün, Meta/Assemblies/Layout/Ownership
   0 Fehler, Offline-Compile-Check (Runtime/Calibration/Performance/UI) grün bis auf gelistete Unity-6-API-Lücken, Shader-Check 34/34.
 
 ## Offen

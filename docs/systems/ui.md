@@ -84,7 +84,14 @@ Wahrnehmung durch Betroffene. Simulation ersetzt keine Nutzertests.
 ## 5. UI-Shell (R-06)
 
 `UiShellService` (Runtime, registriert in `UIInstaller`) + `UiShellView` (UI Toolkit, Code-gebaut, nur Theme-Klassen).
-Menülogik engine-frei in `UI/Domain/Shell` (`ShellNavigator`, `OptionsCatalog`, `UiShellStrings`), getestet in `ShellTests`.
+Menülogik engine-frei in `UI/Domain/Shell` (`ShellNavigator`, `ShellController`, `OptionsCatalog`, `UiShellStrings`), getestet in
+`ShellTests` und `SessionFlowShellTests`.
+
+**Sitzungsfluss (R-10, #110):** Neues Spiel, Fortsetzen (`FindContinueSlot`), Laden und Zurück ins Hauptmenü laufen
+**ausschließlich** über `Contracts.Flow.ISessionFlow` (Adapter `SessionFlowPort` → `IShellFlowPort`). `ISaveService` wird nur für
+die Slot-Liste gelesen; ein Test durchsucht den UI-Code nach direkten `Load`-Aufrufen. Abgelehnte Anfragen und `SessionFlowFailed`
+zeigen im Hauptmenü `ui.shell.error.flow_failed` (lokalisiert). Getestet mit einem Fake-`ISessionFlow`. Die Shell aktualisiert die
+Optionen bei `QualityTierChanged`.
 
 | Bildschirm | Inhalt | Verhalten |
 |---|---|---|

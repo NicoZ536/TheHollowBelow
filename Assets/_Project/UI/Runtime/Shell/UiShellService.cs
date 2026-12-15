@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HollowBelow.Contracts.Flow;
 using HollowBelow.Contracts.Localization;
 using HollowBelow.Contracts.Player;
+using HollowBelow.Contracts.Rendering;
 using HollowBelow.Contracts.Settings;
 using HollowBelow.Core.Events;
 using HollowBelow.Core.Flow;
@@ -22,8 +23,9 @@ namespace HollowBelow.UI
     /// <summary>
     /// UI shell (R-06, docs/systems/ui.md §5): content/photosensitivity warning, main menu, pause menu, options generated
     /// from <see cref="SettingKeys.All"/>, load list, confirmations and a loading indicator. Menu logic lives in the
-    /// engine-free <see cref="ShellNavigator"/>; this class wires it to the game state, <see cref="ISessionFlow"/>
-    /// (lead), <see cref="ISaveService"/>, settings, localization, the player input lock, cursor and time scale.
+    /// engine-free <see cref="ShellNavigator"/> / <see cref="ShellController"/>; this class wires them to the game state,
+    /// <see cref="ISessionFlow"/> (lead, R-10: the only way to start, continue, load or leave a session),
+    /// <see cref="ISaveService"/> (slot list only, never Load), settings, localization, input lock, cursor and time scale.
     /// Per frame it only polls the pause/back buttons (no allocations).
     /// </summary>
     public sealed class UiShellService : IInitializable, ITickable, IDisposable
@@ -33,6 +35,7 @@ namespace HollowBelow.UI
         readonly IServiceRegistry m_Registry;
         readonly bool m_Headless;
         readonly ShellNavigator m_Navigator = new ShellNavigator(showWarning: true);
+        ShellController m_Controller;
         readonly List<IDisposable> m_Subscriptions = new List<IDisposable>();
 
         ISettingsService m_Settings;
@@ -52,7 +55,6 @@ namespace HollowBelow.UI
         CursorLockMode m_PrevCursorLock;
         float m_TimeScaleBeforePause = 1f;
         bool m_TimeFrozen;
-        bool m_ShowFlowError;
 
         public UiShellService(IServiceRegistry registry, bool headless)
         {
@@ -73,11 +75,13 @@ namespace HollowBelow.UI
             if (m_Flow == null) Log.Warning(Channel, "ISessionFlow not registered – new game/continue/load are disabled.");
 
             m_Options = OptionsCatalog.Build(SettingInputs());
+            m_Controller = new ShellController(m_Navigator, m_State, m_Flow != null ? new SessionFlowPort(m_Flow) : null, QuitGame);
 
             var events = m_Registry.Resolve<IEventBus>();
             m_Subscriptions.Add(events.Subscribe<GameStateChanged>(OnGameState));
             m_Subscriptions.Add(events.Subscribe<SessionFlowFailed>(OnFlowFailed));
             m_Subscriptions.Add(events.Subscribe<LanguageChanged>(OnLanguageChanged));
+            m_Subscriptions.Add(events.Subscribe<QualityTierChanged>(OnQualityTierChanged));
             m_Navigator.OnGameState(m_State.Current);
 
             if (!m_Headless)
@@ -126,8 +130,8 @@ namespace HollowBelow.UI
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.JoystickButton7)) pause = true;
             if (Input.GetKeyDown(KeyCode.JoystickButton1)) back = true;
 #endif
-            if (pause) Execute(m_Navigator.PauseButton());
-            else if (back && m_Navigator.IsMenuOpen) Execute(m_Navigator.Back());
+            if (pause) m_Controller.Execute(m_Navigator.PauseButton());
+            else if (back && m_Navigator.IsMenuOpen) m_Controller.Execute(m_Navigator.Back());
             else return;
             Refresh();
         }
@@ -145,11 +149,17 @@ namespace HollowBelow.UI
         void OnFlowFailed(SessionFlowFailed e)
         {
             Log.Warning(Channel, "Session flow failed: " + e.Reason + " (slot '" + e.SlotId + "')");
-            m_ShowFlowError = true;
+            m_Controller.OnFlowFailed();
             Refresh();
         }
 
         void OnLanguageChanged(LanguageChanged e) => Refresh();
+
+        // Automatic quality (or calibration) can change the tier while the options are open.
+        void OnQualityTierChanged(QualityTierChanged e)
+        {
+            if (m_Navigator.Current == ShellScreen.Options) Refresh();
+        }
 
         // ------------------------------------------------------------ actions (called by the view)
 
@@ -166,8 +176,7 @@ namespace HollowBelow.UI
 
         internal void Do(Func<ShellNavigator, ShellIntent> action)
         {
-            m_ShowFlowError = false;
-            Execute(action(m_Navigator));
+            m_Controller.Run(action);
             Refresh();
         }
 
@@ -177,42 +186,21 @@ namespace HollowBelow.UI
             Refresh();
         }
 
-        void Execute(ShellIntent intent)
+        void QuitGame()
         {
-            switch (intent.Kind)
-            {
-                case ShellIntentKind.Pause:
-                    m_State.TryTransition(GameState.Paused);
-                    break;
-                case ShellIntentKind.Resume:
-                    if (!m_State.TryTransition(m_State.Previous == GameState.Cutscene ? GameState.Cutscene : GameState.Playing))
-                        m_State.TryTransition(GameState.Playing);
-                    break;
-                case ShellIntentKind.StartNewGame:
-                    if (m_Flow == null || !m_Flow.StartNewGame()) m_ShowFlowError = true;
-                    break;
-                case ShellIntentKind.LoadSlot:
-                    if (m_Flow == null || !m_Flow.LoadSlot(intent.SlotId)) m_ShowFlowError = true;
-                    break;
-                case ShellIntentKind.ReturnToMainMenu:
-                    m_Flow?.ReturnToMainMenu();
-                    break;
-                case ShellIntentKind.Quit:
-                    m_Settings.SaveToDisk();
-                    Log.Info(Channel, "Quit requested");
-                    Application.Quit();
-                    break;
-            }
+            m_Settings.SaveToDisk();
+            Log.Info(Channel, "Quit requested");
+            Application.Quit();
         }
 
         // ------------------------------------------------------------ data for the view
 
         internal IReadOnlyList<OptionDescriptor> Options => m_Options;
-        internal bool ShowFlowError => m_ShowFlowError;
-        internal bool FlowBusy => m_Flow != null && m_Flow.IsBusy;
-        internal bool FlowAvailable => m_Flow != null;
+        internal bool ShowFlowError => m_Controller.FlowError;
+        internal bool FlowBusy => m_Controller.FlowBusy;
+        internal bool FlowAvailable => m_Controller.FlowAvailable;
 
-        internal string ContinueSlot => m_Flow?.FindContinueSlot();
+        internal string ContinueSlot => m_Controller.ContinueSlot;
 
         internal bool SavesExist
         {
