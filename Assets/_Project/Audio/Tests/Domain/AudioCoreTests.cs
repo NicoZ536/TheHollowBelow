@@ -361,30 +361,18 @@ namespace HollowBelow.Audio.Tests
     public class TensionAndSoundscapeTests
     {
         [Test]
-        public void TensionRisesFastAndFallsSlowly()
+        public void PacingTensionFollowsPhaseAndThreatWithoutOwnPacing()
         {
-            var model = new TensionModel();
-            for (int i = 0; i < 30; i++) model.Update(ThreatTier.Hunting, 0f, 0f, 0.05f);
-            Assert.That(model.Value, Is.GreaterThan(0.9f));
-            for (int i = 0; i < 30; i++) model.Update(ThreatTier.None, 0f, 0f, 0.05f);
-            Assert.That(model.Value, Is.GreaterThan(0.6f), "body stays tense");
-        }
-
-        [Test]
-        public void StressAloneNeverReachesThreatMusic()
-        {
-            var model = new TensionModel();
-            for (int i = 0; i < 400; i++) model.Update(ThreatTier.None, 1f, 0f, 0.05f);
-            Assert.That(model.Value, Is.EqualTo(model.StressWeight).Within(0.01f));
-            Assert.That(model.Value, Is.LessThan(new MusicStateConfig().ThreatEnter));
-        }
-
-        [Test]
-        public void ScriptedTensionCombinesByMaximum()
-        {
-            var model = new TensionModel();
-            for (int i = 0; i < 100; i++) model.Update(ThreatTier.Suspicious, 0.2f, 0.9f, 0.05f);
-            Assert.That(model.Raw, Is.EqualTo(0.9f).Within(1e-5f));
+            Assert.That(PacingTension.TargetFor(PacingPhase.Calm, 0f, ThreatTier.None), Is.EqualTo(0f));
+            Assert.That(PacingTension.TargetFor(PacingPhase.BuildUp, 1f, ThreatTier.None), Is.EqualTo(0.65f).Within(1e-5f));
+            Assert.That(PacingTension.TargetFor(PacingPhase.Peak, 1f, ThreatTier.None), Is.EqualTo(1f).Within(1e-5f));
+            Assert.That(PacingTension.TargetFor(PacingPhase.Calm, 0f, ThreatTier.Hunting), Is.EqualTo(1f), "threat dominates");
+            var model = new PacingTension();
+            for (int i = 0; i < 30; i++) model.Update(PacingPhase.Peak, 1f, ThreatTier.None, 0.05f);
+            Assert.That(model.Value, Is.GreaterThan(0.9f), "rises fast");
+            for (int i = 0; i < 30; i++) model.Update(PacingPhase.Relief, 0f, ThreatTier.None, 0.05f);
+            Assert.That(model.Value, Is.GreaterThan(0.6f), "falls slowly");
+            Assert.That(model.Value, Is.LessThan(new MusicStateConfig().ThreatEnter + 0.2f));
         }
 
         [Test]

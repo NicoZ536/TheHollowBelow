@@ -83,7 +83,7 @@ de: Gut. Leise ist gut. Leise ist, wie man hört.
 
 ```
 ---
-id: doc.ch02_osei_ghost_steps
+id: doc.ch02_osei_email_ghost_steps
 type: email            # email|report|note|memo|letter|diary|transcript|form|poster|drawing|terminal|clipping
 title_en: "RE: ghost footsteps (again)"
 title_de: "AW: Geisterschritte (schon wieder)"

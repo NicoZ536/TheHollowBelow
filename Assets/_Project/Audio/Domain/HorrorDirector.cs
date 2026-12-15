@@ -58,6 +58,10 @@ namespace HollowBelow.Audio.Domain
 
     public struct HorrorContext
     {
+        /// <summary>Authoritative pacing phase from gameplay-ai (TensionPhaseChanged, ADR-029).</summary>
+        public PacingPhase Phase;
+        /// <summary>Intensity of the current phase 0..1.</summary>
+        public float PhaseIntensity;
         public float Tension;
         /// <summary>0..1: max(player stress, zone choir influence). GDD §6.4: phantom sounds from stress ≥ 0.7.</summary>
         public float Susceptibility;
@@ -140,7 +144,7 @@ namespace HollowBelow.Audio.Domain
 
             if (!IsAllowed(context)) return null;
 
-            float rate = AudioMath.Lerp(RateAtNoSusceptibility, RateAtFullSusceptibility, context.Susceptibility);
+            float rate = AudioMath.Lerp(RateAtNoSusceptibility, RateAtFullSusceptibility, context.Susceptibility) * PhaseRateFactor(context);
             // Phantoms thrive in "quiet tension" and vanish under real threat.
             rate *= 1f - AudioMath.InverseLerp(0.55f, 0.8f, context.Tension) * 0.9f;
             float probability = 1f - (float)Math.Exp(-rate * deltaTime / 60f);
@@ -152,17 +156,44 @@ namespace HollowBelow.Audio.Domain
             return new HorrorDecision { Spec = spec };
         }
 
+        /// <summary>
+        /// Phase budget (ADR-029): Calm = rare and subtle, BuildUp = the phantom window (scaled by intensity),
+        /// Peak = none (real danger must stay readable), Relief = none (breathing room).
+        /// </summary>
+        public static float PhaseRateFactor(HorrorContext context)
+        {
+            switch (context.Phase)
+            {
+                case PacingPhase.BuildUp: return 0.6f + 0.8f * AudioMath.Clamp01(context.PhaseIntensity);
+                case PacingPhase.Peak:
+                case PacingPhase.Relief: return 0f;
+                default: return 0.4f;
+            }
+        }
+
+        /// <summary>Highest escalation level the current phase allows.</summary>
+        public static int MaxEscalation(HorrorContext context)
+        {
+            switch (context.Phase)
+            {
+                case PacingPhase.BuildUp: return context.PhaseIntensity >= 0.6f ? 3 : 2;
+                case PacingPhase.Calm: return 1;
+                default: return 0;
+            }
+        }
+
         /// <summary>Global gating rules. Public for tests and the debug overlay.</summary>
         public bool IsAllowed(HorrorContext context)
         {
             if (context.Suppressed || context.ChaseActive || context.InSafeRoom || context.CriticalDialogueActive) return false;
+            if (MaxEscalation(context) == 0) return false;
             if (_lull > 0f || _sinceLast < MinGapSeconds) return false;
             return true;
         }
 
         public bool IsEligible(HorrorEventSpec spec, HorrorContext context)
         {
-            if (spec.Escalation > _budget) return false;
+            if (spec.Escalation > _budget || spec.Escalation > MaxEscalation(context)) return false;
             int index = _catalog.IndexOf(spec);
             if (index >= 0 && _cooldowns[index] > 0f) return false;
             if (_recentIds.Contains(spec.Id)) return false;

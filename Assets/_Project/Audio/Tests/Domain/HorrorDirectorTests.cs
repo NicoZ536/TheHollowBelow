@@ -9,6 +9,8 @@ namespace HollowBelow.Audio.Tests
     {
         private static HorrorContext Quiet(float coupling = 0.5f) => new HorrorContext
         {
+            Phase = PacingPhase.BuildUp,
+            PhaseIntensity = 1f,
             Tension = 0.2f,
             Susceptibility = coupling,
             PlayerMoving = false,
@@ -123,6 +125,24 @@ namespace HollowBelow.Audio.Tests
             var context = Quiet(1f);
             context.Tension = 0.85f;
             Assert.That(Simulate(director, context, 1800f), Is.Empty);
+        }
+
+        [Test]
+        public void PacingPhaseControlsBudget()
+        {
+            var director = new HorrorDirector(HorrorCatalog.CreateDefault(), new SystemRandomSource(9));
+            foreach (var phase in new[] { PacingPhase.Peak, PacingPhase.Relief })
+            {
+                var context = Quiet(1f);
+                context.Phase = phase;
+                Assert.That(Simulate(director, context, 1800f), Is.Empty, phase.ToString());
+            }
+            var calm = Quiet(1f);
+            calm.Phase = PacingPhase.Calm;
+            var decisions = Simulate(director, calm, 3600f);
+            Assert.That(decisions, Is.Not.Empty);
+            Assert.That(decisions.All(d => d.Spec.Escalation == 1), Is.True, "calm allows only subtle events");
+            Assert.That(HorrorDirector.MaxEscalation(new HorrorContext { Phase = PacingPhase.BuildUp, PhaseIntensity = 0.3f }), Is.EqualTo(2));
         }
 
         [Test]

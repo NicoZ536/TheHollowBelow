@@ -109,6 +109,33 @@ namespace HollowBelow.Audio.Tests
         }
 
         [Test]
+        public void CreatureCuesExistAndBarkPoolsAreWritten()
+        {
+            var manifest = LoadManifest(out _);
+            var pools = new HashSet<string>();
+            string barks = Path.Combine(ProjectArea("Story"), "Content", "Dialogue", "creature_barks.hollow");
+            if (File.Exists(barks))
+            {
+                foreach (var seq in HollowScriptParser.Parse(File.ReadAllText(barks), "creature_barks.hollow").Sequences)
+                {
+                    if (seq.Get("pool") != null) pools.Add(seq.Get("pool"));
+                }
+            }
+            foreach (CreatureArchetype archetype in new[] { CreatureArchetype.Listener, CreatureArchetype.Watcher, CreatureArchetype.Hunter })
+            {
+                foreach (CreatureState state in Enum.GetValues(typeof(CreatureState)))
+                {
+                    var s = CreatureVoiceRules.For(archetype, state);
+                    foreach (var cue in new[] { s.LoopCue, s.EnterCue, CreatureVoiceRules.BreathInCue(archetype), CreatureVoiceRules.BreathOutCue(archetype), CreatureVoiceRules.BreathCatchCue(archetype), CreatureVoiceRules.HoldReleaseCue(archetype) })
+                    {
+                        if (!string.IsNullOrEmpty(cue)) Assert.That(manifest.ContainsKey(cue), cue);
+                    }
+                    if (!string.IsNullOrEmpty(s.BarkPool) && pools.Count > 0) Assert.That(pools, Does.Contain(s.BarkPool), archetype + " " + state);
+                }
+            }
+        }
+
+        [Test]
         public void FileNamesFollowAssetPipeline()
         {
             var entry = new CueManifestEntry { Id = "sfx.enemy.hunter.keys" };

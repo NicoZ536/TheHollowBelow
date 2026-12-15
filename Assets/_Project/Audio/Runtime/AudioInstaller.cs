@@ -17,7 +17,9 @@ namespace HollowBelow.Audio
             var ambience = new AmbienceDirector(registry, context.EventBus, cues);
             registry.Register(ambience);
             registry.Register(new MusicDirector(registry, context.EventBus, cues, ambience));
-            registry.Register(new HorrorDirectorService(registry, context.EventBus, cues, ambience));
+            var horror = new HorrorDirectorService(registry, context.EventBus, cues, ambience);
+            registry.Register(horror);
+            registry.Register(new CreatureAudioDirector(registry, context.EventBus, cues, horror));
         }
     }
 }

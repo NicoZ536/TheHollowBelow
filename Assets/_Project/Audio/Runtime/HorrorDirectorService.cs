@@ -61,6 +61,8 @@ namespace HollowBelow.Audio
 
             var decision = _director.Update(new HorrorContext
             {
+                Phase = _ambience.Phase,
+                PhaseIntensity = _ambience.PhaseIntensity,
                 Tension = _ambience.Tension,
                 // Coupling (ADR-021) is the diegetic cause of phantoms; below CouplingThresholds.PhantomsBegin they stay rare.
                 Susceptibility = _ambience.Coupling,

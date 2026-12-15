@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using HollowBelow.Audio.Domain;
 using HollowBelow.Contracts.Audio;
 using HollowBelow.Contracts.Coupling;
-using HollowBelow.Contracts.Health;
 using HollowBelow.Contracts.Perception;
 using HollowBelow.Contracts.World;
 using HollowBelow.Core.Events;
@@ -18,7 +17,7 @@ namespace HollowBelow.Audio
     /// Zone ambience, room tone, hum, choir layer, incidental details, room acoustics and tension (docs/systems/audio.md §4.3, §7).
     /// Inputs: ZoneStateChanged (zone default bed amb.&lt;zone&gt;.bed), AudioZoneChanged (audiozone.* → Content/audio_zones.tsv),
     /// IHumField (hum presence, quiet rooms), CouplingChanged (choir layer, dampening), ThreatLevelChanged, NearestEnemyChanged,
-    /// PlayerVitalsChanged (stress). Ticks at 10 Hz.
+    /// TensionPhaseChanged (pacing authority gameplay-ai, ADR-029). Ticks at 10 Hz.
     /// </summary>
     public sealed class AmbienceDirector : IInitializable, ITickable, IDisposable
     {
@@ -35,7 +34,7 @@ namespace HollowBelow.Audio
         private readonly IEventBus _events;
         private readonly AudioCueService _cues;
         private readonly AdaptiveSoundscapeModel _soundscape = new AdaptiveSoundscapeModel();
-        private readonly TensionModel _tension = new TensionModel();
+        private readonly PacingTension _tension = new PacingTension();
         private readonly IRandomSource _random = new SystemRandomSource();
         private readonly PoissonScheduler _details;
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
@@ -54,7 +53,8 @@ namespace HollowBelow.Audio
         private AudioZoneSettings _audioZone;
         private AudioHandle _bed, _roomTone, _hum, _choir, _drone, _body;
         private string _bedPlaying = string.Empty, _tonePlaying = string.Empty;
-        private float _stress;
+        private PacingPhase _phase = PacingPhase.Calm;
+        private float _phaseIntensity;
         private float _scriptedTension;
         private float _silenceTimer;
 
@@ -66,9 +66,11 @@ namespace HollowBelow.Audio
             _details = new PoissonScheduler(_random, 9f, 2.5f, 40f);
         }
 
-        /// <summary>Smoothed tension 0..1 shared with music and the horror director.</summary>
+        /// <summary>Smoothed tension 0..1 (mapped from TensionPhaseChanged + threat, not an own pacing model – ADR-029).</summary>
         public float Tension => _tension.Value;
         public ThreatTier Threat { get; private set; }
+        public PacingPhase Phase => _phase;
+        public float PhaseIntensity => _phaseIntensity;
         /// <summary>Authoritative coupling from gameplay-ai (ADR-021).</summary>
         public float Coupling { get; private set; }
         public bool Dampened { get; private set; }
@@ -97,7 +99,7 @@ namespace HollowBelow.Audio
             _subscriptions.Add(_events.Subscribe<ThreatLevelChanged>(OnThreat));
             _subscriptions.Add(_events.Subscribe<NearestEnemyChanged>(OnNearestEnemy));
             _subscriptions.Add(_events.Subscribe<CouplingChanged>(OnCoupling));
-            _subscriptions.Add(_events.Subscribe<PlayerVitalsChanged>(OnVitals));
+            _subscriptions.Add(_events.Subscribe<TensionPhaseChanged>(OnPhase));
             _subscriptions.Add(_events.Subscribe<AmbientSilenceRequested>(OnSilence));
             _subscriptions.Add(_events.Subscribe<ScriptedTensionRequested>(OnScriptedTension));
             if (_services.TryResolve(out ITickScheduler scheduler)) _tick = scheduler.Register(this, TickPhase.LateUpdate, 110, TickInterval);
@@ -111,7 +113,7 @@ namespace HollowBelow.Audio
             InQuietRoom = hasListener && _humField != null && _humField.IsQuietRoom(listener);
             InSafeRoom = InQuietRoom || (_audioZone != null && _audioZone.SafeRoom);
 
-            _tension.Update(Threat, _stress, _scriptedTension, deltaTime);
+            _tension.Update(_phase, Mathf.Max(_phaseIntensity, _scriptedTension), Threat, deltaTime);
             if (_silenceTimer > 0f) _silenceTimer -= deltaTime;
 
             var bus = _cues.Bus;
@@ -211,7 +213,11 @@ namespace HollowBelow.Audio
             Dampened = evt.IsDampened;
         }
 
-        private void OnVitals(PlayerVitalsChanged evt) => _stress = evt.Stress01;
+        private void OnPhase(TensionPhaseChanged evt)
+        {
+            _phase = (PacingPhase)(int)evt.Current;
+            _phaseIntensity = evt.Intensity01;
+        }
 
         private void OnSilence(AmbientSilenceRequested evt) => _silenceTimer = Mathf.Max(_silenceTimer, evt.Seconds);
 
