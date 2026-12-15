@@ -5,8 +5,11 @@
         "HollowBelow.Core",
         "HollowBelow.Core.Engine",
         "HollowBelow.Contracts",
+        "HollowBelow.Rendering",
+        "HollowBelow.Rendering.Domain",
         "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
