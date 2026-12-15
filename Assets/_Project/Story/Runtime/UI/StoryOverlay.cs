@@ -60,6 +60,8 @@ namespace HollowBelow.Story
         private IEventBus _eventBus;
 
         private VisualElement _container;
+        private VisualElement _root;
+        private readonly StoryUiTheme _theme = new StoryUiTheme();
         private Label _captionLabel;
         private VisualElement _subtitleBox;
         private VisualElement _skipCatcher;
@@ -164,6 +166,8 @@ namespace HollowBelow.Story
             _focusDocumentAction = _focusDocumentAction ?? FocusDocumentButton;
             _focusFirstChoiceAction = _focusFirstChoiceAction ?? FocusFirstChoice;
 
+            _root = root;
+            _theme.Reset();
             BuildTree(root);
             ReadSettings();
             ApplySettings();
@@ -245,6 +249,7 @@ namespace HollowBelow.Story
             }
 
             UpdateSkip();
+            _theme.Poll(_root, Time.unscaledTime);
         }
 
         // Locked cutscene lines can be skipped with Submit (ui.story.skip). The catcher is focused only on state changes.
@@ -770,7 +775,7 @@ namespace HollowBelow.Story
             bottom.style.alignItems = Align.Center;
             _container.Add(bottom);
 
-            _captionLabel = CreateLabel("story-caption", DefaultTextColor);
+            _captionLabel = _theme.Use(CreateLabel("story-caption", DefaultTextColor), "hb-text-caption");
             _captionLabel.style.marginBottom = 8f;
             Pad(_captionLabel, 4f, 12f);
             Round(_captionLabel, 4f);
@@ -787,14 +792,16 @@ namespace HollowBelow.Story
             bottom.Add(_subtitleBox);
 
             _speakerLabel = CreateLabel("story-speaker", DefaultTextColor);
+            StoryUiTheme.Tag(_speakerLabel, "hb-subtitle__speaker"); // speaker colours stay inline (content)
             _speakerLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
             _speakerLabel.style.marginBottom = 2f;
             _subtitleBox.Add(_speakerLabel);
 
-            _subtitleLabel = CreateLabel("story-subtitle-text", DefaultTextColor);
+            StoryUiTheme.Tag(_subtitleBox, "hb-subtitle"); // background stays inline: driven by a11y subtitle background setting
+            _subtitleLabel = _theme.Use(CreateLabel("story-subtitle-text", DefaultTextColor), "hb-text-body");
             _subtitleBox.Add(_subtitleLabel);
 
-            _skipHint = CreateLabel("story-skip-hint", TimerColor);
+            _skipHint = _theme.Use(CreateLabel("story-skip-hint", TimerColor), "hb-text-caption");
             _skipHint.style.fontSize = 16f;
             _skipHint.style.marginTop = 4f;
             SetDisplay(_skipHint, false);
@@ -838,6 +845,7 @@ namespace HollowBelow.Story
                 Pad(button, 8f, 14f);
                 Round(button, 4f);
                 SetDisplay(button, false);
+                _theme.Use(button, "hb-button", themeOwnsBackground: true);
                 _choiceButtons[i] = button;
                 _choicePanel.Add(button);
             }
@@ -854,7 +862,7 @@ namespace HollowBelow.Story
             _timerFill.style.backgroundColor = TimerColor;
             _timerTrack.Add(_timerFill);
 
-            _timerLabel = CreateLabel("story-choice-timer-text", TimerColor);
+            _timerLabel = _theme.Use(CreateLabel("story-choice-timer-text", TimerColor), "hb-text-secondary");
             _timerLabel.style.fontSize = 18f;
             _timerLabel.style.marginTop = 4f;
             SetDisplay(_timerLabel, false);
@@ -874,6 +882,7 @@ namespace HollowBelow.Story
             _container.Add(_documentPanel);
 
             var paper = new VisualElement { name = "story-document-paper" };
+            _theme.Use(paper, "hb-reading-view", themeOwnsBackground: true);
             paper.style.width = Length.Percent(50f);
             paper.style.minWidth = 480f;
             paper.style.maxHeight = Length.Percent(85f);
@@ -884,6 +893,7 @@ namespace HollowBelow.Story
             _documentPanel.Add(paper);
 
             _documentTitle = CreateLabel("story-document-title", InkColor);
+            _theme.Use(_documentTitle, null); // inherits ink colour from hb-reading-view
             _documentTitle.style.fontSize = 30f;
             _documentTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
             _documentTitle.style.unityTextAlign = TextAnchor.UpperLeft;
@@ -891,6 +901,7 @@ namespace HollowBelow.Story
             paper.Add(_documentTitle);
 
             _documentAuthor = CreateLabel("story-document-author", InkColor);
+            _theme.Use(_documentAuthor, null); // inherits ink colour from hb-reading-view
             _documentAuthor.style.fontSize = 18f;
             _documentAuthor.style.unityFontStyleAndWeight = FontStyle.Italic;
             _documentAuthor.style.unityTextAlign = TextAnchor.UpperLeft;
@@ -898,6 +909,7 @@ namespace HollowBelow.Story
             paper.Add(_documentAuthor);
 
             _documentBody = CreateLabel("story-document-body", InkColor);
+            _theme.Use(_documentBody, null); // inherits ink colour from hb-reading-view
             _documentBody.style.fontSize = 22f;
             _documentBody.style.unityTextAlign = TextAnchor.UpperLeft;
             _documentBody.style.flexGrow = 1f;
@@ -912,18 +924,22 @@ namespace HollowBelow.Story
             paper.Add(footer);
 
             _documentPrev = CreateDocumentButton("story-document-prev", () => ChangeDocumentPage(-1));
+            _theme.Use(_documentPrev, null);
             footer.Add(_documentPrev);
 
             _documentPageLabel = CreateLabel("story-document-page", InkColor);
+            _theme.Use(_documentPageLabel, null); // inherits ink colour from hb-reading-view
             _documentPageLabel.style.fontSize = 18f;
             _documentPageLabel.style.marginLeft = 12f;
             _documentPageLabel.style.marginRight = 12f;
             footer.Add(_documentPageLabel);
 
             _documentNext = CreateDocumentButton("story-document-next", () => ChangeDocumentPage(1));
+            _theme.Use(_documentNext, null);
             footer.Add(_documentNext);
 
             _documentClose = CreateDocumentButton("story-document-close", CloseDocument);
+            _theme.Use(_documentClose, null);
             _documentClose.style.marginLeft = 24f;
             footer.Add(_documentClose);
         }

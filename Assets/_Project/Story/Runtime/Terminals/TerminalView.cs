@@ -27,6 +27,8 @@ namespace HollowBelow.Story
         [SerializeField] private UIDocument _document;
 
         private readonly Button[] _nodeButtons = new Button[MaxNodes];
+        private readonly StoryUiTheme _theme = new StoryUiTheme();
+        private VisualElement _root;
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>(3);
         private TerminalController _controller;
         private ILocalizationService _localization;
@@ -55,6 +57,7 @@ namespace HollowBelow.Story
         private void Update()
         {
             if (!_setupDone) TrySetup();
+            _theme.Poll(_root, Time.unscaledTime);
         }
 
         private void OnDisable()
@@ -71,7 +74,8 @@ namespace HollowBelow.Story
             if (_document == null || !Game.IsReady || _document.rootVisualElement == null) return;
             Game.Services.TryResolve(out _controller);
             Game.Services.TryResolve(out _localization);
-            Build(_document.rootVisualElement);
+            _root = _document.rootVisualElement;
+            Build(_root);
             _subscriptions.Add(Game.Events.Subscribe<TerminalViewChanged>(OnViewChanged));
             _subscriptions.Add(Game.Events.Subscribe<LanguageChanged>(OnLanguageChanged));
             _setupDone = true;
@@ -169,6 +173,7 @@ namespace HollowBelow.Story
 
         private void Build(VisualElement root)
         {
+            _theme.Reset();
             _panel = new VisualElement { name = "story-terminal" };
             _panel.style.position = Position.Absolute;
             _panel.style.left = Length.Percent(15f);
@@ -183,9 +188,10 @@ namespace HollowBelow.Story
             _panel.RegisterCallback<KeyDownEvent>(OnKeyDown);
             _panel.RegisterCallback<NavigationCancelEvent>(OnCancel);
             SetDisplay(_panel, false);
+            _theme.Use(_panel, "hb-terminal", themeOwnsBackground: true);
             root.Add(_panel);
 
-            _header = CreateLabel(TextColor, 22f);
+            _header = _theme.Use(CreateLabel(TextColor, 22f), null);
             _header.style.marginBottom = 16f;
             _panel.Add(_header);
 
@@ -199,7 +205,8 @@ namespace HollowBelow.Story
             _loginBox.Add(_passwordField);
             _loginButton = new Button(SubmitLogin) { text = "> login" };
             _loginBox.Add(_loginButton);
-            _hintLabel = CreateLabel(DimColor, 18f);
+            _hintLabel = _theme.Use(CreateLabel(DimColor, 18f), "hb-text-secondary");
+            _theme.Use(_loginButton, "hb-button", themeOwnsBackground: true);
             _loginBox.Add(_hintLabel);
 
             _menuBox = new VisualElement();
@@ -212,18 +219,20 @@ namespace HollowBelow.Story
                 button.style.color = TextColor;
                 button.style.backgroundColor = new Color(0f, 0f, 0f, 0f);
                 button.style.fontSize = 20f;
+                _theme.Use(button, "hb-button", themeOwnsBackground: true);
                 _nodeButtons[i] = button;
                 _menuBox.Add(button);
             }
-            _textLabel = CreateLabel(TextColor, 19f);
+            _textLabel = _theme.Use(CreateLabel(TextColor, 19f), null);
             _textLabel.style.marginTop = 12f;
             _menuBox.Add(_textLabel);
 
-            _statusLabel = CreateLabel(DimColor, 18f);
+            _statusLabel = _theme.Use(CreateLabel(DimColor, 18f), "hb-text-secondary");
             _statusLabel.style.marginTop = 12f;
             _panel.Add(_statusLabel);
             _backButton = new Button(() => _controller?.Back()) { name = "story-terminal-back" };
             _backButton.style.alignSelf = Align.FlexEnd;
+            _theme.Use(_backButton, "hb-button", themeOwnsBackground: true);
             _panel.Add(_backButton);
         }
 

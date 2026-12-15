@@ -201,6 +201,17 @@ Diese Namen sind **stabil** (Änderung nur mit Eintrag in `docs/INTEGRATION_LOG.
 Beide Komponenten lösen `StoryDirector` einmalig in `OnEnable` über `Game.Services` auf und allokieren in
 `TryGetPrompt`/`Interact` nicht (abgesehen vom Aufbau der Leseansicht beim Öffnen).
 
+### 10.1 UI-Theme (R-08)
+
+Alle Story-Views (Untertitel, Geräusch-Untertitel, Entscheidungen, Leseansicht, Terminal, Tonbandanalyse, Rekorder/Funk)
+tragen die öffentlichen `hb-*`-Klassen aus `docs/systems/ui.md` (`hb-subtitle`, `hb-subtitle__speaker`, `hb-text-*`,
+`hb-button`, `hb-reading-view`, `hb-terminal`, `hb-panel`, `hb-meter`). Inline-Farben sind nur Fallback: Sobald der
+Theme-Service die Dokumentwurzel mit `hb-root` markiert, entfernt `StoryUiTheme` sie (Prüfung höchstens 1×/s bis zur
+Erkennung, ohne Allokation), damit Hochkontrast und Farbfehlsichtigkeits-Varianten greifen. Bewusst inline bleiben:
+Sprecherfarben (Inhalt) und die Untertitel-Hintergrunddeckkraft (`a11y.subtitle_background`). Der Prefab-Creator setzt
+`UI/Theme/HollowBelowTheme.tss` in die PanelSettings und fügt `ThemedDocument` per Typname hinzu (keine
+Assembly-Referenz auf `HollowBelow.UI`). Nicht verifiziert: Darstellung in Unity.
+
 ## 11. Events des Story-Runtime (`HollowBelow.Story`, nur innerhalb story-audio)
 
 | Event | Publisher | Empfänger |

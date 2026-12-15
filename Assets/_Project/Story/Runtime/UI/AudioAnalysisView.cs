@@ -39,6 +39,8 @@ namespace HollowBelow.Story
         private Label _parameters;
         private VisualElement _clarityFill;
         private Label _transcriptLabel;
+        private VisualElement _root;
+        private readonly StoryUiTheme _theme = new StoryUiTheme();
 
         private void OnEnable()
         {
@@ -60,6 +62,7 @@ namespace HollowBelow.Story
                 TrySetup();
                 return;
             }
+            _theme.Poll(_root, Time.unscaledTime);
             if (!_visible) return;
             _idle += Time.unscaledDeltaTime;
             if (_idle >= IdleHideSeconds) Hide();
@@ -71,7 +74,8 @@ namespace HollowBelow.Story
             if (_document == null || !Game.IsReady || _document.rootVisualElement == null) return;
             Game.Services.TryResolve(out _localization);
             Game.Services.TryResolve(out _content);
-            Build(_document.rootVisualElement);
+            _root = _document.rootVisualElement;
+            Build(_root);
             _subscriptions.Add(Game.Events.Subscribe<AudioAnalysisChanged>(OnChanged));
             _subscriptions.Add(Game.Events.Subscribe<PuzzleSolved>(OnSolved));
             _setupDone = true;
@@ -143,6 +147,7 @@ namespace HollowBelow.Story
 
         private void Build(VisualElement root)
         {
+            _theme.Reset();
             _panel = new VisualElement { name = "story-analysis", pickingMode = PickingMode.Ignore };
             _panel.style.position = Position.Absolute;
             _panel.style.left = Length.Percent(20f);
@@ -154,11 +159,13 @@ namespace HollowBelow.Story
             _panel.style.paddingLeft = 20f;
             _panel.style.paddingRight = 20f;
             _panel.style.display = DisplayStyle.None;
+            _theme.Use(_panel, "hb-panel", themeOwnsBackground: true);
             root.Add(_panel);
 
             _parameters = new Label { pickingMode = PickingMode.Ignore };
             _parameters.style.color = new Color(0.85f, 0.82f, 0.74f, 1f);
             _parameters.style.fontSize = 18f;
+            _theme.Use(_parameters, "hb-text-secondary");
             _panel.Add(_parameters);
 
             var track = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -166,16 +173,20 @@ namespace HollowBelow.Story
             track.style.marginTop = 8f;
             track.style.marginBottom = 10f;
             track.style.backgroundColor = new Color(1f, 1f, 1f, 0.15f);
+            _theme.Use(track, "hb-meter", themeOwnsBackground: true);
+            StoryUiTheme.Tag(track, "hb-meter--safe");
             _panel.Add(track);
             _clarityFill = new VisualElement { pickingMode = PickingMode.Ignore };
             _clarityFill.style.height = 6f;
             _clarityFill.style.backgroundColor = new Color(0.62f, 0.93f, 0.72f, 1f);
+            _theme.Use(_clarityFill, "hb-meter__fill", themeOwnsBackground: true);
             track.Add(_clarityFill);
 
             _transcriptLabel = new Label { pickingMode = PickingMode.Ignore };
             _transcriptLabel.style.color = new Color(0.94f, 0.93f, 0.89f, 1f);
             _transcriptLabel.style.fontSize = 22f;
             _transcriptLabel.style.whiteSpace = WhiteSpace.Normal;
+            _theme.Use(_transcriptLabel, "hb-text-body");
             _panel.Add(_transcriptLabel);
         }
     }
