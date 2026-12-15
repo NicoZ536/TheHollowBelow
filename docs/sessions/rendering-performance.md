@@ -50,7 +50,8 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | R-06 | P1 | UI-Shell: Hauptmenü, Pause, Optionen, Laden/Speichern | G-01 | offen |
 | R-07 | P2 | Licht-Richtlinien und LightProfile-Prefabs | R-01 | offen |
 | R-08 | P1 | UI-Theme als öffentliches Asset | – | offen |
-| R-09 | P1 | Neue gfx.*-Keys (#87) anbinden | – | offen |
+| R-09 | P1 | Neue gfx.*-Keys (#87) anbinden | – | erledigt |
+| R-10 | P1 | Menüs an ISessionFlow anbinden | R-06 | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

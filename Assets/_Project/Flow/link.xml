@@ -1,0 +1,5 @@
+<linker>
+  <!-- FlowInstaller is discovered via reflection (ServiceInstallerAttribute). -->
+  <assembly fullname="HollowBelow.Flow" preserve="all" />
+  <assembly fullname="HollowBelow.Flow.Domain" preserve="all" />
+</linker>

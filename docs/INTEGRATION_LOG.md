@@ -38,6 +38,28 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Zyklus 4: Freigabe des Nutzers, Merge #103/#105, Lead-Aufgaben L-04/L-05/L-09/L-11
+- **Nutzerfreigabe:** QA-PR erlaubt, alle Sessions arbeiten ohne weitere Rückfragen durch.
+- **Gemergt:** PR #103 (rendering, R-09 gfx-Keys) und PR #105 (story-audio, CueManifest lehnt nicht-endliche Zahlen ab, #104).
+- **PR #106 (qa-integration):** Der eigene Workflow `qa-static` ist rot. Der Unity-Compile-Check findet die UnityEngine-Referenzen in
+  GitHub Actions nicht. Merge erst nach Fix (an QA gemeldet). Alle übrigen Prüfungen sind grün.
+- **L-04 Session-Flow umgesetzt** (`Assets/_Project/Flow`): engine-freier `SessionFlowController` (neues Spiel, Laden,
+  Tod → neuester Checkpoint/Autosave, Fehlerpfade, Rückkehr ins Menü; schreibt nie Spielstände) mit 17 Tests, Adapter
+  `SessionFlowService` auf Contracts (gegen Stubs kompiliert) und Contract `ISessionFlow` für die Menüs (R-06).
+  Ein Test prüft die Fallback-Spawns gegen world-environments `FacilityLayout.json`.
+- **L-05:** `ProjectSettingsGuard` validiert und setzt Layer, Kollisionsmatrix (`Contracts.Ids.GameLayers.ShouldCollide`),
+  Fixed Timestep 0,02 s, Max. Timestep 0,0667 s und Auto-Sync-Transforms aus. Der Layer-Name ist jetzt **`Trigger`** (Singular),
+  wie bereits in world-environments Generator verwendet; zuvor hieß er in ARCHITECTURE `Triggers`.
+- **L-11 (vorgezogen):** Der Guard setzt und prüft Windows = nur Direct3D12. Das Build-Profil folgt mit QA (Q-04).
+- **L-09 Kanon-Abgleich:** STORY_BIBLE (docs/narrative) ist konsistent mit GDD §3, `ZoneIds`/`ChapterIds`/`EnemyIds` und den
+  Lead-Auflagen (Fichtenwald CH01, Forschungsarchiv CH04, Wartungstunnel/Stromversorgung CH06). Enden und Story-Variablen
+  decken sich mit der GDD-Zusammenfassung. Keine Widersprüche.
+- **Doppelungs-Prüfung:** gameplay-ai `CheckpointService.ReloadLatest()` (ungenutzt) überschneidet sich mit dem Flow-Laden.
+  Der Flow lädt nach dem Tod nach derselben Regel (neuester Slot). gameplay übernimmt den Todeszähler bei `LoadCompleted` (G-13).
+- **Nicht verifiziert:** Unity-Kompilierung von `ProjectSettingsGuard` (Layer-/Physik-/Windows-APIs) und `HollowBelow.Flow` (H-01).
+
+---
+
 ## 2026-12-15 – Zyklus 3b: QA verifiziert, Spawn-ID-Schema
 - **qa-integration @ 0e74a9b** (Q-08 erledigt): Lead-Simulation PR-Merge mit main ergibt keine Konflikte, Besitz 0 Verstöße, Meta/Assemblies/Layout
   fehlerfrei, **7/7 Harnesses, 566 Tests grün**. Der PR wartet ausschließlich auf die Freigabe durch den Projektinhaber (Arbeitsregel der Session).
