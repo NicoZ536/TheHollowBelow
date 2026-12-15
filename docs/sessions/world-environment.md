@@ -53,6 +53,7 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | W-09 | P1 | Trigger und Flächen: Checkpoints, Audio-Zonen, Physik-Materialien | W-03 | erledigt |
 | W-10 | P2 | Benchmark-Kamerapfade | W-04 | erledigt |
 | W-11 | P1 | IEnemySpawnMarkers implementieren | – | offen |
+| W-12 | P2 | Layer-Konstanten aus Contracts verwenden | – | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

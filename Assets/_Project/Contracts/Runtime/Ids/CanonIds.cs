@@ -114,4 +114,59 @@ namespace HollowBelow.Contracts.Ids
             return Known.Contains(id) ? id : Default;
         }
     }
+
+    /// <summary>
+    /// Physics/render layers (ARCHITECTURE §11.1). Set up by the lead ProjectSettingsGuard. Always use these constants
+    /// instead of string literals with LayerMask.NameToLayer.
+    /// </summary>
+    public static class GameLayers
+    {
+        public const int Player = 8;
+        public const int Enemy = 9;
+        public const int Interactable = 10;
+        public const int WorldStatic = 11;
+        public const int WorldDynamic = 12;
+        public const int Trigger = 13;
+        public const int FirstPersonView = 14;
+
+        public const string PlayerName = "Player";
+        public const string EnemyName = "Enemy";
+        public const string InteractableName = "Interactable";
+        public const string WorldStaticName = "WorldStatic";
+        public const string WorldDynamicName = "WorldDynamic";
+        public const string TriggerName = "Trigger";
+        public const string FirstPersonViewName = "FirstPersonView";
+
+        /// <summary>(layer index, name) of every project-defined layer.</summary>
+        public static readonly IReadOnlyList<KeyValuePair<int, string>> All = new[]
+        {
+            new KeyValuePair<int, string>(Player, PlayerName),
+            new KeyValuePair<int, string>(Enemy, EnemyName),
+            new KeyValuePair<int, string>(Interactable, InteractableName),
+            new KeyValuePair<int, string>(WorldStatic, WorldStaticName),
+            new KeyValuePair<int, string>(WorldDynamic, WorldDynamicName),
+            new KeyValuePair<int, string>(Trigger, TriggerName),
+            new KeyValuePair<int, string>(FirstPersonView, FirstPersonViewName)
+        };
+
+        /// <summary>
+        /// Collision matrix rule (ARCHITECTURE §11.2): Trigger collides only with Player and Enemy;
+        /// FirstPersonView collides with nothing; all other pairs collide.
+        /// </summary>
+        public static bool ShouldCollide(int layerA, int layerB)
+        {
+            if (layerA == FirstPersonView || layerB == FirstPersonView)
+            {
+                return false;
+            }
+
+            if (layerA == Trigger || layerB == Trigger)
+            {
+                int other = layerA == Trigger ? layerB : layerA;
+                return other == Player || other == Enemy;
+            }
+
+            return true;
+        }
+    }
 }
