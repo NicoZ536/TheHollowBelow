@@ -134,7 +134,9 @@ namespace HollowBelow.Audio.Domain
             return result;
         }
 
-        private static bool TryFloat(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+        /// <summary>Parses finite numbers only ("NaN"/"Infinity" are rejected, issue #104).</summary>
+        private static bool TryFloat(string s, out float v) =>
+            float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
 
         private static bool TryGroup(string s, out MixerGroup g)
         {
