@@ -142,6 +142,10 @@ Unity verwendet die Kurven über `AudioSource.SetCustomCurve(CustomRolloff)`; di
 - world-environment platziert Akustikzonen und publiziert `AudioZoneChanged("audiozone.*")`. Die Zuordnung ID → Reverb-Preset,
   Bett, Room Tone, Lebendigkeit, Safe Room steht in `Assets/_Project/Audio/Content/audio_zones.tsv` (Domain `AudioZoneTable`, getestet).
 - `AmbienceDirector` hält eine globale `AudioReverbZone` am Hörer und blendet beim Zonenwechsel in 1,5 s auf das neue Preset.
+  Die Tabelle wird aus `FacilityLayout.json` (ADR-030) abgeleitet: alle 8 Zonen (`zone.*`: Bett-ID von world, Room Tone von
+  story-audio) und alle 64 Akustikzonen (Preset nach Raumtyp, Raum-Layer aus world.md §6.4); ein Test gleicht das Layout ab.
+  **Doppelhall vermeiden:** Der Blockout-Generator von world setzt zusätzlich eine `AudioReverbZone` je Raum – Issue #116
+  (Generator soll das standardmäßig unterlassen; bis dahin klingt der Hall in generierten Szenen zu lang).
   `ReverbBlendModel` (Domain) bleibt für weiche Grenzen vorhanden, sobald world Eindringtiefen liefert.
 - Hum-Präsenz und Quiet Rooms kommen aus `IHumField` (world-environment); Kopplung aus `CouplingChanged` (gameplay-ai, ADR-021).
 
@@ -353,6 +357,26 @@ sich nicht zu trauen).
   Cue-Varianten der VO-Aufnahmen (Pre-Processing in der Produktion, §12.3) – keine Laufzeit-DSP-Kette nötig.
 - Geräusch-Untertitel: `SoundCaptionRaised` (Audio → Story-UI) mit Caption-Key, Richtung relativ zum Hörer (vorn/hinten/links/rechts/
   oben/unten) und Unsicherheits-Flag; nur bei `a11y.sound_captions` und nur für Cues mit Caption-Key.
+
+### 10.1 Geräte: Feldrekorder, Funkgerät, Tonbandanalyse (ADR-023/024)
+
+| Gerät | Eingang | Verhalten |
+|---|---|---|
+| Feldrekorder (`FieldRecorderController`) | `EquipmentUsed("item.field_recorder")`: Primary = Aufnahme Start/Stopp, Secondary = Wiedergabe, Toggle = Wellenform | Mikrofon hört jeden **realen** räumlichen Cue im Umkreis von 15 m (`IAudioTap` von `AudioCueService`), Phantome nie (Fairness, §9). Ringpuffer `RecorderBuffer` (Domain, max. 20 s). Wiedergabe ist ein echtes Geräusch am Gerät und publiziert `NoiseEvent(Distraction)` – eine Aufnahme kann eine Kreatur weglocken. UI: `RecorderStateChanged` → `EquipmentView`. |
+| Funkgerät (`RadioController`) | `EquipmentUsed("item.radio")`: Toggle = an/aus, Secondary = Kanal 1/2, Primary = Sprechtaste-Klick | Schaltet sich mit `flag.has_radio` ein. Story-Funkgespräche (`@channel radio`) laufen unabhängig vom Schalter (Story nie verpassen). Hunter in Reichweite (`NearestEnemyChanged`): Kanal 1 Störungs-Bursts, Kanal 2 seine Durchsagen (Bark-Pool `hunter_search`) – ein ehrlicher Positionshinweis. Modell `RadioModel` (Domain). UI: `RadioStateChanged`. |
+| Tonbandanalyse (`AudioAnalysisPresenter`) | `AudioAnalysisChanged` (gameplay-ai, Rätsellogik ADR-023) | Versteckte Aufnahme, Bandrauschen und Netzbrummen laufen gemeinsam und folgen Klarheit, Filterband, Geschwindigkeit, Richtung (`TapeAnalysisMix`, Domain, getestet). Stopp bei `PuzzleSolved` oder nach einigen Sekunden ohne Änderung. Sichtbar über `AudioAnalysisView` (Parameter, Klarheitsbalken, Transkript ab Schwelle). |
+
+### 10.2 Adas Geräusch-Etiketten (`SoundLabelPolicy`)
+
+Ada flüstert Etiketten („Metall. Links. Drei Meter. Kein Schritt.“) als Bark-Pools. Reale Geräusche bekommen korrekte
+Etiketten, bis die Kopplung Zweifel erzeugt (ab 0,5 zu 50 % unsicher, ab 0,75 zu 80 %); Phantome werden **nur** mit Zweifel
+kommentiert; unter realer Bedrohung schweigt sie (Hören der Kreatur geht vor). Kommentarwahrscheinlichkeit 35 %, Cooldown.
+
+### 10.3 PA-Durchsagen
+
+`@channel pa`-Zeilen spielen am nächsten eingeschalteten `PaSpeakerMarker` (≤ 40 m) über den Story-Port `IPaAnchorProvider`
+(Implementierung `PaAnchorProvider` in Audio); ohne Lautsprecher in Reichweite 2D. Stromlose Lautsprecher bleiben Quellen für
+Phantome/VOX (`HorrorDirectorService`).
 
 ## 11. Öffentliche Komponenten und Assets (für world-environment / gameplay-ai)
 | Komponente | Zweck | Wer platziert |
