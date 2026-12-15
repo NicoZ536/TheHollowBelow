@@ -217,7 +217,8 @@ namespace HollowBelow.Rendering
                 if (m_Controller != null)
                 {
                     m_Controller.Enabled = value && m_Override == null;
-                    ApplyEffective(m_Controller.CurrentSettings);
+                    // While the benchmark owns the settings, only remember the choice.
+                    if (m_Override == null) ApplyEffective(m_Controller.CurrentSettings);
                 }
             }
         }
