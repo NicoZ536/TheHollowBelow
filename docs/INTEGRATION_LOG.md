@@ -28,6 +28,18 @@ Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
 
 ---
 
+## 2026-12-15 – Merge PR #77 (world-environment) und CI-Präzisierung PR #85
+- **PR #77 gemergt:** FacilityLayout.json (8 Kanon-Zonen, 81 Räume, 87 Verbindungen), validierende Domain, Streaming, Strom,
+  `IHumField` (W-08), Checkpoint- und Akustikzonen-Trigger und `SurfaceIds`/PM_-Bibliothek (W-09), Benchmark-Pfade (W-10),
+  `IWorldLayoutQuery`, Greybox-Generator. Alle Review-Punkte erfüllt: Harness committet (53 Tests), `ZoneAmbienceDirector` entfernt,
+  Contract-`PlayerRoomChanged`. Simulierter Merge mit main: Meta/Assemblies/Layout 0 Fehler, Harnesses grün.
+  Geschlossen: #29, #33, #34, #54, #67, #68, #73. Unity-Ausführung offen (#75, human-required).
+- **PR #85:** Harness-Abdeckung wird per MSBuild-Compile-Items exakt geprüft (vorher falsch-rot bei relativen Pfaden).
+- **story-audio:** Branch strukturell konform, 117/118 Tests grün (fehlende Cues für CH04/CH05 im Manifest). PR folgt nach Abschluss
+  der Story-Runtime und grünem Manifest-Test; unfertiger Unity-Code wird bewusst nicht nach main gegeben (akzeptiert).
+
+---
+
 ## 2026-12-15 – Zyklus 2d: Lead-Fehler in `.gitignore` behoben
 - **Befund (über Rückmeldung world-environment und QA-Issues #59/#80):** `.gitignore` ignorierte `*.csproj` mit Ausnahme nur für
   `Tools/**`. Harness-Projekte unter `Assets/**/DotNetHarness~/` (Konvention aus AGENT_PROTOCOL §8) wurden dadurch **still nicht
