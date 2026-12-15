@@ -218,7 +218,7 @@ Spielzeit-Ziel ca. 6–8 Stunden. Kapitel-IDs sind verbindlich für Skripte, Tri
 | CH06 | **The Galleries** | Ebene −4: **Wartungstunnel und Stromversorgung** (Kapitelbeginn), alte Stollen, Salzkavernen | Hunter |
 | CH07 | **The Choir** | Ebene −5: Resonance Chamber | Alle |
 
-Zonen-IDs (Vorschlag an world-environment/Lead, ARCHITECTURE §5.4): `zone.ch00_studio`, `zone.ch01_forest`, `zone.ch01_shaft`, `zone.l1_staff`, `zone.l2_clinic`, `zone.l3_signal`, `zone.l3_archive`, `zone.l4_maintenance`, `zone.l4_galleries`, `zone.l5_choir`, `zone.mem_k7`, `zone.mem_chapel`.
+Zonen- und Kapitel-IDs sind kanonisch in `Contracts.Ids` (`ZoneIds`, `ChapterIds`, ADR-020): `zone.z0_studio` (CH00), `zone.z1_headframe` (CH01, Wald + Fördergerüst + Förderkorb), `zone.z2_level1` (CH02), `zone.z3_clinical` (CH03), `zone.z4_signal_lab` (CH04, inkl. Archiv), `zone.z5_memory` (CH05), `zone.z6_galleries` (CH06, inkl. Wartungstunnel/Stromversorgung), `zone.z7_choir` (CH07). Akustische Unterbereiche (`audiozone.*`) vergibt world-environment; Zuordnung zu Raumklang in `Assets/_Project/Audio/Content/audio_zones.tsv`.
 | EP | **Epilog** | je nach Ende | – |
 
 ### 6.1 Akt 1 – „What you heard“ (CH00–CH02)
@@ -285,6 +285,7 @@ Stable IDs (ARCHITECTURE §5.4), Typ laut `IStoryState`: Flags (bool) und Counte
 | `counter.orlik_tapes` | 0–7 | Fragmente des Original-Notrufs (Sammelobjekte, CH02–CH06) |
 | `flag.orlik_reconstructed` | bool | Alle 7 Fragmente am Signal-Lab-Terminal rekonstruiert |
 | `counter.teo_trust` | 0–3 | Dialogentscheidungen mit Teo/VOX (CH02, CH04, CH06) |
+| Kopplung | 0–1 | **Kein Story-Wert:** autoritativ bei gameplay-ai (`ICouplingState`, ADR-021). Story setzt je Kapitel einen Mindestwert (`SetStoryFloor`): CH00–CH02 0,0 · CH03 0,1 · CH04 0,2 · CH05 0,35 · CH06 0,45 · CH07 0,6. Schwellen: `CouplingThresholds` (Phantome ab 0,25, unzuverlässige Labels ab 0,5, Choir nimmt Spieler wahr ab 0,75). |
 | `flag.hanna_letter_opened` | bool | Prolog |
 | `flag.lotte_met` | bool | CH03 |
 | `flag.vox_source_revealed` | bool | CH04 (Untertitel-Name „Ada?“ → „VOX (Teo)“) |

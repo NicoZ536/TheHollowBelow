@@ -139,9 +139,11 @@ Unity verwendet die Kurven über `AudioSource.SetCustomCurve(CustomRolloff)`; di
 
 ### 4.3 Raumakustik und Reverb-Zonen
 
-- `ReverbController` hält eine `AudioReverbZone` am Hörer (globaler Raumhall) und blendet zwischen bis zu drei Presets
-  (`ReverbBlendModel`: Eindringtiefe in `AudioZoneVolume`s, Blendbreite je Zone, Priorität für verschachtelte Räume).
-- Ist ein `AudioMixer` konfiguriert (§5), werden stattdessen die Snapshot-Gewichte der Reverb-Busse gesetzt.
+- world-environment platziert Akustikzonen und publiziert `AudioZoneChanged("audiozone.*")`. Die Zuordnung ID → Reverb-Preset,
+  Bett, Room Tone, Lebendigkeit, Safe Room steht in `Assets/_Project/Audio/Content/audio_zones.tsv` (Domain `AudioZoneTable`, getestet).
+- `AmbienceDirector` hält eine globale `AudioReverbZone` am Hörer und blendet beim Zonenwechsel in 1,5 s auf das neue Preset.
+  `ReverbBlendModel` (Domain) bleibt für weiche Grenzen vorhanden, sobald world Eindringtiefen liefert.
+- Hum-Präsenz und Quiet Rooms kommen aus `IHumField` (world-environment); Kopplung aus `CouplingChanged` (gameplay-ai, ADR-021).
 
 Reverb-Presets (Werte für Unity `AudioReverbFilter`/SFX-Reverb im Mixer; RT60 als Designziel):
 
@@ -249,8 +251,8 @@ spielt zwei Stems je Zustand (A = Basis, B = Intensität) taktgenau über `Audio
 Regeln: Eskalation sofort, Deeskalation erst nach Mindestdauer; Hysterese gegen Flattern; Skripte setzen `MUSIC <state>` und geben mit
 `MUSIC release` frei. **Leitmotiv:** die vier Töne des Quizshow-Jingles *Doors of Fortune* (diegetisch in CH05), im Spiel
 verlangsamt/verstimmt; im Ende ROOM TONE erstmals unverstimmt – und danach nur Room Tone.
-Eingänge: `ThreatLevelChanged` (Suspicious/Searching/Hunting), `PlayerVitalsChanged.Stress01`, Skript; Verfolgung = `Hunting`.
-`// TODO(interface-change)`: Kopplungswert und Gegner-Zustände werden per neuem Contract angebunden (Anfrage an Lead).
+Eingänge: `ThreatLevelChanged` (Suspicious/Searching/Hunting), `NearestEnemyChanged` (Ducking < 8 m), `PlayerVitalsChanged.Stress01`,
+Skript (`MusicStateRequested`); Verfolgung = `Hunting`.
 
 ## 7. Adaptive Soundscapes
 
@@ -259,7 +261,8 @@ Lebendigkeit, Detail-Pool, Reverb-Preset) und mischt Schichten nach `AdaptiveSou
 (Poisson-verteilte Einzelgeräusche an zufälligen Punkten 4–15 m um den Hörer, außerhalb des Blickfelds; unter Spannung seltener –
 „die Anlage hält den Atem an“), **Tension** (Drone ab Spannung 0,2), **Hum** (40 Hz, Präsenz × Kopplung; Quiet Cap −75 %),
 **Choir** (ab Kopplung 0,6), **Body** (Atem, Herz – in Stille und im Versteck vorn). Drop-outs fallen in ~0,1 s, Rückkehr in ~4 s.
-Unterräume: öffentliche Komponente `AudioZoneVolume` (world platziert) mit Preset, Bett-Override, Hum-Präsenz, Priorität.
+Unterräume: `AudioZoneChanged` + `audio_zones.tsv` (siehe §4.3); Zonen-Betten nach Konvention `amb.<zone>.bed` aus `ZoneIds`
+(z. B. `zone.z2_level1` → `amb.z2_level1.bed`).
 
 ## 8. Kreaturen-Audio
 
@@ -278,19 +281,20 @@ melden sich beim Horror-Director (`RegisterRealCue`), damit Phantome nie die Meh
 | Barks | `seq.bark_listener_vox_*` (VOX über Lautsprecher, Adas Stimme) | `seq.bark_watcher_*` | `seq.bark_hunter_<state>_*` |
 
 Watcher-Verzerrung: `sfx.enemy.watcher.distortion_field` + Bus-Effekte (Pitch-Down auf Ambience, Delay-Send) skaliert mit Nähe.
-Anbindung: bis zum Gegner-Contract spielen die Gegner (gameplay-ai) ihre Cues selbst über `IAudioCueService` nach obiger Tabelle;
-danach treibt ein `CreatureAudioDirector` Atem/Vokalisation automatisch (Anfrage per Interface-Change an Lead gestellt).
+Anbindung (Contracts 0.2.0): Gegner (gameplay-ai, `EnemyIds`) spielen ihre Cues über `IAudioCueService` nach obiger Tabelle
+(Cue-IDs `sfx.enemy.<listener|watcher|hunter>.*`, Atemrhythmus nach `BreathingPattern` – Domain-Klasse kann als Referenz dienen).
+`NearestEnemyChanged` steuert Musik-Ducking und die Hunter-Funkstörung auf Adas Funkgerät (S-10).
 
 ## 9. Psychologisches Sounddesign
 
 Grundsatz: **Der Spieler soll Geräuschen nicht immer trauen können – aber das Spiel bleibt fair.** Diegetische Begründung: Kopplung
-an den Choir (STORY_BIBLE §3.4). Umsetzung `HorrorDirector` (Domain, getestet) + `HorrorDirectorService` (Platzierung):
+an den Choir (STORY_BIBLE §3.4); Wert aus `CouplingChanged`, Schwellen `CouplingThresholds`. Umsetzung `HorrorDirector` (Domain, getestet) + `HorrorDirectorService` (Platzierung):
 
 | Regel | Umsetzung |
 |---|---|
 | Vertrauensbudget | Max. 60 % Phantome unter den letzten 10 Hinweisen (echte Kreatur-Cues zählen mit); darüber nur „ambige“ Ereignisse mit realer Quelle (Rohr, Salz, Pumpe) |
 | Nie maskieren | Ist eine echte Kreatur hörbar, nur Drop-outs (die entlarven, statt zu verdecken) |
-| Keine Phantome | während Verfolgung, kritischer Dialoge, im Safe Room, in gescripteten Sequenzen, bei Spannung > 0,7 |
+| Keine Phantome | ab `ThreatLevel.Searching` (ADR-025), während Verfolgung, kritischer Dialoge, im Safe Room, in gescripteten Sequenzen, bei Spannung > 0,7; Phantome publizieren nie `NoiseEvent` |
 | Dosierung | Mindestabstand 25 s, Budget-Punkte nach Eskalationsstufe, 90 s Pause nach Schockmoment (Stufe 3), Cooldown je Ereignis, keine Wiederholung der letzten 3 |
 | Freischaltung | Kreatur-Imitationen erst nach der echten Begegnung (`flag.met_listener|watcher|hunter`) |
 | Captions | Phantome erzeugen Untertitel mit Fragezeichen („[Schritte?]“) – sie lügen nie, wissen aber nicht mehr als Ada |
@@ -318,7 +322,7 @@ sich nicht zu trauen).
 ## 11. Öffentliche Komponenten und Assets (für world-environment / gameplay-ai)
 | Komponente | Zweck | Wer platziert |
 |---|---|---|
-| `AudioZoneVolume` | Raumakustik-Preset, Bett-Override, Hum-Präsenz, Safe-Room-/Quiet-Room-Kennzeichen (Trigger auf Layer `Triggers`) | world |
+| `AudioZoneChanged` (Contract, world publiziert) | Akustikzone betreten; IDs `audiozone.*` müssen in `audio_zones.tsv` stehen (Tabelle hier pflegen story-audio) | world |
 | `PaSpeakerMarker` | Wandlautsprecher als Quelle für VOX/Durchsagen/Phantome | world |
 | `AudioLoopEmitter` | Statische Loop-Quelle (Trafo, Generator, Lüfter) per Cue-ID | world |
 | `IAudioCueService` | alle Gameplay-Sounds (Schritte `sfx.footstep.<surface>`, Türen, Gegner) | alle |
@@ -326,7 +330,7 @@ sich nicht zu trauen).
 ## 12. Asset-Pipeline und Beschaffung (S-08)
 
 ### 12.1 Asset-Liste
-Vollständig und maschinenlesbar im Manifest `Assets/_Project/Audio/Content/audio_cues.tsv` (181 Cues; zusätzlich je Dialogzeile ein
+Vollständig und maschinenlesbar im Manifest `Assets/_Project/Audio/Content/audio_cues.tsv` (189 Cues; zusätzlich je Dialogzeile ein
 `vo.*`-Cue, generiert aus den Skripten). Übersicht:
 
 | Cue-Gruppe | Cues | Dateien (Varianten) | Status |

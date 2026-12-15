@@ -8,6 +8,7 @@ Audio-Set-Pieces zu Orten. Kanon: `STORY_BIBLE.md`.
 - **gameplay-ai** liefert Interaktionen (`InteractionPerformed`), Gegner und reagiert auf `StoryFlagChanged`.
 - **story-audio** liefert Inhalte und Story-Events zu jeder ID.
 
+Zonen: kanonisch `Contracts.Ids.ZoneIds` (`zone.z0_studio` … `zone.z7_choir`), Kapitel `ChapterIds` (Story publiziert `ChapterChanged`).
 ID-Konventionen: Trigger `trigger.<level>_<name>` (Vorschlag, Vergabe durch world), Dokumente `doc.<kapitel>_<name>`,
 Sequenzen `seq.<kapitel>_<name>`, Sammelobjekte `pickup.<name>`, Beats `beat.<kapitel>_<name>`, Ortsschlüssel `<level>_<raum>`
 (Platzierungshinweis, keine Stable ID). Level-Schlüssel: `studio` (Velde), `forest`/`surface` (Wald, Fördergerüst), `lift`,

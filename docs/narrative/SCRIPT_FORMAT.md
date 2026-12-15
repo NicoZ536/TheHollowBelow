@@ -87,7 +87,7 @@ title_en: "RE: ghost footsteps (again)"
 title_de: "AW: Geisterschritte (schon wieder)"
 author: Malik Osei
 date: 2025-03-14       # ISO-Datum oder "undated"
-zone: zone.l1_staff
+zone: zone.z2_level1     # Contracts.Ids.ZoneIds
 location: staff_room_06   # Platzierungsschlüssel aus LEVEL_NARRATIVE_BEATS.md
 tags: []               # z. B. [evidence], [orlik]
 sets: []               # Wirkung beim ersten Lesen, z. B. [counter.evidence_arbiter+=1]

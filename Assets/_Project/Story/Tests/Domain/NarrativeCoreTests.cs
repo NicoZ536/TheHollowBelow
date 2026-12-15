@@ -400,4 +400,38 @@ A sub.q_001: ...
             Assert.That(table.Contains("doc.z1_test.body"));
         }
     }
+
+    public class TerminalModelTests
+    {
+        [Test]
+        public void ParsesTreeChecksLoginAndConditions()
+        {
+            const string json = @"{
+  ""id"": ""term.z2_reception"", ""chapter"": ""chapter.ch02_room_tone"", ""location"": ""l1_reception"", ""header"": ""SITE K"",
+  ""login"": { ""user"": ""frontdesk"", ""password"": ""7014"", ""hint_doc"": ""doc.ch02_house_rules"" },
+  ""root"": [
+    { ""type"": ""folder"", ""label"": ""ui.term.mail"", ""children"": [ { ""type"": ""document"", ""label"": ""ui.term.x"", ""doc"": ""doc.ch02_a"" } ] },
+    { ""type"": ""action"", ""label"": ""ui.term.reconstruct"", ""event"": ""flag.orlik_reconstructed"", ""once"": true, ""requires"": ""counter.orlik_tapes>=7"" },
+    { ""type"": ""dialogue"", ""label"": ""ui.term.talk"", ""sequence"": ""seq.ch04_teo_talk"" }
+  ]
+}";
+            var def = TerminalDefinition.FromJson(json);
+            Assert.That(def.AllNodes().Count(), Is.EqualTo(4));
+            Assert.That(def.CheckLogin("FRONTDESK", "7014"), Is.True);
+            Assert.That(def.CheckLogin("frontdesk", "4107"), Is.False);
+            var action = def.AllNodes().First(n => n.Type == TerminalNodeType.Action);
+            Assert.That(action.Once, Is.True);
+            var state = new StoryState();
+            Assert.That(state.Evaluate(action.Requires), Is.False);
+            state.SetCounter("counter.orlik_tapes", 7);
+            Assert.That(state.Evaluate(action.Requires), Is.True);
+        }
+
+        [Test]
+        public void RejectsMalformedTerminals()
+        {
+            Assert.That(() => TerminalDefinition.FromJson("{\"id\":\"term.x\"}"), Throws.InstanceOf<FormatException>());
+            Assert.That(() => TerminalDefinition.FromJson("{\"id\":\"term.x\",\"root\":[{\"type\":\"teleport\"}]}"), Throws.InstanceOf<FormatException>());
+        }
+    }
 }
