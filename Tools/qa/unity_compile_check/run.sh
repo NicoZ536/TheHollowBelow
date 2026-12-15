@@ -7,9 +7,13 @@ if [ ! -d "$HERE/refs/lib" ]; then
   curl -sSL -o "$HERE/ue.nupkg" https://api.nuget.org/v3-flatcontainer/unityengine.modules/2021.3.33/unityengine.modules.2021.3.33.nupkg
   mkdir -p "$HERE/refs" && unzip -q -o "$HERE/ue.nupkg" -d "$HERE/refs" && rm "$HERE/ue.nupkg"
 fi
+REFDIR="$HERE/refs/lib/netstandard2.0"
+COUNT=$(find "$REFDIR" -maxdepth 1 -name 'UnityEngine*.dll' 2>/dev/null | wc -l)
+echo "UnityEngine reference assemblies: $COUNT in $REFDIR"
+if [ "$COUNT" -lt 10 ]; then echo "QA UNITY COMPILE CHECK: UnityEngine references missing - download/unzip failed"; exit 1; fi
 # Unity 6 APIs absent from the 2021.3 references (not defects):
 EXPECTED='refreshRateRatio'
-OUT="$(cd "$HERE" && dotnet build -nologo 2>&1 || true)"
+OUT="$(cd "$HERE" && dotnet build -nologo "-p:UnityRefDir=$REFDIR" 2>&1 || true)"
 ERRORS="$(echo "$OUT" | grep -E ' error ' | sed 's|^.*/Assets/|Assets/|; s| \[.*||' | sort -u || true)"
 echo "$ERRORS" | grep -E "$EXPECTED" | sed 's|^|expected (Unity 6 API): |' || true
 UNEXPECTED="$(echo "$ERRORS" | grep -vE "$EXPECTED" | grep -E ' error ' || true)"
