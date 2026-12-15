@@ -17,6 +17,9 @@ namespace HollowBelow.Audio.Editor
         private const string ArtFolder = "Assets/_Project/Audio/Art";
         private const string CueFolder = "Assets/_Project/Audio/Data/Cues";
         private const string LibraryPath = "Assets/_Project/Audio/Resources/HollowBelow/AudioCueLibrary.asset";
+        private const string ZonesSource = "Assets/_Project/Audio/Content/audio_zones.tsv";
+        // Unity imports .txt (not .tsv) as TextAsset; AmbienceDirector loads Resources "HollowBelow/audio_zones".
+        private const string ZonesResource = "Assets/_Project/Audio/Resources/HollowBelow/audio_zones.txt";
 
         [MenuItem("Hollow Below/Audio/Import Cue Manifest")]
         public static void Import()
@@ -68,6 +71,13 @@ namespace HollowBelow.Audio.Editor
             library.SetCues(definitions);
             EditorUtility.SetDirty(library);
             AssetDatabase.SaveAssets();
+
+            string zones = File.ReadAllText(ZonesSource);
+            if (!File.Exists(ZonesResource) || File.ReadAllText(ZonesResource) != zones)
+            {
+                File.WriteAllText(ZonesResource, zones);
+                AssetDatabase.ImportAsset(ZonesResource);
+            }
             Debug.Log($"[Audio] Imported {definitions.Count} cues, {withClips} with clips, {definitions.Count - withClips} still without audio files.");
         }
 
