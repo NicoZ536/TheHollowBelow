@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="../../../Assets/_Project/Core/Tests/Domain/**/*.cs" />
     <Compile Include="../../../Assets/_Project/Contracts/Tests/Domain/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/Flow/Tests/Domain/**/*.cs" />
     <Compile Include="../../../Assets/_Project/Contracts/Testing/**/*.cs" />
   </ItemGroup>
   <ItemGroup>

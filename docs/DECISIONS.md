@@ -241,7 +241,8 @@ Windows-PCs** deutlich bessere Grafik zeigt. ADR-002 schloss Windows aus.
 - **Zweitplattform** wird Windows x64 mit Direct3D 12, ab M2 als Build-Ziel. Die Tiers High und Ultra sind für starke Macs und PCs gedacht.
 - Code bleibt API-neutral: keine Metal- oder D3D-spezifischen Pfade außerhalb der Rendering-Abstraktion. Texturkompression ist auf beiden
   Plattformen BC. Shader-Varianten werden pro Plattform budgetiert.
-- `ProjectSettingsGuard` prüft Windows erst, wenn Task L-11 (M2) das Build-Ziel einführt. Bis dahin werden keine Windows-Builds in die CI aufgenommen.
+- `ProjectSettingsGuard` setzt und prüft die Windows-Grafik-API (nur Direct3D12). Windows-Builds kommen in die CI, wenn QA das
+  Build-Profil definiert (L-11/Q-04, M2).
 - Abnahme auf Windows: QA definiert in M2 eine PC-Referenzkonfiguration (OPEN-07).
 
 ---
