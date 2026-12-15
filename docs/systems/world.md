@@ -1,7 +1,7 @@
 # System: World & Environment (`world-environment`)
 
-**Owner:** world-environment · **Branch:** `agent/world-environment` · **Contracts:** 0.2.0
-**Kanon:** ADR-020 … ADR-028 (Grube Kaltbrunn, Zonen `z0_studio` … `z7_choir`), `STORY_BIBLE.md` §3/§6, `LEVEL_NARRATIVE_BEATS.md` (story-audio)
+**Owner:** world-environment · **Branch:** `agent/world-environment` · **Contracts:** 0.4.0
+**Kanon:** ADR-020 … ADR-030 (Grube Kaltbrunn, Zonen `z0_studio` … `z7_choir`), `STORY_BIBLE.md` §3/§6, `LEVEL_NARRATIVE_BEATS.md` (story-audio)
 
 Weiterführend (im eigenen Bereich, von Unity ignoriert):
 - Leveldesign und Environmental Storytelling je Zone: [`Assets/_Project/World/Documentation~/LEVEL_DESIGN.md`](../../Assets/_Project/World/Documentation~/LEVEL_DESIGN.md)
@@ -15,12 +15,12 @@ Weiterführend (im eigenen Bereich, von Unity ignoriert):
 |---|---|---|
 | `FacilityLayout.json` | `World/Resources/World/` | **Einzige Datenquelle** der Welt: Zonen, Räume (Rechteck, Boden, Höhe, Bereich, Licht, Tags, Gewährungen), Verbindungen (Typ, Schloss, Rückrichtung), Stromnetze, Lichtprofile, Spawns, Trigger |
 | `HollowBelow.World.Domain` | `World/Domain/` | Engine-frei: Parser, Validator, Progressions-Solver, Zonen-Graph, Streaming-Planer, Treppenplaner, Greybox-Geometrie, Flackermuster |
-| `HollowBelow.World` | `World/Runtime/` | Unity-Schicht: Services (Streaming, Strom, Spawns, Trigger-Gedächtnis, Flicker-Treiber, Zonen-Ambience) und Komponenten |
+| `HollowBelow.World` | `World/Runtime/` | Unity-Schicht: Services (Streaming, Strom, Hum-Feld, Spawns, Layout-Abfrage, Trigger-Gedächtnis, Flicker-Treiber) und Komponenten |
 | `HollowBelow.World.Editor` | `World/Editor/` | Greybox-Generator, Layout-Validierung, Szenen-Audit, Build-Settings-Helfer |
-| Tests | `World/Tests/Domain` (Unity + .NET-Harness), `World/Tests/EditMode` (Unity) | 53 Domain- und 14 Service-Tests |
+| Tests | `World/Tests/Domain` (Unity + .NET-Harness), `World/Tests/EditMode` (Unity) | 53 Domain- und 16 Service-Tests |
 | Harness | `World/Tests/DotNetHarness~/WorldDomainTests.csproj` | `dotnet test` außerhalb Unity, von `Tools/ci/run_harnesses.py` gefunden |
 
-**Abweichung von ARCHITECTURE §10.11 (begründet):** Statt je Zone einer `ZoneDefinition`-ScriptableObject-Instanz liegen die Zonendaten (ID, Szene, Nachbarn implizit über Verbindungen, Ambience-ID, Speicherbudget) in `FacilityLayout.json`. Grund: Cloud-Sessions können keine `.asset`-Instanzen zuverlässig erzeugen, die JSON-Datei ist diff- und reviewbar und wird vollständig automatisch validiert. Ein SO-Wrapper kann ergänzt werden, falls Designer im Inspector arbeiten sollen (Vorschlag an lead per Issue).
+**Abweichung von ARCHITECTURE §10.11 – entschieden in ADR-030 (akzeptiert):** Statt je Zone einer `ZoneDefinition`-ScriptableObject-Instanz liegen die Zonendaten (ID, Szene, Nachbarn implizit über Verbindungen, Ambience-ID, Speicherbudget) in `FacilityLayout.json`. Grund: Cloud-Sessions können keine `.asset`-Instanzen zuverlässig erzeugen, die JSON-Datei ist diff- und reviewbar und wird vollständig automatisch validiert.
 
 ## 2. Zonen, Bereiche und Szenen
 
@@ -89,19 +89,19 @@ IDs/Kategorien/Duplikate · Referenzen · Rechtecke/Höhen · 3D-Überschneidung
 
 | Service / Komponente | Contract | Verhalten |
 |---|---|---|
-| `LevelStreamingService` | `ILevelStreamingService` | Ortet den Spieler alle 0,2 s über die Raumvolumen des Layouts (`IPlayerLocator`, keine Trigger-Collider nötig), veröffentlicht `PlayerRoomChanged` und aktiviert die Zone. `StreamingPlanner` hält aktive Zone + nächstgelegene erreichbare Nachbarn (Distanz Spieler → Verbindung; Points of no Return nicht rückwärts) innerhalb von 3 Zonen / 1.100 MB. Eine Szenenoperation zugleich, Entladen vor Laden. Szene `{prefix}`, sonst `GB_{prefix}`. `ZoneStateChanged`: Unloaded → Loading → Loaded → Active. |
+| `LevelStreamingService` | `ILevelStreamingService` | Ortet den Spieler alle 0,2 s über die Raumvolumen des Layouts (`IPlayerLocator`, keine Trigger-Collider nötig), veröffentlicht `PlayerRoomChanged` (Contract) und aktiviert die Zone. `StreamingPlanner` hält aktive Zone + nächstgelegene erreichbare Nachbarn (Distanz Spieler → Verbindung; Points of no Return nicht rückwärts) innerhalb von 3 Zonen / 1.100 MB. Eine Szenenoperation zugleich, Entladen vor Laden. Szene `{prefix}`, sonst `GB_{prefix}`. `ZoneStateChanged`: Unloaded → Loading → Loaded → Active. |
 | `ZoneSceneRoot` | – | Wurzel jeder Zonenszene; schaltet teure Inhalte (Echtzeitlichter, VFX, Emitter) nur in der aktiven Zone ein. Statische Geometrie bleibt sichtbar (keine Löcher durch offene Türen). |
 | `PowerGridService` | `IPowerGridService`, `ISaveable("world.power")` | Netze aus dem Layout; speichert nur Abweichungen vom Startzustand; `PowerStateChanged` bei jeder wirksamen Änderung, auch beim Laden/Neues Spiel. |
 | `SpawnPointRegistry`, `SpawnPoint` | `ISpawnPointRegistry` | Exakte Transforms aus geladenen Szenen; Fallback auf Raummitte aus dem Layout, damit der Session-Flow beim Laden zuerst die Zone streamen kann (`TryGetZoneOfSpawn`). |
 | `StoryTriggerVolume`, `TriggerMemory` | publiziert `StoryTriggerActivated`; `ISaveable("world.triggers")` | Einmalig/wiederholbar, Verweilzeit, Pflicht-/Sperr-Flags (`IStoryState`). Einmalige Trigger bleiben nach dem Laden verbraucht. Spielererkennung über `IPlayerLocator.PlayerRoot`. |
 | `HumFieldService`, `HumVolumeComponent` | `IHumField`, `ISaveable("world.hum")`, publiziert `HumIntensityChanged` | Hum-Präsenz und Quiet Rooms, §5a. |
 | `CheckpointVolume` | publiziert `CheckpointReached` | Checkpoint-Trigger, §5b. |
-| (in `LevelStreamingService`) | publiziert `AudioZoneChanged` | Akustische Zone des Raums an der Augenposition, §5b. |
+| (in `LevelStreamingService`) | publiziert `PlayerRoomChanged` und `AudioZoneChanged` (Contracts) | Akustische Zone des Raums an der Augenposition, §5b. |
 | `PoweredLightGroup` | nutzt `IPowerGridService`, `PowerStateChanged` | Hauptlichter + Emission bei Strom, Notlichter ohne Strom. |
 | `FaultyLight`, `FlickerDriver` | nutzt `ISettingsService` (`a11y.reduce_flashing`) | Ein Tick für alle defekten Leuchten, Distanz-Culling 30 m, allokationsfrei; `FlickerPattern` (Domain) deterministisch, photosensitiv-sicher. |
 | `TriggeredLightReaction` | `StoryTriggerActivated` | Licht-Schockmomente (Blackout, Surge, Chase) auf eine Lichtgruppe, danach Rückkehr zum echten Stromzustand. |
 | `PowerSwitch` | `IInteractable` | Schalter/Maschinen (Owner world laut Contract): Schalten mit Flag-Bedingungen, `NoiseEvent` (Maschine, 25 m), Sound über `IAudioCueService`. |
-| `ZoneAmbienceDirector` | `IAudioCueService`, `ZoneStateChanged` | Spielt die Zonen-Ambience (`amb.*`) mit Überblendung. Inaktiv ohne Audio-Service. story-audio kann ihn ersetzen (§6). |
+| `WorldLayoutQuery` | `IWorldLayoutQuery` (ADR-030) | Schlösser je Verbindungs-ID (Items, Flags, Netze) und Raum/Zone an einer Position, allokationsfrei. |
 | `RoomMarker` | – | Kennzeichnet Raumwurzeln in Szenen (ID, Lichtprofil, Nebeldichte, Greybox-Status) für Tools und rendering. |
 
 Installer: `WorldInstaller` (`ServiceInstallOrder.World`), lädt das Layout aus `Resources/World/FacilityLayout`.
@@ -217,20 +217,42 @@ Kanal laut AGENT_PROTOCOL: GitHub-Issues. Die folgenden Punkte gehen als Issues 
 - Marker `spawn.*` mit `kind: enemy` und `archetype` (listener, watcher, hunter) in den Räumen laut Manifest; gameplay-ai entscheidet über Aktivierung, Routen, Anzahl (≤ 4 aktiv).
 - world liefert NavMesh (NavMeshSurface je Zonenszene, Bake per human-required-Issue) und `enemy_patrol`-Tags als Hinweis auf Patrouillenräume.
 
-### 6.4 Audio-Zonen (story-audio)
-- Zonen-Ambience-ID je Zone (§2). Raumakustik: `AudioReverbZone` je Raum mit Preset aus dem Raumtyp (Generator, `ReverbFor`). Story-audio kann Presets/Mixer-Snapshots überschreiben.
-- Audio-Zonen-IDs je Raum: §5b (`AudioZoneChanged`). Zusätzlich `PlayerRoomChanged` (world-Event) mit Raum- und Zonen-ID.
-- Hum: `IHumField` (§5a); Quiet Rooms sind geschirmte Volumen.
+### 6.4 Audio-Zonen und Ambience (story-audio)
+- **Ambience spielt ausschließlich story-audio (ADR-030).** world liefert nur Daten: Zonen-Ambience (§2, Feld `ambience` der Zone) und Raum-Ambience für markante Räume (Feld `ambience` des Raums, unten). story-audio liest sie aus dieser Doku bzw. reagiert auf `ZoneStateChanged`, `PlayerRoomChanged`, `AudioZoneChanged`.
+- Raumakustik: `AudioReverbZone` je Raum mit Preset aus dem Raumtyp (Generator, `ReverbFor`); story-audio kann Presets/Mixer-Snapshots je `audiozone.*` überschreiben.
+- Audio-Zonen-IDs: §5b. Hum: `IHumField` (§5a).
+
+| Raum | Raum-Ambience (zusätzlich zur Zonen-Ambience) |
+|---|---|
+| `room.z0_studio_booth` | `amb.z0_booth_silence` |
+| `room.z1_shaft_hall` | `amb.z1_shaft_wind` |
+| `room.z1_lamp_room` | `amb.z1_chains_creak` |
+| `room.z2_washroom` | `amb.z2_washroom_drip` |
+| `room.z2_canteen` | `amb.z2_canteen_fridge` |
+| `room.z2_kitchen` | `amb.z2_kitchen_drip` |
+| `room.z3_observation` | `amb.z3_monitor_hiss` |
+| `room.z3_quiet_room_1` | `amb.z3_quiet_room_silence` |
+| `room.z3_quiet_room_2` | `amb.z3_quiet_room_silence` |
+| `room.z3_cold_storage` | `amb.z3_freezer_alarm` |
+| `room.z4_corpus_archive` | `amb.z4_drive_whir` |
+| `room.z4_array_control` | `amb.z4_array_hum_near` |
+| `room.z4_server_hall` | `amb.z4_server_fans` |
+| `room.z6_substation` | `amb.z6_transformer_main_fan` |
+| `room.z6_array_breaker` | `amb.z6_arc_crackle` |
+| `room.z6_conveyor_hall` | `amb.z6_conveyor_hall` |
+| `room.z6_brine_pool` | `amb.z6_brine_drip` |
+| `room.z6_pump_station` | `amb.z6_pump_running` |
+| `room.z7_center` | `amb.z7_choir_circle` |
 
 ### 6.5 Beleuchtungszonen (rendering-performance)
 - rendering besitzt Technik (URP-Asset, LightProfile-Prefabs, Post, Volumes-Profile); world platziert nur erlaubte Lichttypen.
 - Lichtprofile im Layout (`lightingProfiles`, 38 Stück) definieren Farbe/Intensität/Flackern mit und ohne Strom, Nebeldichte und Sonderverhalten. Bitte an rendering: Mapping Profil → LightProfile-Prefab + lokales Volume (Nebel) bestätigen; `RoomMarker.FogDensity` liefert den Wert je Raum.
 - Budgetregeln §8.
 
-### 6.6 Neue Contract-Vorschläge (lead-architecture, interface-change)
-1. `PlayerRoomChanged(previousRoomId, roomId, zoneId)` nach `HollowBelow.Contracts.World` übernehmen (derzeit in `HollowBelow.World`).
-2. `IWorldLayoutQuery` (Schloss einer Tür, Raum an Position, Zone eines Spawns).
-3. Bestätigung, dass `FacilityLayout.json` die `ZoneDefinition`-SOs ersetzt (§1).
+### 6.6 Contract-Entscheidungen (ADR-030, Contracts 0.4.0)
+- `PlayerRoomChanged` liegt in `HollowBelow.Contracts.World`; world publiziert ihn.
+- `IWorldLayoutQuery` (Schlösser je Verbindung, Raum an Position) ist implementiert und registriert; Tür-Prefabs von gameplay-ai lesen ihre Schlösser darüber.
+- `FacilityLayout.json` ersetzt die `ZoneDefinition`-ScriptableObjects.
 
 ## 7. Asset-Pipeline der Welt
 

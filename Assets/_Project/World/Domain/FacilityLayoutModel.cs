@@ -258,7 +258,7 @@ namespace HollowBelow.World.Domain
         /// <summary>Power grid feeding the zone's main lighting, or empty.</summary>
         public string GridId { get; }
 
-        /// <summary>Default ambience cue ("amb.*") played by story-audio while the player is in the zone.</summary>
+        /// <summary>Zone ambience cue id ("amb.*") as data for story-audio, which alone plays ambience (ADR-030).</summary>
         public string AmbienceCueId { get; }
 
         /// <summary>Estimated resident memory of the zone's scenes when loaded (MB). Used by the streaming planner.</summary>
@@ -285,8 +285,10 @@ namespace HollowBelow.World.Domain
             float humOverride = -1f,
             string audioZoneId = null,
             string floorSurface = null,
-            string wallSurface = null)
+            string wallSurface = null,
+            string ambienceCueId = null)
         {
+            AmbienceCueId = ambienceCueId ?? string.Empty;
             Id = id;
             ZoneId = zoneId;
             Area = area;
@@ -335,6 +337,12 @@ namespace HollowBelow.World.Domain
         public IReadOnlyList<string> Tags { get; }
 
         public Grants Grants { get; }
+
+        /// <summary>
+        /// Room-specific ambience cue ("amb.*") layered by story-audio over the zone ambience, or empty. Data only:
+        /// world-environment plays no ambience (ADR-030).
+        /// </summary>
+        public string AmbienceCueId { get; }
 
         /// <summary>Hum presence override 0..1, or a negative value to use the zone default.</summary>
         public float HumOverride { get; }

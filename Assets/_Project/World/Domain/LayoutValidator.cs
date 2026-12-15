@@ -170,6 +170,11 @@ namespace HollowBelow.World.Domain
                     }
                 }
 
+                if (room.AmbienceCueId.Length > 0 && (!StableIds.IsValid(room.AmbienceCueId) || StableIds.GetCategory(room.AmbienceCueId) != "amb"))
+                {
+                    Error(issues, "room.ambience", room.Id, "ambience cue must be a valid 'amb.*' id");
+                }
+
                 if (room.HumOverride > 1f)
                 {
                     Error(issues, "room.hum", room.Id, "hum override must be within 0..1");

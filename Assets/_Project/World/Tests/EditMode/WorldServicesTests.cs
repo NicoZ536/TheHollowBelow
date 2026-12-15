@@ -301,6 +301,37 @@ namespace HollowBelow.World.Tests
         }
     }
 
+    public sealed class WorldLayoutQueryTests
+    {
+        [Test]
+        public void TryGetLock_ReturnsTheLayoutRequirements()
+        {
+            IWorldLayoutQuery query = new HollowBelow.World.Bootstrap.WorldLayoutQuery(LayoutTestUtility.LoadShippedLayout());
+
+            Assert.That(query.TryGetLock("door.z6_descent_ramp", out var items, out var flags, out var grids), Is.True);
+            Assert.That(items, Is.Empty);
+            Assert.That(flags, Is.EqualTo(new[] { "flag.osei_found" }));
+            Assert.That(grids, Is.EqualTo(new[] { "grid.lab_main" }));
+
+            Assert.That(query.TryGetLock("door.z4_security_gate", out items, out _, out _), Is.True);
+            Assert.That(items, Is.EqualTo(new[] { "item.keycard_inscription" }));
+
+            Assert.That(query.TryGetLock("door.unknown", out items, out flags, out grids), Is.False);
+            Assert.That(items, Is.Empty);
+        }
+
+        [Test]
+        public void TryGetRoomAt_FindsRoomAndZone()
+        {
+            IWorldLayoutQuery query = new HollowBelow.World.Bootstrap.WorldLayoutQuery(LayoutTestUtility.LoadShippedLayout());
+
+            Assert.That(query.TryGetRoomAt(new UnityEngine.Vector3(0f, -538.4f, 12f), out string roomId, out string zoneId), Is.True);
+            Assert.That(roomId, Is.EqualTo("room.z2_reception"));
+            Assert.That(zoneId, Is.EqualTo(ZoneIds.Level1));
+            Assert.That(query.TryGetRoomAt(new UnityEngine.Vector3(5000f, 0f, 0f), out _, out _), Is.False);
+        }
+    }
+
     public sealed class TriggerMemoryTests
     {
         [Test]

@@ -2,7 +2,6 @@ using System;
 using HollowBelow.Contracts.World;
 using HollowBelow.Core.Logging;
 using HollowBelow.Core.Services;
-using HollowBelow.World.Audio;
 using HollowBelow.World.Bootstrap;
 using HollowBelow.World.Domain;
 using HollowBelow.World.Hum;
@@ -19,8 +18,8 @@ namespace HollowBelow.World.Bootstrap
 {
     /// <summary>
     /// Registers the world-environment services. Contracts: <see cref="ILevelStreamingService"/>, <see cref="ISpawnPointRegistry"/>,
-    /// <see cref="IPowerGridService"/>, <see cref="IHumField"/>. Additional world services (resolvable by concrete type): <see cref="FacilityLayout"/>,
-    /// <see cref="TriggerMemory"/>, <see cref="FlickerDriver"/>, <see cref="ZoneAmbienceDirector"/>.
+    /// <see cref="IPowerGridService"/>, <see cref="IHumField"/>, <see cref="IWorldLayoutQuery"/>. Additional world services (resolvable by concrete type): <see cref="FacilityLayout"/>,
+    /// <see cref="TriggerMemory"/>, <see cref="FlickerDriver"/>.
     /// </summary>
     public sealed class WorldInstaller : IServiceInstaller
     {
@@ -31,6 +30,7 @@ namespace HollowBelow.World.Bootstrap
         {
             FacilityLayout layout = LoadLayout();
             registry.Register(layout);
+            registry.Register<IWorldLayoutQuery>(new WorldLayoutQuery(layout));
 
             var power = new PowerGridService(layout, context.EventBus, registry);
             registry.Register<IPowerGridService>(power);
@@ -48,7 +48,6 @@ namespace HollowBelow.World.Bootstrap
 
             registry.Register(new TriggerMemory(registry));
             registry.Register(new FlickerDriver(registry, context.EventBus));
-            registry.Register(new ZoneAmbienceDirector(layout, context.EventBus, registry));
         }
 
         public static FacilityLayout LoadLayout()

@@ -193,7 +193,8 @@ namespace HollowBelow.World.Domain
                 (float)GetNumber(o, "hum", path, -1),
                 GetString(o, "audioZone", path, false),
                 surfaceFloor,
-                surfaceWall);
+                surfaceWall,
+                GetString(o, "ambience", path, false));
         }
 
         private static ConnectionDefinition ReadConnection(Dictionary<string, object> o, string path)
