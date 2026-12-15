@@ -403,6 +403,7 @@ SFX sfx.env.tablet_memo_stop
 @context Reconstruction terminal (doc.ch04_reconstruction_terminal). Played once, by the story event that sets flag.orlik_reconstructed (all seven Orlik fragments aligned). Ada hears, for the first time, the three words the court recording lost in the codec dropout. The recording plays from the terminal speaker (log); Ada's lines are whispered, close. Do not underline it with music.
 @channel log
 @priority critical
+@on_flag flag.orlik_reconstructed
 
 SFX sfx.recon.fragments_align
 ADA sub.ch04_recon_001 (whispered, working): Seven pieces. Room tone matches. Codec matches. Play.

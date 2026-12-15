@@ -225,3 +225,106 @@ sfx.player.phone_codec_grain	SFX/Player	2D	no	2	0	0	-20	80	Phone codec grain bed
 sfx.player.phone_signal_lost	SFX/Player	2D	no	2	0	0	-20	80	Phone signal lost tone	record/CC0	missing
 sfx.player.radio_mic_click	SFX/Player	2D	no	2	0	0	-20	80	Radio push-to-talk click	record/CC0	missing
 sfx.player.recorder_scrub	SFX/Player	2D	no	2	0	0	-20	80	Field recorder scrubbing	record/CC0	missing
+mus.motif.doors_jingle_slowed	Music	2D	no	2	0	0	-16	10	Script cue (ch05_engram_k7.hollow): motif doors jingle slowed	record/design	missing
+sfx.archive.folder_pull	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): archive folder pull	record/design	missing
+sfx.archive.shelf_crank_long	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): archive shelf crank long	record/design	missing
+sfx.archive.shelf_stop_thud	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): archive shelf stop thud	record/design	missing
+sfx.array.main_breaker_pull	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): array main breaker pull	record/design	missing
+sfx.array.power_down	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): array power down	record/design	missing
+sfx.booth.helmet_lift	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch05_engram_k7.hollow): booth helmet lift	record/design	missing
+sfx.booth.helmet_lower	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): booth helmet lower	record/design	missing
+sfx.booth.neuromod_whine	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): booth neuromod whine	record/design	missing
+sfx.booth.printer_feed	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch05_engram_k7.hollow): booth printer feed	record/design	missing
+sfx.booth.talkback_pop	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): booth talkback pop	record/design	missing
+sfx.chamber.armrest_tremor	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch07_choir.hollow): chamber armrest tremor	record/design	missing
+sfx.chamber.electrode_contact	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): chamber electrode contact	record/design	missing
+sfx.chamber.hand_taken	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch07_choir.hollow): chamber hand taken	record/design	missing
+sfx.chamber.saal_last_breath	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): chamber saal last breath	record/design	missing
+sfx.chamber.salt_steps_to_center	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch07_choir.hollow): chamber salt steps to center	record/design	missing
+sfx.chapel.beating_slows_to_unison	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel beating slows to unison	record/design	missing
+sfx.chapel.door_close_stone	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel door close stone	record/design	missing
+sfx.chapel.pew_creak	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel pew creak	record/design	missing
+sfx.chapel.piano_a_wrong	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel piano a wrong	record/design	missing
+sfx.chapel.piano_fifth_beating	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel piano fifth beating	record/design	missing
+sfx.chapel.radiator_tick	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel radiator tick	record/design	missing
+sfx.chapel.tuning_hammer_turn	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): chapel tuning hammer turn	record/design	missing
+sfx.choir.figures_sink	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): choir figures sink	record/design	missing
+sfx.choir.unison_swell_approach	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch07_choir.hollow): choir unison swell approach	record/design	missing
+sfx.committee.room_settle	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): committee room settle	record/design	missing
+sfx.committee.small_laugh	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): committee small laugh	record/design	missing
+sfx.corpus.file_play_click	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): corpus file play click	record/design	missing
+sfx.corpus.voice_wall_build	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): corpus voice wall build	record/design	missing
+sfx.corpus.voice_wall_cut	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): corpus voice wall cut	record/design	missing
+sfx.court.archive_tape_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch07_choir.hollow): court archive tape start	record/design	missing
+sfx.court.archive_tape_stop	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch07_choir.hollow): court archive tape stop	record/design	missing
+sfx.enemy.hunter.baton_drop_salt	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (endings.hollow): enemy hunter baton drop salt	record/design	missing
+sfx.enemy.hunter.baton_scrape_wall	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter baton scrape wall	record/design	missing
+sfx.enemy.hunter.body_turned	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter body turned	record/design	missing
+sfx.enemy.hunter.breath_held	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter breath held	record/design	missing
+sfx.enemy.hunter.door_tried	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter door tried	record/design	missing
+sfx.enemy.hunter.keys_approach	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter keys approach	record/design	missing
+sfx.enemy.hunter.keys_close_pass	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter keys close pass	record/design	missing
+sfx.enemy.hunter.keys_distant	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch06_galleries.hollow): enemy hunter keys distant	record/design	missing
+sfx.enemy.hunter.keys_still	SFX/Enemies	3D	no	2	1	25	-14	30	Script cue (ch07_choir.hollow): enemy hunter keys still	record/design	missing
+sfx.env.lift_cage_ascent_long	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): env lift cage ascent long	record/design	missing
+sfx.env.pa_mine_horn_pop	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): env pa mine horn pop	record/design	missing
+sfx.env.pa_speaker_off	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): env pa speaker off	record/design	missing
+sfx.env.pa_speaker_pop_dead	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): env pa speaker pop dead	record/design	missing
+sfx.env.tablet_memo_start	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): env tablet memo start	record/design	missing
+sfx.env.tablet_memo_stop	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): env tablet memo stop	record/design	missing
+sfx.env.teo_hum_fifth_horns	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): env teo hum fifth horns	record/design	missing
+sfx.env.teo_hum_stop	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): env teo hum stop	record/design	missing
+sfx.generator.crank_fail	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): generator crank fail	record/design	missing
+sfx.generator.diesel_start_roar	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): generator diesel start roar	record/design	missing
+sfx.generator.glow_plug_tick	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): generator glow plug tick	record/design	missing
+sfx.hum.collapse_to_silence	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): hum collapse to silence	record/design	missing
+sfx.hum.long_tone_surge	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch06_galleries.hollow): hum long tone surge	record/design	missing
+sfx.hum.resolve_to_chord	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): hum resolve to chord	record/design	missing
+sfx.hum.swell_power_up	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch06_galleries.hollow): hum swell power up	record/design	missing
+sfx.hum.unison_breaks_apart	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): hum unison breaks apart	record/design	missing
+sfx.k7.codec_dropout	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 codec dropout	record/design	missing
+sfx.k7.door_open_into_lab	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 door open into lab	record/design	missing
+sfx.k7.fire_flat_establish	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 fire flat establish	record/design	missing
+sfx.k7.memory_dissolve	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 memory dissolve	record/design	missing
+sfx.k7.tv_quiz_audience_swell	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 tv quiz audience swell	record/design	missing
+sfx.k7.tv_studio_laughter	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 tv studio laughter	record/design	missing
+sfx.k7.voice_moves_away	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): k7 voice moves away	record/design	missing
+sfx.lab2020.hvac_hush	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): lab2020 hvac hush	record/design	missing
+sfx.lab2020.neuromod_whine	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): lab2020 neuromod whine	record/design	missing
+sfx.lab2020.talkback_off	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): lab2020 talkback off	record/design	missing
+sfx.lab2020.talkback_on	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): lab2020 talkback on	record/design	missing
+sfx.lift.cage_room_tone_empty	SFX/World	3D	no	2	1	25	-16	100	Script cue (endings.hollow): lift cage room tone empty	record/design	missing
+sfx.news.radio_ident	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): news radio ident	record/design	missing
+sfx.news.tv_sting	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): news tv sting	record/design	missing
+sfx.orlik.tape_in	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): orlik tape in	record/design	missing
+sfx.orlik.tape_in_warbled	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): orlik tape in warbled	record/design	missing
+sfx.orlik.tape_out	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch05_engram_k7.hollow): orlik tape out	record/design	missing
+sfx.osei.dictaphone_pickup	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): osei dictaphone pickup	record/design	missing
+sfx.osei.whistle_reply_delayed	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): osei whistle reply delayed	record/design	missing
+sfx.osei.whistle_reply_in_tune	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): osei whistle reply in tune	record/design	missing
+sfx.osei.whistle_reply_unprompted	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch04_corpus.hollow): osei whistle reply unprompted	record/design	missing
+sfx.phantom.footsteps_behind_close	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch05_engram_k7.hollow): phantom footsteps behind close	record/design	missing
+sfx.phone.line_disconnect	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch06_galleries.hollow): phone line disconnect	record/design	missing
+sfx.phone.line_logger_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch06_galleries.hollow): phone line logger start	record/design	missing
+sfx.plantroom.override_lever	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): plantroom override lever	record/design	missing
+sfx.player.bag_strap_shift	SFX/Player	2D	no	2	0	0	-20	80	Script cue (endings.hollow): player bag strap shift	record/design	missing
+sfx.player.radio_click_double	SFX/Player	2D	no	2	0	0	-20	80	Script cue (ch04_corpus.hollow): player radio click double	record/design	missing
+sfx.player.radio_clicks_many_handsets	SFX/Player	2D	no	2	0	0	-20	80	Script cue (ch06_galleries.hollow): player radio clicks many handsets	record/design	missing
+sfx.power.light_banks_cascade	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): power light banks cascade	record/design	missing
+sfx.quietroom.door_unseal	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): quietroom door unseal	record/design	missing
+sfx.recon.fragments_align	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): recon fragments align	record/design	missing
+sfx.recon.playback_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): recon playback start	record/design	missing
+sfx.recon.playback_stop	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): recon playback stop	record/design	missing
+sfx.studio.answering_machine_blink	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): studio answering machine blink	record/design	missing
+sfx.studio.chair_sit	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): studio chair sit	record/design	missing
+sfx.studio.pen_on_paper	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): studio pen on paper	record/design	missing
+sfx.switchroom.acknowledge_key	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): switchroom acknowledge key	record/design	missing
+sfx.vox.console_keys	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): vox console keys	record/design	missing
+sfx.vox.console_wake	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): vox console wake	record/design	missing
+sfx.vox.mic_close	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): vox mic close	record/design	missing
+sfx.vox.mic_open	SFX/World	2D	no	2	0	0	-18	60	Script cue (ch04_corpus.hollow): vox mic open	record/design	missing
+sfx.vox.relay_patch	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): vox relay patch	record/design	missing
+sfx.vox.relay_playback_start	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): vox relay playback start	record/design	missing
+sfx.vox.relay_playback_stop	SFX/World	2D	no	2	0	0	-18	60	Script cue (endings.hollow): vox relay playback stop	record/design	missing
+sfx.weatherlock.hydraulic_release	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): weatherlock hydraulic release	record/design	missing
+sfx.weatherlock.hydraulic_stall	SFX/World	3D	no	2	1	25	-16	100	Script cue (ch06_galleries.hollow): weatherlock hydraulic stall	record/design	missing
