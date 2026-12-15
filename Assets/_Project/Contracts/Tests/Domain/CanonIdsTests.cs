@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HollowBelow.Contracts.Coupling;
 using HollowBelow.Contracts.Flow;
+using HollowBelow.Contracts.Perception;
 using HollowBelow.Contracts.Puzzles;
 using HollowBelow.Contracts.Ids;
 using HollowBelow.Contracts.Testing;
@@ -114,6 +115,28 @@ namespace HollowBelow.Contracts.Tests
             Assert.That(puzzles.IsSolved("puzzle.z4_patchbay"), Is.True);
             Assert.That(puzzles.IsKnown("puzzle.unknown"), Is.False);
             Assert.That(solvedEvents, Is.EqualTo(1));
+        }
+    
+        [Test]
+        public void BehaviourStates_KeepStableValues()
+        {
+            Assert.That((int)EnemyBehaviourState.Disabled, Is.EqualTo(8));
+            Assert.That((int)EnemyBehaviourState.Listen, Is.EqualTo(9));
+            var e = new TensionPhaseChanged(TensionPhase.Calm, TensionPhase.Peak, 1.5f);
+            Assert.That(e.Intensity01, Is.EqualTo(1f));
+        }
+    
+        [Test]
+        public void FakeWorldLayout_ReturnsLocks()
+        {
+            var layout = new FakeWorldLayout();
+            layout.AddLock("door.z3_quiet_room_2", items: new[] { "item.keycard_clinical" }, grids: new[] { "grid.z3_main" });
+
+            Assert.That(layout.TryGetLock("door.z3_quiet_room_2", out var items, out var flags, out var grids), Is.True);
+            Assert.That(items, Is.EqualTo(new[] { "item.keycard_clinical" }));
+            Assert.That(flags, Is.Empty);
+            Assert.That(grids, Is.EqualTo(new[] { "grid.z3_main" }));
+            Assert.That(layout.TryGetLock("door.unknown", out _, out _, out _), Is.False);
         }
     }
 }
