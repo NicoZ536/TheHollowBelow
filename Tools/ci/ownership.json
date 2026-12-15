@@ -1,0 +1,82 @@
+{
+  "_comment": "File ownership per session (docs/AGENT_PROTOCOL.md §4). Enforced by Tools/ci/check_repo.py on pull requests from agent/* branches. Only lead-architecture edits this file.",
+  "sessions": {
+    "lead-architecture": {
+      "branch": "agent/lead-architecture",
+      "paths": ["**"],
+      "note": "Lead may touch any path, but outside its primary paths only for documented integration fixes (INTEGRATION_LOG)."
+    },
+    "rendering-performance": {
+      "branch": "agent/rendering-performance",
+      "areas": ["Rendering", "Performance", "UI"],
+      "paths": [
+        "Assets/_Project/Rendering/**",
+        "Assets/_Project/Performance/**",
+        "Assets/_Project/UI/**",
+        "ProjectSettings/QualitySettings.asset",
+        "ProjectSettings/GraphicsSettings.asset",
+        "ProjectSettings/URPProjectSettings.asset",
+        "ProjectSettings/ShaderGraphSettings.asset",
+        "docs/systems/rendering.md",
+        "docs/systems/performance.md",
+        "docs/systems/ui.md",
+        "docs/status/rendering-performance.md",
+        "docs/perf-reports/rendering-*.md"
+      ]
+    },
+    "gameplay-ai": {
+      "branch": "agent/gameplay-ai",
+      "areas": ["Gameplay", "AI"],
+      "paths": [
+        "Assets/_Project/Gameplay/**",
+        "Assets/_Project/AI/**",
+        "docs/systems/gameplay.md",
+        "docs/systems/ai.md",
+        "docs/status/gameplay-ai.md"
+      ]
+    },
+    "world-environment": {
+      "branch": "agent/world-environment",
+      "areas": ["World", "Levels", "Environment"],
+      "paths": [
+        "Assets/_Project/World/**",
+        "Assets/_Project/Levels/**",
+        "Assets/_Project/Environment/**",
+        "ProjectSettings/NavMeshAreas.asset",
+        "ProjectSettings/EditorBuildSettings.asset",
+        "docs/systems/world.md",
+        "docs/status/world-environment.md"
+      ]
+    },
+    "story-audio": {
+      "branch": "agent/story-audio",
+      "areas": ["Story", "Audio"],
+      "paths": [
+        "Assets/_Project/Story/**",
+        "Assets/_Project/Audio/**",
+        "ProjectSettings/AudioManager.asset",
+        "docs/narrative/**",
+        "docs/systems/story.md",
+        "docs/systems/audio.md",
+        "docs/status/story-audio.md"
+      ]
+    },
+    "qa-integration": {
+      "branch": "agent/qa-integration",
+      "areas": ["QA"],
+      "paths": [
+        "Assets/_Project/QA/**",
+        ".github/workflows/unity-ci.yml",
+        "docs/systems/qa.md",
+        "docs/status/qa-integration.md",
+        "docs/perf-reports/**"
+      ]
+    }
+  },
+  "asmdef_rules": {
+    "_comment": "Assemblies may reference: own-area assemblies, assemblies of other areas owned by the same session, these shared assemblies, Unity/package assemblies. qa-integration test assemblies may reference everything.",
+    "shared": ["HollowBelow.Core", "HollowBelow.Core.Engine", "HollowBelow.Contracts", "HollowBelow.Contracts.Testing"],
+    "unrestricted_areas": ["QA"],
+    "lead_areas": ["Core", "Contracts", "Flow"]
+  }
+}

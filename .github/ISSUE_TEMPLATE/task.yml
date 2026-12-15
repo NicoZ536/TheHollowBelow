@@ -1,0 +1,32 @@
+name: Aufgabe
+description: Arbeitspaket für eine Session
+title: "[<session>] "
+labels: ["task"]
+body:
+  - type: dropdown
+    id: session
+    attributes:
+      label: Owner-Session
+      options: [lead-architecture, rendering-performance, gameplay-ai, world-environment, story-audio, qa-integration, human]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Ziel
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Umfang / Dateien
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Abnahmekriterien
+    validations:
+      required: true
+  - type: textarea
+    id: deps
+    attributes:
+      label: Abhängigkeiten (Issues/Contracts)

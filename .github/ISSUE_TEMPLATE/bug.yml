@@ -1,0 +1,25 @@
+name: Bug
+description: Fehler melden (QA oder Session)
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: owner
+    attributes:
+      label: Vermutete Owner-Session
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduktion
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartet / Tatsächlich
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Commit / Build / Gerät
