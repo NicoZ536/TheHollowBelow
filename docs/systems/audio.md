@@ -251,8 +251,9 @@ spielt zwei Stems je Zustand (A = Basis, B = Intensität) taktgenau über `Audio
 Regeln: Eskalation sofort, Deeskalation erst nach Mindestdauer; Hysterese gegen Flattern; Skripte setzen `MUSIC <state>` und geben mit
 `MUSIC release` frei. **Leitmotiv:** die vier Töne des Quizshow-Jingles *Doors of Fortune* (diegetisch in CH05), im Spiel
 verlangsamt/verstimmt; im Ende ROOM TONE erstmals unverstimmt – und danach nur Room Tone.
-Eingänge: `ThreatLevelChanged` (Suspicious/Searching/Hunting), `NearestEnemyChanged` (Ducking < 8 m), `PlayerVitalsChanged.Stress01`,
-Skript (`MusicStateRequested`); Verfolgung = `Hunting`.
+Eingänge: `TensionPhaseChanged` (einziger Taktgeber, gameplay-ai, ADR-029 – `PacingTension` bildet Phase + Intensität + Bedrohung
+nur ab und glättet), `ThreatLevelChanged` (Searching/Hunting), `NearestEnemyChanged` (Ducking < 8 m), Skript (`MusicStateRequested`);
+Verfolgung = `Hunting`.
 
 ## 7. Adaptive Soundscapes
 
@@ -281,8 +282,9 @@ melden sich beim Horror-Director (`RegisterRealCue`), damit Phantome nie die Meh
 | Barks | `seq.bark_listener_vox_*` (VOX über Lautsprecher, Adas Stimme) | `seq.bark_watcher_*` | `seq.bark_hunter_<state>_*` |
 
 Watcher-Verzerrung: `sfx.enemy.watcher.distortion_field` + Bus-Effekte (Pitch-Down auf Ambience, Delay-Send) skaliert mit Nähe.
-Anbindung (Contracts 0.2.0): Gegner (gameplay-ai, `EnemyIds`) spielen ihre Cues über `IAudioCueService` nach obiger Tabelle
-(Cue-IDs `sfx.enemy.<listener|watcher|hunter>.*`, Atemrhythmus nach `BreathingPattern` – Domain-Klasse kann als Referenz dienen).
+Anbindung (Contracts 0.4.0, ADR-029): `CreatureAudioDirector` treibt aus `EnemyStateChanged` Atem (`BreathingPattern`), Zustands-Loops,
+Eintritts-Cues und Barks (`CreatureBarkRequested` → Story spielt `@pool`-Sequenz mit Untertitel); Regeln in `CreatureVoiceRules` (getestet).
+Fortbewegung (Schritte, Schlüssel, Schlagstock) spielt gameplay-ai über `IAudioCueService` (`sfx.enemy.<archetyp>.*`).
 `NearestEnemyChanged` steuert Musik-Ducking und die Hunter-Funkstörung auf Adas Funkgerät (S-10).
 
 ## 9. Psychologisches Sounddesign
@@ -295,7 +297,7 @@ an den Choir (STORY_BIBLE §3.4); Wert aus `CouplingChanged`, Schwellen `Couplin
 | Vertrauensbudget | Max. 60 % Phantome unter den letzten 10 Hinweisen (echte Kreatur-Cues zählen mit); darüber nur „ambige“ Ereignisse mit realer Quelle (Rohr, Salz, Pumpe) |
 | Nie maskieren | Ist eine echte Kreatur hörbar, nur Drop-outs (die entlarven, statt zu verdecken) |
 | Keine Phantome | ab `ThreatLevel.Searching` (ADR-025), während Verfolgung, kritischer Dialoge, im Safe Room, in gescripteten Sequenzen, bei Spannung > 0,7; Phantome publizieren nie `NoiseEvent` |
-| Dosierung | Mindestabstand 25 s, Budget-Punkte nach Eskalationsstufe, 90 s Pause nach Schockmoment (Stufe 3), Cooldown je Ereignis, keine Wiederholung der letzten 3 |
+| Dosierung | Phasenbudget aus `TensionPhaseChanged` (Calm: nur Stufe 1, selten; BuildUp: Phantomfenster, Stufe 3 erst ab Intensität 0,6; Peak/Relief: keine), Mindestabstand 25 s, Budget-Punkte nach Eskalationsstufe, 90 s Pause nach Schockmoment (Stufe 3), Cooldown je Ereignis, keine Wiederholung der letzten 3 |
 | Freischaltung | Kreatur-Imitationen erst nach der echten Begegnung (`flag.met_listener|watcher|hunter`) |
 | Captions | Phantome erzeugen Untertitel mit Fragezeichen („[Schritte?]“) – sie lügen nie, wissen aber nicht mehr als Ada |
 
@@ -305,6 +307,17 @@ stromloser Lautsprecher (`PaSpeakerMarker`), fern, Ambient-Drop-out, Echo der ei
 Katalog: `HorrorCatalog` (Domain) – u. a. Schritte hinter dem Spieler, Atem am Ohr, metallisches Geräusch in der Ferne, Kratzen in der
 Wand, Schlag im anderen Stockwerk, kaum hörbares Flüstern, Adas Stimme aus einem ausgeschalteten Lautsprecher, plötzlich verstummende
 Umgebung, Funkrauschen, das „Ada“ formt, Studiolachen aus dem Nebenraum, „Not this one.“ am Ohr (Schock).
+
+**Lesbare Tells (Fairness, in Dokumenten angekündigt):**
+| Tell | Umsetzung | Owner |
+|---|---|---|
+| Phantom-Schritte ändern ihren Klang nicht, wenn der Untergrund wechselt | `sfx.hor.steps_echo_behind` hat feste Oberfläche (Beton), echte Schritte nutzen `sfx.footstep.<surface>` | story-audio |
+| Der Feldrekorder nimmt Phantome nicht auf | Rekorder (S-10, ADR-024) zeichnet nur reale Cues auf (Phantome tragen Kategorie HorrorEvent/Kind Phantom) | story-audio |
+| Klavier-E (Kantine) schwebt gegen den 40-Hz-Hum; schnellere Schwebung = Hum verändert | `sfx.env.piano_detuned_note` + Hum-Tonhöhe folgt `HumIntensityChanged` | story-audio / world (Prop) |
+| Hunter-Runden zur vollen und halben Stunde, Schlüssel hörbar | Patrouillenplan der KI | gameplay-ai |
+| Listener hält beim Lauschen den Atem an, Ausatmen = aufgegeben | `CreatureAudioDirector` (`EnemyBehaviourState.Listen`) | story-audio |
+| Room Tone sinkt, wenn der Watcher nah ist | `sfx.enemy.watcher.distortion_field` in Stalk/Search | story-audio |
+| Klopfcodes in Rohren | `sfx.hor.pipe_knock_inside_wall` (ambig, reale Quelle) + Story-Events | story-audio |
 
 **Ada als unzuverlässige Erzählerin:** Ihre geflüsterten Geräusch-Protokolle (`seq.ada_label_correct_*`) sind in Akt 1 korrekt und
 helfen beim Orten; ab CH05 mischt der Director bei hoher Kopplung `seq.ada_label_unsure_*` ein (Spieler und Ada lernen gleichzeitig,
