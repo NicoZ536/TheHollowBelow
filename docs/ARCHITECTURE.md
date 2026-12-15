@@ -1,6 +1,6 @@
 # THE HOLLOW BELOW – Technische Architektur
 
-> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.4.0**.
+> Owner: `lead-architecture`. Verbindlich für alle Sessions. Version 1.1 (2026-12-15, Koordinationszyklus 2), Contracts-Version **0.5.0**.
 > Änderungen an diesem Dokument nur durch den Lead; Vorschläge per Issue mit Label `interface-change` oder `architecture`.
 
 ## 1. Leitprinzipien
@@ -23,7 +23,8 @@
 | Bereich | Entscheidung | ADR |
 |---------|-------------|-----|
 | Engine | Unity 6.3 LTS, Editor 6000.3.30f1 | ADR-001 |
-| Rendering | URP 17.3, Forward+ Rendering Path, Metal only | ADR-002, ADR-003 |
+| Plattformen | macOS arm64/Metal (Referenz), Windows x64/D3D12 ab M2 | ADR-031 |
+| Rendering | URP 17.3, Forward+ Rendering Path | ADR-003, ADR-031 |
 | Scripting | C# 9, .NET Standard 2.1 API, IL2CPP, Incremental GC | ADR-006 |
 | Input | Input System 1.14 (Actions-Asset, Rebinding) | ADR-007 |
 | KI-Navigation | AI Navigation 2.0 (NavMeshSurface) | ADR-008 |
@@ -212,6 +213,8 @@ einem Manager-Tickable iteriert statt jedes mit eigenem `Update()`.
 | `EquipmentUsed` | gameplay-ai (Input) | story-audio (Feldrekorder, Funk) |
 | `AudioZoneChanged` | world-environment | story-audio (Reverb, Room Tone, Ambience) |
 | `PlayerRoomChanged` | world-environment | story-audio, gameplay-ai (Stress), QA |
+| `ContentViewRequested` | gameplay-ai (Journal, Pickups) | story-audio (Leseansicht, Wiedergabe) |
+| `AudioAnalysisChanged` | gameplay-ai (Analyse-Rätsel) | story-audio (Darstellung der Tonbandanalyse) |
 | `NearestEnemyChanged` | gameplay-ai (AI-Director) | story-audio (Funkstörung Hunter, Musik), rendering |
 | `EnemyStateChanged` | gameplay-ai | story-audio (Atem/Vokalisation, ADR-029), QA |
 | `TensionPhaseChanged` | gameplay-ai (Spannungsmodell) | story-audio (HorrorDirector, Musik), rendering |
@@ -235,6 +238,7 @@ einem Manager-Tickable iteriert statt jedes mit eigenem `Update()`.
 | `IHumField` | world-environment | gameplay-ai, story-audio |
 | `IPuzzleQuery` | gameplay-ai | story-audio (Terminals), world, QA |
 | `IWorldLayoutQuery` | world-environment | gameplay-ai (Türschlösser), story-audio, QA |
+| `IEnemySpawnMarkers` | world-environment | gameplay-ai (Gegner-Spawns, Patrouillen) |
 
 ### 5.4 Stable IDs
 Format: Kleinbuchstaben/Ziffern/Unterstrich, Segmente mit `.` getrennt, max. 96 Zeichen (`StableIds.IsValid`).
@@ -279,7 +283,9 @@ Konstanten in `Contracts/Runtime/Ids/CanonIds.cs` (Zonen, Kapitel, Gegner, Unter
 | Reale Gegner und Bedrohung | gameplay-ai AI-Director (ADR-025) | `ThreatLevelChanged`, `NearestEnemyChanged`, `EnemyStateChanged` |
 | Spannungs-/Taktmodell | gameplay-ai (ADR-029) | `TensionPhaseChanged` |
 | Phantome, Mehrdeutigkeit, Kreatur-Vokalisation | story-audio HorrorDirector/Audio (ADR-025, ADR-029) | – (keine `NoiseEvent`s) |
-| Layout, Räume, Schlossdaten | world-environment `FacilityLayout.json` (ADR-030) | `IWorldLayoutQuery`, `PlayerRoomChanged` |
+| Layout, Räume, Schlossdaten, Gegner-Marker | world-environment `FacilityLayout.json` (ADR-030) | `IWorldLayoutQuery`, `IEnemySpawnMarkers`, `PlayerRoomChanged` |
+| Dokument-/Aufnahme-Anzeige | story-audio | gameplay-ai publiziert `ContentViewRequested` |
+| Tonbandanalyse | Logik gameplay-ai, Darstellung story-audio (ADR-023) | `AudioAnalysisChanged` |
 | Ambience (Zone/Raum) | story-audio (S-05, ADR-030) | world liefert Ambience-IDs als Daten |
 | Laufzeit-Frame-Statistik | rendering-performance (`IPerformanceMonitor`) | QA konsumiert; QA-Offline-Analyse (Python) bleibt bei QA |
 | Grafik-Einstellungen speichern | Core `ISettingsService` + `SettingKeys` | keine eigene Persistenz in Sessions |
@@ -342,6 +348,7 @@ keine Tests deaktivieren, um CI grün zu bekommen.
 | 0.2.0 | 2026-12-15 | Story-Kanon (ADR-020): `Coupling` (ICouplingState, CouplingChanged, CouplingThresholds), `World.IHumField`/`HumIntensityChanged`/`AudioZoneChanged`, `Ids` (ZoneIds, ChapterIds, EnemyIds, SurfaceIds), `Story.ChapterChanged`, `Flow` (SaveSlots, CheckpointReached), `Puzzles` (IPuzzleQuery, PuzzleSolved), `Inventory.EquipmentUsed`, `Perception.NearestEnemyChanged`; Fakes FakeCouplingState, FakeHumField, FakePuzzles | nein (additiv) |
 | 0.3.0 | 2026-12-15 | `Perception.EnemyBehaviourState`, `EnemyStateChanged`, `TensionPhase`, `TensionPhaseChanged` (ADR-029) | nein (additiv) |
 | 0.4.0 | 2026-12-15 | `World.PlayerRoomChanged`, `World.IWorldLayoutQuery` + `FakeWorldLayout` (ADR-030, #76) | nein (additiv) |
+| 0.5.0 | 2026-12-15 | `Story.ContentViewRequested`, `Puzzles.AudioAnalysisChanged` (#92), `World.IEnemySpawnMarkers`/`EnemySpawnMarker` + Fake, 9 neue `gfx.*`-SettingKeys (#87) | nein (additiv) |
 
 ## 10. Systemarchitektur je Modul
 

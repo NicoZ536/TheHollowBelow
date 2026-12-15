@@ -42,16 +42,17 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 
 | ID | Prio | Aufgabe | Abhängig von | Status |
 |----|------|---------|--------------|--------|
-| S-01 | P0 | Story-Kanon überführen: docs/narrative, Stable IDs, Skripte CH03–CH07 | – | in Arbeit |
+| S-01 | P0 | Story-Kanon überführen: docs/narrative, Stable IDs, Skripte CH03–CH07 | – | erledigt |
 | S-02 | P0 | Story-State und Story-Event-System | L-07 | in Arbeit |
-| S-03 | P0 | Lokalisierung (de/en) | – | offen |
+| S-03 | P0 | Lokalisierung (de/en) | – | erledigt |
 | S-04 | P0 | Audio-Framework: IAudioCueService, Mixer, Snapshots | – | in Arbeit |
-| S-05 | P1 | Musik- und Ambience-System mit Leitmotiven | S-04 | offen |
-| S-06 | P1 | Untertitel und Geräusch-Untertitel | S-03, R-08 | offen |
-| S-07 | P1 | Dokumente, Audio-Logs und Terminals | S-02, S-03, R-08 | offen |
-| S-08 | P2 | Audio-Asset-Liste und Beschaffungsplan | – | offen |
-| S-09 | P1 | HorrorDirector integrieren (ADR-025) | S-04 | offen |
+| S-05 | P1 | Musik- und Ambience-System mit Leitmotiven | S-04 | in Arbeit |
+| S-06 | P1 | Untertitel und Geräusch-Untertitel | S-03, R-08 | in Arbeit |
+| S-07 | P1 | Dokumente, Audio-Logs und Terminals | S-02, S-03, R-08 | in Arbeit |
+| S-08 | P2 | Audio-Asset-Liste und Beschaffungsplan | – | erledigt |
+| S-09 | P1 | HorrorDirector integrieren (ADR-025) | S-04 | in Arbeit |
 | S-10 | P1 | Feldrekorder und Funkgerät (ADR-024) | S-04 | offen |
+| S-11 | P1 | ContentViewRequested und AudioAnalysisChanged konsumieren | S-07 | offen |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.

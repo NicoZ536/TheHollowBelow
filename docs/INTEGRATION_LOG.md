@@ -4,10 +4,20 @@
 > und jede Lead-Änderung an fremden Dateien wird hier festgehalten.
 > Format: Datum – Ereignis – Branch/PR – Ergebnis – Prüfungen – offene Punkte.
 
-## Verifikationsstand (Zyklus 2)
+## Verifikationsstand (Zyklus 3, main nach PR #90/#91/#93)
 
 | Bereich | Harness (.NET) | Unity-Compile | Unity-Tests | MacBook Neo |
 |---------|----------------|---------------|-------------|-------------|
+| Core + Contracts 0.5.0 | ✅ 108 Tests | ⏳ H-01 | ⏳ H-03 | – |
+| gameplay-ai | ✅ 123 Domain + 6 Contract-Parität | ⏳ H-01 | ⏳ H-03 | – |
+| rendering-performance | ✅ 78 Tests (+ eigener Shader-/Stub-Compile-Check) | ⏳ H-01 (#89) | ⏳ H-03 | ⏳ #89 |
+| story-audio | ✅ 120 Tests | ⏳ H-01 | ⏳ H-03 | – |
+| world-environment | ✅ 53 Tests | ⏳ H-01 (#75) | ⏳ H-03 | – |
+| qa-integration (Branch) | ❌ im Verbund: Abnahmetests referenzieren alte Rendering-Pfade (Q-08) | ⏳ | ⏳ | – |
+
+Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
+
+---------|----------------|---------------|-------------|-------------|
 | Core + Contracts 0.2.0 (main) | ✅ 104 Tests | ⏳ H-01 | ⏳ H-03 | – |
 | gameplay-ai (Branch) | ✅ 101 Tests | ⏳ H-01 | ⏳ H-03 | – |
 | qa-integration (Branch) | ✅ 70 Tests | ⏳ H-01 | ⏳ H-03 | – |
@@ -25,6 +35,21 @@ Legende: ✅ verifiziert · ⚠️ teilweise · ⏳ ausstehend (Task) · ❌ feh
 | Packages/manifest.json Versionen | – | ⏳ H-01 (Auflösung prüfen) | – | – |
 
 Legende: ✅ verifiziert · ⏳ ausstehend (Task) · ❌ fehlgeschlagen
+
+---
+
+## 2026-12-15 – Koordinationszyklus 3: Merge rendering (#90), story-audio (#91), gameplay-ai (#93); Contracts 0.5.0
+- **Simulierter Gesamt-Merge** main + gameplay + rendering + story + qa: konfliktfrei; 41 Assemblies, Meta- und Layout-Check fehlerfrei.
+  Rendering ist vollständig nach `Assets/_Project/Rendering|Performance` umgezogen (#51 erledigt). Der doppelte Assembly-Name ist weg.
+- **Gemergt nach grüner CI:** PR #90 (rendering-performance, 152 Dateien), PR #91 (story-audio, 363 Dateien inkl. Kanon CH00–CH07 DE/EN),
+  PR #93 (gameplay-ai, 243 Dateien). **main danach:** 6/6 Harnesses, **488 Tests grün**, 35 Assemblies, Strukturprüfungen fehlerfrei.
+- **qa-integration** (nicht als PR gestellt, wartet auf Nutzerfreigabe): Die Abnahmetests kompilieren Rendering-Code über die alten Pfade
+  und Namensräume (`HollowBelow.Rendering.Core`). Auf dem neuen main bricht das. → Q-08.
+- **Entscheidungen:** #87 (9 `gfx.*`-Keys) und #92 (`ContentViewRequested`, `AudioAnalysisChanged`) übernommen. Neu und proaktiv
+  ist `IEnemySpawnMarkers`: gameplay meldete die Gegner-Spawns aus world-Markern als offen, einen Vertrag gab es noch nicht.
+  Daraus wird **Contracts 0.5.0**. #88: `enableFrameTimingStats` im ProjectSettingsGuard. **ADR-031:** Windows/D3D12 wird Zweitplattform ab M2
+  (Nutzerauftrag an rendering), macOS/Metal/Neo bleibt Referenz.
+- **Aufgeräumt:** #79 (verwaiste .meta, auf main 0 Fehler) und #28 (W-01, durch PR #77/ADR-030) geschlossen.
 
 ---
 

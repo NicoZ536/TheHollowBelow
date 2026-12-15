@@ -51,6 +51,8 @@ Issue-Nummern: `docs/TASK_BOARD.md`. Abnahmekriterien stehen im jeweiligen Issue
 | L-08 | P0 | Contracts 0.2.0, ADR-020–027, Layout-Check, Harness-Fix | – | erledigt |
 | L-09 | P1 | Kanon-Abgleich nach Story-Überführung | S-01 | offen |
 | L-10 | P1 | Gemeinsame Frame-Statistik im Core (ADR-028) | – | erledigt |
+| L-11 | P2 | Windows-Zweitplattform vorbereiten (ADR-031) | – | offen |
+| L-12 | P1 | Contracts 0.5.0 (#87, #88, #92, IEnemySpawnMarkers) und ADR-031 | – | erledigt |
 
 ## Lieferform
 - Code in deinen Bereichen, Domain-Logik mit Tests, Systemdoku `docs/systems/<system>.md`, Statusdatei.
