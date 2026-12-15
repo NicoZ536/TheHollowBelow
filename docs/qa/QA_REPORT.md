@@ -4,7 +4,27 @@ Owner: Session 6 (QA & Integration). Neueste Zyklen oben. Prozess: `docs/qa/INTE
 
 ---
 
-## Integrationszyklus 2 – 2026-12-15 14:05 UTC
+## Integrationszyklus 3 – 2026-12-15 14:00 UTC
+
+**Spiel weiterhin nicht startbar** (keine Szene, kein Build, kein Unity-Lauf).
+
+| Branch | Commit | Merge | Prüfung | Ergebnis |
+|---|---|---|---|---|
+| `main` | 51d487a | in QA gemergt | – | PR #50 (alle Session-Harnesses in CI) |
+| `agent/gameplay-ai` | a97df6e | konfliktfrei | meta/asmdef/Besitz 0 Befunde; Harness **114/114** | #58 nachgetestet und geschlossen |
+| `agent/story-audio` | 5961c24 | konfliktfrei | meta/asmdef/Besitz 0 Befunde | Tests weiterhin ohne CI-Harness (#59 offen) |
+| `agent/rendering-performance` | 67fdb5e | konfliktfrei | 74× `.meta` fehlt, doppelte Assembly `HollowBelow.Rendering`, 61 Dateien außerhalb des Besitzes; Harness 58/58, QA-Akzeptanz 11/11 | **Blocker**; neu: eigener Benchmark-Runner mit Soak überschneidet sich mit Q-03 (#57, Kommentar) |
+| `agent/world-environment` | = main | – | – | keine Arbeit gepusht |
+
+`run_harnesses.py` auf dem Kandidaten: 4/4 grün (GameplayAI 114, QA 69 + 1 übersprungen, Core/Contracts 87, Rendering 58).
+
+Neu in QA:
+- `Tools/qa/unity_compile_check`: Unity-seitiger QA-Code + Core + Contracts gegen **UnityEngine-2021.3-Referenzassemblies** (NuGet) kompiliert – OK, einzige Lücke `Resolution.refreshRateRatio` (Unity-6-API, erwartet). Negativprobe (eingeschleuster Fehler) schlägt korrekt fehl. Nicht abgedeckt: UnityEditor-Code (`CiBuild`, EditMode-Tests) und Abweichungen zwischen 2021.3 und 6.3. Läuft jetzt in `qa-static`.
+- Korrektur eigener Fehler: Commit 88a6baa hatte durch ein Suchen/Ersetzen `docs/AGENT_PROTOCOL.md` und `docs/INTEGRATION_LOG.md` (Lead-Dateien) verändert. Beide auf den Stand von `main` zurückgesetzt.
+
+---
+
+## Integrationszyklus 2 – 2026-12-15 13:50 UTC
 
 ### Gesamtbewertung
 

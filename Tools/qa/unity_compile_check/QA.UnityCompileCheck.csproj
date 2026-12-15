@@ -1,0 +1,26 @@
+<!-- THE HOLLOW BELOW - offline compile check of the Unity-facing QA code (Owner: qa-integration).
+     Compiles Core (Runtime+Engine), Contracts, QA.Domain and QA.Runtime against the UnityEngine module
+     reference assemblies 2021.3 from NuGet ("UnityEngine.Modules"). Run Tools/qa/unity_compile_check/run.sh.
+     Not covered: UnityEditor APIs (QA.Editor, EditMode tests) and Unity-6-only APIs (listed in run.sh).
+     This proves C# + API-signature compatibility with 2021.3, NOT that the code compiles in Unity 6.3. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0618;CS0414;CS0169;CS0649</NoWarn>
+    <DefineConstants>DEVELOPMENT_BUILD</DefineConstants>
+    <UnityRefDir Condition="'$(UnityRefDir)' == ''">$(MSBuildThisFileDirectory)refs/lib/netstandard2.0</UnityRefDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_Project/Core/Runtime/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/Core/Engine/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/Contracts/Runtime/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/QA/Domain/**/*.cs" />
+    <Compile Include="../../../Assets/_Project/QA/Runtime/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(UnityRefDir)/UnityEngine*.dll" />
+  </ItemGroup>
+</Project>

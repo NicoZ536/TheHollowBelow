@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Offline compile check of the Unity-facing QA code against UnityEngine 2021.3 reference assemblies.
+# Errors caused by Unity 6 APIs missing in 2021.3 are expected and listed; any other error fails.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+if [ ! -d "$HERE/refs/lib" ]; then
+  curl -sSL -o "$HERE/ue.nupkg" https://api.nuget.org/v3-flatcontainer/unityengine.modules/2021.3.33/unityengine.modules.2021.3.33.nupkg
+  mkdir -p "$HERE/refs" && unzip -q -o "$HERE/ue.nupkg" -d "$HERE/refs" && rm "$HERE/ue.nupkg"
+fi
+# Unity 6 APIs absent from the 2021.3 references (not defects):
+EXPECTED='refreshRateRatio'
+OUT="$(cd "$HERE" && dotnet build -nologo 2>&1 || true)"
+ERRORS="$(echo "$OUT" | grep -E ' error ' | sed 's|^.*/Assets/|Assets/|; s| \[.*||' | sort -u || true)"
+echo "$ERRORS" | grep -E "$EXPECTED" | sed 's|^|expected (Unity 6 API): |' || true
+UNEXPECTED="$(echo "$ERRORS" | grep -vE "$EXPECTED" | grep -E ' error ' || true)"
+if [ -n "$UNEXPECTED" ]; then echo "$UNEXPECTED"; echo "QA UNITY COMPILE CHECK FAILED"; exit 1; fi
+if ! echo "$OUT" | grep -qE ' error |Build succeeded'; then echo "$OUT" | tail -20; echo "QA UNITY COMPILE CHECK: build did not run"; exit 1; fi
+echo "QA UNITY COMPILE CHECK OK (UnityEngine 2021.3 refs; only expected Unity-6-API gaps; UnityEditor code not covered)"

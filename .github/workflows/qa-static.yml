@@ -5,6 +5,7 @@
 #      merge markers, Git LFS routing, build scenes)
 #   3. .NET harness tests (engine-independent C# of Core/Contracts/QA) - every *.csproj test project
 #   4. C# -> Python cross-check of the perf log format
+#   5. Offline compile of the Unity-facing QA code against UnityEngine 2021.3 reference assemblies
 # Nothing here proves that the Unity project compiles or runs; see unity-ci.yml for that.
 name: qa-static
 
@@ -74,6 +75,10 @@ jobs:
             dotnet test "$p" --logger "trx;LogFileName=$name.trx" --results-directory "$THB_QA_ARTIFACTS/trx"
             echo "::endgroup::"
           done
+
+      - name: QA Unity-facing code vs UnityEngine reference assemblies
+        if: always()
+        run: Tools/qa/unity_compile_check/run.sh
 
       - name: C# perf log -> Python analyzer cross-check
         if: always()
