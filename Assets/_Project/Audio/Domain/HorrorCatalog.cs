@@ -3,16 +3,17 @@ using System.Collections.Generic;
 namespace HollowBelow.Audio.Domain
 {
     /// <summary>
-    /// Default psychological event catalog (docs/systems/audio.md, "Psychological sound design").
+    /// Default psychological event catalog (docs/systems/audio.md §9 "Psychologisches Sounddesign").
     /// Cue ids follow the Stable ID format (category "sfx"). Designers can override the catalog at runtime.
     /// </summary>
     public static class HorrorCatalog
     {
         // Story flags (IStoryState) that unlock enemy-specific phantoms – only after the player has heard the real thing.
-        public const string FlagMetHollowed = "flag.met_hollowed";
         public const string FlagMetListener = "flag.met_listener";
-        public const string FlagMetDaughter = "flag.met_daughter";
-        public const string FlagMetEchoLena = "flag.met_echo_lena";
+        public const string FlagMetWatcher = "flag.met_watcher";
+        public const string FlagMetHunter = "flag.met_hunter";
+        /// <summary>First VOX voice from a dead speaker heard (CH02).</summary>
+        public const string FlagVoxHeard = "flag.vox_heard";
         public const string FlagHasRadio = "flag.has_radio";
 
         public static List<HorrorEventSpec> CreateDefault()
@@ -34,17 +35,19 @@ namespace HollowBelow.Audio.Domain
                 Spec("ambient_dropout", "", HorrorEventKind.Phantom, HorrorPlacement.AmbientDropout, 2, minTension: 0.1f, weight: 0.8f, cooldown: 360f),
                 Spec("door_handle_adjacent", "sfx.hor.door_handle_adjacent", HorrorEventKind.Phantom, HorrorPlacement.AdjacentRoom, 2, minSus: 0.45f, weight: 0.8f, cooldown: 300f),
                 Spec("pa_breath_unpowered", "sfx.hor.pa_breath_unpowered", HorrorEventKind.Phantom, HorrorPlacement.OffSpeaker, 2, minSus: 0.5f, weight: 0.6f, cooldown: 600f),
-                Spec("radio_miriam_fragment", "sfx.hor.radio_miriam_fragment", HorrorEventKind.Phantom, HorrorPlacement.NearEar, 2, minSus: 0.55f, weight: 0.5f, cooldown: 600f, flag: FlagHasRadio),
-                Spec("child_laugh_distant", "sfx.hor.child_laugh_distant", HorrorEventKind.Phantom, HorrorPlacement.AdjacentRoom, 2, minSus: 0.5f, weight: 0.5f, cooldown: 900f, flag: FlagMetEchoLena),
-                Spec("ice_crack_under_floor", "sfx.hor.ice_crack_under_floor", HorrorEventKind.Phantom, HorrorPlacement.OtherFloor, 2, minSus: 0.6f, weight: 0.5f, cooldown: 900f),
+                Spec("radio_own_name", "sfx.hor.radio_whisper_ada", HorrorEventKind.Phantom, HorrorPlacement.NearEar, 2, minSus: 0.55f, weight: 0.5f, cooldown: 600f, flag: FlagHasRadio),
+                Spec("pa_voice_unpowered", "sfx.hor.pa_ada_unpowered", HorrorEventKind.Phantom, HorrorPlacement.OffSpeaker, 2, minSus: 0.45f, weight: 0.5f, cooldown: 600f, flag: FlagVoxHeard),
+                Spec("answering_machine_beep", "sfx.hor.answering_machine_beep_phantom", HorrorEventKind.Phantom, HorrorPlacement.Distant, 2, minSus: 0.5f, weight: 0.5f, cooldown: 900f),
+                Spec("tv_laughter", "sfx.hor.tv_laughter_adjacent", HorrorEventKind.Phantom, HorrorPlacement.AdjacentRoom, 2, minSus: 0.6f, weight: 0.5f, cooldown: 900f),
                 Spec("choir_swell", "sfx.hor.choir_swell_distant", HorrorEventKind.Phantom, HorrorPlacement.Distant, 2, minSus: 0.65f, weight: 0.7f, cooldown: 400f),
-                // Enemy imitations: the most trust-eroding events, kept rare and only after the real enemy was heard.
-                Spec("hollowed_murmur_phantom", "sfx.hor.hollowed_murmur_phantom", HorrorEventKind.Phantom, HorrorPlacement.AdjacentRoom, 2, minSus: 0.6f, weight: 0.35f, cooldown: 900f, flag: FlagMetHollowed),
-                Spec("listener_click_phantom", "sfx.hor.listener_click_phantom", HorrorEventKind.Phantom, HorrorPlacement.InsideWall, 2, minSus: 0.65f, weight: 0.35f, cooldown: 900f, flag: FlagMetListener),
-                Spec("lullaby_hum_phantom", "sfx.hor.lullaby_hum_phantom", HorrorEventKind.Phantom, HorrorPlacement.BehindPlayer, 2, minSus: 0.7f, weight: 0.35f, cooldown: 1200f, flag: FlagMetDaughter),
+                // Creature imitations: the most trust-eroding events, kept rare and only after the real creature was heard.
+                Spec("listener_click_phantom", "sfx.hor.listener_click_phantom", HorrorEventKind.Phantom, HorrorPlacement.InsideWall, 2, minSus: 0.5f, weight: 0.35f, cooldown: 900f, flag: FlagMetListener),
+                Spec("watcher_click_phantom", "sfx.hor.watcher_click_phantom", HorrorEventKind.Phantom, HorrorPlacement.BehindPlayer, 2, minSus: 0.55f, weight: 0.35f, cooldown: 900f, flag: FlagMetWatcher),
+                Spec("hunter_keys_phantom", "sfx.hor.hunter_keys_phantom", HorrorEventKind.Phantom, HorrorPlacement.OtherFloor, 2, minSus: 0.6f, weight: 0.35f, cooldown: 900f, flag: FlagMetHunter),
 
                 // --- Level 3: shock. Followed by an enforced lull. ---
-                Spec("name_whisper", "sfx.hor.whisper_adrian", HorrorEventKind.Phantom, HorrorPlacement.NearEar, 3, minSus: 0.75f, weight: 0.4f, cooldown: 1500f, still: true),
+                Spec("name_whisper", "sfx.hor.whisper_ada", HorrorEventKind.Phantom, HorrorPlacement.NearEar, 3, minSus: 0.7f, weight: 0.4f, cooldown: 1500f, still: true),
+                Spec("not_this_one_whisper", "sfx.hor.whisper_not_this_one", HorrorEventKind.Phantom, HorrorPlacement.NearEar, 3, minSus: 0.8f, weight: 0.3f, cooldown: 2400f, still: true),
                 Spec("heavy_slam", "sfx.hor.slam_heavy_far", HorrorEventKind.Ambiguous, HorrorPlacement.OtherFloor, 3, minTension: 0.15f, weight: 0.4f, cooldown: 1200f),
             };
         }

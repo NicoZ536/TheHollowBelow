@@ -4,6 +4,7 @@
     "references": [
         "HollowBelow.Core",
         "HollowBelow.Audio.Domain",
+        "HollowBelow.Story.Domain",
         "HollowBelow.Contracts.Testing",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
